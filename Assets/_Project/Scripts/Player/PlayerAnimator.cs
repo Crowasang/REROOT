@@ -7,8 +7,9 @@ using VContainer;
 public class PlayerAnimator : MonoBehaviour
 {
     private static readonly int SPEED_ID = Animator.StringToHash("Speed");
-    private static readonly int CHOP_ID = Animator.StringToHash("Chop");
+    private static readonly int CHOP_STATE_ID = Animator.StringToHash("Chop");
     private static readonly int ATTACK_SPEED_ID = Animator.StringToHash("AttackSpeed");
+    private const string ACTION_LAYER = "Action";
 
     [Tooltip("모델에 붙은 애니메이터(휴머노이드)")]
     [SerializeField] private Animator _animator;
@@ -16,16 +17,20 @@ public class PlayerAnimator : MonoBehaviour
     [SerializeField] private AnimationClip _chopClip;
     [Tooltip("달리기 ↔ 대기 전환을 부드럽게 하는 시간(초)")]
     [SerializeField] private float _speedDampTime = 0.08f;
+    [Tooltip("휘두를 때 베기로 넘어가는 시간(초). 길면 타격 순간이 늦게 보인다.")]
+    [SerializeField] private float _chopFadeTime = 0.05f;
 
     private PlayerMovement _movement;
     private PlayerAttack _attack;
     private PlayerStats _stats;
+    private int _actionLayer;
 
     private void Awake()
     {
         _movement = GetComponent<PlayerMovement>();
         _attack = GetComponent<PlayerAttack>();
         _animator.applyRootMotion = false;
+        _actionLayer = _animator.GetLayerIndex(ACTION_LAYER);
     }
 
     private void Start()
@@ -53,6 +58,8 @@ public class PlayerAnimator : MonoBehaviour
             _animator.SetFloat(ATTACK_SPEED_ID, _chopClip.length * _stats.AttacksPerSecond.CurrentValue);
         }
 
-        _animator.SetTrigger(CHOP_ID);
+        // 트리거·전환을 거치면 이전 베기가 끝나는 전환 동안 시작이 늦어져 타격 판정과 어긋난다.
+        // 휘두를 때마다 베기를 처음부터 바로 시작해, 클립의 타격 프레임(50%)이 PlayerAttack의 타격 시점과 맞게 한다.
+        _animator.CrossFadeInFixedTime(CHOP_STATE_ID, _chopFadeTime, _actionLayer, 0f);
     }
 }
