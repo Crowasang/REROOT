@@ -88,6 +88,12 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
 
     public void Hide()
     {
+        // 씬이 내려가며 이미 파괴된 뒤에 불릴 수 있다.
+        if (this == null)
+        {
+            return;
+        }
+
         HideTooltip();
         gameObject.SetActive(false);
     }
@@ -139,6 +145,11 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
 
     public void HideEndingConfirm()
     {
+        if (this == null || _endingConfirm == null)
+        {
+            return;
+        }
+
         _endingConfirm.SetActive(false);
     }
 

@@ -21,6 +21,12 @@ public class SessionEndPanel : MonoBehaviour, ISessionEndView
 
     public void Hide()
     {
+        // 씬이 내려가며 이미 파괴된 뒤에 불릴 수 있다.
+        if (this == null)
+        {
+            return;
+        }
+
         gameObject.SetActive(false);
     }
 
