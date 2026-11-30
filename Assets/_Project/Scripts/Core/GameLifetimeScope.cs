@@ -23,6 +23,7 @@ public class GameLifetimeScope : LifetimeScope
     [SerializeField] private SessionHud _sessionHud;
     [SerializeField] private PausePanel _pausePanel;
     [SerializeField] private SessionEndPanel _sessionEndPanel;
+    [SerializeField] private UpgradeTreePanel _upgradeTreePanel;
 
     [Header("입력")]
     [Tooltip("일시정지 창을 열고 닫는 키. 플레이어 입력이 꺼진 일시정지 중에도 받아야 하므로 PlayerInput과 따로 둔다.")]
@@ -43,6 +44,7 @@ public class GameLifetimeScope : LifetimeScope
         _builder.Register<GameStateMachine>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.Register<ForestState>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         _builder.Register<ResultState>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+        _builder.Register<UpgradeState>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
 
         // 씬 오브젝트
         _builder.RegisterComponent(_treeSpawner).AsImplementedInterfaces();
@@ -55,6 +57,7 @@ public class GameLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_sessionHud).AsImplementedInterfaces();
         _builder.RegisterComponent(_pausePanel).AsImplementedInterfaces();
         _builder.RegisterComponent(_sessionEndPanel).AsImplementedInterfaces();
+        _builder.RegisterComponent(_upgradeTreePanel).AsImplementedInterfaces();
 
         // 매니저
         _builder.Register<SessionManager>(Lifetime.Singleton).AsImplementedInterfaces();

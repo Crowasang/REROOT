@@ -29,18 +29,19 @@
 Assets/_Project/
 ├─ Scripts/
 │  ├─ Core/       공용 뼈대 (Interfaces/, Managers/, GameLifetimeScope, RootLifetimeScope)
-│  │  ├─ GameFlow/  게임 단계 상태 머신 (IGameState, GameStateMachine, ForestState, ResultState)
+│  │  ├─ GameFlow/  게임 단계 상태 머신 (IGameState, GameStateMachine, ForestState, ResultState, UpgradeState)
 │  │  ├─ Save/      세이브 (SaveData, SaveService, PlayerRecords, AutoSaveManager)
 │  │  ├─ Scenes/    씬 전환 (SceneId, SceneLoader)
 │  │  └─ Stats/     강화가 바꾸는 수치 (StatType, StatService)
 │  ├─ Player/     플레이어 이동, 벌목
 │  ├─ Tree/       나무, 나무 스폰
-│  ├─ Upgrade/    강화 레벨·구매 (UpgradeService)
-│  ├─ UI/         UI 패널, HUD (Views/에 뷰 인터페이스)
+│  ├─ Upgrade/    강화 레벨·구매·열림 (UpgradeService), 노드 상태 (UpgradeNodeState, UpgradeNodeStateResolver)
+│  ├─ UI/         UI 패널, HUD, 강화 트리, 엔딩 화면 (Views/에 뷰 인터페이스)
 │  ├─ Audio/      소리 재생, 소리 결정(AudioManager)
-│  └─ Data/       ScriptableObject 정의 (UpgradeData, UpgradeCatalog 포함)
+│  ├─ Data/       ScriptableObject 정의 (UpgradeData, UpgradeCatalog 포함)
+│  └─ Editor/     에디터 전용 (강화 트리 검사기와 메뉴, Tests/에 EditMode 테스트)
 ├─ Data/          ScriptableObject 에셋 (Trees/, Player/, Session/, Audio/, Upgrades/ ...)
-├─ Prefabs/       Player/, Trees/, UI/, Core/(RootLifetimeScope) ...
+├─ Prefabs/       Player/, Trees/, UI/(UpgradeTreePanel, UpgradeNode, UpgradeLine), Core/(RootLifetimeScope) ...
 ├─ Animations/    애니메이터 컨트롤러, 아바타 마스크 (클립은 Art/Varco/Animations)
 ├─ Scenes/
 ├─ Input/
@@ -85,6 +86,13 @@ Assets/_Project/
 
 - public 메서드에는 필요하면 `///` 요약을 단다.
 - 할 일은 `// TODO: 내용 (작성자)` 형식으로 쓴다.
+
+## 테스트
+
+- 로직은 Unity Test Framework의 EditMode 테스트로 확인한다. 파일은 `Scripts/Editor/Tests/`에 둔다(별도 asmdef 없이 Assembly-CSharp-Editor에서 NUnit을 쓴다).
+- 실행: Unity 메뉴 Window → General → Test Runner → EditMode → Run All.
+- 테스트를 먼저 쓰고 실패하는 것을 본 뒤 구현한다.
+- SO는 `ScriptableObject.CreateInstance` 후 `SerializedObject`로 private 필드를 채운다(`UpgradeTestUtil`). 다른 시스템은 의존 없는 실제 클래스(`Wallet` 등)를 쓰고, 화면·씬 전환처럼 Unity가 필요한 것만 가짜(`FakeUpgradeTreeView`, `FakeSceneLoader`)로 바꾼다.
 
 ## 수치와 데이터
 

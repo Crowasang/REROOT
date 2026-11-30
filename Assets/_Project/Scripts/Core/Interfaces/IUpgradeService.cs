@@ -10,6 +10,9 @@ public interface IUpgradeService
 
     bool IsMaxLevel(UpgradeData _upgrade);
 
+    // 선행 강화를 모두 1레벨 이상 샀으면 true. 선행이 없으면 처음부터 true.
+    bool IsUnlocked(UpgradeData _upgrade);
+
     // 다음 단계 비용. 최대 단계면 -1.
     int GetNextCost(UpgradeData _upgrade);
 

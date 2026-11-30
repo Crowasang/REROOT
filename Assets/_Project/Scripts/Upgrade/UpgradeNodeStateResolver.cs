@@ -1,0 +1,24 @@
+// 강화 레벨·열림·보유 나무로 노드를 어떤 모습으로 보여줄지 정한다.
+public static class UpgradeNodeStateResolver
+{
+    public static UpgradeNodeState Resolve(IUpgradeService _upgrades, UpgradeData _upgrade, int _wood)
+    {
+        if (_upgrades.IsMaxLevel(_upgrade))
+        {
+            return UpgradeNodeState.Maxed;
+        }
+
+        // 이미 산 강화는 선행 조건과 상관없이 보인다(선행 조건이 나중에 생긴 세이브 대비).
+        if (_upgrades.GetLevel(_upgrade) >= 1)
+        {
+            return UpgradeNodeState.Owned;
+        }
+
+        if (!_upgrades.IsUnlocked(_upgrade))
+        {
+            return UpgradeNodeState.Hidden;
+        }
+
+        return _upgrades.GetNextCost(_upgrade) <= _wood ? UpgradeNodeState.Affordable : UpgradeNodeState.TooExpensive;
+    }
+}

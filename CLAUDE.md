@@ -20,7 +20,7 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 | Save now / reset save | `ISaveService` (`SaveService`, Root) |
 | Make something saveable | implement `ISaveable`, add a property to `SaveData`, register in `RootLifetimeScope` |
 | Scene change | `ISceneLoader.LoadAsync(SceneId)` (saves first) |
-| Game phase (forest / result / future upgrade screen) | `IGameStateMachine.ChangeState<T>()`, new phase = new `IGameState` class |
+| Game phase (forest / result / upgrade skill tree) | `IGameStateMachine.ChangeState<T>()`, new phase = new `IGameState` class |
 | Session start/end, result, timer | `ISessionService`, `ISessionTimer` |
 | Pause | `IPauseService` (`IsPaused`, `Pause()`, `Resume()`) |
 | Trees on the map | `IForest` (`TreeSpawner` + `TreePool`) |
@@ -32,8 +32,9 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 
 - Missing a feature? Don't build a look-alike. **Tell the user first: "existing code needs this feature added".**
 - Keep the two-level DI: things that survive scene changes go in `RootLifetimeScope` (prefab `Prefabs/Core/RootLifetimeScope`, registered in `Settings/VContainerSettings`); scene-only things go in the scene's LifetimeScope (`GameLifetimeScope`).
-- Keep `VContainerSettings.DisableScriptModifier = true`. Otherwise VContainer overwrites new `*LifetimeScope.cs` files with an empty template.
-- Scenes (`Assets/_Project/Scenes/`): `GameScene` exists. Planned: `TitleScene` → `GameScene` → `EndingScene` (`SceneId`: Title / Game / Ending).
+- Keep `VContainerSettings.DisableScriptModifier = true`. Otherwise VContainer overwrites new `*LifetimeScope.cs` files with an empty template. It can still happen to files created outside the editor: check a new scope file after Unity imports it and rewrite it if emptied.
+- Scenes (`Assets/_Project/Scenes/`): `GameScene` and `EndingScene` exist (both in Build Settings). Planned: `TitleScene` (`SceneId`: Title / Game / Ending).
+- Game flow: `ForestState` → `ResultState` → `UpgradeState` (skill tree) → `ForestState`; buying the catalog's `EndingUpgrade` loads `EndingScene`.
 
 ## Code convention ([Docs/CODE_CONVENTION.md](Docs/CODE_CONVENTION.md))
 
@@ -49,7 +50,8 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 - R3: expose read-only. UniTask: pass a `CancellationToken` (no coroutines, no `async void`).
 - `///` summary on public methods when useful. TODO format: `// TODO: 내용 (작성자)`.
 - Balance numbers live in ScriptableObjects (`Data/`), never hard-coded; don't change SO values at runtime.
-- New upgrade = new `UpgradeData` asset added to `UpgradeCatalog_01_Default`, no code change. New stat = new `StatType` + `Evaluate` at the use site.
+- New upgrade = new `UpgradeData` asset (with prerequisites) added to `UpgradeCatalog_01_Default` + an `UpgradeNode` placed in the `Prefabs/UI/UpgradeTreePanel` prefab, then run `REROOT/Validate Upgrade Tree`. No code change. New stat = new `StatType` + `Evaluate` at the use site.
+- Logic gets EditMode tests in `Scripts/Editor/Tests/` (write the failing test first).
 - Frequently created/destroyed objects: object pool, not `Instantiate/Destroy`.
 - File name = type name, one top-level type per file. Asset names: `Type_00_Name` (e.g. `Tree_01_Birch`).
 - Performance target: 120+ fps.

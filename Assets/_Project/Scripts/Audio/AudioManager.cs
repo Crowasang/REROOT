@@ -14,6 +14,8 @@ public sealed class AudioManager : IStartable, IDisposable
     private readonly IHudView _hud;
     private readonly IPauseView _pauseView;
     private readonly ISessionEndView _sessionEndView;
+    private readonly IUpgradeService _upgrades;
+    private readonly IUpgradeTreeView _upgradeTreeView;
     private readonly CompositeDisposable _disposables = new();
 
     public AudioManager(
@@ -24,8 +26,12 @@ public sealed class AudioManager : IStartable, IDisposable
         IPauseService _pause,
         IHudView _hud,
         IPauseView _pauseView,
-        ISessionEndView _sessionEndView)
+        ISessionEndView _sessionEndView,
+        IUpgradeService _upgrades,
+        IUpgradeTreeView _upgradeTreeView)
     {
+        this._upgrades = _upgrades;
+        this._upgradeTreeView = _upgradeTreeView;
         this._audio = _audio;
         this._playerSpawner = _playerSpawner;
         this._forest = _forest;
@@ -93,8 +99,18 @@ public sealed class AudioManager : IStartable, IDisposable
 
     private void BindUi()
     {
-        Observable.Merge(_hud.OnPauseClicked, _pauseView.OnResume, _pauseView.OnLeave, _sessionEndView.OnContinue)
+        Observable.Merge(
+                _hud.OnPauseClicked,
+                _pauseView.OnResume,
+                _pauseView.OnLeave,
+                _sessionEndView.OnContinue,
+                _upgradeTreeView.OnStartClicked,
+                _upgradeTreeView.OnEndingConfirmed,
+                _upgradeTreeView.OnEndingCanceled)
             .Subscribe(_ => _audio.PlaySfx(SoundId.UiClick))
             .AddTo(_disposables);
+
+        // 강화를 산 순간(불러오기 때의 알림은 이 씬이 뜨기 전에 끝나서 소리가 나지 않는다)
+        _upgrades.OnLevelChanged.Subscribe(_ => _audio.PlaySfx(SoundId.UpgradeBuy)).AddTo(_disposables);
     }
 }

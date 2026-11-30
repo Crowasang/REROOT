@@ -23,3 +23,6 @@ MonoBehaviour:
   - _stat: 3
     _modifierType: 0
     _valuePerLevel: 0.1
+  _prerequisites:
+  - {fileID: 11400000, guid: d9578e6e36ed73e41b6188b9f6fbf31e, type: 2}
+  - {fileID: 11400000, guid: c2381a6629beabb4ebca998578a3f62d, type: 2}

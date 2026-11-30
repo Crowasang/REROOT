@@ -52,7 +52,17 @@ public sealed class GameStateMachine : IGameStateMachine, IDisposable
 
     public void Dispose()
     {
-        _current.Value?.Exit();
+        // 씬이 내려갈 때는 화면이 먼저 파괴됐을 수 있다. 여기서 예외가 나가면 컨테이너의
+        // 나머지 Dispose(매니저들의 구독 해제)가 건너뛰어지므로 로그만 남기고 계속한다.
+        try
+        {
+            _current.Value?.Exit();
+        }
+        catch (Exception _exception)
+        {
+            Debug.LogException(_exception);
+        }
+
         _current.Dispose();
     }
 }
