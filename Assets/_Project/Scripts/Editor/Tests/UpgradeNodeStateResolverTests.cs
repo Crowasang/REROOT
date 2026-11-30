@@ -1,0 +1,75 @@
+using NUnit.Framework;
+
+// 강화 화면에서 노드를 어떤 모습으로 보여줄지 정하는 규칙
+public class UpgradeNodeStateResolverTests
+{
+    private Wallet _wallet;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _wallet = new Wallet();
+        _wallet.AddWood(1000);
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        _wallet.Dispose();
+    }
+
+    [Test]
+    public void Resolve_Maxed()
+    {
+        UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("one", 1, 10);
+        UpgradeService _service = CreateService(_upgrade);
+        Assert.IsTrue(_service.TryPurchase(_upgrade));
+
+        Assert.AreEqual(UpgradeNodeState.Maxed, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 0));
+    }
+
+    [Test]
+    public void Resolve_OwnedEvenIfLocked()
+    {
+        // 선행 조건이 생기기 전에 산 강화가 세이브에 남아 있는 경우
+        UpgradeData _root = UpgradeTestUtil.CreateUpgrade("root");
+        UpgradeData _child = UpgradeTestUtil.CreateUpgrade("child", 10, 10, _root);
+        UpgradeService _service = CreateService(_root, _child);
+        UpgradeTestUtil.SetLevel(_service, _child, 2);
+
+        Assert.AreEqual(UpgradeNodeState.Owned, UpgradeNodeStateResolver.Resolve(_service, _child, 0));
+    }
+
+    [Test]
+    public void Resolve_LockedHidden()
+    {
+        UpgradeData _root = UpgradeTestUtil.CreateUpgrade("root");
+        UpgradeData _child = UpgradeTestUtil.CreateUpgrade("child", 10, 10, _root);
+        UpgradeService _service = CreateService(_root, _child);
+
+        Assert.AreEqual(UpgradeNodeState.Hidden, UpgradeNodeStateResolver.Resolve(_service, _child, 1000));
+    }
+
+    [Test]
+    public void Resolve_Affordable()
+    {
+        UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("root", 10, 10);
+        UpgradeService _service = CreateService(_upgrade);
+
+        Assert.AreEqual(UpgradeNodeState.Affordable, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 10));
+    }
+
+    [Test]
+    public void Resolve_TooExpensive()
+    {
+        UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("root", 10, 10);
+        UpgradeService _service = CreateService(_upgrade);
+
+        Assert.AreEqual(UpgradeNodeState.TooExpensive, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 9));
+    }
+
+    private UpgradeService CreateService(params UpgradeData[] _upgrades)
+    {
+        return new UpgradeService(UpgradeTestUtil.CreateCatalog(null, _upgrades), _wallet);
+    }
+}
