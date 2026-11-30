@@ -1,0 +1,43 @@
+using System.Collections.Generic;
+using R3;
+
+// UpgradeState 테스트용 가짜 화면. 클릭을 흉내 내고, 받은 호출을 기록한다.
+internal sealed class FakeUpgradeTreeView : IUpgradeTreeView
+{
+    public readonly Subject<UpgradeData> NodeClicks = new();
+    public readonly Subject<Unit> StartClicks = new();
+    public readonly Subject<Unit> Confirms = new();
+    public readonly Subject<Unit> Cancels = new();
+    public readonly Dictionary<UpgradeData, UpgradeNodeState> States = new();
+    public readonly List<UpgradeData> Purchased = new();
+    public readonly List<UpgradeData> Rejected = new();
+    public bool IsShown;
+    public bool IsConfirmShown;
+    public int ConfirmShowCount;
+    public int Wood;
+
+    public Observable<UpgradeData> OnNodeClicked => NodeClicks;
+    public Observable<Unit> OnStartClicked => StartClicks;
+    public Observable<Unit> OnEndingConfirmed => Confirms;
+    public Observable<Unit> OnEndingCanceled => Cancels;
+
+    public void Show() => IsShown = true;
+
+    public void Hide() => IsShown = false;
+
+    public void SetWood(int _wood) => Wood = _wood;
+
+    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost) => States[_upgrade] = _state;
+
+    public void PlayPurchased(UpgradeData _upgrade) => Purchased.Add(_upgrade);
+
+    public void PlayRejected(UpgradeData _upgrade) => Rejected.Add(_upgrade);
+
+    public void ShowEndingConfirm()
+    {
+        IsConfirmShown = true;
+        ConfirmShowCount++;
+    }
+
+    public void HideEndingConfirm() => IsConfirmShown = false;
+}
