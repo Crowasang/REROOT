@@ -29,6 +29,24 @@ public sealed class UpgradeService : IUpgradeService, ISaveable, IDisposable
         return GetLevel(_upgrade) >= _upgrade.MaxLevel;
     }
 
+    public bool IsUnlocked(UpgradeData _upgrade)
+    {
+        if (_upgrade == null)
+        {
+            return false;
+        }
+
+        foreach (UpgradeData _prerequisite in _upgrade.Prerequisites)
+        {
+            if (_prerequisite != null && GetLevel(_prerequisite) < 1)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public int GetNextCost(UpgradeData _upgrade)
     {
         return IsMaxLevel(_upgrade) ? -1 : _upgrade.GetCost(GetLevel(_upgrade));
@@ -36,7 +54,7 @@ public sealed class UpgradeService : IUpgradeService, ISaveable, IDisposable
 
     public bool CanPurchase(UpgradeData _upgrade)
     {
-        return _upgrade != null && !IsMaxLevel(_upgrade) && _wallet.Wood.CurrentValue >= GetNextCost(_upgrade);
+        return _upgrade != null && IsUnlocked(_upgrade) && !IsMaxLevel(_upgrade) && _wallet.Wood.CurrentValue >= GetNextCost(_upgrade);
     }
 
     public bool TryPurchase(UpgradeData _upgrade)

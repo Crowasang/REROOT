@@ -6,8 +6,11 @@ using UnityEngine;
 public class UpgradeCatalog : ScriptableObject
 {
     [SerializeField] private UpgradeData[] _upgrades;
+    [Tooltip("사면 엔딩을 보는 강화. 위 목록에도 들어 있어야 저장된다.")]
+    [SerializeField] private UpgradeData _endingUpgrade;
 
     public IReadOnlyList<UpgradeData> Upgrades => _upgrades;
+    public UpgradeData EndingUpgrade => _endingUpgrade;
 
     public UpgradeData Find(string _id)
     {

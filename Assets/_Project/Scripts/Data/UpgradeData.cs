@@ -21,12 +21,17 @@ public class UpgradeData : ScriptableObject
     [Header("효과")]
     [SerializeField] private UpgradeEffect[] _effects;
 
+    [Header("스킬트리")]
+    [Tooltip("이 강화가 열리려면 모두 1레벨 이상 사야 하는 강화. 비어 있으면 처음부터 열려 있다.")]
+    [SerializeField] private UpgradeData[] _prerequisites;
+
     public string Id => _id;
     public string DisplayName => _displayName;
     public string Description => _description;
     public Sprite Icon => _icon;
     public int MaxLevel => _maxLevel;
     public IReadOnlyList<UpgradeEffect> Effects => _effects;
+    public IReadOnlyList<UpgradeData> Prerequisites => _prerequisites ?? System.Array.Empty<UpgradeData>();
 
     // currentLevel에서 다음 단계로 올리는 비용
     public int GetCost(int _currentLevel)
