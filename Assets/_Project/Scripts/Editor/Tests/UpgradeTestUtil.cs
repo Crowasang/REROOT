@@ -13,6 +13,14 @@ internal static class UpgradeTestUtil
         _serialized.FindProperty("_baseCost").intValue = _baseCost;
         _serialized.FindProperty("_costGrowth").floatValue = 1f;
 
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+        SetPrerequisites(_upgrade, _prerequisites);
+        return _upgrade;
+    }
+
+    public static void SetPrerequisites(UpgradeData _upgrade, params UpgradeData[] _prerequisites)
+    {
+        SerializedObject _serialized = new(_upgrade);
         SerializedProperty _list = _serialized.FindProperty("_prerequisites");
         _list.arraySize = _prerequisites.Length;
         for (int _i = 0; _i < _prerequisites.Length; _i++)
@@ -21,7 +29,6 @@ internal static class UpgradeTestUtil
         }
 
         _serialized.ApplyModifiedPropertiesWithoutUndo();
-        return _upgrade;
     }
 
     public static UpgradeCatalog CreateCatalog(UpgradeData _ending, params UpgradeData[] _upgrades)
