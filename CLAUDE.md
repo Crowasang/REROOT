@@ -3,7 +3,7 @@
 Solo Unity game: 3/4 top-down (quarter view) active-incremental tree chopping. Portfolio piece, aiming for a Steam release (overseas too).
 Unity 6000.3, URP 3D (Universal Renderer, Forward+), New Input System, VContainer, UniTask, R3, Cinemachine 3, Newtonsoft JSON.
 - Our assets: `Assets/_Project/`, scripts: `Assets/_Project/Scripts/`
-- Docs: `Docs/` — structure [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md), code [Docs/CODE_CONVENTION.md](Docs/CODE_CONVENTION.md), git [Docs/GIT_CONVENTION.md](Docs/GIT_CONVENTION.md)
+- Docs: `Docs/` — structure [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md), code [Docs/CODE_CONVENTION.md](Docs/CODE_CONVENTION.md), git [Docs/GIT_CONVENTION.md](Docs/GIT_CONVENTION.md), nature/map art [Docs/자연물 설계의 기본 원리.md](<Docs/자연물 설계의 기본 원리.md>), textures [Docs/텍스쳐관련 기본 가이드라인.md](<Docs/텍스쳐관련 기본 가이드라인.md>)
 - **Write replies, code comments and commit messages in Korean.** In-game UI text stays English.
 
 ## Rule #1: never rebuild existing systems
@@ -61,6 +61,19 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 - Optimize high-poly models in Blender before importing.
 - VARCO 3D: always work in a new flow (the user's "REROOT" flow); never modify the user's other flows.
 - Move files inside Unity, or move the `.meta` file together with the asset.
+
+### Map and nature art (VARCO generation, Blender optimization)
+
+Before generating or optimizing trees, rocks, terrain, foliage or their textures, read [Docs/자연물 설계의 기본 원리.md](<Docs/자연물 설계의 기본 원리.md>) (shapes, placement) and [Docs/텍스쳐관련 기본 가이드라인.md](<Docs/텍스쳐관련 기본 가이드라인.md>) (PBR values, weathering). Apply them at each step:
+
+| Step | Check |
+|---|---|
+| VARCO prompt | Name the silhouette: conifer = straight trunk + cone + drooping branches; broadleaf = Y-split trunk + round irregular canopy; wind-bent = all branches one way. Trunk flares at the base (root buttress); branches get thinner as they split. Rocks: rock type decides the shape (sedimentary = horizontal layers, igneous = sharp vertical faces, metamorphic = bent bands); ~70% flat faces, ~20% sharp edges, ~10% cracks. Never potato-round rocks. |
+| Blender optimization | Keep the silhouette while reducing polys. Sculpt every side of a rock differently so one asset reads as several when rotated/flipped. Foliage cards: transfer normals from a sphere around the canopy. Paint vertex color trunk (0) → branch tips (1) for wind. |
+| Textures | Metallic is 0 or 1 only (painted or rusted metal = 0). Albedo stays in sRGB 30–240 (no pure black/white). Vary roughness across the surface; that matters more than albedo detail. Don't bake strong AO into albedo. Keep texel density consistent with object size. Weathering order: base → paint → edge wear/polish → rust → dirt/streaks/ground dust. |
+| Placement in Unity | Cluster instead of a uniform grid; layer big tree → bush → fern → grass/moss → leaves. Put grass and small props at rock bases, tree roots and path edges. Vary scale (±20%), rotation, tilt and tint per instance. Ground objects with contact props (pebbles, leaves) and darker/wetter bases; cliffs need a top slope → steep rock → talus pile, never a 90° wall on flat ground. Terrain material by slope: >45° exposed rock, gentle = dirt/grass, hollows = gravel/leaves. |
+
+- REROOT constraints still win: 3/4 top-down camera (silhouettes must read from above at ~55°), 120+ fps with about 1,000 trees on screen (prefer opaque low-poly over many alpha cards, keep GPU instancing working), and the Rule #1 systems (`TreeSpawner` / `ForestLayout` place trees; extend them rather than adding a new spawner).
 
 ## Docs (`Docs/`)
 
