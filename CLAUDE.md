@@ -89,7 +89,7 @@ Before generating or optimizing trees, rocks, terrain, foliage or their textures
 - Branches: `main` (stable), `dev` (integration). Always branch from `dev`, one branch per task: `feat/name`, `fix/name`, `doc/name` (lowercase, hyphens, e.g. `feat/upgrade-ui`).
 - Commits: `feat: 한글 내용`, `fix: 한글 내용`, `doc: 한글 내용` (space after colon, Korean, one task per commit). Asset and balance changes are `feat`.
 - **Merge through a PR:** push the branch, open a PR into `dev` (Korean title and description), merge on GitHub, then delete the branch (local and remote). `main` merges only from `dev` by PR.
-- **Commit, push, open PRs and merge only when the user asks.**
+- **Commit, push and open PRs only when the user asks.** Once a requested PR is open, merge it right away if it has no conflicts and no failing checks (don't wait for a separate "merge"), then delete the branch. If there is a conflict or a failing check, don't merge; tell the user.
 - Never commit: `ProjectSettings` changes (if one is truly needed for the game to run, tell the user and commit it separately only with their OK), `Art/Varco/`, `Assets/Resources`, `ArtSource/` (assets are shared separately), DOTween / NuGet plugin folders (`Assets/Packages/`, restored from `packages.config`).
 - Don't edit the same scene on two branches at once; experiment in a test scene.
 - Tell the user before entering play mode for a test.
