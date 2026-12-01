@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: wide_swing
   _displayName: Wide Swing
-  _description: Hit a wider area around the swing.
+  _description: Each level widens the swing by 0.25m. Fell more trees at once.
   _icon: {fileID: 0}
-  _maxLevel: 3
+  _maxLevel: 4
   _baseCost: 150
   _costGrowth: 3
   _effects:
   - _stat: 3
     _modifierType: 0
-    _valuePerLevel: 0.1
+    _valuePerLevel: 0.25
   _prerequisites:
   - {fileID: 11400000, guid: d9578e6e36ed73e41b6188b9f6fbf31e, type: 2}
   - {fileID: 11400000, guid: c2381a6629beabb4ebca998578a3f62d, type: 2}
