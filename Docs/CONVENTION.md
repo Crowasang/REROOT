@@ -1,6 +1,6 @@
 # REROOT
 
-Unity 6 (6000.3) 3D(URP) 대각선 쿼터뷰(카메라 좌우 45도, 내려다보기 약 38도) 벌목·강화·환생 게임. 포트폴리오 겸 출시 후보.
+Unity 6 (6000.3) 3D(URP) 정면 쿼터뷰(카메라 45도로 내려다보기, 좌우 회전 없음) 벌목·강화·환생 게임. 포트폴리오 겸 출시 후보.
 
 - 코드 작성 규칙: [Docs/CODE_CONVENTION.md](CODE_CONVENTION.md)
 - 커밋·브랜치 규칙: [Docs/GIT_CONVENTION.md](GIT_CONVENTION.md)

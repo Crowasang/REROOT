@@ -1,6 +1,6 @@
 # REROOT — Claude guide
 
-Solo Unity game: diagonal quarter view (camera yaw 45°, pitch ~38°, perspective) active-incremental tree chopping. Portfolio piece, aiming for a Steam release (overseas too).
+Solo Unity game: front-facing quarter view (camera pitch 45°, no yaw, perspective) active-incremental tree chopping. Portfolio piece, aiming for a Steam release (overseas too).
 Unity 6000.3, URP 3D (Universal Renderer, Forward+), New Input System, VContainer, UniTask, R3, Cinemachine 3, Newtonsoft JSON.
 - Our assets: `Assets/_Project/`, scripts: `Assets/_Project/Scripts/`
 - Docs: `Docs/` — structure [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md), code [Docs/CODE_CONVENTION.md](Docs/CODE_CONVENTION.md), git [Docs/GIT_CONVENTION.md](Docs/GIT_CONVENTION.md), nature/map art [Docs/자연물 설계의 기본 원리.md](<Docs/자연물 설계의 기본 원리.md>), textures [Docs/텍스쳐관련 기본 가이드라인.md](<Docs/텍스쳐관련 기본 가이드라인.md>)
@@ -75,7 +75,7 @@ Before generating or optimizing trees, rocks, terrain, foliage or their textures
 | Textures | Metallic is 0 or 1 only (painted or rusted metal = 0). Albedo stays in sRGB 30–240 (no pure black/white). Vary roughness across the surface; that matters more than albedo detail. Don't bake strong AO into albedo. Keep texel density consistent with object size. Weathering order: base → paint → edge wear/polish → rust → dirt/streaks/ground dust. |
 | Placement in Unity | Cluster instead of a uniform grid; layer big tree → bush → fern → grass/moss → leaves. Put grass and small props at rock bases, tree roots and path edges. Vary scale (±20%), rotation, tilt and tint per instance. Ground objects with contact props (pebbles, leaves) and darker/wetter bases; cliffs need a top slope → steep rock → talus pile, never a 90° wall on flat ground. Terrain material by slope: >45° exposed rock, gentle = dirt/grass, hollows = gravel/leaves. |
 
-- REROOT constraints still win: diagonal quarter-view camera (silhouettes must read from ~38° above at a 45° diagonal), 120+ fps with about 1,000 trees on screen (prefer opaque low-poly over many alpha cards, keep GPU instancing working), and the Rule #1 systems (`TreeSpawner` / `ForestLayout` place trees; extend them rather than adding a new spawner).
+- REROOT constraints still win: front-facing quarter-view camera (silhouettes must read from 45° above, facing +Z), 120+ fps with about 1,000 trees on screen (prefer opaque low-poly over many alpha cards, keep GPU instancing working), and the Rule #1 systems (`TreeSpawner` / `ForestLayout` place trees; extend them rather than adding a new spawner).
 
 ## Docs (`Docs/`)
 
