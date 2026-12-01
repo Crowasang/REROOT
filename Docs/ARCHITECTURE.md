@@ -42,7 +42,7 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 - **스킬트리:** `UpgradeData.Prerequisites`를 **모두** 1레벨 이상 사야 열린다(`IUpgradeService.IsUnlocked`). 안 열린 강화는 살 수 없다. 노드를 어떤 모습으로 보일지는 `UpgradeNodeStateResolver`(`UpgradeNodeState`: Hidden / Affordable / TooExpensive / Owned / Maxed)가 정한다. 이미 산 강화는 열림과 상관없이 보인다.
 - **노드 위치:** 데이터가 아니라 트리 프리팹 `Prefabs/UI/UpgradeTreePanel`에 `UpgradeNodeView`로 직접 배치한다. 메뉴 `REROOT/Validate Upgrade Tree`가 카탈로그와 노드가 맞는지, 선행 관계가 순환하지 않는지 검사한다.
 - **계산:** `StatService.Evaluate(stat, baseValue)` = `(기본값 + Flat 합) × (1 + Percent 합)`. 레벨이 바뀌면 다시 모으고 `OnChanged`를 알린다.
-- **쓰는 쪽:** 기본값은 각자의 SO(`PlayerStatsData`, `SessionSettings`, `TreeData`)에 두고, 쓸 때 `Evaluate`를 거친다. 예: `PlayerStats`(공격력·공속·범위·이동속도), `SessionManager`(세션 시간), `RewardManager`(나무 획득량, 보너스 시간).
+- **쓰는 쪽:** 기본값은 각자의 SO(`PlayerStatsData`, `SessionSettings`, `TreeData`)에 두고, 쓸 때 `Evaluate`를 거친다. 예: `PlayerStats`(공격력·공속·범위·이동속도), `SessionManager`(세션 시간), `RewardManager`(나무 획득량). 세션 시간은 `Endurance` 강화(`SessionDuration`)로만 늘어나고, 나무를 베어도 시간은 늘지 않는다.
 
 ## 세이브
 
@@ -59,7 +59,7 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 | `GameInitializer` | 씬 시작 시 한 번: 맵 경계, 카메라 범위, 플레이어 생성, 첫 단계(`ForestState`) 진입 | `IMapBoundary`, `ICameraController`, `IPlayerSpawner`, `IGameStateMachine` |
 | `SessionManager` (`ISessionService`) | 세션 시작과 끝, 결과 알림 | `IForest`, `ISessionTimer`, `IWallet`, `IPlayerSpawner`, `ICameraController`, `IStatService` |
 | `PauseManager` (`IPauseService`) | 일시정지, ESC, `Time.timeScale` | `ISessionService` |
-| `RewardManager` | 나무 보상, 시간 보너스 | `IForest`, `IWallet`, `ISessionTimer`, `ISessionService`, `IStatService` |
+| `RewardManager` | 나무 보상(재화 지급) | `IForest`, `IWallet`, `ISessionService`, `IStatService` |
 | `PlayerControlManager` | 플레이어 조작 켜고 끄기 (플레이어 있음 && 세션 중 && 안 멈춤) | `IPlayerSpawner`, `ISessionService`, `IPauseService` |
 | `UIManager` | HUD·일시정지 창과 서비스 연결 (MVP의 프레젠터) | 뷰 인터페이스 + 서비스 |
 | `AudioManager` | 게임에서 일어나는 일에 맞춰 어떤 소리를 낼지 결정 | `IAudioService`, `IPlayerSpawner`, `IForest`, `ISessionService`, `IPauseService`, `IUpgradeService`, 뷰 인터페이스 |
