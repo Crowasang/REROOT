@@ -85,6 +85,8 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
   - 바라보는 방향은 `PlayerFacing`(순수 클래스)이 정한다. 공격 버튼을 누르고 있는 동안 `PlayerAttack`이 방향을 고정하고, 이동은 위치만 바꾼다. 판정도 고정된 방향으로 한다.
   - 마우스 조준: 공격 버튼을 누르는 순간 마우스가 가리키는 바닥 지점(캐릭터 높이의 수평면) 쪽으로 돈다(`MouseAim`, `ICameraController.ScreenPointToRay`). 누르고 있는 동안은 그 방향으로 고정되고, 다시 누르면 다시 조준한다.
 - `GameCamera` (`ICameraController`), `MapBoundary` (`IMapBoundary`). `GameCamera`는 화면을 그리는 `Main Camera`를 참조해 마우스 위치를 광선으로 바꾼다.
+  - 카메라는 대각선 쿼터뷰다(`GameCamera` 오브젝트 회전 (38, 45, 0), Cinemachine `PositionComposer` 거리 17). 각도는 이 Transform 한 곳에만 있다.
+  - `PlanarRotation`(카메라의 좌우 회전만)을 `PlayerMovement`가 주입받아 WASD를 화면 방향으로 바꾼다(`MoveBasis.ToWorld`, W = 화면 위쪽). 플레이어는 처음에 화면 아래쪽을 본다.
 - `AudioPlayer` (`IAudioService`): 배경음 1채널과 효과음 여러 채널. 소리 파일과 볼륨은 `SoundLibrary`.
 - 뷰: `SessionHud` (`IHudView`), `PausePanel` (`IPauseView`), `SessionEndPanel` (`ISessionEndView`), `UpgradeTreePanel` (`IUpgradeTreeView`, 노드는 `UpgradeNodeView`) — 시스템을 모르고 표시와 클릭 알림만 한다.
 
