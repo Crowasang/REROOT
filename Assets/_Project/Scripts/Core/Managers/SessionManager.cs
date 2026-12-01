@@ -49,7 +49,7 @@ public sealed class SessionManager : ISessionService, IDisposable
 
     public void StartSession()
     {
-        _forest.Spawn(_settings.StartTree);
+        _forest.Spawn(_settings.StartStage);
 
         _playerSpawner.MoveToSpawnPoint();
         IPlayerControl _player = _playerSpawner.Player.CurrentValue;
