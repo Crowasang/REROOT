@@ -3,11 +3,12 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer;
 
-// 바닥(XZ 평면) 위를 걷는다. 입력의 위쪽(W)이 화면 안쪽(+Z)이다.
+// 바닥(XZ 평면) 위를 걷는다. 입력의 위쪽(W)이 화면 위쪽이다(카메라 좌우 회전 기준).
 public class PlayerMovement : MonoBehaviour
 {
     private Rigidbody _rb;
     private PlayerStats _stats;
+    private ICameraController _camera;
     private readonly PlayerFacing _facing = new(Vector3.back);
     private Vector3 _moveDirection;
 
@@ -46,16 +47,22 @@ public class PlayerMovement : MonoBehaviour
     }
 
     [Inject]
-    public void Construct(PlayerStats _stats)
+    public void Construct(PlayerStats _stats, ICameraController _camera)
     {
         this._stats = _stats;
+        this._camera = _camera;
+
+        // 처음에는 화면 아래쪽(카메라 쪽)을 본다.
+        _facing.Aim(PlanarRotation * Vector3.back);
     }
+
+    // 카메라가 없으면(테스트 등) 회전 없음으로 본다.
+    private Quaternion PlanarRotation => _camera != null ? _camera.PlanarRotation : Quaternion.identity;
 
     // PlayerInput(Send Messages)이 Move 액션에서 호출한다.
     public void OnMove(InputValue _value)
     {
-        Vector2 _input = _value.Get<Vector2>();
-        _moveDirection = Vector3.ClampMagnitude(new Vector3(_input.x, 0f, _input.y), 1f);
+        _moveDirection = MoveBasis.ToWorld(_value.Get<Vector2>(), PlanarRotation);
         _facing.OnMove(_moveDirection);
     }
 
