@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: endurance
   _displayName: Endurance
-  _description: Stay in the forest 2 seconds longer.
+  _description: Stay in the forest 5 seconds longer.
   _icon: {fileID: 0}
-  _maxLevel: 10
-  _baseCost: 20
-  _costGrowth: 1.5
+  _maxLevel: 4
+  _baseCost: 80
+  _costGrowth: 2
   _effects:
   - _stat: 5
     _modifierType: 0
-    _valuePerLevel: 2
+    _valuePerLevel: 5
   _prerequisites:
   - {fileID: 11400000, guid: 162cf91d0262ef64bb9480cb61d7839e, type: 2}
