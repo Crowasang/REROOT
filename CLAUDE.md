@@ -24,6 +24,7 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 | Session start/end, result, timer | `ISessionService`, `ISessionTimer` |
 | Pause | `IPauseService` (`IsPaused`, `Pause()`, `Resume()`) |
 | Trees on the map | `IForest` (`TreeSpawner` + `TreePool`), mixed per stage by `StageData` (`Data/Stages/`) |
+| Stage unlock / selection | `IStageService` (`StageService`, scene): unlock = the stage's unlock `UpgradeData` level, picked in the upgrade screen |
 | Something the axe can hit | implement `IDamageable` |
 | Player from outside | `IPlayerSpawner` → `IPlayerControl` (`PlayerController` facade) |
 | Camera / map bounds | `ICameraController` / `IMapBoundary` |
@@ -34,7 +35,7 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 - Keep the two-level DI: things that survive scene changes go in `RootLifetimeScope` (prefab `Prefabs/Core/RootLifetimeScope`, registered in `Settings/VContainerSettings`); scene-only things go in the scene's LifetimeScope (`GameLifetimeScope`).
 - Keep `VContainerSettings.DisableScriptModifier = true`. Otherwise VContainer overwrites new `*LifetimeScope.cs` files with an empty template. It can still happen to files created outside the editor: check a new scope file after Unity imports it and rewrite it if emptied.
 - Scenes (`Assets/_Project/Scenes/`): `GameScene` and `EndingScene` exist (both in Build Settings). Planned: `TitleScene` (`SceneId`: Title / Game / Ending).
-- Game flow: `ForestState` → `ResultState` → `UpgradeState` (skill tree) → `ForestState`; buying the catalog's `EndingUpgrade` loads `EndingScene`.
+- Game flow: `ForestState` → `ResultState` → `UpgradeState` (skill tree) → `ForestState`; buying the catalog's `EndingUpgrade` loads `EndingScene` (the catalog has no `EndingUpgrade` for now; it comes back as the world tree stage unlock).
 
 ## Code convention ([Docs/CODE_CONVENTION.md](Docs/CODE_CONVENTION.md))
 
