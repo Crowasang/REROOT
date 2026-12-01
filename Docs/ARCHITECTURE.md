@@ -86,6 +86,7 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
   - 바라보는 방향은 `PlayerFacing`(순수 클래스)이 정한다. 공격 버튼을 누르고 있는 동안 `PlayerAttack`이 방향을 고정하고, 이동은 위치만 바꾼다. 판정도 고정된 방향으로 한다.
   - 마우스 조준: 공격 버튼을 누르고 있는 동안 매 프레임 마우스가 가리키는 바닥 지점(캐릭터 높이의 수평면) 쪽으로 돈다(`MouseAim`, `ICameraController.ScreenPointToRay`). 판정은 맞는 순간의 방향으로 한다. 이동(WASD)은 바라보는 방향을 바꾸지 않는다.
 - `GameCamera` (`ICameraController`), `MapBoundary` (`IMapBoundary`). `GameCamera`는 화면을 그리는 `Main Camera`를 참조해 마우스 위치를 광선으로 바꾼다.
+  - 마우스 휠 줌: `GameCamera`가 Cinemachine `PositionComposer`의 거리를 바꾼다. 씬에 정해 둔 처음 거리(17)가 가장 가까운 거리, `_maxDistance`(28)가 가장 먼 거리. 계산은 `CameraZoom`(순수 계산). 휠은 `PlayerControlManager`가 조작을 켤 때만 받는다(강화 화면의 휠 줌과 겹치지 않게).
   - 카메라는 정면 쿼터뷰다(`GameCamera` 오브젝트 회전 (45, 0, 0), Cinemachine `PositionComposer` 거리 17). 각도는 이 Transform 한 곳에만 있다. 좌우 회전을 다시 넣어도 이동이 따라온다.
   - `PlanarRotation`(카메라의 좌우 회전만)을 `PlayerMovement`가 주입받아 WASD를 화면 방향으로 바꾼다(`MoveBasis.ToWorld`, W = 화면 위쪽). 플레이어는 처음에 화면 아래쪽을 본다.
 - `AudioPlayer` (`IAudioService`): 배경음 1채널과 효과음 여러 채널. 소리 파일과 볼륨은 `SoundLibrary`.
