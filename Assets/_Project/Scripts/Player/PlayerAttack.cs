@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 using VContainer;
 
 // 공격 버튼을 누르고 있는 동안 바라보는 방향의 범위 안 대상(IDamageable)을 모두 때린다.
-// 누르는 순간 마우스 방향으로 돌고, 누르고 있는 동안은 그 방향으로 고정한다. 다시 누르면 다시 조준한다.
+// 누르고 있는 동안 계속 마우스 쪽을 바라보며 벤다. 이동(WASD)은 바라보는 방향을 바꾸지 않는다.
 // 나무만 아는 게 아니라 IDamageable만 알기 때문에 바위 같은 새 대상도 그대로 맞는다.
 public class PlayerAttack : MonoBehaviour
 {
@@ -79,13 +79,14 @@ public class PlayerAttack : MonoBehaviour
 
     // 버튼을 누르고 있는 동안 공격 속도에 맞춰 계속 휘두른다.
     // 입력이 꺼지면(일시정지, 세션 종료) 액션도 꺼져서 IsPressed가 false가 되고 반복이 끝난다.
-    // 누르는 순간 마우스 쪽으로 돌고, 누르고 있는 동안 그 방향을 고정한다.
-    // 이동은 위치만 바꾸고, 마지막 휘두르기가 끝나면 풀린다.
+    // 누르고 있는 동안 매 프레임 마우스 쪽으로 돈다(이동으로는 방향이 바뀌지 않게 고정해 둔다).
+    // 판정은 맞는 순간의 방향, 즉 그때의 마우스 쪽으로 한다. 마지막 휘두르기가 끝나면 고정이 풀린다.
     private async UniTaskVoid HoldAttackAsync(CancellationToken _token)
     {
         _isHolding = true;
         AimAtPointer();
         _movement.LockFacing();
+        IDisposable _followPointer = Observable.EveryUpdate().Subscribe(_ => AimAtPointer());
         try
         {
             while (_attackAction.IsPressed())
@@ -102,6 +103,7 @@ public class PlayerAttack : MonoBehaviour
         }
         finally
         {
+            _followPointer.Dispose();
             _isHolding = false;
             if (_movement != null)
             {
@@ -120,7 +122,7 @@ public class PlayerAttack : MonoBehaviour
 
         await UniTask.Delay(TimeSpan.FromSeconds(_hitDelay), cancellationToken: _token);
 
-        // 베는 동안 방향이 고정돼 있으므로, 휘두르기 시작한 방향으로 맞는다.
+        // 맞는 순간 바라보는 방향(누르는 동안 마우스를 따라감)으로 맞는다.
         Vector3 _attackPoint = transform.position
                               + _movement.FacingDirection * _stats.AttackReach.CurrentValue
                               + Vector3.up * _stats.AttackHeight.CurrentValue;
@@ -143,7 +145,7 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
-    // 누르는 순간 마우스가 가리키는 바닥 지점 쪽으로 돈다. 판정은 이 방향으로 한다.
+    // 마우스가 가리키는 바닥 지점 쪽으로 돈다. 누르는 동안 매 프레임 부른다.
     private void AimAtPointer()
     {
         if (_camera == null || Pointer.current == null)

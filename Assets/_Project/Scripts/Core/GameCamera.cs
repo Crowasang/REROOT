@@ -45,6 +45,9 @@ public class GameCamera : MonoBehaviour, ICameraController
         _hasBounds = true;
     }
 
+    // 이 오브젝트(Cinemachine 카메라)의 회전에서 좌우 회전만 뽑는다. 쿼터뷰라면 45도.
+    public Quaternion PlanarRotation => Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+
     public Ray ScreenPointToRay(Vector2 _screenPosition)
     {
         return _outputCamera.ScreenPointToRay(_screenPosition);
