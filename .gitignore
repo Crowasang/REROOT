@@ -87,6 +87,8 @@ crashlytics-build.properties
 /[Aa]ssets/[Pp]ackages.meta
 /[Aa]ssets/[Pp]lugins/[Dd]emigiant/
 /[Aa]ssets/[Pp]lugins/[Dd]emigiant.meta
+# Plugins 폴더에는 지금 DOTween(위에서 제외)만 있어서 폴더 메타도 올리지 않는다. 깃에 올릴 플러그인이 생기면 이 줄을 지운다.
+/[Aa]ssets/[Pp]lugins.meta
 
 # 에셋은 따로 공유한다.
 /[Aa]ssets/[Rr]esources/
