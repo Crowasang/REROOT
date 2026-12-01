@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
-  m_Name: Tree_01_Birch
+  m_Name: Tree_09_CorruptedDead
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
-  _stage: 1
-  _treeName: "\uC790\uC791\uB098\uBB34"
-  _maxHp: 10
-  _reward: 10
-  _prefab: {fileID: -4647916462662995045, guid: 0832362b798ea9b4dbc2d6309f6b1eb5, type: 3}
+  _stage: 9
+  _treeName: Corrupted Dead
+  _maxHp: 488281
+  _reward: 90
+  _prefab: {fileID: 8000470922853931289, guid: 6019d2b232f90fb48a863d216e3c5d84, type: 3}

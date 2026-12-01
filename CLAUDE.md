@@ -53,7 +53,7 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 - New upgrade = new `UpgradeData` asset (with prerequisites) added to `UpgradeCatalog_01_Default` + an `UpgradeNode` placed in the `Prefabs/UI/UpgradeTreePanel` prefab, then run `REROOT/Validate Upgrade Tree`. No code change. New stat = new `StatType` + `Evaluate` at the use site.
 - Logic gets EditMode tests in `Scripts/Editor/Tests/` (write the failing test first).
 - Frequently created/destroyed objects: object pool, not `Instantiate/Destroy`.
-- File name = type name, one top-level type per file. Asset names: `Type_00_Name` (e.g. `Tree_01_Birch`).
+- File name = type name, one top-level type per file. Asset names: `Type_00_Name` (e.g. `Tree_01_WeepingWillow`).
 - Performance target: 120+ fps.
 - Check Unity has no errors before committing.
 
