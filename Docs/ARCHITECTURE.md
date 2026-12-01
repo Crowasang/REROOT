@@ -78,7 +78,8 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 
 ## 씬 오브젝트 (MonoBehaviour)
 
-- `TreeSpawner` (`IForest`): 숲 깔기·치우기. 자리 계산은 `ForestLayout`(순수 계산), 재사용은 `TreePool`.
+- `TreeSpawner` (`IForest`): 숲 깔기·치우기. `Spawn(StageData)`로 스테이지의 나무 2종을 섞어 깐다. 자리 계산은 `ForestLayout`, 자리마다 어느 나무를 놓을지는 `StageTreePicker`(가운데는 첫 번째 나무, 바깥 테두리 구역은 두 번째 나무. 둘 다 순수 계산), 재사용은 `TreePool`.
+- `StageData` (`Data/Stages/Stage_##_*`): 스테이지 하나의 나무 2종(`PrimaryTree`, `SecondaryTree`), 바깥 구역 넓이 비율(`SecondaryRatio`), 경계 굴곡(`BorderWobble`). 지금은 `SessionSettings.StartStage`가 세션마다 깔 스테이지를 정한다(스테이지 선택은 추가 예정).
 - `Trees` (`IDamageable`): 나무 로직(체력, 판정, 쓰러짐 알림). 겉모습 연출은 `TreeView`. 일반 나무는 모두 `StandardTree`(`Trees`를 상속, 추가 동작 없음)이고 나무마다 다른 것은 모델과 `TreeData`뿐이다.
 - `PlayerSpawner` (`IPlayerSpawner`): 컨테이너로 플레이어를 만들어 `PlayerStats`를 주입한다.
 - `PlayerController` (`IPlayerControl`): 바깥이 플레이어를 다루는 유일한 창구. `PlayerMovement`, `PlayerAttack`, `PlayerAnimator`는 내부 구현.
@@ -99,6 +100,7 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 - **새 씬:** `SceneId`에 값을 추가하고 `SceneLoader`의 이름 표에 씬 이름을 넣은 뒤 Build Settings에 씬을 등록한다(지금: `GameScene`, `EndingScene`. `ProjectSettings` 변경이라 따로 커밋). 씬마다 자기 LifetimeScope를 하나 두면 Root가 자동으로 부모가 된다.
 - **새 공격 대상(바위 등):** `IDamageable`만 구현하면 `PlayerAttack`이 그대로 때린다.
 - **새 나무 종류:** 기존 나무 프리팹(`Prefabs/Trees/Tree_##_*`)을 복제해 `Visual` 아래 모델만 바꾸고 `TreeData`를 만든다. 특별한 반응이 없으면 `StandardTree`를 그대로 쓴다. 특별한 반응이 필요할 때만 `Trees`를 상속해 `OnDamaged`/`FallAsync`를 재정의한다.
+- **새 스테이지:** `Data/Stages/`에 `StageData`를 만들고 나무 2종과 비율을 넣는다. 코드는 안 바꾼다.
 - **사운드:** `SoundId` 맨 뒤에 값을 추가하고(중간에 넣으면 `SoundLibrary`에 저장된 번호가 밀린다) `SoundLibrary` 에셋(`Data/Audio/`)에 파일을 연결한 뒤, `AudioManager`에서 해당 이벤트를 구독해 `PlaySfx`를 부른다.
 - **늘 떠 있는 새 화면:** 뷰 인터페이스를 만들고 `UIManager`에서 연결한다. 단계에 딸린 화면은 그 상태 클래스에서 연다.
 

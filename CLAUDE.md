@@ -23,7 +23,7 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 | Game phase (forest / result / upgrade skill tree) | `IGameStateMachine.ChangeState<T>()`, new phase = new `IGameState` class |
 | Session start/end, result, timer | `ISessionService`, `ISessionTimer` |
 | Pause | `IPauseService` (`IsPaused`, `Pause()`, `Resume()`) |
-| Trees on the map | `IForest` (`TreeSpawner` + `TreePool`) |
+| Trees on the map | `IForest` (`TreeSpawner` + `TreePool`), mixed per stage by `StageData` (`Data/Stages/`) |
 | Something the axe can hit | implement `IDamageable` |
 | Player from outside | `IPlayerSpawner` → `IPlayerControl` (`PlayerController` facade) |
 | Camera / map bounds | `ICameraController` / `IMapBoundary` |
