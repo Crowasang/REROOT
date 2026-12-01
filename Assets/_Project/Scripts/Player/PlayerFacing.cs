@@ -23,16 +23,6 @@ public sealed class PlayerFacing
         }
     }
 
-    /// <summary>자동 조준: 고정 중이어도 이 방향으로 돌린다(고정은 유지).</summary>
-    public void Aim(Vector3 _direction)
-    {
-        _direction.y = 0f;
-        if (_direction.sqrMagnitude > MOVE_THRESHOLD_SQR)
-        {
-            Direction = _direction.normalized;
-        }
-    }
-
     public void Lock()
     {
         IsLocked = true;
