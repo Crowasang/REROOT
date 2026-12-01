@@ -83,7 +83,7 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 - `PlayerSpawner` (`IPlayerSpawner`): 컨테이너로 플레이어를 만들어 `PlayerStats`를 주입한다.
 - `PlayerController` (`IPlayerControl`): 바깥이 플레이어를 다루는 유일한 창구. `PlayerMovement`, `PlayerAttack`, `PlayerAnimator`는 내부 구현.
   - 바라보는 방향은 `PlayerFacing`(순수 클래스)이 정한다. 공격 버튼을 누르고 있는 동안 `PlayerAttack`이 방향을 고정하고, 이동은 위치만 바꾼다. 판정도 고정된 방향으로 한다.
-  - 마우스 조준: 휘두를 때마다 마우스가 가리키는 바닥 지점(캐릭터 높이의 수평면) 쪽으로 돈다(`MouseAim`, `ICameraController.ScreenPointToRay`). 그 휘두르기 동안은 방향이 바뀌지 않는다.
+  - 마우스 조준: 공격 버튼을 누르는 순간 마우스가 가리키는 바닥 지점(캐릭터 높이의 수평면) 쪽으로 돈다(`MouseAim`, `ICameraController.ScreenPointToRay`). 누르고 있는 동안은 그 방향으로 고정되고, 다시 누르면 다시 조준한다.
 - `GameCamera` (`ICameraController`), `MapBoundary` (`IMapBoundary`). `GameCamera`는 화면을 그리는 `Main Camera`를 참조해 마우스 위치를 광선으로 바꾼다.
 - `AudioPlayer` (`IAudioService`): 배경음 1채널과 효과음 여러 채널. 소리 파일과 볼륨은 `SoundLibrary`.
 - 뷰: `SessionHud` (`IHudView`), `PausePanel` (`IPauseView`), `SessionEndPanel` (`ISessionEndView`), `UpgradeTreePanel` (`IUpgradeTreeView`, 노드는 `UpgradeNodeView`) — 시스템을 모르고 표시와 클릭 알림만 한다.
