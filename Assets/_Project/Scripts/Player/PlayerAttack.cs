@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 using VContainer;
 
 // 공격 버튼을 누르고 있는 동안 바라보는 방향의 범위 안 대상(IDamageable)을 모두 때린다.
-// 휘두를 때마다 그 순간의 마우스 방향으로 돌고, 그 휘두르기 동안은 방향이 고정된다.
+// 누르는 순간 마우스 방향으로 돌고, 누르고 있는 동안은 그 방향으로 고정한다. 다시 누르면 다시 조준한다.
 // 나무만 아는 게 아니라 IDamageable만 알기 때문에 바위 같은 새 대상도 그대로 맞는다.
 public class PlayerAttack : MonoBehaviour
 {
@@ -79,10 +79,12 @@ public class PlayerAttack : MonoBehaviour
 
     // 버튼을 누르고 있는 동안 공격 속도에 맞춰 계속 휘두른다.
     // 입력이 꺼지면(일시정지, 세션 종료) 액션도 꺼져서 IsPressed가 false가 되고 반복이 끝난다.
-    // 누르고 있는 동안 바라보는 방향을 고정한다. 이동은 위치만 바꾸고, 마지막 휘두르기가 끝나면 풀린다.
+    // 누르는 순간 마우스 쪽으로 돌고, 누르고 있는 동안 그 방향을 고정한다.
+    // 이동은 위치만 바꾸고, 마지막 휘두르기가 끝나면 풀린다.
     private async UniTaskVoid HoldAttackAsync(CancellationToken _token)
     {
         _isHolding = true;
+        AimAtPointer();
         _movement.LockFacing();
         try
         {
@@ -110,7 +112,6 @@ public class PlayerAttack : MonoBehaviour
 
     private async UniTask AttackAsync(CancellationToken _token)
     {
-        AimAtPointer();
         _onSwing.OnNext(Unit.Default);
 
         // 한 번 휘두르는 시간을 공격 속도에서 구하고, 그 안에서 맞는 시점과 남은 시간을 나눈다.
@@ -142,7 +143,7 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
-    // 휘두르기 직전에 마우스가 가리키는 바닥 지점 쪽으로 돈다. 판정은 이 방향으로 한다.
+    // 누르는 순간 마우스가 가리키는 바닥 지점 쪽으로 돈다. 판정은 이 방향으로 한다.
     private void AimAtPointer()
     {
         if (_camera == null || Pointer.current == null)
