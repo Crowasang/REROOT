@@ -76,9 +76,11 @@ public class PlayerAttack : MonoBehaviour
 
     // 버튼을 누르고 있는 동안 공격 속도에 맞춰 계속 휘두른다.
     // 입력이 꺼지면(일시정지, 세션 종료) 액션도 꺼져서 IsPressed가 false가 되고 반복이 끝난다.
+    // 누르고 있는 동안 바라보는 방향을 고정한다. 이동은 위치만 바꾸고, 마지막 휘두르기가 끝나면 풀린다.
     private async UniTaskVoid HoldAttackAsync(CancellationToken _token)
     {
         _isHolding = true;
+        _movement.LockFacing();
         try
         {
             while (_attackAction.IsPressed())
@@ -96,6 +98,10 @@ public class PlayerAttack : MonoBehaviour
         finally
         {
             _isHolding = false;
+            if (_movement != null)
+            {
+                _movement.UnlockFacing();
+            }
         }
     }
 
@@ -109,7 +115,7 @@ public class PlayerAttack : MonoBehaviour
 
         await UniTask.Delay(TimeSpan.FromSeconds(_hitDelay), cancellationToken: _token);
 
-        // 휘두르는 도중에 방향을 바꾸면 바뀐 방향으로 맞는다.
+        // 베는 동안 방향이 고정돼 있으므로, 휘두르기 시작한 방향으로 맞는다.
         Vector3 _attackPoint = transform.position
                               + _movement.FacingDirection * _stats.AttackReach.CurrentValue
                               + Vector3.up * _stats.AttackHeight.CurrentValue;
