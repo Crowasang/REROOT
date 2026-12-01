@@ -65,6 +65,12 @@ public class PlayerMovement : MonoBehaviour
         _facing.Lock();
     }
 
+    // 자동 조준: 고정 중이어도 대상 쪽으로 돌린다.
+    public void AimFacing(Vector3 _direction)
+    {
+        _facing.Aim(_direction);
+    }
+
     // 고정을 풀고, 움직이는 중이면 그 방향을 본다.
     public void UnlockFacing()
     {

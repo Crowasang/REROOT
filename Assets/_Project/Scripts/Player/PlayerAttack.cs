@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 using VContainer;
 
 // 공격 버튼을 누르고 있는 동안 바라보는 방향의 범위 안 대상(IDamageable)을 모두 때린다.
+// 휘두를 때 앞에 맞을 대상이 없으면 사거리 안의 가장 가까운 대상 쪽으로 자동으로 돈다.
 // 나무만 아는 게 아니라 IDamageable만 알기 때문에 바위 같은 새 대상도 그대로 맞는다.
 public class PlayerAttack : MonoBehaviour
 {
@@ -20,6 +21,7 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float _hitTiming = 0.5f;
 
     private readonly List<IDamageable> _targets = new();
+    private readonly List<Vector3> _aimCandidates = new();
     private readonly Subject<Unit> _onSwing = new();
     private Collider[] _hitCandidates = new Collider[INITIAL_HIT_BUFFER_SIZE];
     private PlayerMovement _movement;
@@ -107,6 +109,7 @@ public class PlayerAttack : MonoBehaviour
 
     private async UniTask AttackAsync(CancellationToken _token)
     {
+        AimAtNearestIfNothingAhead();
         _onSwing.OnNext(Unit.Default);
 
         // 한 번 휘두르는 시간을 공격 속도에서 구하고, 그 안에서 맞는 시점과 남은 시간을 나눈다.
@@ -116,10 +119,7 @@ public class PlayerAttack : MonoBehaviour
         await UniTask.Delay(TimeSpan.FromSeconds(_hitDelay), cancellationToken: _token);
 
         // 베는 동안 방향이 고정돼 있으므로, 휘두르기 시작한 방향으로 맞는다.
-        Vector3 _attackPoint = transform.position
-                              + _movement.FacingDirection * _stats.AttackReach.CurrentValue
-                              + Vector3.up * _stats.AttackHeight.CurrentValue;
-        CollectTargets(_attackPoint, _stats.AttackRadius.CurrentValue);
+        CollectTargets(GetAttackPoint(), _stats.AttackRadius.CurrentValue);
 
         // 맞은 대상이 쓰러지면서 풀로 돌아가도 목록이 흔들리지 않도록 미리 모아 둔 뒤 때린다.
         int _damage = _stats.Damage.CurrentValue;
@@ -136,6 +136,40 @@ public class PlayerAttack : MonoBehaviour
         {
             await UniTask.Delay(TimeSpan.FromSeconds(_cooldown), cancellationToken: _token);
         }
+    }
+
+    private Vector3 GetAttackPoint()
+    {
+        return transform.position
+               + _movement.FacingDirection * _stats.AttackReach.CurrentValue
+               + Vector3.up * _stats.AttackHeight.CurrentValue;
+    }
+
+    // 휘두르기 직전: 지금 방향에 맞을 대상이 없으면 사거리 안에서 가장 가까운 대상 쪽으로 돈다.
+    // 맞을 대상이 있으면 방향을 바꾸지 않으므로, 베는 중 뒤로 물러나도 방향이 유지된다.
+    private void AimAtNearestIfNothingAhead()
+    {
+        CollectTargets(GetAttackPoint(), _stats.AttackRadius.CurrentValue);
+        bool _hasTargetAhead = _targets.Count > 0;
+        _targets.Clear();
+        if (_hasTargetAhead)
+        {
+            return;
+        }
+
+        Vector3 _origin = transform.position + Vector3.up * _stats.AttackHeight.CurrentValue;
+        float _range = _stats.AttackReach.CurrentValue + _stats.AttackRadius.CurrentValue;
+        _aimCandidates.Clear();
+        int _count = OverlapAll(_origin, _range);
+        for (int _i = 0; _i < _count; _i++)
+        {
+            if (_hitCandidates[_i].TryGetComponent(out IDamageable _target) && _target.CanTakeDamage)
+            {
+                _aimCandidates.Add(_hitCandidates[_i].transform.position);
+            }
+        }
+
+        _movement.AimFacing(AutoAim.Choose(transform.position, _movement.FacingDirection, false, _aimCandidates));
     }
 
     // 타격 범위에 걸친, 피해를 받을 수 있는 대상을 모두 모은다.
