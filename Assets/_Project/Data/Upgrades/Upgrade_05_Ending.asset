@@ -17,8 +17,8 @@ MonoBehaviour:
   _description: Plant the last seed and end your journey.
   _icon: {fileID: 0}
   _maxLevel: 1
-  _baseCost: 2000
+  _baseCost: 100000
   _costGrowth: 1
   _effects: []
   _prerequisites:
-  - {fileID: 11400000, guid: 4be0b762a796ac2468e1db14e80a66a1, type: 2}
+  - {fileID: 11400000, guid: ed13e4b5f99e4034e81ce6d2f3769578, type: 2}
