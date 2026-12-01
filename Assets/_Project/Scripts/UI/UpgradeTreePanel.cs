@@ -32,6 +32,11 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     [SerializeField] private TMP_Text _woodText;
     [SerializeField] private Button _startButton;
 
+    [Header("스테이지 선택")]
+    [SerializeField] private TMP_Text _stageText;
+    [SerializeField] private Button _previousStageButton;
+    [SerializeField] private Button _nextStageButton;
+
     [Header("툴팁")]
     [SerializeField] private RectTransform _tooltip;
     [SerializeField] private TMP_Text _tooltipTitle;
@@ -54,6 +59,8 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     public Observable<Unit> OnStartClicked => _startButton.OnClickAsObservable();
     public Observable<Unit> OnEndingConfirmed => _confirmYesButton.OnClickAsObservable();
     public Observable<Unit> OnEndingCanceled => _confirmNoButton.OnClickAsObservable();
+    public Observable<Unit> OnPreviousStageClicked => _previousStageButton.OnClickAsObservable();
+    public Observable<Unit> OnNextStageClicked => _nextStageButton.OnClickAsObservable();
 
     private void Awake()
     {
@@ -102,6 +109,13 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     {
         this._wood = _wood;
         _woodText.text = $"Wood {_wood}";
+    }
+
+    public void SetStage(string _stageName, bool _hasPrevious, bool _hasNext)
+    {
+        _stageText.text = _stageName;
+        _previousStageButton.interactable = _hasPrevious;
+        _nextStageButton.interactable = _hasNext;
     }
 
     public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost)

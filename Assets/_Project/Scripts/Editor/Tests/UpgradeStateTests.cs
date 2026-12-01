@@ -11,6 +11,7 @@ public class UpgradeStateTests
     private FakeUpgradeTreeView _view;
     private FakeSceneLoader _sceneLoader;
     private FakeGameStateMachine _owner;
+    private StageService _stages;
     private UpgradeState _state;
 
     [SetUp]
@@ -21,18 +22,59 @@ public class UpgradeStateTests
         _ending = UpgradeTestUtil.CreateUpgrade("ending", 1, 100, _root);
         UpgradeCatalog _catalog = UpgradeTestUtil.CreateCatalog(_ending, _root, _ending);
         _service = new UpgradeService(_catalog, _wallet);
+        // root를 사면 Stage 2가 열린다.
+        _stages = new StageService(_service, StageTestUtil.CreateCatalog(
+            StageTestUtil.CreateStage("Stage 1", 1),
+            StageTestUtil.CreateStage("Stage 2", 2, _root)));
         _view = new FakeUpgradeTreeView();
         _sceneLoader = new FakeSceneLoader();
         _owner = new FakeGameStateMachine();
-        _state = new UpgradeState(_service, _wallet, _catalog, _view, _sceneLoader);
+        _state = new UpgradeState(_service, _wallet, _catalog, _view, _sceneLoader, _stages);
     }
 
     [TearDown]
     public void TearDown()
     {
         _state.Exit();
+        _stages.Dispose();
         _service.Dispose();
         _wallet.Dispose();
+    }
+
+    [Test]
+    public void Enter_ShowsSelectedStage()
+    {
+        _state.Enter(_owner);
+
+        Assert.AreEqual("Stage 1", _view.StageName);
+        Assert.IsFalse(_view.HasPreviousStage);
+        Assert.IsFalse(_view.HasNextStage);
+    }
+
+    [Test]
+    public void BuyingUnlock_ShowsNewStage()
+    {
+        _wallet.AddWood(10);
+        _state.Enter(_owner);
+
+        _view.NodeClicks.OnNext(_root);
+
+        Assert.AreEqual("Stage 2", _view.StageName);
+        Assert.IsTrue(_view.HasPreviousStage);
+    }
+
+    [Test]
+    public void StageArrows_ChangeStage()
+    {
+        UpgradeTestUtil.SetLevel(_service, _root, 1);
+        _state.Enter(_owner);
+
+        _view.PreviousStageClicks.OnNext(Unit.Default);
+        Assert.AreEqual("Stage 1", _view.StageName);
+        Assert.IsTrue(_view.HasNextStage);
+
+        _view.NextStageClicks.OnNext(Unit.Default);
+        Assert.AreEqual("Stage 2", _view.StageName);
     }
 
     [Test]
@@ -159,7 +201,7 @@ public class UpgradeStateTests
         UpgradeData _solo = UpgradeTestUtil.CreateUpgrade("solo", 1, 10);
         UpgradeCatalog _catalog = UpgradeTestUtil.CreateCatalog(null, _solo);
         UpgradeService _soloService = new(_catalog, _wallet);
-        UpgradeState _soloState = new(_soloService, _wallet, _catalog, _view, _sceneLoader);
+        UpgradeState _soloState = new(_soloService, _wallet, _catalog, _view, _sceneLoader, _stages);
         _wallet.AddWood(10);
         _soloState.Enter(_owner);
 

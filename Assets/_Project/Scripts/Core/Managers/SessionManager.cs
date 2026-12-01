@@ -13,6 +13,7 @@ public sealed class SessionManager : ISessionService, IDisposable
     private readonly ICameraController _camera;
     private readonly IStatService _stats;
     private readonly SessionSettings _settings;
+    private readonly IStageService _stages;
 
     private readonly ReactiveProperty<bool> _isActive = new(false);
     private readonly Subject<Unit> _onStarted = new();
@@ -28,7 +29,8 @@ public sealed class SessionManager : ISessionService, IDisposable
         IPlayerSpawner _playerSpawner,
         ICameraController _camera,
         IStatService _stats,
-        SessionSettings _settings)
+        SessionSettings _settings,
+        IStageService _stages)
     {
         this._forest = _forest;
         this._timer = _timer;
@@ -37,6 +39,7 @@ public sealed class SessionManager : ISessionService, IDisposable
         this._camera = _camera;
         this._stats = _stats;
         this._settings = _settings;
+        this._stages = _stages;
 
         this._timer.OnTimeUp.Subscribe(_ => EndSession(SessionEndReason.TimeUp)).AddTo(_disposables);
         this._forest.OnCleared.Subscribe(_ => EndSession(SessionEndReason.Cleared)).AddTo(_disposables);
@@ -49,7 +52,8 @@ public sealed class SessionManager : ISessionService, IDisposable
 
     public void StartSession()
     {
-        _forest.Spawn(_settings.StartStage);
+        // 강화 화면에서 고른 스테이지(처음에는 열린 마지막 스테이지)로 숲을 깐다.
+        _forest.Spawn(_stages.Selected.CurrentValue);
 
         _playerSpawner.MoveToSpawnPoint();
         IPlayerControl _player = _playerSpawner.Player.CurrentValue;

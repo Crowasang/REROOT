@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageData
   _stageNumber: 3
   _stageName: Tainted Woods
+  _unlockUpgrade: {fileID: 11400000, guid: bdad433dd31002b4ba6d8dcf18724139, type: 2}
   _primaryTree: {fileID: 11400000, guid: d57692461de2fc949b6ca27c26fcd442, type: 2}
   _secondaryTree: {fileID: 11400000, guid: 7c69dadc01313444ab9b947de96600f8, type: 2}
   _secondaryRatio: 0.3

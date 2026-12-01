@@ -7,6 +7,8 @@ public class StageData : ScriptableObject
     [SerializeField] private int _stageNumber = 1;
     [Tooltip("게임 화면에 나오는 이름(영어)")]
     [SerializeField] private string _stageName;
+    [Tooltip("사면 이 스테이지가 열리는 강화. 비우면 처음부터 열려 있다.")]
+    [SerializeField] private UpgradeData _unlockUpgrade;
     [Tooltip("숲의 대부분을 채우는 나무")]
     [SerializeField] private TreeData _primaryTree;
     [Tooltip("맵 바깥 테두리 구역에 나오는 두 번째 나무. 비우면 첫 번째 나무만 깐다.")]
@@ -18,6 +20,7 @@ public class StageData : ScriptableObject
 
     public int StageNumber => _stageNumber;
     public string StageName => _stageName;
+    public UpgradeData UnlockUpgrade => _unlockUpgrade;
     public TreeData PrimaryTree => _primaryTree;
     public TreeData SecondaryTree => _secondaryTree;
     public float SecondaryRatio => _secondaryTree != null ? _secondaryRatio : 0f;

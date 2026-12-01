@@ -826,6 +826,7 @@ MonoBehaviour:
   _playerStatsData: {fileID: 11400000, guid: b66f0371a5b5b944e880e393e8937eaf, type: 2}
   _sessionSettings: {fileID: 11400000, guid: 3b5d156653991204b91581afdfc2d1d4, type: 2}
   _soundLibrary: {fileID: 11400000, guid: 56a870946741f9b4489ea45861f1b1af, type: 2}
+  _stageCatalog: {fileID: 11400000, guid: 36874a44c8599a84ab7cdc0474fb7d7a, type: 2}
   _treeSpawner: {fileID: 592205788}
   _mapBoundary: {fileID: 1863911680}
   _gameCamera: {fileID: 1720119155}
@@ -3464,6 +3465,26 @@ MonoBehaviour:
   _outputCamera: {fileID: 734389870}
   _focus: {fileID: 1090765713}
   _edgeInset: {x: 9, y: 6}
+  _zoomAction:
+    m_Name: Zoom
+    m_Type: 2
+    m_ExpectedControlType: 
+    m_Id: ffc7f815-ce13-4b44-94d3-6cc01be2f5d3
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: fc0ee643-a33e-4673-8086-2cea41866827
+      m_Path: <Mouse>/scroll/y
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Zoom
+      m_Flags: 0
+    m_Flags: 0
+  _zoomStep: 2
+  _maxDistance: 28
+  _zoomDuration: 0.15
 --- !u!114 &1720119157
 MonoBehaviour:
   m_ObjectHideFlags: 0

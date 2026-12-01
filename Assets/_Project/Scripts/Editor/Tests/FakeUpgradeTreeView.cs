@@ -8,7 +8,12 @@ internal sealed class FakeUpgradeTreeView : IUpgradeTreeView
     public readonly Subject<Unit> StartClicks = new();
     public readonly Subject<Unit> Confirms = new();
     public readonly Subject<Unit> Cancels = new();
+    public readonly Subject<Unit> PreviousStageClicks = new();
+    public readonly Subject<Unit> NextStageClicks = new();
     public readonly Dictionary<UpgradeData, UpgradeNodeState> States = new();
+    public string StageName;
+    public bool HasPreviousStage;
+    public bool HasNextStage;
     public readonly List<UpgradeData> Purchased = new();
     public readonly List<UpgradeData> Rejected = new();
     public bool IsShown;
@@ -20,6 +25,15 @@ internal sealed class FakeUpgradeTreeView : IUpgradeTreeView
     public Observable<Unit> OnStartClicked => StartClicks;
     public Observable<Unit> OnEndingConfirmed => Confirms;
     public Observable<Unit> OnEndingCanceled => Cancels;
+    public Observable<Unit> OnPreviousStageClicked => PreviousStageClicks;
+    public Observable<Unit> OnNextStageClicked => NextStageClicks;
+
+    public void SetStage(string _stageName, bool _hasPrevious, bool _hasNext)
+    {
+        StageName = _stageName;
+        HasPreviousStage = _hasPrevious;
+        HasNextStage = _hasNext;
+    }
 
     public void Show() => IsShown = true;
 

@@ -32,13 +32,13 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 
 - `ForestState`: 세션을 시작하고, 세션이 끝나면 `ResultState`로 넘긴다.
 - `ResultState`: 결과 창을 띄우고, Continue를 누르면 `UpgradeState`로 넘긴다. 나갈 때 창을 닫는다.
-- `UpgradeState`: 강화 스킬트리를 열고 노드 클릭을 구매로 처리한다. Start를 누르면 `ForestState`로 넘긴다. 엔딩 강화는 확인 창을 거쳐 사고 `ISceneLoader.LoadAsync(SceneId.Ending)`로 넘어간다. 이미 산 엔딩을 누르면 확인 없이 엔딩을 다시 본다.
+- `UpgradeState`: 강화 스킬트리를 열고 노드 클릭을 구매로 처리한다. Start 버튼 옆 스테이지 선택기(◀ 이름 ▶)로 `IStageService`의 스테이지를 고른다. Start를 누르면 `ForestState`로 넘긴다. 엔딩 강화는 확인 창을 거쳐 사고 `ISceneLoader.LoadAsync(SceneId.Ending)`로 넘어간다. 이미 산 엔딩을 누르면 확인 없이 엔딩을 다시 본다.
 - 단계에 딸린 화면(결과, 강화 등)은 그 상태가 직접 열고 닫는다. 늘 떠 있는 화면(HUD, 일시정지)은 `UIManager`가 맡는다.
 
 ## 강화와 수치
 
 - **데이터:** `UpgradeData`(SO, `Data/Upgrades/`) 하나가 강화 하나. id, 최대 레벨, 비용(`baseCost × growth^level`), 효과 목록(`UpgradeEffect`: 어떤 `StatType`을 Flat/Percent로 레벨당 얼마).
-- **목록:** `UpgradeCatalog`(SO)에 모아 `RootLifetimeScope` 프리팹에 연결. `EndingUpgrade`에 사면 엔딩을 보는 강화를 지정한다(목록에도 들어 있어야 저장된다, 최대 레벨 1).
+- **목록:** `UpgradeCatalog`(SO)에 모아 `RootLifetimeScope` 프리팹에 연결. `EndingUpgrade`에 사면 엔딩을 보는 강화를 지정한다(목록에도 들어 있어야 저장된다, 최대 레벨 1). 지금은 비워 두었다(엔딩은 세계수 스테이지 작업 때 다시 넣는다). 비어 있으면 엔딩 흐름은 쓰이지 않는다.
 - **스킬트리:** `UpgradeData.Prerequisites`를 **모두** 1레벨 이상 사야 열린다(`IUpgradeService.IsUnlocked`). 안 열린 강화는 살 수 없다. 노드를 어떤 모습으로 보일지는 `UpgradeNodeStateResolver`(`UpgradeNodeState`: Hidden / Affordable / TooExpensive / Owned / Maxed)가 정한다. 이미 산 강화는 열림과 상관없이 보인다.
 - **노드 위치:** 데이터가 아니라 트리 프리팹 `Prefabs/UI/UpgradeTreePanel`에 `UpgradeNodeView`로 직접 배치한다. 메뉴 `REROOT/Validate Upgrade Tree`가 카탈로그와 노드가 맞는지, 선행 관계가 순환하지 않는지 검사한다.
 - **계산:** `StatService.Evaluate(stat, baseValue)` = `(기본값 + Flat 합) × (1 + Percent 합)`. 레벨이 바뀌면 다시 모으고 `OnChanged`를 알린다.
@@ -79,7 +79,8 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 ## 씬 오브젝트 (MonoBehaviour)
 
 - `TreeSpawner` (`IForest`): 숲 깔기·치우기. `Spawn(StageData)`로 스테이지의 나무 2종을 섞어 깐다. 자리 계산은 `ForestLayout`, 자리마다 어느 나무를 놓을지는 `StageTreePicker`(가운데는 첫 번째 나무, 바깥 테두리 구역은 두 번째 나무. 둘 다 순수 계산), 재사용은 `TreePool`.
-- `StageData` (`Data/Stages/Stage_##_*`): 스테이지 하나의 나무 2종(`PrimaryTree`, `SecondaryTree`), 바깥 구역 넓이 비율(`SecondaryRatio`), 경계 굴곡(`BorderWobble`). 지금은 `SessionSettings.StartStage`가 세션마다 깔 스테이지를 정한다(스테이지 선택은 추가 예정).
+- `StageData` (`Data/Stages/Stage_##_*`): 스테이지 하나의 나무 2종(`PrimaryTree`, `SecondaryTree`), 바깥 구역 넓이 비율(`SecondaryRatio`), 경계 굴곡(`BorderWobble`). `UnlockUpgrade`(사면 열리는 강화, 비우면 처음부터 열림)도 가진다. 순서는 `StageCatalog_01_Default`.
+- `StageService` (`IStageService`, 씬): 열린 스테이지 중 다음 세션에 들어갈 스테이지(`Selected`)를 고른다. 해금은 따로 저장하지 않고 해금 강화의 레벨로 정하므로, 강화가 초기화되면(환생) 스테이지도 닫힌다. 새 스테이지가 열리면 그 스테이지를 고르고, 고른 스테이지가 닫히면 열린 마지막 스테이지로 돌아간다. `SessionManager`가 세션을 시작할 때 `Selected`로 숲을 깐다.
 - `Trees` (`IDamageable`): 나무 로직(체력, 판정, 쓰러짐 알림). 겉모습 연출은 `TreeView`. 일반 나무는 모두 `StandardTree`(`Trees`를 상속, 추가 동작 없음)이고 나무마다 다른 것은 모델과 `TreeData`뿐이다.
 - `PlayerSpawner` (`IPlayerSpawner`): 컨테이너로 플레이어를 만들어 `PlayerStats`를 주입한다.
 - `PlayerController` (`IPlayerControl`): 바깥이 플레이어를 다루는 유일한 창구. `PlayerMovement`, `PlayerAttack`, `PlayerAnimator`는 내부 구현.
@@ -101,7 +102,7 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 - **새 씬:** `SceneId`에 값을 추가하고 `SceneLoader`의 이름 표에 씬 이름을 넣은 뒤 Build Settings에 씬을 등록한다(지금: `GameScene`, `EndingScene`. `ProjectSettings` 변경이라 따로 커밋). 씬마다 자기 LifetimeScope를 하나 두면 Root가 자동으로 부모가 된다.
 - **새 공격 대상(바위 등):** `IDamageable`만 구현하면 `PlayerAttack`이 그대로 때린다.
 - **새 나무 종류:** 기존 나무 프리팹(`Prefabs/Trees/Tree_##_*`)을 복제해 `Visual` 아래 모델만 바꾸고 `TreeData`를 만든다. 특별한 반응이 없으면 `StandardTree`를 그대로 쓴다. 특별한 반응이 필요할 때만 `Trees`를 상속해 `OnDamaged`/`FallAsync`를 재정의한다.
-- **새 스테이지:** `Data/Stages/`에 `StageData`를 만들고 나무 2종과 비율을 넣는다. 코드는 안 바꾼다.
+- **새 스테이지:** `Data/Stages/`에 `StageData`를 만들고 나무 2종과 비율을 넣은 뒤 `StageCatalog_01_Default`에 순서대로 추가한다. 해금하려면 해금용 `UpgradeData`(최대 1레벨, 효과 없음)를 만들어 `UnlockUpgrade`에 넣고, 강화 카탈로그와 `UpgradeTreePanel`에도 노드로 추가한다. 코드는 안 바꾼다.
 - **사운드:** `SoundId` 맨 뒤에 값을 추가하고(중간에 넣으면 `SoundLibrary`에 저장된 번호가 밀린다) `SoundLibrary` 에셋(`Data/Audio/`)에 파일을 연결한 뒤, `AudioManager`에서 해당 이벤트를 구독해 `PlaySfx`를 부른다.
 - **늘 떠 있는 새 화면:** 뷰 인터페이스를 만들고 `UIManager`에서 연결한다. 단계에 딸린 화면은 그 상태 클래스에서 연다.
 
