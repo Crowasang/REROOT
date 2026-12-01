@@ -58,15 +58,20 @@ public class TreeSpawner : MonoBehaviour, IForest
         _onCleared.Dispose();
     }
 
-    public void Spawn(TreeData _data)
+    public void Spawn(StageData _stage)
     {
         Clear();
 
         Vector3? _clearCenter = _keepClearPoint != null ? _keepClearPoint.position : null;
         ForestLayout.FillGrid(_poses, _spawnArea.bounds, _spacing, _positionJitter, _randomYaw, _clearCenter, _keepClearRadius);
 
+        // 가운데는 첫 번째 나무, 바깥 테두리 구역은 두 번째 나무. 경계 굴곡이 세션마다 달라지도록 seed를 새로 뽑는다.
+        Bounds _area = _spawnArea.bounds;
+        int _seed = Random.Range(0, int.MaxValue);
         foreach (Pose _pose in _poses)
         {
+            bool _isSecondary = StageTreePicker.IsSecondary(_pose.position, _area, _stage.SecondaryRatio, _stage.BorderWobble, _seed);
+            TreeData _data = _isSecondary ? _stage.SecondaryTree : _stage.PrimaryTree;
             Trees _tree = _pool.Get(_data.Prefab);
             _tree.transform.SetPositionAndRotation(_pose.position, _pose.rotation);
             _spawnedTrees.Add(_tree);

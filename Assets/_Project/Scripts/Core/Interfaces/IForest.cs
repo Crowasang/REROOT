@@ -15,6 +15,6 @@ public interface IForest
     // 마지막 나무가 쓰러졌을 때. OnTreeFelled 구독자가 모두 처리된 뒤에 발행된다.
     Observable<Unit> OnCleared { get; }
 
-    // 기존 나무를 치우고 data의 나무로 숲을 새로 깐다.
-    void Spawn(TreeData _data);
+    // 기존 나무를 치우고 스테이지의 나무 2종을 덩어리로 섞어 숲을 새로 깐다.
+    void Spawn(StageData _stage);
 }
