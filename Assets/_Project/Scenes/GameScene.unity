@@ -1198,7 +1198,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 6, y: 1, z: 4}
+  m_LocalScale: {x: 8, y: 1, z: 5.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1989331298}
@@ -1495,8 +1495,8 @@ MonoBehaviour:
   _randomYaw: 1
   _keepClearPoint: {fileID: 973819070}
   _keepClearRadius: 1.5
-  _poolDefaultCapacity: 1100
-  _poolMaxSize: 1500
+  _poolDefaultCapacity: 2600
+  _poolMaxSize: 3200
 --- !u!1 &598356089
 GameObject:
   m_ObjectHideFlags: 0
@@ -2410,7 +2410,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 40, y: 1, z: 25}
+  m_Size: {x: 60, y: 1, z: 40}
   m_Center: {x: 0, y: 0.5, z: 0}
 --- !u!1 &1210819011
 GameObject:
