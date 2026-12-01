@@ -3,7 +3,7 @@
 Solo Unity game: front-facing quarter view (camera pitch 45°, no yaw, perspective) active-incremental tree chopping. Portfolio piece, aiming for a Steam release (overseas too).
 Unity 6000.3, URP 3D (Universal Renderer, Forward+), New Input System, VContainer, UniTask, R3, Cinemachine 3, Newtonsoft JSON.
 - Our assets: `Assets/_Project/`, scripts: `Assets/_Project/Scripts/`
-- Docs: `Docs/` — structure [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md), code [Docs/CODE_CONVENTION.md](Docs/CODE_CONVENTION.md), git [Docs/GIT_CONVENTION.md](Docs/GIT_CONVENTION.md), nature/map art [Docs/자연물 설계의 기본 원리.md](<Docs/자연물 설계의 기본 원리.md>), textures [Docs/텍스쳐관련 기본 가이드라인.md](<Docs/텍스쳐관련 기본 가이드라인.md>)
+- Docs: `Docs/` — game design (stages, currency, upgrades, prestige, ending) [Docs/GAME_DESIGN.md](Docs/GAME_DESIGN.md), structure [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md), code [Docs/CODE_CONVENTION.md](Docs/CODE_CONVENTION.md), git [Docs/GIT_CONVENTION.md](Docs/GIT_CONVENTION.md), nature/map art [Docs/자연물 설계의 기본 원리.md](<Docs/자연물 설계의 기본 원리.md>), textures [Docs/텍스쳐관련 기본 가이드라인.md](<Docs/텍스쳐관련 기본 가이드라인.md>)
 - **Write replies, code comments and commit messages in Korean.** In-game UI text stays English.
 
 ## Rule #1: never rebuild existing systems
