@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
+  m_Name: Tree_04_StylizedGreen
+  m_EditorClassIdentifier: Assembly-CSharp::TreeData
+  _stage: 4
+  _treeName: Stylized Green
+  _maxHp: 5000
+  _reward: 40
+  _prefab: {fileID: 7591214995788338126, guid: 233963dc79897c84887bc90e120df64b, type: 3}

@@ -13,5 +13,4 @@ MonoBehaviour:
   m_Name: Session_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::SessionSettings
   _baseDuration: 30
-  _bonusPerTree: 1
-  _startTree: {fileID: 11400000, guid: e163141171319f44b840abdf47a6f8c5, type: 2}
+  _startTree: {fileID: 11400000, guid: e1ca359d5e6ab20449de50a36f5b4000, type: 2}
