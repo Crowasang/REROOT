@@ -14,4 +14,7 @@ public interface ICameraController
 
     // 화면 좌표(마우스 위치 등)를 월드 광선으로 바꾼다. 마우스 조준이 쓴다.
     Ray ScreenPointToRay(Vector2 _screenPosition);
+
+    // 마우스 휠 줌을 받을지. 숲에서 조작할 수 있을 때만 켠다(강화 화면의 휠과 겹치지 않게).
+    void SetZoomEnabled(bool _enabled);
 }

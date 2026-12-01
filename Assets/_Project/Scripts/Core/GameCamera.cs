@@ -1,9 +1,12 @@
+using DG.Tweening;
 using R3;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // 기울어진 카메라가 플레이어를 따라간다.
 // 카메라를 직접 가두지 않고, 카메라가 따라가는 지점(포커스)을 바닥 범위 안에 가둔다.
+// 마우스 휠로 카메라 거리를 바꾼다(씬에 정해 둔 처음 거리가 가장 가까운 거리).
 public class GameCamera : MonoBehaviour, ICameraController
 {
     [SerializeField] private CinemachineCamera _camera;
@@ -15,9 +18,41 @@ public class GameCamera : MonoBehaviour, ICameraController
              "화면 절반 정도로 두면 맵 바깥 빈 곳이 덜 보인다.")]
     [SerializeField] private Vector2 _edgeInset = new(9f, 4f);
 
+    [Header("줌 (마우스 휠)")]
+    [SerializeField] private InputAction _zoomAction = new("Zoom", InputActionType.PassThrough, "<Mouse>/scroll/y");
+    [Tooltip("휠 한 칸에 바뀌는 카메라 거리(m)")]
+    [SerializeField] private float _zoomStep = 2f;
+    [Tooltip("가장 멀리 뺄 수 있는 카메라 거리(m). 가장 가까운 거리는 PositionComposer에 정해 둔 처음 거리다.")]
+    [SerializeField] private float _maxDistance = 28f;
+    [Tooltip("한 칸 줌에 걸리는 시간(초)")]
+    [SerializeField] private float _zoomDuration = 0.15f;
+
     private Transform _target;
     private Rect _bounds;
     private bool _hasBounds;
+    private CinemachinePositionComposer _composer;
+    private float _minDistance;
+    private float _targetDistance;
+
+    private void Awake()
+    {
+        if (_camera == null)
+        {
+            return;
+        }
+
+        _composer = _camera.GetComponent<CinemachinePositionComposer>();
+        _minDistance = _composer.CameraDistance;
+        _targetDistance = _minDistance;
+        _zoomAction.performed += HandleZoom;
+    }
+
+    private void OnDestroy()
+    {
+        _zoomAction.performed -= HandleZoom;
+        _zoomAction.Disable();
+        DOTween.Kill(this);
+    }
 
     // Cinemachine은 LateUpdate에서 카메라를 옮기므로, 그보다 먼저(Update 단계) 포커스를 옮긴다.
     private void Start()
@@ -51,6 +86,34 @@ public class GameCamera : MonoBehaviour, ICameraController
     public Ray ScreenPointToRay(Vector2 _screenPosition)
     {
         return _outputCamera.ScreenPointToRay(_screenPosition);
+    }
+
+    public void SetZoomEnabled(bool _enabled)
+    {
+        if (_enabled)
+        {
+            _zoomAction.Enable();
+        }
+        else
+        {
+            _zoomAction.Disable();
+        }
+    }
+
+    private void HandleZoom(InputAction.CallbackContext _context)
+    {
+        float _next = CameraZoom.NextDistance(_targetDistance, _context.ReadValue<float>(), _zoomStep, _minDistance, _maxDistance);
+        if (Mathf.Approximately(_next, _targetDistance))
+        {
+            return;
+        }
+
+        // 연달아 굴리면 앞 트윈을 끊고 새 목표 거리로 부드럽게 옮긴다.
+        _targetDistance = _next;
+        DOTween.Kill(this);
+        DOTween.To(() => _composer.CameraDistance, _value => _composer.CameraDistance = _value, _targetDistance, _zoomDuration)
+            .SetEase(Ease.OutQuad)
+            .SetTarget(this);
     }
 
     private Vector3 ClampToBounds(Vector3 _position)
