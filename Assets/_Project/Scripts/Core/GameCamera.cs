@@ -7,6 +7,8 @@ using UnityEngine;
 public class GameCamera : MonoBehaviour, ICameraController
 {
     [SerializeField] private CinemachineCamera _camera;
+    [Tooltip("화면을 실제로 그리는 카메라(CinemachineBrain이 붙은 Main Camera). 마우스 위치를 광선으로 바꿀 때 쓴다.")]
+    [SerializeField] private Camera _outputCamera;
     [Tooltip("카메라가 실제로 따라가는 지점. 플레이어 위치를 범위 안으로 잘라서 옮긴다.")]
     [SerializeField] private Transform _focus;
     [Tooltip("범위 가장자리에서 포커스를 안쪽으로 들여 둘 거리(x: 좌우, y: 앞뒤). " +
@@ -41,6 +43,11 @@ public class GameCamera : MonoBehaviour, ICameraController
     {
         _bounds = _rect;
         _hasBounds = true;
+    }
+
+    public Ray ScreenPointToRay(Vector2 _screenPosition)
+    {
+        return _outputCamera.ScreenPointToRay(_screenPosition);
     }
 
     private Vector3 ClampToBounds(Vector3 _position)

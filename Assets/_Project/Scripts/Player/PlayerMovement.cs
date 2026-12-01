@@ -8,11 +8,11 @@ public class PlayerMovement : MonoBehaviour
 {
     private Rigidbody _rb;
     private PlayerStats _stats;
+    private readonly PlayerFacing _facing = new(Vector3.back);
     private Vector3 _moveDirection;
-    private Vector3 _facingDirection = Vector3.back;
 
-    // 마지막으로 움직인 방향(XZ, 길이 1). 멈춰 있어도 그 방향을 계속 바라본다.
-    public Vector3 FacingDirection => _facingDirection;
+    // 바라보는 방향(XZ, 길이 1). 멈춰 있어도 마지막 방향을 보고, 베는 동안에는 고정된다.
+    public Vector3 FacingDirection => _facing.Direction;
 
     // 실제로 움직이는 빠르기를 최고 속도 대비 0~1로. 나무에 막혀 있으면 입력을 넣어도 0에 가깝다.
     // 달리기 애니메이션이 이 값을 쓴다.
@@ -56,11 +56,25 @@ public class PlayerMovement : MonoBehaviour
     {
         Vector2 _input = _value.Get<Vector2>();
         _moveDirection = Vector3.ClampMagnitude(new Vector3(_input.x, 0f, _input.y), 1f);
+        _facing.OnMove(_moveDirection);
+    }
 
-        if (_moveDirection.sqrMagnitude > 0.01f)
-        {
-            _facingDirection = _moveDirection.normalized;
-        }
+    // 베는 동안 방향을 고정한다. 이동 입력은 위치만 바꾼다.
+    public void LockFacing()
+    {
+        _facing.Lock();
+    }
+
+    // 조준: 고정 중이어도 이 방향으로 돌린다.
+    public void AimFacing(Vector3 _direction)
+    {
+        _facing.Aim(_direction);
+    }
+
+    // 고정을 풀고, 움직이는 중이면 그 방향을 본다.
+    public void UnlockFacing()
+    {
+        _facing.Unlock(_moveDirection);
     }
 
     public void Stop()
@@ -76,7 +90,7 @@ public class PlayerMovement : MonoBehaviour
         // 강화로 속도가 바뀌어도 바로 반영되도록 매번 현재 값을 읽는다.
         _rb.linearVelocity = _moveDirection * _stats.MoveSpeed.CurrentValue;
 
-        Quaternion _targetRotation = Quaternion.LookRotation(_facingDirection, Vector3.up);
+        Quaternion _targetRotation = Quaternion.LookRotation(_facing.Direction, Vector3.up);
         _rb.MoveRotation(Quaternion.RotateTowards(_rb.rotation, _targetRotation, _stats.TurnSpeed.CurrentValue * Time.fixedDeltaTime));
     }
 }
