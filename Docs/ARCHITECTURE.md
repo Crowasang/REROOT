@@ -82,6 +82,7 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 - `Trees` (`IDamageable`): 나무 로직(체력, 판정, 쓰러짐 알림). 겉모습 연출은 `TreeView`.
 - `PlayerSpawner` (`IPlayerSpawner`): 컨테이너로 플레이어를 만들어 `PlayerStats`를 주입한다.
 - `PlayerController` (`IPlayerControl`): 바깥이 플레이어를 다루는 유일한 창구. `PlayerMovement`, `PlayerAttack`, `PlayerAnimator`는 내부 구현.
+  - 바라보는 방향은 `PlayerFacing`(순수 클래스)이 정한다. 공격 버튼을 누르고 있는 동안 `PlayerAttack`이 방향을 고정하고, 이동은 위치만 바꾼다. 판정도 고정된 방향으로 한다.
 - `GameCamera` (`ICameraController`), `MapBoundary` (`IMapBoundary`)
 - `AudioPlayer` (`IAudioService`): 배경음 1채널과 효과음 여러 채널. 소리 파일과 볼륨은 `SoundLibrary`.
 - 뷰: `SessionHud` (`IHudView`), `PausePanel` (`IPauseView`), `SessionEndPanel` (`ISessionEndView`), `UpgradeTreePanel` (`IUpgradeTreeView`, 노드는 `UpgradeNodeView`) — 시스템을 모르고 표시와 클릭 알림만 한다.
