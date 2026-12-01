@@ -13,7 +13,5 @@ public interface ISessionTimer
 
     void Begin(float _duration);
 
-    void AddTime(float _seconds);
-
     void Stop();
 }

@@ -14,7 +14,6 @@ public sealed class SessionTimer : ISessionTimer, IDisposable
     public float Duration => _duration;
     public ReadOnlyReactiveProperty<float> Remaining => _remaining;
     public Observable<Unit> OnTimeUp => _onTimeUp;
-    private bool IsRunning => _countdown != null;
 
     public void Begin(float _duration)
     {
@@ -22,14 +21,6 @@ public sealed class SessionTimer : ISessionTimer, IDisposable
         _remaining.Value = _duration;
         _countdown?.Dispose();
         _countdown = Observable.EveryUpdate().Subscribe(_ => CountDown());
-    }
-
-    public void AddTime(float _seconds)
-    {
-        if (IsRunning)
-        {
-            _remaining.Value += _seconds;
-        }
     }
 
     public void Stop()
