@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageData
   _stageNumber: 2
   _stageName: Deep Woods
+  _unlockUpgrade: {fileID: 11400000, guid: 2d0de73c333bc1546b88aa32644d5f75, type: 2}
   _primaryTree: {fileID: 11400000, guid: 0b1386efc9685964ead68b5a584c0f0a, type: 2}
   _secondaryTree: {fileID: 11400000, guid: 1b8036545512cae44bc49e262abefce0, type: 2}
   _secondaryRatio: 0.3

@@ -12,6 +12,14 @@ public interface IUpgradeTreeView
 
     Observable<Unit> OnEndingCanceled { get; }
 
+    // 스테이지 선택기의 ◀ ▶
+    Observable<Unit> OnPreviousStageClicked { get; }
+
+    Observable<Unit> OnNextStageClicked { get; }
+
+    // 다음 세션에 들어갈 스테이지 이름과, 앞·뒤로 옮길 수 있는지(화살표 켜기)
+    void SetStage(string _stageName, bool _hasPrevious, bool _hasNext);
+
     void Show();
 
     void Hide();

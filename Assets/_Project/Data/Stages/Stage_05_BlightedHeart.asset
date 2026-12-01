@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageData
   _stageNumber: 5
   _stageName: Blighted Heart
+  _unlockUpgrade: {fileID: 11400000, guid: 6e611457cf0328e4fab4d831dc3a07ef, type: 2}
   _primaryTree: {fileID: 11400000, guid: 0177401dbdfb2e442b912468c95928c8, type: 2}
   _secondaryTree: {fileID: 11400000, guid: d0bd377aafe10884abe2b5d5bb5a8f44, type: 2}
   _secondaryRatio: 0.3

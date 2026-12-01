@@ -11,6 +11,7 @@ public class GameLifetimeScope : LifetimeScope
     [SerializeField] private PlayerStatsData _playerStatsData;
     [SerializeField] private SessionSettings _sessionSettings;
     [SerializeField] private SoundLibrary _soundLibrary;
+    [SerializeField] private StageCatalog _stageCatalog;
 
     [Header("씬 오브젝트")]
     [SerializeField] private TreeSpawner _treeSpawner;
@@ -35,6 +36,7 @@ public class GameLifetimeScope : LifetimeScope
         _builder.RegisterInstance(_playerStatsData);
         _builder.RegisterInstance(_sessionSettings);
         _builder.RegisterInstance(_soundLibrary);
+        _builder.RegisterInstance(_stageCatalog);
 
         // 상태 (재화·강화·기록·저장은 부모인 RootLifetimeScope에 있다)
         _builder.Register<PlayerStats>(Lifetime.Singleton);
@@ -60,6 +62,7 @@ public class GameLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_upgradeTreePanel).AsImplementedInterfaces();
 
         // 매니저
+        _builder.Register<StageService>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.Register<SessionManager>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.Register<PauseManager>(Lifetime.Singleton).AsImplementedInterfaces().WithParameter(_pauseAction);
         _builder.RegisterEntryPoint<RewardManager>();

@@ -1,7 +1,7 @@
 using Cysharp.Threading.Tasks;
 using R3;
 
-// 강화 스킬트리 단계. 화면을 열어 노드 상태를 그리고, 클릭을 받아 구매한다.
+// 강화 스킬트리 단계. 화면을 열어 노드 상태를 그리고, 클릭을 받아 구매한다. 다음 세션에 들어갈 스테이지도 여기서 고른다.
 // 엔딩 강화는 확인 창을 거쳐 사고 바로 엔딩 씬으로 넘어간다. 이미 산 엔딩을 누르면 엔딩을 다시 본다.
 public sealed class UpgradeState : IGameState
 {
@@ -10,16 +10,18 @@ public sealed class UpgradeState : IGameState
     private readonly UpgradeCatalog _catalog;
     private readonly IUpgradeTreeView _view;
     private readonly ISceneLoader _sceneLoader;
+    private readonly IStageService _stages;
     private CompositeDisposable _subscriptions;
     private bool _isEnding;
 
-    public UpgradeState(IUpgradeService _upgrades, IWallet _wallet, UpgradeCatalog _catalog, IUpgradeTreeView _view, ISceneLoader _sceneLoader)
+    public UpgradeState(IUpgradeService _upgrades, IWallet _wallet, UpgradeCatalog _catalog, IUpgradeTreeView _view, ISceneLoader _sceneLoader, IStageService _stages)
     {
         this._upgrades = _upgrades;
         this._wallet = _wallet;
         this._catalog = _catalog;
         this._view = _view;
         this._sceneLoader = _sceneLoader;
+        this._stages = _stages;
     }
 
     public void Enter(IGameStateMachine _owner)
@@ -35,12 +37,28 @@ public sealed class UpgradeState : IGameState
             _view.SetWood(_wood);
             RefreshAll();
         }).AddTo(_subscriptions);
-        _upgrades.OnLevelChanged.Subscribe(_ => RefreshAll()).AddTo(_subscriptions);
+        // 레벨이 바뀌면 스테이지 화살표도 다시 그린다(고른 스테이지는 그대로여도 열린 스테이지 수가 바뀔 수 있다).
+        _upgrades.OnLevelChanged.Subscribe(_ =>
+        {
+            RefreshAll();
+            RefreshStage();
+        }).AddTo(_subscriptions);
 
         _view.OnNodeClicked.Subscribe(HandleNodeClicked).AddTo(_subscriptions);
         _view.OnEndingConfirmed.Subscribe(_ => HandleEndingConfirmed()).AddTo(_subscriptions);
         _view.OnEndingCanceled.Subscribe(_ => _view.HideEndingConfirm()).AddTo(_subscriptions);
         _view.OnStartClicked.Where(_ => !_isEnding).Subscribe(_ => _owner.ChangeState<ForestState>()).AddTo(_subscriptions);
+
+        // 스테이지 선택기: 고른 스테이지가 바뀌면(화살표, 새 스테이지 해금) 다시 그린다.
+        _stages.Selected.Subscribe(_ => RefreshStage()).AddTo(_subscriptions);
+        _view.OnPreviousStageClicked.Where(_ => !_isEnding).Subscribe(_ => _stages.SelectPrevious()).AddTo(_subscriptions);
+        _view.OnNextStageClicked.Where(_ => !_isEnding).Subscribe(_ => _stages.SelectNext()).AddTo(_subscriptions);
+    }
+
+    private void RefreshStage()
+    {
+        StageData _stage = _stages.Selected.CurrentValue;
+        _view.SetStage(_stage != null ? _stage.StageName : string.Empty, _stages.HasPrevious, _stages.HasNext);
     }
 
     public void Exit()

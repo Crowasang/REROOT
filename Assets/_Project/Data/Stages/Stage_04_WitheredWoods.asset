@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageData
   _stageNumber: 4
   _stageName: Withered Woods
+  _unlockUpgrade: {fileID: 11400000, guid: 55d04c0a3e816bf4b8149bca49008dce, type: 2}
   _primaryTree: {fileID: 11400000, guid: 64c8eb9054613ab4ba53475abc429579, type: 2}
   _secondaryTree: {fileID: 11400000, guid: 2fbeb64d120c7584e8d7a2836105d9a6, type: 2}
   _secondaryRatio: 0.3
