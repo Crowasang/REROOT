@@ -3461,6 +3461,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameCamera
   _camera: {fileID: 1720119158}
+  _outputCamera: {fileID: 734389870}
   _focus: {fileID: 1090765713}
   _edgeInset: {x: 9, y: 4}
 --- !u!114 &1720119157

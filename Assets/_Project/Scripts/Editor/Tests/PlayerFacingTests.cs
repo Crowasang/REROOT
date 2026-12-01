@@ -50,6 +50,28 @@ public class PlayerFacingTests
     }
 
     [Test]
+    public void Aim_WhileLocked_ChangesDirection()
+    {
+        PlayerFacing _facing = new(Vector3.forward);
+        _facing.Lock();
+
+        _facing.Aim(Vector3.right * 3f);
+
+        Assert.IsTrue(_facing.IsLocked);
+        Assert.AreEqual(Vector3.right, _facing.Direction);
+    }
+
+    [Test]
+    public void Aim_Zero_KeepsDirection()
+    {
+        PlayerFacing _facing = new(Vector3.forward);
+
+        _facing.Aim(Vector3.zero);
+
+        Assert.AreEqual(Vector3.forward, _facing.Direction);
+    }
+
+    [Test]
     public void UnlockStanding_KeepsDirection()
     {
         PlayerFacing _facing = new(Vector3.forward);
