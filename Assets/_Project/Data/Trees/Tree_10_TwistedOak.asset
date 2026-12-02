@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
-  m_Name: Tree_10_TempGnarledTree
+  m_Name: Tree_10_TwistedOak
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
   _stage: 5
-  _treeName: Fantasy Gnarled
+  _treeName: Twisted Oak
   _maxHp: 75000
   _reward: 1620
-  _prefab: {fileID: 6351277632249846518, guid: 0c1b44d290744a245a6aa79450ee9bd0, type: 3}
+  _prefab: {fileID: 4104598593146230071, guid: 54c62252b9c371b47acf263592c41d64, type: 3}

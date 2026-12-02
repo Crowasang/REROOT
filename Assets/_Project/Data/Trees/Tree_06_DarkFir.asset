@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
-  m_Name: Tree_06_TempStylizedGreen
+  m_Name: Tree_06_DarkFir
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
   _stage: 3
-  _treeName: Stylized Green
+  _treeName: Dark Fir
   _maxHp: 1000
   _reward: 180
-  _prefab: {fileID: 7591214995788338126, guid: 233963dc79897c84887bc90e120df64b, type: 3}
+  _prefab: {fileID: 1976102140599438465, guid: 5a19f0126eb3836429ed594a57feb0b7, type: 3}

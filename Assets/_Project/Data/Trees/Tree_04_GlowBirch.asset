@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
-  m_Name: Tree_12_TempGnarledWeeping
+  m_Name: Tree_04_GlowBirch
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
-  _stage: 6
-  _treeName: Gnarled Weeping
-  _maxHp: 750000
-  _reward: 4860
-  _prefab: {fileID: 6792263261478770857, guid: fcb8ffc4b4c8f7a42bfb6416497e7611, type: 3}
+  _stage: 2
+  _treeName: Glow Birch
+  _maxHp: 150
+  _reward: 60
+  _prefab: {fileID: 5742455890442095194, guid: 57c1a9a43180b184584c9d6325e944cb, type: 3}

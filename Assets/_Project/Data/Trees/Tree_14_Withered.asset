@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
-  m_Name: Tree_14_TempGnarlyDead
+  m_Name: Tree_14_Withered
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
   _stage: 7
-  _treeName: Gnarly Dead
+  _treeName: Withered Tree
   _maxHp: 5000000
   _reward: 14580
-  _prefab: {fileID: 2091018742505414970, guid: 5c8bfd79b8ece5f408aa58c096eb49a9, type: 3}
+  _prefab: {fileID: 156560839378955615, guid: 4e490b8908ec01b4693fdc40b2ad494d, type: 3}

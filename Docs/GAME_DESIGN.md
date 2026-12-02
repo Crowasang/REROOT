@@ -37,22 +37,22 @@
 
 ## 3. 스테이지와 나무
 
-**결정: 스테이지 9개 + 마지막 세계수 스테이지.** 스테이지마다 나무 2종(가운데, 바깥)이라 18자리가 필요하다. 기존 나무 모델 10종을 스테이지 k = 가운데 모델 k + 바깥 모델 k+1로 겹쳐 쓰고, 겹치는 8자리(★)에는 **새 나무를 만들어 넣는다**(VARCO 새 플로우 + Blender 최적화, [자연물 설계의 기본 원리](<자연물 설계의 기본 원리.md>) 기준). 색조만 바꾼 재사용은 같은 나무가 반복돼 보여서 하지 않는다. 새 모델이 나올 때까지 ★ 자리는 다음 모델을 임시로 쓴다.
+**결정: 스테이지 9개 + 마지막 세계수 스테이지.** 스테이지마다 나무 2종(가운데, 바깥)이라 18자리가 필요하다. 기존 나무 모델 10종을 스테이지 k = 가운데 모델 k + 바깥 모델 k+1로 겹쳐 쓰고, 겹치는 8자리(★)에는 **새 나무를 만들어 넣는다**(VARCO 새 플로우 + Blender 최적화, [자연물 설계의 기본 원리](<자연물 설계의 기본 원리.md>) 기준). 색조만 바꾼 재사용은 같은 나무가 반복돼 보여서 하지 않는다. ★ 자리 8종은 모두 새 모델로 채웠다(7,000 삼각형, 1024 텍스처, 기존 나무와 같은 기준).
 
 | 스테이지 | 이름 | 가운데 나무 | 바깥 나무 | 입장 조건 |
 |---|---|---|---|---|
-| 1 | Quiet Grove | Weeping Willow | ★ (임시 Glowing Tree) | 처음부터 열림. 초록 숲 |
-| 2 | Glowing Glade | Glowing Tree | ★ (임시 Low Poly Green) | |
-| 3 | Deep Woods | Low Poly Green | ★ (임시 Stylized Green) | 여기를 열면 환생할 수 있다 |
-| 4 | Tainted Edge | Stylized Green | ★ (임시 Fantasy Purple) | 환생 1회 필요. 오염이 시작된다 |
-| 5 | Tainted Woods | Fantasy Purple | ★ (임시 Fantasy Gnarled) | |
-| 6 | Twisted Woods | Fantasy Gnarled | ★ (임시 Gnarled Weeping) | 환생 2회 필요 |
-| 7 | Withered Woods | Gnarled Weeping | ★ (임시 Gnarly Dead) | 잎이 시들고 말라 죽은 나무 |
-| 8 | Dead Woods | Gnarly Dead | ★ (임시 Corrupted Dead) | 환생 3회 필요 |
+| 1 | Quiet Grove | Weeping Willow | ★ Oak (Y자 줄기, 둥근 수관) | 처음부터 열림. 초록 숲 |
+| 2 | Glowing Glade | Glowing Tree | ★ Glow Birch (빛나는 자작나무) | |
+| 3 | Deep Woods | Low Poly Green | ★ Dark Fir (짙은 전나무) | 여기를 열면 환생할 수 있다 |
+| 4 | Tainted Edge | Stylized Green | ★ Dusk Pine (끝이 보라색인 소나무) | 환생 1회 필요. 오염이 시작된다 |
+| 5 | Tainted Woods | Fantasy Purple | ★ Twisted Oak (보라 얼룩 뒤틀린 활엽수) | |
+| 6 | Twisted Woods | Fantasy Gnarled | ★ Wind-Bent Tree (바람에 휜 나무) | 환생 2회 필요 |
+| 7 | Withered Woods | Gnarled Weeping | ★ Withered Tree (잎 몇 장 남은 시든 나무) | 잎이 시들고 말라 죽은 나무 |
+| 8 | Dead Woods | Gnarly Dead | ★ Blighted Dead (보라 균열이 난 검은 고사목) | 환생 3회 필요 |
 | 9 | Blighted Heart | Corrupted Dead | Gnarled Stump | 오염이 짙다 |
 | 10 | (세계수) | Corrupted World Tree | – | 한 그루만 아주 크게. 환생 3회 이상 + 세계수 해금 |
 
-- 나무 이름은 게임 화면에 그대로 나오므로 영어로 둔다. 데이터는 자리 순서대로 `Data/Trees/Tree_01_WeepingWillow` ~ `Tree_19_WorldTree`(홀수 = 가운데, 짝수 = 바깥, ★ 자리는 `Tree_##_Temp*`)이고, 프리팹은 모델별로 `Prefabs/Trees/Tree_01_WeepingWillow` ~ `Tree_11_WorldTree`다. 체력·보상은 프리팹이 아니라 `TreeData`에 있어서 같은 모델도 스테이지마다 다른 체력으로 나온다.
+- 나무 이름은 게임 화면에 그대로 나오므로 영어로 둔다. 데이터는 자리 순서대로 `Data/Trees/Tree_01_WeepingWillow` ~ `Tree_19_WorldTree`(홀수 = 가운데, 짝수 = 바깥)이고, 프리팹은 모델별로 `Prefabs/Trees/Tree_01_WeepingWillow` ~ `Tree_11_WorldTree`, ★ 새 나무는 `Tree_12_Oak` ~ `Tree_19_BlightedDead`다. 체력·보상은 프리팹이 아니라 `TreeData`에 있어서 같은 모델도 스테이지마다 다른 체력으로 나온다.
 - 4·6·8스테이지 해금 노드는 환생을 1·2·3회 해야 살 수 있다(`UpgradeData._requiredPrestiges`). 모자라면 노드에 "REROOT n"이 보이고 눌러도 사지 않는다.
 - 엔딩 연출용으로 되살아난 나무 모델(`Tree_90_RebornTree`)도 가져와 두었다. 벨 수 있는 나무가 아니라 프리팹·데이터는 없다.
 - 스테이지는 강화 스킬트리의 **해금 노드**를 목재로 사서 연다(앞 스테이지를 열어야 다음 노드가 열린다). 해금 노드 8개는 Endurance에서 시작해 가운데를 시계 방향으로 돌며 점점 바깥으로 나가는 나선 줄기다(Glowing Glade → Deep Woods → … → Blighted Heart). 각 해금 노드에서 그 스테이지의 강화가 가지처럼 뻗는다(5장 "강화 트리 모양"). 열린 스테이지는 Start 버튼 옆 선택기(◀ 이름 ▶)로 하나씩 넘기거나, 이름을 눌러 여는 스테이지 목록 창에서 한 번에 고른다. 목록에는 9개가 모두 나오고, 잠긴 스테이지는 LOCKED, 환생이 더 필요한 스테이지는 REROOT n으로 보인다. 새 스테이지를 열면 자동으로 그 스테이지가 골라진다.
@@ -249,7 +249,7 @@
 | 6 | 스테이지별 강화 단계 | 완료: Sharp Axe II~IX, Wide Swing II·III (데이터만, 강화 노드 30개) |
 | 7 | 환생 확장 | 완료: 4·6·8스테이지 해금에 환생 1·2·3회 조건, 환생 횟수마다 공격력 +100%, 환생할수록 씨앗 더, 환생 조건 스테이지가 회차마다 3 → 5 → 7 → 9 |
 | 8 | 영구 강화 8종·2단계 | 완료: Heartwood·Wide Roots·Head Start·Fleet Roots 추가, 기존 4종 2단계, 번개 튀기기, 환생 스킬창 2줄 배치 |
-| 9 | 새 나무 8종 | ★ 자리 `Tree_##_Temp*`의 프리팹 교체(VARCO 새 플로우 + Blender 최적화) |
+| 9 | 새 나무 8종 | 완료: ★ 자리 8종을 새 모델로 교체(VARCO REROOT 플로우 → Blender 7,000 삼각형·1024 텍스처 → 프리팹 `Tree_12_Oak` ~ `Tree_19_BlightedDead`) |
 | 10 | 세계수 스테이지와 엔딩 연출 | Ending 노드를 세계수 해금으로, 세계수 쓰러짐·씨앗 연출 |
 
 ## 9. 아직 정하지 않은 것
