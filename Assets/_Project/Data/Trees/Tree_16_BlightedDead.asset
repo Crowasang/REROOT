@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
-  m_Name: Tree_02_TempGlowingTree
+  m_Name: Tree_16_BlightedDead
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
-  _stage: 1
-  _treeName: Glowing Tree
-  _maxHp: 25
-  _reward: 20
-  _prefab: {fileID: 3459150035622889695, guid: 6dca42988a594804290105556ecc1299, type: 3}
+  _stage: 8
+  _treeName: Blighted Dead
+  _maxHp: 42500000
+  _reward: 43740
+  _prefab: {fileID: 4911160979333508116, guid: 8a20bb6954d3e7c40af2e41c9d3e0c6c, type: 3}

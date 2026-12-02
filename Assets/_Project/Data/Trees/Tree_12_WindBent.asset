@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
-  m_Name: Tree_08_TempPurpleTree
+  m_Name: Tree_12_WindBent
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
-  _stage: 4
-  _treeName: Fantasy Purple
-  _maxHp: 12500
-  _reward: 540
-  _prefab: {fileID: 8712636116517581735, guid: 41657115460dde040989c3d89419f3c1, type: 3}
+  _stage: 6
+  _treeName: Wind-Bent Tree
+  _maxHp: 750000
+  _reward: 4860
+  _prefab: {fileID: 1651921839702225882, guid: fe0ded35e4efcc949b0dcf9c8ff22dec, type: 3}
