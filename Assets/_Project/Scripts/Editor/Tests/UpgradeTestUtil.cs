@@ -33,8 +33,8 @@ internal static class UpgradeTestUtil
         _serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    // 단계마다 stat에 flat만큼 더하는 효과 하나를 넣는다.
-    public static void SetFlatEffect(UpgradeData _upgrade, StatType _stat, float _valuePerLevel)
+    // 단계마다 stat에 flat만큼 더하는 효과 하나를 넣는다(startLevel 단계부터 적용).
+    public static void SetFlatEffect(UpgradeData _upgrade, StatType _stat, float _valuePerLevel, int _startLevel = 1)
     {
         SerializedObject _serialized = new(_upgrade);
         SerializedProperty _effects = _serialized.FindProperty("_effects");
@@ -43,6 +43,7 @@ internal static class UpgradeTestUtil
         _effect.FindPropertyRelative("_stat").intValue = (int)_stat;
         _effect.FindPropertyRelative("_modifierType").intValue = (int)StatModifierType.Flat;
         _effect.FindPropertyRelative("_valuePerLevel").floatValue = _valuePerLevel;
+        _effect.FindPropertyRelative("_startLevel").intValue = _startLevel;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 

@@ -14,15 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: axe_throw
   _displayName: Axe Throw
-  _description: Swings have a 20% chance to hurl a spinning axe that cuts through
-    trees and flies back. Kept forever.
+  _description: 'Swings have a 20% chance per level (Lv2: 40%) to hurl a spinning
+    axe that cuts through trees and flies back. Kept forever.'
   _icon: {fileID: 0}
   _currency: 1
-  _maxLevel: 1
+  _maxLevel: 2
   _baseCost: 1
-  _costGrowth: 1
+  _costGrowth: 2
   _effects:
   - _stat: 9
     _modifierType: 0
     _valuePerLevel: 0.2
+    _startLevel: 1
   _prerequisites: []
+  _requiredPrestiges: 0

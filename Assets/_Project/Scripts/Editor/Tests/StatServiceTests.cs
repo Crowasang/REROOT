@@ -64,6 +64,27 @@ public class StatServiceTests
     }
 
     [Test]
+    public void Effect_AppliesFromStartLevel()
+    {
+        // 2단계부터 붙는 효과(번개 튀기기 등): 1단계 0, 2단계 1, 3단계 2
+        UpgradeData _chain = UpgradeTestUtil.CreateUpgrade("chain", 3, 1);
+        UpgradeTestUtil.SetFlatEffect(_chain, StatType.LightningChains, 1f, 2);
+        UpgradeCatalog _catalog = UpgradeTestUtil.CreateCatalog(null, _chain);
+        UpgradeService _service = new(_catalog, _wallet);
+        StatService _chainStats = new(_catalog, _service, _prestige);
+        _wallet.AddWood(10);
+
+        _service.TryPurchase(_chain);
+        Assert.AreEqual(0f, _chainStats.Evaluate(StatType.LightningChains, 0f));
+        _service.TryPurchase(_chain);
+        Assert.AreEqual(1f, _chainStats.Evaluate(StatType.LightningChains, 0f));
+        _service.TryPurchase(_chain);
+        Assert.AreEqual(2f, _chainStats.Evaluate(StatType.LightningChains, 0f));
+        _chainStats.Dispose();
+        _service.Dispose();
+    }
+
+    [Test]
     public void Prestige_NotifiesChanged()
     {
         int _changes = 0;

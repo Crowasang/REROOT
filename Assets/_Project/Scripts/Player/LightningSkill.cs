@@ -7,9 +7,13 @@ using VContainer;
 
 // 환생 영구 강화 "번개". 휘두르기가 맞는 순간 확률로 플레이어 둘레의 가까운 나무 여러 그루에 번개가 떨어진다.
 // 번개 피해 = 공격력 × 배율(치명타는 대상마다 따로 굴린다). 확률(LightningChance)이 0이면 아무 일도 하지 않는다.
+// 2단계(LightningChains ≥ 1)부터는 맞은 나무마다 옆 나무로 번개가 튀어 같은 피해를 준다.
 [RequireComponent(typeof(PlayerAttack))]
 public class LightningSkill : MonoBehaviour, IDamageSource
 {
+    // 옆 나무로 튀는 번개를 나무 몸통 높이에 그린다.
+    private const float CHAIN_HEIGHT = 1.6f;
+
     [Header("번개 줄기")]
     [Tooltip("번개 줄기 머티리얼(Sprites/Default 같은 정점 색을 쓰는 unlit)")]
     [SerializeField] private Material _boltMaterial;
@@ -34,6 +38,9 @@ public class LightningSkill : MonoBehaviour, IDamageSource
     private readonly List<IDamageable> _found = new();
     private readonly List<Vector3> _positions = new();
     private readonly List<int> _picked = new();
+    private readonly List<int> _struck = new();
+    private readonly List<int> _chainHits = new();
+    private readonly List<int> _chainFrom = new();
     private ObjectPool<LineRenderer> _boltPool;
     private Light _flash;
     private PlayerStats _stats;
@@ -71,7 +78,11 @@ public class LightningSkill : MonoBehaviour, IDamageSource
         }
 
         PlayerStatsData _data = _stats.Data;
-        _query.Collect(_hit.Origin, _data.LightningRadius, _found);
+        int _chains = _stats.LightningChains.CurrentValue;
+
+        // 튀기기가 있으면 번개 반경 바깥의 옆 나무까지 후보로 모은다(떨어지는 대상은 Pick이 번개 반경 안으로 거른다).
+        float _searchRadius = _data.LightningRadius + (_chains > 0 ? _data.LightningChainRadius : 0f);
+        _query.Collect(_hit.Origin, _searchRadius, _found);
         _positions.Clear();
         foreach (IDamageable _target in _found)
         {
@@ -84,30 +95,58 @@ public class LightningSkill : MonoBehaviour, IDamageSource
             int _damage = Mathf.Max(1, Mathf.RoundToInt(_stats.Damage.CurrentValue * _data.LightningDamageMultiplier));
             foreach (int _index in _picked)
             {
-                Vector3 _ground = _positions[_index];
-                _onDamageDealt.OnNext(PlayerHit.Deal(_found[_index], _damage, _stats.CritChance.CurrentValue, _stats.CritMultiplier, _ground));
-                ShowBolt(_ground);
+                Strike(_index, _damage);
+                ShowBolt(_positions[_index] + Vector3.up * _boltHeight, _positions[_index]);
             }
 
             Flash(_positions[_picked[0]]);
+            Chain(_chains, _damage, _data.LightningChainRadius);
         }
 
         _found.Clear();
     }
 
-    // 하늘에서 바닥까지 지그재그로 꺾인 줄기를 그리고, 가늘어지며 사라진 뒤 풀로 돌려보낸다.
-    private void ShowBolt(Vector3 _ground)
+    // 튀기기: 한 번 튈 때마다 지금까지 맞은 나무가 각자 안 맞은 가장 가까운 옆 나무로 번개를 옮긴다.
+    private void Chain(int _chains, int _damage, float _radius)
+    {
+        _struck.Clear();
+        _struck.AddRange(_picked);
+        for (int _wave = 0; _wave < _chains; _wave++)
+        {
+            LightningTargets.PickChain(_positions, _struck, _radius, _chainHits, _chainFrom);
+            if (_chainHits.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _chainHits.Count; i++)
+            {
+                Strike(_chainHits[i], _damage);
+                ShowBolt(_positions[_chainFrom[i]] + Vector3.up * CHAIN_HEIGHT, _positions[_chainHits[i]] + Vector3.up * CHAIN_HEIGHT * 0.5f);
+            }
+
+            _struck.AddRange(_chainHits);
+        }
+    }
+
+    private void Strike(int _index, int _damage)
+    {
+        _onDamageDealt.OnNext(PlayerHit.Deal(_found[_index], _damage, _stats.CritChance.CurrentValue, _stats.CritMultiplier, _positions[_index]));
+    }
+
+    // 시작점에서 끝점까지 지그재그로 꺾인 줄기를 그리고, 가늘어지며 사라진 뒤 풀로 돌려보낸다.
+    // 하늘에서 떨어지는 번개와 옆 나무로 튀는 번개가 같이 쓴다.
+    private void ShowBolt(Vector3 _start, Vector3 _end)
     {
         LineRenderer _bolt = _boltPool.Get();
         _bolt.positionCount = _boltSegments + 1;
         for (int i = 0; i <= _boltSegments; i++)
         {
             float _t = (float)i / _boltSegments;
-            Vector3 _point = _ground + Vector3.up * (_boltHeight * (1f - _t));
+            Vector3 _point = Vector3.Lerp(_start, _end, _t);
             if (i > 0 && i < _boltSegments)
             {
-                Vector2 _offset = Random.insideUnitCircle * _boltJitter;
-                _point += new Vector3(_offset.x, 0f, _offset.y);
+                _point += Random.insideUnitSphere * _boltJitter;
             }
 
             _bolt.SetPosition(i, _point);

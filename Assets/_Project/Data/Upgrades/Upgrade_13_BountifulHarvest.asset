@@ -16,12 +16,15 @@ MonoBehaviour:
   _displayName: Bountiful Harvest
   _description: Every felled tree gives 10% more wood.
   _icon: {fileID: 0}
+  _currency: 0
   _maxLevel: 10
-  _baseCost: 60
+  _baseCost: 150
   _costGrowth: 1.45
   _effects:
   - _stat: 7
     _modifierType: 1
     _valuePerLevel: 0.1
+    _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 162cf91d0262ef64bb9480cb61d7839e, type: 2}
+  _requiredPrestiges: 0

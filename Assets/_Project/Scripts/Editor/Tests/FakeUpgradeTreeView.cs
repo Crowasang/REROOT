@@ -13,6 +13,11 @@ internal sealed class FakeUpgradeTreeView : IUpgradeTreeView
     public readonly Subject<Unit> PrestigeClicks = new();
     public readonly Subject<Unit> PrestigeConfirms = new();
     public readonly Subject<Unit> PrestigeCancels = new();
+    public readonly Subject<Unit> StageNameClicks = new();
+    public readonly Subject<int> StageListPicks = new();
+    public readonly Subject<Unit> StageListCloses = new();
+    public readonly List<StageListItem> StageList = new();
+    public bool IsStageListShown;
     public readonly Dictionary<UpgradeData, UpgradeNodeState> States = new();
     public int PrestigeRunWood;
     public int PrestigeRequired;
@@ -39,6 +44,18 @@ internal sealed class FakeUpgradeTreeView : IUpgradeTreeView
     public Observable<Unit> OnPrestigeClicked => PrestigeClicks;
     public Observable<Unit> OnPrestigeConfirmed => PrestigeConfirms;
     public Observable<Unit> OnPrestigeCanceled => PrestigeCancels;
+    public Observable<Unit> OnStageNameClicked => StageNameClicks;
+    public Observable<int> OnStageListPicked => StageListPicks;
+    public Observable<Unit> OnStageListClosed => StageListCloses;
+
+    public void ShowStageList(IReadOnlyList<StageListItem> _items)
+    {
+        StageList.Clear();
+        StageList.AddRange(_items);
+        IsStageListShown = true;
+    }
+
+    public void HideStageList() => IsStageListShown = false;
 
     public void SetPrestige(int _runWood, int _requiredWood, bool _canPrestige, bool _isMaxed, string _requiredStage)
     {

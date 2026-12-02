@@ -18,11 +18,13 @@ MonoBehaviour:
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 10
-  _baseCost: 328050
-  _costGrowth: 1.35
+  _baseCost: 1312200
+  _costGrowth: 1.5
   _effects:
   - _stat: 1
     _modifierType: 0
     _valuePerLevel: 1700000
+    _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 6e611457cf0328e4fab4d831dc3a07ef, type: 2}
+  _requiredPrestiges: 0

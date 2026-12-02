@@ -8,6 +8,60 @@ public class LightningTargetsTests
     private readonly List<int> _results = new();
 
     [Test]
+    public void Chain_EachStruckJumpsToNearestUnstruckNeighbor()
+    {
+        var _candidates = new List<Vector3>
+        {
+            new(0f, 0f, 0f),   // 0: 맞음
+            new(10f, 0f, 0f),  // 1: 맞음
+            new(1f, 0f, 0f),   // 2: 0번 옆
+            new(2f, 0f, 0f),   // 3: 0번에서 더 멂
+            new(10f, 0f, 1.5f), // 4: 1번 옆
+        };
+        var _struck = new List<int> { 0, 1 };
+        var _from = new List<int>();
+
+        LightningTargets.PickChain(_candidates, _struck, 3f, _results, _from);
+
+        CollectionAssert.AreEqual(new[] { 2, 4 }, _results);
+        CollectionAssert.AreEqual(new[] { 0, 1 }, _from);
+    }
+
+    [Test]
+    public void Chain_SkipsAlreadyHitAndOutOfRange()
+    {
+        var _candidates = new List<Vector3>
+        {
+            new(0f, 0f, 0f),  // 0: 맞음
+            new(1f, 0f, 0f),  // 1: 맞음(옆이지만 이미 맞았다)
+            new(9f, 0f, 0f),  // 2: 너무 멂
+        };
+        var _struck = new List<int> { 0, 1 };
+        var _from = new List<int>();
+
+        LightningTargets.PickChain(_candidates, _struck, 3f, _results, _from);
+
+        Assert.IsEmpty(_results);
+    }
+
+    [Test]
+    public void Chain_TwoStruckDoNotShareOneNeighbor()
+    {
+        var _candidates = new List<Vector3>
+        {
+            new(0f, 0f, 0f),  // 0: 맞음
+            new(2f, 0f, 0f),  // 1: 맞음
+            new(1f, 0f, 0f),  // 2: 둘 다의 이웃
+        };
+        var _struck = new List<int> { 0, 1 };
+        var _from = new List<int>();
+
+        LightningTargets.PickChain(_candidates, _struck, 3f, _results, _from);
+
+        CollectionAssert.AreEqual(new[] { 2 }, _results);
+    }
+
+    [Test]
     public void PicksNearestWithinRadius()
     {
         var _candidates = new List<Vector3>

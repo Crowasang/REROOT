@@ -47,6 +47,8 @@ public class PlayerStatsData : ScriptableObject
     [SerializeField, Min(1)] private int _lightningMaxTargets = 5;
     [Tooltip("번개 피해 = 공격력 × 이 배율")]
     [SerializeField, Min(0f)] private float _lightningDamageMultiplier = 2f;
+    [Tooltip("튀기기(Lightning 2단계): 맞은 나무에서 옆 나무로 튈 수 있는 거리. 피해는 번개와 같다.")]
+    [SerializeField, Min(0.5f)] private float _lightningChainRadius = 3f;
 
     public float MoveSpeed => _moveSpeed;
     public float TurnSpeed => _turnSpeed;
@@ -66,4 +68,5 @@ public class PlayerStatsData : ScriptableObject
     public float LightningRadius => _lightningRadius;
     public int LightningMaxTargets => _lightningMaxTargets;
     public float LightningDamageMultiplier => _lightningDamageMultiplier;
+    public float LightningChainRadius => _lightningChainRadius;
 }

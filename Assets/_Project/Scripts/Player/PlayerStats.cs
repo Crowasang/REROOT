@@ -20,6 +20,7 @@ public sealed class PlayerStats : IDisposable
     private readonly ReactiveProperty<float> _critChance = new();
     private readonly ReactiveProperty<float> _axeThrowChance = new();
     private readonly ReactiveProperty<float> _lightningChance = new();
+    private readonly ReactiveProperty<int> _lightningChains = new();
     private readonly IDisposable _subscription;
 
     public PlayerStats(PlayerStatsData _data, IStatService _stats)
@@ -46,6 +47,9 @@ public sealed class PlayerStats : IDisposable
     // 환생 영구 강화로 생기는 확률. 나머지 스킬 수치(거리, 반경, 배율)는 강화 대상이 아니라 Data에서 바로 읽는다.
     public ReadOnlyReactiveProperty<float> AxeThrowChance => _axeThrowChance;
     public ReadOnlyReactiveProperty<float> LightningChance => _lightningChance;
+
+    // 번개를 맞은 나무가 옆 나무로 튀는 횟수(Lightning 2단계부터 1).
+    public ReadOnlyReactiveProperty<int> LightningChains => _lightningChains;
     public PlayerStatsData Data => _data;
 
     public void Dispose()
@@ -61,6 +65,7 @@ public sealed class PlayerStats : IDisposable
         _critChance.Dispose();
         _axeThrowChance.Dispose();
         _lightningChance.Dispose();
+        _lightningChains.Dispose();
     }
 
     private void Recalculate()
@@ -73,6 +78,7 @@ public sealed class PlayerStats : IDisposable
         _critChance.Value = Mathf.Clamp01(_stats.Evaluate(StatType.CritChance, _data.CritChance));
         _axeThrowChance.Value = Mathf.Clamp01(_stats.Evaluate(StatType.AxeThrowChance, _data.AxeThrowChance));
         _lightningChance.Value = Mathf.Clamp01(_stats.Evaluate(StatType.LightningChance, _data.LightningChance));
+        _lightningChains.Value = Mathf.Max(0, Mathf.FloorToInt(_stats.Evaluate(StatType.LightningChains, 0f)));
 
         // 회전 속도와 타격 높이는 강화 대상이 아니라 기본값 그대로 쓴다.
         _turnSpeed.Value = _data.TurnSpeed;

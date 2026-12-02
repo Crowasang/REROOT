@@ -140,7 +140,10 @@ public class PrestigeTreePanel : MonoBehaviour, IPrestigeView
         _hoveredNode = _node;
         UpgradeData _data = _node.Data;
         _tooltipTitle.text = _data.DisplayName;
-        string _progress = _node.State == UpgradeNodeState.Maxed ? "OWNED" : $"Cost {_node.NextCost:N0} Seed";
+        // 영구 강화는 2단계까지 있어서 지금 단계도 보여준다.
+        string _progress = _node.State == UpgradeNodeState.Maxed
+            ? "MAX"
+            : $"Lv {_node.Level}/{_data.MaxLevel}   Cost {_node.NextCost:N0} Seed";
         _tooltipBody.text = string.IsNullOrEmpty(_data.Description) ? _progress : $"{_data.Description}\n{_progress}";
         _tooltip.position = _node.Rect.position + (Vector3)(_tooltipOffset * _nodeRoot.lossyScale.x);
         _tooltip.gameObject.SetActive(true);

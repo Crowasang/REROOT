@@ -100,6 +100,72 @@ public class UpgradeStateTests
     }
 
     [Test]
+    public void StageNameClick_ShowsAllStagesWithLockAndSelection()
+    {
+        _state.Enter(_owner);
+
+        _view.StageNameClicks.OnNext(Unit.Default);
+
+        Assert.IsTrue(_view.IsStageListShown);
+        Assert.AreEqual(2, _view.StageList.Count);
+        Assert.AreEqual("Stage 1", _view.StageList[0].Name);
+        Assert.IsTrue(_view.StageList[0].IsUnlocked);
+        Assert.IsTrue(_view.StageList[0].IsSelected);
+        Assert.IsFalse(_view.StageList[1].IsUnlocked);
+        Assert.IsFalse(_view.StageList[1].IsSelected);
+    }
+
+    [Test]
+    public void StageList_LockedStageNeedingPrestige_ShowsRequiredCount()
+    {
+        UpgradeTestUtil.SetRequiredPrestiges(_root, 2);
+        _state.Enter(_owner);
+
+        _view.StageNameClicks.OnNext(Unit.Default);
+
+        Assert.AreEqual(2, _view.StageList[1].RequiredPrestiges);
+        Assert.AreEqual(0, _view.StageList[0].RequiredPrestiges);
+    }
+
+    [Test]
+    public void StageListPick_SelectsStageAndCloses()
+    {
+        _wallet.AddWood(10);
+        _state.Enter(_owner);
+        _view.NodeClicks.OnNext(_root);
+        Assert.AreEqual("Stage 2", _view.StageName);
+
+        _view.StageNameClicks.OnNext(Unit.Default);
+        _view.StageListPicks.OnNext(0);
+
+        Assert.AreEqual("Stage 1", _view.StageName);
+        Assert.IsFalse(_view.IsStageListShown);
+    }
+
+    [Test]
+    public void StageListPick_Locked_KeepsSelectionAndList()
+    {
+        _state.Enter(_owner);
+        _view.StageNameClicks.OnNext(Unit.Default);
+
+        _view.StageListPicks.OnNext(1);
+
+        Assert.AreEqual("Stage 1", _view.StageName);
+        Assert.IsTrue(_view.IsStageListShown);
+    }
+
+    [Test]
+    public void StageListClose_Hides()
+    {
+        _state.Enter(_owner);
+        _view.StageNameClicks.OnNext(Unit.Default);
+
+        _view.StageListCloses.OnNext(Unit.Default);
+
+        Assert.IsFalse(_view.IsStageListShown);
+    }
+
+    [Test]
     public void PrestigeClick_NotReady_NoConfirm()
     {
         _state.Enter(_owner);

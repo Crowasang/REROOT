@@ -14,14 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: swift_roots
   _displayName: Swift Roots
-  _description: Your swings are 10% faster. Kept forever.
+  _description: 'Swing 10% faster per level (Lv2: 20%). Kept forever.'
   _icon: {fileID: 0}
   _currency: 1
-  _maxLevel: 1
+  _maxLevel: 2
   _baseCost: 1
-  _costGrowth: 1
+  _costGrowth: 2
   _effects:
   - _stat: 2
     _modifierType: 1
     _valuePerLevel: 0.1
+    _startLevel: 1
   _prerequisites: []
+  _requiredPrestiges: 0

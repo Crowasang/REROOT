@@ -50,7 +50,17 @@ public sealed class StageService : IStageService, IDisposable
         _selected.Dispose();
     }
 
-    private bool IsUnlocked(StageData _stage)
+    public IReadOnlyList<StageData> Stages => _catalog.Stages;
+
+    public void Select(StageData _stage)
+    {
+        if (_stage != null && _unlocked.Contains(_stage))
+        {
+            _selected.Value = _stage;
+        }
+    }
+
+    public bool IsUnlocked(StageData _stage)
     {
         return _stage.UnlockUpgrade == null || _upgrades.GetLevel(_stage.UnlockUpgrade) > 0;
     }

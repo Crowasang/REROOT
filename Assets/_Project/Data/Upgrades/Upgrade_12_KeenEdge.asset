@@ -16,12 +16,15 @@ MonoBehaviour:
   _displayName: Keen Edge
   _description: 5% more chance to land a critical swing for double damage.
   _icon: {fileID: 0}
+  _currency: 0
   _maxLevel: 6
-  _baseCost: 80
+  _baseCost: 200
   _costGrowth: 1.6
   _effects:
   - _stat: 8
     _modifierType: 0
     _valuePerLevel: 0.05
+    _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 162cf91d0262ef64bb9480cb61d7839e, type: 2}
+  _requiredPrestiges: 0
