@@ -8,15 +8,18 @@ using VContainer.Unity;
 public class RootLifetimeScope : LifetimeScope
 {
     [SerializeField] private UpgradeCatalog _upgradeCatalog;
+    [SerializeField] private PrestigeSettings _prestigeSettings;
 
     protected override void Configure(IContainerBuilder _builder)
     {
         _builder.RegisterInstance(_upgradeCatalog);
+        _builder.RegisterInstance(_prestigeSettings);
 
         // 진행 상태(저장 대상)
         _builder.Register<Wallet>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.Register<PlayerRecords>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.Register<UpgradeService>(Lifetime.Singleton).AsImplementedInterfaces();
+        _builder.Register<PrestigeService>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.Register<StatService>(Lifetime.Singleton).AsImplementedInterfaces();
 
         // 저장·씬

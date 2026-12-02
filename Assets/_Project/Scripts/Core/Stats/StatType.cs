@@ -13,4 +13,8 @@ public enum StatType
     WoodGain,
     // 치명타 확률(0~1). 강화 데이터가 번호로 저장하므로 새 값은 항상 맨 뒤에 붙인다.
     CritChance,
+    // 휘두를 때 도끼를 날릴 확률(0~1). 환생 영구 강화.
+    AxeThrowChance,
+    // 휘두를 때 번개가 떨어질 확률(0~1). 환생 영구 강화.
+    LightningChance,
 }

@@ -86,6 +86,41 @@ public class UpgradeServiceTests
         Assert.AreEqual(0, _service.GetLevel(_child));
     }
 
+    [Test]
+    public void SeedUpgrade_PaidWithSeedsNotWood()
+    {
+        UpgradeData _roots = UpgradeTestUtil.CreateUpgrade("roots", 1, 1);
+        UpgradeTestUtil.SetCurrency(_roots, UpgradeCurrency.Seed);
+        UpgradeService _service = CreateService(_roots);
+
+        Assert.IsFalse(_service.CanPurchase(_roots), "씨앗이 없으면 목재가 많아도 못 산다");
+
+        _wallet.AddSeeds(1);
+        Assert.IsTrue(_service.TryPurchase(_roots));
+        Assert.AreEqual(0, _wallet.Seeds.CurrentValue);
+        Assert.AreEqual(1000, _wallet.Wood.CurrentValue);
+    }
+
+    [Test]
+    public void ResetRunUpgrades_ClearsWoodUpgradesOnly()
+    {
+        UpgradeData _axe = UpgradeTestUtil.CreateUpgrade("axe", 10, 10);
+        UpgradeData _roots = UpgradeTestUtil.CreateUpgrade("roots", 1, 1);
+        UpgradeTestUtil.SetCurrency(_roots, UpgradeCurrency.Seed);
+        UpgradeService _service = CreateService(_axe, _roots);
+        _wallet.AddSeeds(1);
+        _service.TryPurchase(_axe);
+        _service.TryPurchase(_roots);
+        int _changed = 0;
+        using var _ = R3.ObservableSubscribeExtensions.Subscribe(_service.OnLevelChanged, _upgrade => _changed++);
+
+        _service.ResetRunUpgrades();
+
+        Assert.AreEqual(0, _service.GetLevel(_axe));
+        Assert.AreEqual(1, _service.GetLevel(_roots));
+        Assert.Greater(_changed, 0, "초기화를 알려야 화면·스테이지가 다시 그려진다");
+    }
+
     private UpgradeService CreateService(params UpgradeData[] _upgrades)
     {
         return new UpgradeService(UpgradeTestUtil.CreateCatalog(null, _upgrades), _wallet);

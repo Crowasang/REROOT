@@ -5,14 +5,19 @@ using R3;
 public sealed class Wallet : IWallet, ISaveable, IDisposable
 {
     private readonly ReactiveProperty<int> _wood = new(0);
+    private readonly ReactiveProperty<int> _seeds = new(0);
+    private readonly Subject<int> _onWoodEarned = new();
 
     public ReadOnlyReactiveProperty<int> Wood => _wood;
+    public ReadOnlyReactiveProperty<int> Seeds => _seeds;
+    public Observable<int> OnWoodEarned => _onWoodEarned;
 
     public void AddWood(int _amount)
     {
         if (_amount > 0)
         {
             _wood.Value += _amount;
+            _onWoodEarned.OnNext(_amount);
         }
     }
 
@@ -27,18 +32,46 @@ public sealed class Wallet : IWallet, ISaveable, IDisposable
         return true;
     }
 
+    public void ClearWood()
+    {
+        _wood.Value = 0;
+    }
+
+    public void AddSeeds(int _amount)
+    {
+        if (_amount > 0)
+        {
+            _seeds.Value += _amount;
+        }
+    }
+
+    public bool TrySpendSeeds(int _amount)
+    {
+        if (_amount < 0 || _seeds.Value < _amount)
+        {
+            return false;
+        }
+
+        _seeds.Value -= _amount;
+        return true;
+    }
+
     public void Load(SaveData _data)
     {
         _wood.Value = Math.Max(0, _data.Wood);
+        _seeds.Value = Math.Max(0, _data.Seeds);
     }
 
     public void Write(SaveData _data)
     {
         _data.Wood = _wood.Value;
+        _data.Seeds = _seeds.Value;
     }
 
     public void Dispose()
     {
         _wood.Dispose();
+        _seeds.Dispose();
+        _onWoodEarned.Dispose();
     }
 }

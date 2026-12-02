@@ -12,6 +12,8 @@ public class UpgradeData : ScriptableObject
     [SerializeField] private Sprite _icon;
 
     [Header("단계와 비용")]
+    [Tooltip("사는 재화. Wood는 환생하면 초기화되는 일반 강화, Seed는 남는 영구 강화.")]
+    [SerializeField] private UpgradeCurrency _currency = UpgradeCurrency.Wood;
     [SerializeField, Min(1)] private int _maxLevel = 10;
     [Tooltip("1단계를 살 때의 비용")]
     [SerializeField, Min(0)] private int _baseCost = 20;
@@ -29,6 +31,7 @@ public class UpgradeData : ScriptableObject
     public string DisplayName => _displayName;
     public string Description => _description;
     public Sprite Icon => _icon;
+    public UpgradeCurrency Currency => _currency;
     public int MaxLevel => _maxLevel;
     public IReadOnlyList<UpgradeEffect> Effects => _effects;
     public IReadOnlyList<UpgradeData> Prerequisites => _prerequisites ?? System.Array.Empty<UpgradeData>();

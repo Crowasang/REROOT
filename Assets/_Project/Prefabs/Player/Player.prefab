@@ -48,6 +48,8 @@ GameObject:
   - component: {fileID: 2683467923448553461}
   - component: {fileID: 1494632323746970531}
   - component: {fileID: 8048975594971250409}
+  - component: {fileID: 5080369794127547732}
+  - component: {fileID: 3071247888780706805}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -208,6 +210,43 @@ MonoBehaviour:
   _chopClip: {fileID: 7400000, guid: e8dad88920179a644bee73a6fb8f8383, type: 2}
   _speedDampTime: 0.08
   _chopFadeTime: 0.05
+--- !u!114 &5080369794127547732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1103055708591575116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cbe7bbd88e5f184fb57c502e79e3906, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AxeThrowSkill
+  _axePrefab: {fileID: 919132149155446097, guid: 526b1f2e9248dba4f990b08f668ed149, type: 3}
+  _modelRotation: {x: 90, y: 0, z: 0}
+  _modelScale: 1.3
+--- !u!114 &3071247888780706805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1103055708591575116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37674a1faf841964fbcff2c767e148fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightningSkill
+  _boltMaterial: {fileID: 2100000, guid: 298465fe2089e0740a8e11e3f154e3ad, type: 2}
+  _boltColor: {r: 0.8, g: 0.92, b: 1, a: 1}
+  _boltHeight: 9
+  _boltWidth: 0.18
+  _boltSegments: 9
+  _boltJitter: 0.45
+  _boltLifetime: 0.28
+  _flashColor: {r: 0.7, g: 0.85, b: 1, a: 1}
+  _flashIntensity: 8
+  _flashRange: 7
 --- !u!1 &5651017641627461599
 GameObject:
   m_ObjectHideFlags: 0

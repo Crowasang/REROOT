@@ -54,12 +54,12 @@ public sealed class UpgradeService : IUpgradeService, ISaveable, IDisposable
 
     public bool CanPurchase(UpgradeData _upgrade)
     {
-        return _upgrade != null && IsUnlocked(_upgrade) && !IsMaxLevel(_upgrade) && _wallet.Wood.CurrentValue >= GetNextCost(_upgrade);
+        return _upgrade != null && IsUnlocked(_upgrade) && !IsMaxLevel(_upgrade) && Balance(_upgrade.Currency) >= GetNextCost(_upgrade);
     }
 
     public bool TryPurchase(UpgradeData _upgrade)
     {
-        if (!CanPurchase(_upgrade) || !_wallet.TrySpendWood(GetNextCost(_upgrade)))
+        if (!CanPurchase(_upgrade) || !Spend(_upgrade.Currency, GetNextCost(_upgrade)))
         {
             return false;
         }
@@ -67,6 +67,27 @@ public sealed class UpgradeService : IUpgradeService, ISaveable, IDisposable
         _levels[_upgrade.Id] = GetLevel(_upgrade) + 1;
         _onLevelChanged.OnNext(_upgrade);
         return true;
+    }
+
+    public void ResetRunUpgrades()
+    {
+        foreach (UpgradeData _upgrade in _catalog.Upgrades)
+        {
+            if (_upgrade != null && _upgrade.Currency == UpgradeCurrency.Wood && _levels.Remove(_upgrade.Id))
+            {
+                _onLevelChanged.OnNext(_upgrade);
+            }
+        }
+    }
+
+    private int Balance(UpgradeCurrency _currency)
+    {
+        return _currency == UpgradeCurrency.Seed ? _wallet.Seeds.CurrentValue : _wallet.Wood.CurrentValue;
+    }
+
+    private bool Spend(UpgradeCurrency _currency, int _amount)
+    {
+        return _currency == UpgradeCurrency.Seed ? _wallet.TrySpendSeeds(_amount) : _wallet.TrySpendWood(_amount);
     }
 
     public void Load(SaveData _data)

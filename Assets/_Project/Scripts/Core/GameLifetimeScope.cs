@@ -25,6 +25,7 @@ public class GameLifetimeScope : LifetimeScope
     [SerializeField] private PausePanel _pausePanel;
     [SerializeField] private SessionEndPanel _sessionEndPanel;
     [SerializeField] private UpgradeTreePanel _upgradeTreePanel;
+    [SerializeField] private PrestigeTreePanel _prestigeTreePanel;
     [SerializeField] private DamageNumberView _damageNumberView;
 
     [Header("입력")]
@@ -48,6 +49,7 @@ public class GameLifetimeScope : LifetimeScope
         _builder.Register<ForestState>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         _builder.Register<ResultState>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         _builder.Register<UpgradeState>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+        _builder.Register<PrestigeState>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
 
         // 씬 오브젝트
         _builder.RegisterComponent(_treeSpawner).AsImplementedInterfaces();
@@ -61,6 +63,7 @@ public class GameLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_pausePanel).AsImplementedInterfaces();
         _builder.RegisterComponent(_sessionEndPanel).AsImplementedInterfaces();
         _builder.RegisterComponent(_upgradeTreePanel).AsImplementedInterfaces();
+        _builder.RegisterComponent(_prestigeTreePanel).AsImplementedInterfaces();
         _builder.RegisterComponent(_damageNumberView).AsImplementedInterfaces();
 
         // 매니저

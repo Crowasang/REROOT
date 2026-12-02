@@ -18,6 +18,8 @@ public sealed class PlayerStats : IDisposable
     private readonly ReactiveProperty<float> _attackRadius = new();
     private readonly ReactiveProperty<float> _attackHeight = new();
     private readonly ReactiveProperty<float> _critChance = new();
+    private readonly ReactiveProperty<float> _axeThrowChance = new();
+    private readonly ReactiveProperty<float> _lightningChance = new();
     private readonly IDisposable _subscription;
 
     public PlayerStats(PlayerStatsData _data, IStatService _stats)
@@ -41,6 +43,11 @@ public sealed class PlayerStats : IDisposable
     // 치명타 배율은 강화 대상이 아니라 기본값 그대로 쓴다.
     public float CritMultiplier => _data.CritMultiplier;
 
+    // 환생 영구 강화로 생기는 확률. 나머지 스킬 수치(거리, 반경, 배율)는 강화 대상이 아니라 Data에서 바로 읽는다.
+    public ReadOnlyReactiveProperty<float> AxeThrowChance => _axeThrowChance;
+    public ReadOnlyReactiveProperty<float> LightningChance => _lightningChance;
+    public PlayerStatsData Data => _data;
+
     public void Dispose()
     {
         _subscription.Dispose();
@@ -52,6 +59,8 @@ public sealed class PlayerStats : IDisposable
         _attackRadius.Dispose();
         _attackHeight.Dispose();
         _critChance.Dispose();
+        _axeThrowChance.Dispose();
+        _lightningChance.Dispose();
     }
 
     private void Recalculate()
@@ -62,6 +71,8 @@ public sealed class PlayerStats : IDisposable
         _attackReach.Value = _stats.Evaluate(StatType.AttackReach, _data.AttackReach);
         _attackRadius.Value = _stats.Evaluate(StatType.AttackRadius, _data.AttackRadius);
         _critChance.Value = Mathf.Clamp01(_stats.Evaluate(StatType.CritChance, _data.CritChance));
+        _axeThrowChance.Value = Mathf.Clamp01(_stats.Evaluate(StatType.AxeThrowChance, _data.AxeThrowChance));
+        _lightningChance.Value = Mathf.Clamp01(_stats.Evaluate(StatType.LightningChance, _data.LightningChance));
 
         // 회전 속도와 타격 높이는 강화 대상이 아니라 기본값 그대로 쓴다.
         _turnSpeed.Value = _data.TurnSpeed;

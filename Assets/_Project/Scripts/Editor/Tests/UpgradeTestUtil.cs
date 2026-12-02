@@ -18,6 +18,13 @@ internal static class UpgradeTestUtil
         return _upgrade;
     }
 
+    public static void SetCurrency(UpgradeData _upgrade, UpgradeCurrency _currency)
+    {
+        SerializedObject _serialized = new(_upgrade);
+        _serialized.FindProperty("_currency").enumValueIndex = (int)_currency;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
     public static void SetPrerequisites(UpgradeData _upgrade, params UpgradeData[] _prerequisites)
     {
         SerializedObject _serialized = new(_upgrade);

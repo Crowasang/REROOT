@@ -10,7 +10,16 @@ internal sealed class FakeUpgradeTreeView : IUpgradeTreeView
     public readonly Subject<Unit> Cancels = new();
     public readonly Subject<Unit> PreviousStageClicks = new();
     public readonly Subject<Unit> NextStageClicks = new();
+    public readonly Subject<Unit> PrestigeClicks = new();
+    public readonly Subject<Unit> PrestigeConfirms = new();
+    public readonly Subject<Unit> PrestigeCancels = new();
     public readonly Dictionary<UpgradeData, UpgradeNodeState> States = new();
+    public int PrestigeRunWood;
+    public int PrestigeRequired;
+    public bool CanPrestige;
+    public bool IsPrestigeMaxed;
+    public bool IsPrestigeConfirmShown;
+    public string PrestigeRequiredStage;
     public string StageName;
     public bool HasPreviousStage;
     public bool HasNextStage;
@@ -27,6 +36,22 @@ internal sealed class FakeUpgradeTreeView : IUpgradeTreeView
     public Observable<Unit> OnEndingCanceled => Cancels;
     public Observable<Unit> OnPreviousStageClicked => PreviousStageClicks;
     public Observable<Unit> OnNextStageClicked => NextStageClicks;
+    public Observable<Unit> OnPrestigeClicked => PrestigeClicks;
+    public Observable<Unit> OnPrestigeConfirmed => PrestigeConfirms;
+    public Observable<Unit> OnPrestigeCanceled => PrestigeCancels;
+
+    public void SetPrestige(int _runWood, int _requiredWood, bool _canPrestige, bool _isMaxed, string _requiredStage)
+    {
+        PrestigeRequiredStage = _requiredStage;
+        PrestigeRunWood = _runWood;
+        PrestigeRequired = _requiredWood;
+        CanPrestige = _canPrestige;
+        IsPrestigeMaxed = _isMaxed;
+    }
+
+    public void ShowPrestigeConfirm() => IsPrestigeConfirmShown = true;
+
+    public void HidePrestigeConfirm() => IsPrestigeConfirmShown = false;
 
     public void SetStage(string _stageName, bool _hasPrevious, bool _hasNext)
     {

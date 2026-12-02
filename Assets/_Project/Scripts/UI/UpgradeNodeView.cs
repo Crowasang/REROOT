@@ -180,12 +180,18 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
     // 최대 레벨만큼 점을 만든다. 1레벨짜리(해금 등)는 점 없이 둔다.
     private void BuildPips()
     {
-        if (_pipRoot == null || _pipPrefab == null || _data.MaxLevel <= 1)
+        if (_pipRoot == null || _pipPrefab == null)
         {
             return;
         }
 
+        // 원본 점은 복제용이라 항상 숨긴다(1레벨짜리 노드에서 점 하나가 남지 않게).
         _pipPrefab.gameObject.SetActive(false);
+        if (_data.MaxLevel <= 1)
+        {
+            return;
+        }
+
         for (int _i = 0; _i < _data.MaxLevel; _i++)
         {
             Image _pip = Instantiate(_pipPrefab, _pipRoot);
