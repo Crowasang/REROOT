@@ -17,6 +17,7 @@ public sealed class PlayerStats : IDisposable
     private readonly ReactiveProperty<float> _attackReach = new();
     private readonly ReactiveProperty<float> _attackRadius = new();
     private readonly ReactiveProperty<float> _attackHeight = new();
+    private readonly ReactiveProperty<float> _critChance = new();
     private readonly IDisposable _subscription;
 
     public PlayerStats(PlayerStatsData _data, IStatService _stats)
@@ -35,6 +36,10 @@ public sealed class PlayerStats : IDisposable
     public ReadOnlyReactiveProperty<float> AttackReach => _attackReach;
     public ReadOnlyReactiveProperty<float> AttackRadius => _attackRadius;
     public ReadOnlyReactiveProperty<float> AttackHeight => _attackHeight;
+    public ReadOnlyReactiveProperty<float> CritChance => _critChance;
+
+    // 치명타 배율은 강화 대상이 아니라 기본값 그대로 쓴다.
+    public float CritMultiplier => _data.CritMultiplier;
 
     public void Dispose()
     {
@@ -46,6 +51,7 @@ public sealed class PlayerStats : IDisposable
         _attackReach.Dispose();
         _attackRadius.Dispose();
         _attackHeight.Dispose();
+        _critChance.Dispose();
     }
 
     private void Recalculate()
@@ -55,6 +61,7 @@ public sealed class PlayerStats : IDisposable
         _attacksPerSecond.Value = Mathf.Max(0.1f, _stats.Evaluate(StatType.AttacksPerSecond, _data.AttacksPerSecond));
         _attackReach.Value = _stats.Evaluate(StatType.AttackReach, _data.AttackReach);
         _attackRadius.Value = _stats.Evaluate(StatType.AttackRadius, _data.AttackRadius);
+        _critChance.Value = Mathf.Clamp01(_stats.Evaluate(StatType.CritChance, _data.CritChance));
 
         // 회전 속도와 타격 높이는 강화 대상이 아니라 기본값 그대로 쓴다.
         _turnSpeed.Value = _data.TurnSpeed;

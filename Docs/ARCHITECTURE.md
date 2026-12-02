@@ -33,7 +33,7 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 - `ForestState`: 세션을 시작하고, 세션이 끝나면 `ResultState`로 넘긴다.
 - `ResultState`: 결과 창을 띄우고, Continue를 누르면 `UpgradeState`로 넘긴다. 나갈 때 창을 닫는다.
 - `UpgradeState`: 강화 스킬트리를 열고 노드 클릭을 구매로 처리한다. Start 버튼 옆 스테이지 선택기(◀ 이름 ▶)로 `IStageService`의 스테이지를 고른다. Start를 누르면 `ForestState`로 넘긴다. 엔딩 강화는 확인 창을 거쳐 사고 `ISceneLoader.LoadAsync(SceneId.Ending)`로 넘어간다. 이미 산 엔딩을 누르면 확인 없이 엔딩을 다시 본다.
-- 단계에 딸린 화면(결과, 강화 등)은 그 상태가 직접 열고 닫는다. 늘 떠 있는 화면(HUD, 일시정지)은 `UIManager`가 맡는다. HUD는 세션 중(`ISessionService.IsActive`)에만 보이고, 결과·강화 화면에서는 숨는다(그 화면의 제목·재화와 겹치지 않게).
+- 단계에 딸린 화면(결과, 강화 등)은 그 상태가 직접 열고 닫는다. 늘 떠 있는 화면(HUD, 일시정지)은 `UIManager`가 맡는다. HUD는 세션 중(`ISessionService.IsActive`)에만 보이고, 결과·강화 화면에서는 숨는다(그 화면의 제목·재화와 겹치지 않게). 대미지 숫자도 `UIManager`가 잇는다: 플레이어(`IPlayerControl.OnDamageDealt`, 타격마다 `DamageHit` 위치·피해·치명타)를 받아 `IDamageNumberView`(`DamageNumberView`)에 넘긴다. 보통은 흰색, 치명타는 빨간색으로 크게 떠오르고, 글자는 풀로 재사용한다.
 
 ## 강화와 수치
 
@@ -42,7 +42,7 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 - **스킬트리:** `UpgradeData.Prerequisites`를 **모두** 1레벨 이상 사야 열린다(`IUpgradeService.IsUnlocked`). 안 열린 강화는 살 수 없다. 노드를 어떤 모습으로 보일지는 `UpgradeNodeStateResolver`(`UpgradeNodeState`: Hidden / Affordable / TooExpensive / Owned / Maxed)가 정한다. 이미 산 강화는 열림과 상관없이 보인다.
 - **노드 위치:** 데이터가 아니라 트리 프리팹 `Prefabs/UI/UpgradeTreePanel`에 `UpgradeNodeView`로 직접 배치한다. 메뉴 `REROOT/Validate Upgrade Tree`가 카탈로그와 노드가 맞는지, 선행 관계가 순환하지 않는지 검사한다.
 - **계산:** `StatService.Evaluate(stat, baseValue)` = `(기본값 + Flat 합) × (1 + Percent 합)`. 레벨이 바뀌면 다시 모으고 `OnChanged`를 알린다.
-- **쓰는 쪽:** 기본값은 각자의 SO(`PlayerStatsData`, `SessionSettings`, `TreeData`)에 두고, 쓸 때 `Evaluate`를 거친다. 예: `PlayerStats`(공격력·공속·범위·이동속도), `SessionManager`(세션 시간), `RewardManager`(나무 획득량). 세션 시간은 `Endurance` 강화(`SessionDuration`)로만 늘어나고, 나무를 베어도 시간은 늘지 않는다.
+- **쓰는 쪽:** 기본값은 각자의 SO(`PlayerStatsData`, `SessionSettings`, `TreeData`)에 두고, 쓸 때 `Evaluate`를 거친다. 예: `PlayerStats`(공격력·공속·범위·이동속도·치명타 확률), `SessionManager`(세션 시간), `RewardManager`(나무 획득량). 세션 시간은 `Endurance` 강화(`SessionDuration`)로만 늘어나고, 나무를 베어도 시간은 늘지 않는다. 치명타는 `PlayerAttack`이 맞은 나무마다 `CriticalHit`(순수 계산)으로 따로 굴리고, 배율은 `PlayerStatsData.CritMultiplier`(2배)를 쓴다.
 
 ## 세이브
 

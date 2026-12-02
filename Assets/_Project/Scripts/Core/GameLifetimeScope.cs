@@ -25,6 +25,7 @@ public class GameLifetimeScope : LifetimeScope
     [SerializeField] private PausePanel _pausePanel;
     [SerializeField] private SessionEndPanel _sessionEndPanel;
     [SerializeField] private UpgradeTreePanel _upgradeTreePanel;
+    [SerializeField] private DamageNumberView _damageNumberView;
 
     [Header("입력")]
     [Tooltip("일시정지 창을 열고 닫는 키. 플레이어 입력이 꺼진 일시정지 중에도 받아야 하므로 PlayerInput과 따로 둔다.")]
@@ -60,6 +61,7 @@ public class GameLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_pausePanel).AsImplementedInterfaces();
         _builder.RegisterComponent(_sessionEndPanel).AsImplementedInterfaces();
         _builder.RegisterComponent(_upgradeTreePanel).AsImplementedInterfaces();
+        _builder.RegisterComponent(_damageNumberView).AsImplementedInterfaces();
 
         // 매니저
         _builder.Register<StageService>(Lifetime.Singleton).AsImplementedInterfaces();

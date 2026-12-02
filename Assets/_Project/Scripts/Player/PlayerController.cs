@@ -12,6 +12,7 @@ public class PlayerController : MonoBehaviour, IPlayerControl
 
     public Transform Transform => transform;
     public Observable<Unit> OnSwing => _attack.OnSwing;
+    public Observable<DamageHit> OnDamageDealt => _attack.OnDamageDealt;
 
     private void Awake()
     {

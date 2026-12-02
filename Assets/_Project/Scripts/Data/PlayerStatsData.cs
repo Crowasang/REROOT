@@ -20,6 +20,12 @@ public class PlayerStatsData : ScriptableObject
     [Tooltip("바닥에서 타격 범위 중심까지의 높이. 나무 밑동 콜라이더에 닿는 높이로 둔다.")]
     [SerializeField] private float _attackHeight = 0.5f;
 
+    [Header("치명타")]
+    [Tooltip("기본 치명타 확률(0~1). 강화(CritChance)로만 오른다.")]
+    [SerializeField, Range(0f, 1f)] private float _critChance = 0f;
+    [Tooltip("치명타일 때 피해 배율")]
+    [SerializeField, Min(1f)] private float _critMultiplier = 2f;
+
     public float MoveSpeed => _moveSpeed;
     public float TurnSpeed => _turnSpeed;
     public int Damage => _damage;
@@ -27,4 +33,6 @@ public class PlayerStatsData : ScriptableObject
     public float AttackReach => _attackReach;
     public float AttackRadius => _attackRadius;
     public float AttackHeight => _attackHeight;
+    public float CritChance => _critChance;
+    public float CritMultiplier => _critMultiplier;
 }
