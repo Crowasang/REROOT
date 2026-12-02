@@ -35,12 +35,12 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 - `ForestState`: 세션을 시작하고, 세션이 끝나면 `ResultState`로 넘긴다.
 - `ResultState`: 결과 창을 띄우고, Continue를 누르면 `UpgradeState`로 넘긴다. 나갈 때 창을 닫는다.
 - `UpgradeState`: 강화 스킬트리를 열고 노드 클릭을 구매로 처리한다. 왼쪽 아래 REROOT 버튼(진행 바)과 확인 창으로 환생하고 `PrestigeState`로 넘긴다. Start 버튼 옆 스테이지 선택기(◀ 이름 ▶)로 `IStageService`의 스테이지를 고른다. Start를 누르면 `ForestState`로 넘긴다. 엔딩 강화는 확인 창을 거쳐 사고 `ISceneLoader.LoadAsync(SceneId.Ending)`로 넘어간다. 이미 산 엔딩을 누르면 확인 없이 엔딩을 다시 본다.
-- `PrestigeState`: 환생 스킬창(`IPrestigeView`, `PrestigeTreePanel`)을 열어 씨앗으로 영구 강화(씨앗 강화)를 사게 하고, Continue를 누르면 `UpgradeState`로 돌아간다.
+- `PrestigeState`: 환생 스킬창(`IPrestigeView`, `PrestigeTreePanel`)을 열어 씨앗으로 영구 강화(씨앗 강화)를 사게 하고, Continue를 누르면 Head Start만큼 목재(`StatType.StartingWood`)를 준 뒤 `UpgradeState`로 돌아간다. 이 창은 환생 직후에만 열리므로 시작 목재도 환생마다 한 번이다.
 - 단계에 딸린 화면(결과, 강화 등)은 그 상태가 직접 열고 닫는다. 늘 떠 있는 화면(HUD, 일시정지)은 `UIManager`가 맡는다. HUD는 세션 중(`ISessionService.IsActive`)에만 보이고, 결과·강화 화면에서는 숨는다(그 화면의 제목·재화와 겹치지 않게). 대미지 숫자도 `UIManager`가 잇는다: 플레이어(`IPlayerControl.OnDamageDealt`, 타격마다 `DamageHit` 위치·피해·치명타)를 받아 `IDamageNumberView`(`DamageNumberView`)에 넘긴다. 보통은 흰색, 치명타는 빨간색으로 크게 떠오르고, 글자는 풀로 재사용한다.
 
 ## 강화와 수치
 
-- **데이터:** `UpgradeData`(SO, `Data/Upgrades/`) 하나가 강화 하나. id, 최대 레벨, 비용(`baseCost × growth^level`), 효과 목록(`UpgradeEffect`: 어떤 `StatType`을 Flat/Percent로 레벨당 얼마).
+- **데이터:** `UpgradeData`(SO, `Data/Upgrades/`) 하나가 강화 하나. id, 최대 레벨, 비용(`baseCost × growth^level`), 효과 목록(`UpgradeEffect`: 어떤 `StatType`을 Flat/Percent로 레벨당 얼마, `StartLevel`부터. 예: Lightning의 튀기기는 2단계부터).
 - **목록:** `UpgradeCatalog`(SO)에 모아 `RootLifetimeScope` 프리팹에 연결. `EndingUpgrade`에 사면 엔딩을 보는 강화를 지정한다(목록에도 들어 있어야 저장된다, 최대 레벨 1). 지금은 비워 두었다(엔딩은 세계수 스테이지 작업 때 다시 넣는다). 비어 있으면 엔딩 흐름은 쓰이지 않는다.
 - **스킬트리:** `UpgradeData.Prerequisites`를 **모두** 1레벨 이상 사야 열린다(`IUpgradeService.IsUnlocked`). 안 열린 강화는 살 수 없다. 노드를 어떤 모습으로 보일지는 `UpgradeNodeStateResolver`(`UpgradeNodeState`: Hidden / Affordable / TooExpensive / Owned / Maxed / NeedsPrestige)가 정한다. 이미 산 강화는 열림과 상관없이 보인다. `UpgradeData.RequiredPrestiges`가 있으면 환생 횟수가 모자랄 때 NeedsPrestige(노드에 "REROOT n")로 보이고, `UpgradeState`가 구매를 막는다(강화 서비스는 Root에서 환생 서비스보다 먼저라 환생 횟수를 모른다).
 - **노드 위치:** 데이터가 아니라 트리 프리팹 `Prefabs/UI/UpgradeTreePanel`에 `UpgradeNodeView`로 직접 배치한다. 메뉴 `REROOT/Validate Upgrade Tree`가 카탈로그와 노드가 맞는지, 선행 관계가 순환하지 않는지 검사한다.
@@ -83,20 +83,20 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 
 - `TreeSpawner` (`IForest`): 숲 깔기·치우기. `Spawn(StageData)`로 스테이지의 나무 2종을 섞어 깐다. 자리 계산은 `ForestLayout`, 자리마다 어느 나무를 놓을지는 `StageTreePicker`(가운데는 첫 번째 나무, 바깥 테두리 구역은 두 번째 나무. 둘 다 순수 계산), 재사용은 `TreePool`. `TreePool.Get(TreeData)`는 데이터의 프리팹(모델) 풀에서 꺼낸 뒤 `Trees.ResetState(TreeData)`로 체력·보상을 그 데이터로 맞춘다. 그래서 같은 모델을 스테이지마다 다른 체력으로 쓸 수 있다.
 - `StageData` (`Data/Stages/Stage_##_*`): 스테이지 하나의 나무 2종(`PrimaryTree`, `SecondaryTree`), 바깥 구역 넓이 비율(`SecondaryRatio`), 경계 굴곡(`BorderWobble`). `UnlockUpgrade`(사면 열리는 강화, 비우면 처음부터 열림)도 가진다. 순서는 `StageCatalog_01_Default`.
-- `StageService` (`IStageService`, 씬): 열린 스테이지 중 다음 세션에 들어갈 스테이지(`Selected`)를 고른다. 해금은 따로 저장하지 않고 해금 강화의 레벨로 정하므로, 강화가 초기화되면(환생) 스테이지도 닫힌다. 새 스테이지가 열리면 그 스테이지를 고르고, 고른 스테이지가 닫히면 열린 마지막 스테이지로 돌아간다. `SessionManager`가 세션을 시작할 때 `Selected`로 숲을 깐다.
+- `StageService` (`IStageService`, 씬): 열린 스테이지 중 다음 세션에 들어갈 스테이지(`Selected`)를 고른다. 해금은 따로 저장하지 않고 해금 강화의 레벨로 정하므로, 강화가 초기화되면(환생) 스테이지도 닫힌다. 새 스테이지가 열리면 그 스테이지를 고르고, 고른 스테이지가 닫히면 열린 마지막 스테이지로 돌아간다. `SessionManager`가 세션을 시작할 때 `Selected`로 숲을 깐다. 스테이지 목록 창을 위해 모든 스테이지(`Stages`)와 해금 여부(`IsUnlocked`), 열린 스테이지로 바로 옮기기(`Select`)도 준다.
 - `Trees` (`IDamageable`): 나무 로직(체력, 판정, 쓰러짐 알림). 겉모습 연출은 `TreeView`. 일반 나무는 모두 `StandardTree`(`Trees`를 상속, 추가 동작 없음)이고 나무마다 다른 것은 모델과 `TreeData`뿐이다. 체력·보상은 프리팹에 붙은 값이 아니라 꺼낼 때 받은 `TreeData`를 쓴다(`Data`).
 - `PlayerSpawner` (`IPlayerSpawner`): 컨테이너로 플레이어를 만들어 `PlayerStats`를 주입한다.
 - `PlayerController` (`IPlayerControl`): 바깥이 플레이어를 다루는 유일한 창구. `PlayerMovement`, `PlayerAttack`, `PlayerAnimator`는 내부 구현.
   - 바라보는 방향은 `PlayerFacing`(순수 클래스)이 정한다. 공격 버튼을 누르고 있는 동안 `PlayerAttack`이 방향을 고정하고, 이동은 위치만 바꾼다. 판정도 고정된 방향으로 한다.
   - 마우스 조준: 공격 버튼을 누르고 있는 동안 매 프레임 마우스가 가리키는 바닥 지점(캐릭터 높이의 수평면) 쪽으로 돈다(`MouseAim`, `ICameraController.ScreenPointToRay`). 판정은 맞는 순간의 방향으로 한다. 이동(WASD)은 바라보는 방향을 바꾸지 않는다.
   - 타격 공통: 범위 안 대상 찾기는 `DamageableQuery`, 대상 하나 때리기(치명타 굴림·피해·`DamageHit`)는 `PlayerHit.Deal`. 대미지를 내는 컴포넌트는 `IDamageSource`를 구현하고, `PlayerController`가 플레이어에 붙은 것을 모두 합쳐 `OnDamageDealt`로 내보낸다.
-  - 패시브 스킬(환생 영구 강화): `PlayerAttack.OnSwingHit`(`SwingHit`: 위치·방향·타격 지점)을 받아 확률로 발동한다. `AxeThrowSkill`은 도끼 모델을 풀에서 꺼내 DOTween으로 날리고(경로는 `ThrownAxePath`), `LightningSkill`은 가까운 대상(`LightningTargets`)에 풀링한 `LineRenderer` 번개와 점광원 섬광을 띄운다. 확률은 `PlayerStats.AxeThrowChance`/`LightningChance`, 나머지 수치는 `PlayerStatsData`.
+  - 패시브 스킬(환생 영구 강화): `PlayerAttack.OnSwingHit`(`SwingHit`: 위치·방향·타격 지점)을 받아 확률로 발동한다. `AxeThrowSkill`은 도끼 모델을 풀에서 꺼내 DOTween으로 날리고(경로는 `ThrownAxePath`), `LightningSkill`은 가까운 대상(`LightningTargets.Pick`)에 풀링한 `LineRenderer` 번개와 점광원 섬광을 띄우고, `LightningChains`가 있으면 맞은 나무마다 옆 나무(`LightningTargets.PickChain`)로 번개를 튀긴다. 확률은 `PlayerStats.AxeThrowChance`/`LightningChance`, 나머지 수치는 `PlayerStatsData`.
 - `GameCamera` (`ICameraController`), `MapBoundary` (`IMapBoundary`). `GameCamera`는 화면을 그리는 `Main Camera`를 참조해 마우스 위치를 광선으로 바꾼다.
   - 마우스 휠 줌: `GameCamera`가 Cinemachine `PositionComposer`의 거리를 바꾼다. 씬에 정해 둔 처음 거리(17)가 가장 가까운 거리, `_maxDistance`(28)가 가장 먼 거리. 계산은 `CameraZoom`(순수 계산). 휠은 `PlayerControlManager`가 조작을 켤 때만 받는다(강화 화면의 휠 줌과 겹치지 않게).
   - 카메라는 정면 쿼터뷰다(`GameCamera` 오브젝트 회전 (45, 0, 0), Cinemachine `PositionComposer` 거리 17). 각도는 이 Transform 한 곳에만 있다. 좌우 회전을 다시 넣어도 이동이 따라온다.
   - `PlanarRotation`(카메라의 좌우 회전만)을 `PlayerMovement`가 주입받아 WASD를 화면 방향으로 바꾼다(`MoveBasis.ToWorld`, W = 화면 위쪽). 플레이어는 처음에 화면 아래쪽을 본다.
 - `AudioPlayer` (`IAudioService`): 배경음 1채널과 효과음 여러 채널. 소리 파일과 볼륨은 `SoundLibrary`.
-- 뷰: `SessionHud` (`IHudView`), `PausePanel` (`IPauseView`), `SessionEndPanel` (`ISessionEndView`), `UpgradeTreePanel` (`IUpgradeTreeView`, 노드는 `UpgradeNodeView`) — 시스템을 모르고 표시와 클릭 알림만 한다.
+- 뷰: `SessionHud` (`IHudView`), `PausePanel` (`IPauseView`), `SessionEndPanel` (`ISessionEndView`), `UpgradeTreePanel` (`IUpgradeTreeView`, 노드는 `UpgradeNodeView`, 스테이지 목록 창의 줄은 `StageListRow`가 `StageListItem`을 그린다) — 시스템을 모르고 표시와 클릭 알림만 한다. 강화 트리의 스크롤 영역은 위(130)·아래(150) 바 사이라 노드가 바에 가리지 않는다.
 - UI 스타일: 어두운 카드 + 상태별 색 테두리 + 금색 강조. 스프라이트는 `Art/UI/`(`UI_RoundRect`, `UI_RoundOutline`, `UI_Vignette`, `UI_Pip`, `UI_IconWood`, `UI_IconClock` 등, 직접 그린 것이라 깃에 올린다), 글꼴은 제목 Cinzel·본문 Nunito(Google Fonts, OFL)로 `Art/Varco/Fonts/`에 둔다(외부 에셋이라 깃 제외, 따로 공유). 강화 노드는 `UpgradeNodeView`가 테두리 색·레벨 점·목재 비용을 그리고, 선행 강화를 산 연결선은 금색으로 칠한다.
 
 ## 새 기능을 붙이는 법
