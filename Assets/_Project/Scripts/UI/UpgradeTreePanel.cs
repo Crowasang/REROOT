@@ -20,7 +20,10 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     [SerializeField] private RectTransform _lineRoot;
     [SerializeField] private Image _linePrefab;
     [SerializeField] private float _lineThickness = 6f;
-    [SerializeField] private Color _lineColor = new(1f, 1f, 1f, 0.5f);
+    [Tooltip("아직 선행 강화를 사지 않은 연결선")]
+    [SerializeField] private Color _lineColor = new(1f, 1f, 1f, 0.15f);
+    [Tooltip("선행 강화를 사서 길이 열린 연결선")]
+    [SerializeField] private Color _lineOpenColor = new(0.95f, 0.78f, 0.4f, 0.85f);
 
     [Header("확대·축소")]
     [SerializeField] private InputAction _zoomAction = new("Zoom", InputActionType.PassThrough, "<Mouse>/scroll/y");
@@ -108,7 +111,8 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     public void SetWood(int _wood)
     {
         this._wood = _wood;
-        _woodText.text = $"Wood {_wood}";
+        // 옆에 목재 아이콘이 있으므로 숫자만 쓴다.
+        _woodText.text = $"{_wood:N0}";
     }
 
     public void SetStage(string _stageName, bool _hasPrevious, bool _hasNext)
@@ -219,15 +223,19 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
         return _line;
     }
 
-    // 양 끝 노드가 모두 보일 때만 선을 보인다.
+    // 양 끝 노드가 모두 보일 때만 선을 보인다. 선행 강화를 샀으면(길이 열렸으면) 밝은 색으로 칠한다.
     private void RefreshLines(UpgradeNodeView _changed)
     {
         foreach ((Image _line, UpgradeNodeView _from, UpgradeNodeView _to) in _lines)
         {
-            if (_from == _changed || _to == _changed)
+            if (_from != _changed && _to != _changed)
             {
-                _line.gameObject.SetActive(_from.State != UpgradeNodeState.Hidden && _to.State != UpgradeNodeState.Hidden);
+                continue;
             }
+
+            _line.gameObject.SetActive(_from.State != UpgradeNodeState.Hidden && _to.State != UpgradeNodeState.Hidden);
+            bool _isOpen = _from.State == UpgradeNodeState.Owned || _from.State == UpgradeNodeState.Maxed;
+            _line.color = _isOpen ? _lineOpenColor : _lineColor;
         }
     }
 
@@ -251,7 +259,7 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
 
         string _progress = _node.State == UpgradeNodeState.Maxed
             ? "MAX"
-            : $"Lv {_node.Level}/{_data.MaxLevel}   Cost {_node.NextCost}";
+            : $"Lv {_node.Level}/{_data.MaxLevel}   Cost {_node.NextCost:N0}";
         _tooltipBody.text = string.IsNullOrEmpty(_data.Description) ? _progress : $"{_data.Description}\n{_progress}";
 
         _tooltip.position = _node.Rect.position + (Vector3)(_tooltipOffset * _content.lossyScale.x);

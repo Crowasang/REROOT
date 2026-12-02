@@ -46,8 +46,8 @@ Assets/_Project/
 ├─ Scenes/
 ├─ Input/
 ├─ Settings/      VContainerSettings
-├─ Art/           Materials/ (직접 만든 임시 머티리얼 등)
-│  └─ Varco/      VARCO로 생성했거나 외부에서 가져온 모델·텍스처·소리 (깃에 올리지 않음, Audio/Sfx, Audio/Music 포함)
+├─ Art/           Materials/ (직접 만든 임시 머티리얼 등), UI/ (직접 그린 UI 스프라이트: 둥근 카드, 테두리, 아이콘)
+│  └─ Varco/      VARCO로 생성했거나 외부에서 가져온 모델·텍스처·소리·글꼴 (깃에 올리지 않음, Audio/Sfx, Audio/Music, Fonts 포함)
 └─ Audio/         직접 만든 소리 (VARCO로 만든 소리는 Art/Varco/Audio)
 ```
 
