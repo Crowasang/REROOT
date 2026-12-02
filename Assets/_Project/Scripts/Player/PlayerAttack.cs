@@ -22,6 +22,7 @@ public class PlayerAttack : MonoBehaviour
 
     private readonly List<IDamageable> _targets = new();
     private readonly Subject<Unit> _onSwing = new();
+    private readonly Subject<DamageHit> _onDamageDealt = new();
     private Collider[] _hitCandidates = new Collider[INITIAL_HIT_BUFFER_SIZE];
     private PlayerMovement _movement;
     private PlayerStats _stats;
@@ -32,6 +33,9 @@ public class PlayerAttack : MonoBehaviour
 
     // 휘두를 때마다 발행한다. 효과음, 애니메이션이 구독한다.
     public Observable<Unit> OnSwing => _onSwing;
+
+    // 대상 하나를 때릴 때마다 발행한다. 대미지 숫자가 구독한다.
+    public Observable<DamageHit> OnDamageDealt => _onDamageDealt;
 
     private void Awake()
     {
@@ -53,6 +57,7 @@ public class PlayerAttack : MonoBehaviour
         }
 
         _onSwing.Dispose();
+        _onDamageDealt.Dispose();
     }
 
     [Inject]
@@ -129,10 +134,19 @@ public class PlayerAttack : MonoBehaviour
         CollectTargets(_attackPoint, _stats.AttackRadius.CurrentValue);
 
         // 맞은 대상이 쓰러지면서 풀로 돌아가도 목록이 흔들리지 않도록 미리 모아 둔 뒤 때린다.
-        int _damage = _stats.Damage.CurrentValue;
+        int _baseDamage = _stats.Damage.CurrentValue;
+        float _critChance = _stats.CritChance.CurrentValue;
         foreach (IDamageable _target in _targets)
         {
+            // 치명타는 나무마다 따로 굴린다. 한 번에 여러 그루를 맞히면 그중 일부만 터진다.
+            float _roll = UnityEngine.Random.value;
+            bool _isCritical = CriticalHit.IsCritical(_critChance, _roll);
+            int _damage = CriticalHit.Apply(_baseDamage, _critChance, _stats.CritMultiplier, _roll);
+
+            // 쓰러지면 풀로 돌아가며 위치가 바뀔 수 있으므로 때리기 전에 위치를 잡아 둔다.
+            Vector3 _position = _target is Component _component ? _component.transform.position : _attackPoint;
             _target.TakeDamage(_damage);
+            _onDamageDealt.OnNext(new DamageHit(_position, _damage, _isCritical));
         }
 
         _targets.Clear();

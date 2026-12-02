@@ -11,4 +11,6 @@ public enum StatType
     // 사용 안 함(나무당 시간 보너스는 없앴다). 강화 데이터가 번호로 저장하므로 지우지 않고 자리만 남긴다.
     TreeBonusTime,
     WoodGain,
+    // 치명타 확률(0~1). 강화 데이터가 번호로 저장하므로 새 값은 항상 맨 뒤에 붙인다.
+    CritChance,
 }

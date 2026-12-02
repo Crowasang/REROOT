@@ -3,7 +3,7 @@ using R3;
 using UnityEngine;
 using VContainer.Unity;
 
-// 늘 떠 있는 화면(HUD, 일시정지 창)과 시스템을 잇는 일만 맡는다.
+// 늘 떠 있는 화면(HUD, 일시정지 창, 대미지 숫자)과 시스템을 잇는 일만 맡는다.
 // 게임 단계에 딸린 화면(결과, 강화 등)은 그 단계의 상태 클래스가 직접 열고 닫는다.
 public sealed class UIManager : IStartable, IDisposable
 {
@@ -13,6 +13,8 @@ public sealed class UIManager : IStartable, IDisposable
     private readonly IPauseService _pause;
     private readonly ISessionTimer _timer;
     private readonly IWallet _wallet;
+    private readonly IPlayerSpawner _playerSpawner;
+    private readonly IDamageNumberView _damageNumbers;
     private readonly CompositeDisposable _disposables = new();
 
     public UIManager(
@@ -21,7 +23,9 @@ public sealed class UIManager : IStartable, IDisposable
         ISessionService _session,
         IPauseService _pause,
         ISessionTimer _timer,
-        IWallet _wallet)
+        IWallet _wallet,
+        IPlayerSpawner _playerSpawner,
+        IDamageNumberView _damageNumbers)
     {
         this._hud = _hud;
         this._pauseView = _pauseView;
@@ -29,6 +33,8 @@ public sealed class UIManager : IStartable, IDisposable
         this._pause = _pause;
         this._timer = _timer;
         this._wallet = _wallet;
+        this._playerSpawner = _playerSpawner;
+        this._damageNumbers = _damageNumbers;
     }
 
     public void Start()
@@ -37,6 +43,7 @@ public sealed class UIManager : IStartable, IDisposable
 
         BindHud();
         BindPause();
+        BindDamageNumbers();
     }
 
     public void Dispose()
@@ -68,6 +75,16 @@ public sealed class UIManager : IStartable, IDisposable
                     _hud.Hide();
                 }
             })
+            .AddTo(_disposables);
+    }
+
+    // 플레이어는 UIManager보다 늦게 생길 수 있으므로, 플레이어가 바뀔 때마다 그 플레이어의 타격으로 갈아탄다.
+    private void BindDamageNumbers()
+    {
+        _playerSpawner.Player
+            .Select(_player => _player != null ? _player.OnDamageDealt : Observable.Empty<DamageHit>())
+            .Switch()
+            .Subscribe(_hit => _damageNumbers.Show(_hit.Position, _hit.Amount, _hit.IsCritical))
             .AddTo(_disposables);
     }
 

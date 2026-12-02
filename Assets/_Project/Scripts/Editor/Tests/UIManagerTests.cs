@@ -1,6 +1,8 @@
 using NUnit.Framework;
+using UnityEngine;
 
 // 늘 떠 있는 화면: HUD는 숲에서 세션 중일 때만 보이고, 결과·강화 화면에서는 숨는다.
+// 플레이어가 때릴 때마다 대미지 숫자를 띄운다(치명타 여부도 넘긴다).
 public class UIManagerTests
 {
     private FakeHudView _hud;
@@ -9,6 +11,8 @@ public class UIManagerTests
     private FakePauseService _pause;
     private FakeSessionTimer _timer;
     private Wallet _wallet;
+    private FakePlayerSpawner _spawner;
+    private FakeDamageNumberView _damageNumbers;
     private UIManager _manager;
 
     [SetUp]
@@ -20,8 +24,36 @@ public class UIManagerTests
         _pause = new FakePauseService();
         _timer = new FakeSessionTimer();
         _wallet = new Wallet();
-        _manager = new UIManager(_hud, _pauseView, _session, _pause, _timer, _wallet);
+        _spawner = new FakePlayerSpawner();
+        _damageNumbers = new FakeDamageNumberView();
+        _manager = new UIManager(_hud, _pauseView, _session, _pause, _timer, _wallet, _spawner, _damageNumbers);
         _manager.Start();
+    }
+
+    [Test]
+    public void PlayerHits_ShowsDamageNumber()
+    {
+        FakePlayerControl _player = new();
+        _spawner.PlayerValue.Value = _player;
+
+        _player.Hits.OnNext(new DamageHit(new Vector3(1f, 0f, 2f), 3, false));
+        _player.Hits.OnNext(new DamageHit(new Vector3(4f, 0f, 5f), 6, true));
+
+        Assert.AreEqual(2, _damageNumbers.Shown.Count);
+        Assert.AreEqual((new Vector3(1f, 0f, 2f), 3, false), _damageNumbers.Shown[0]);
+        Assert.AreEqual((new Vector3(4f, 0f, 5f), 6, true), _damageNumbers.Shown[1]);
+    }
+
+    [Test]
+    public void PlayerSpawnedLater_StillShowsDamageNumber()
+    {
+        // UIManager가 먼저 시작하고 플레이어가 나중에 생겨도 타격을 받아야 한다.
+        FakePlayerControl _player = new();
+
+        _spawner.PlayerValue.Value = _player;
+        _player.Hits.OnNext(new DamageHit(Vector3.zero, 1, false));
+
+        Assert.AreEqual(1, _damageNumbers.Shown.Count);
     }
 
     [TearDown]
