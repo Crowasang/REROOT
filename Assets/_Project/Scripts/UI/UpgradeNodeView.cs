@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DG.Tweening;
 using R3;
 using TMPro;
@@ -6,32 +7,58 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // 스킬트리의 노드 하나. 트리 프리팹 안에 직접 배치하고 강화 데이터를 연결한다.
+// 어두운 카드 위에 상태별 색 테두리, 이름, 레벨 점, 목재 비용을 그린다.
 public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private UpgradeData _data;
     [SerializeField] private Button _button;
+    [Tooltip("카드 바탕")]
     [SerializeField] private Image _frame;
+    [Tooltip("상태별로 색이 바뀌는 테두리")]
+    [SerializeField] private Image _border;
     [SerializeField] private Image _icon;
     [SerializeField] private TMP_Text _nameText;
+    [Tooltip("비용 숫자 또는 MAX")]
     [SerializeField] private TMP_Text _infoText;
+    [Tooltip("비용 옆 목재 아이콘. 최대 레벨이면 숨긴다.")]
+    [SerializeField] private Image _costIcon;
 
-    [Header("상태별 색")]
-    [SerializeField] private Color _affordableColor = new(0.55f, 0.85f, 0.45f);
-    [SerializeField] private Color _tooExpensiveColor = new(0.45f, 0.45f, 0.45f);
-    [SerializeField] private Color _ownedColor = new(0.9f, 0.85f, 0.6f);
-    [SerializeField] private Color _maxedColor = new(1f, 0.75f, 0.2f);
-    [SerializeField] private Color _costColor = Color.white;
-    [SerializeField] private Color _notEnoughCostColor = new(0.95f, 0.4f, 0.35f);
+    [Header("레벨 점")]
+    [Tooltip("레벨 점을 늘어놓을 부모(가로 정렬)")]
+    [SerializeField] private RectTransform _pipRoot;
+    [SerializeField] private Image _pipPrefab;
+    [SerializeField] private Color _pipEmptyColor = new(1f, 1f, 1f, 0.15f);
+
+    [Header("상태별 테두리 색")]
+    [SerializeField] private Color _affordableColor = new(0.45f, 0.85f, 0.4f);
+    [SerializeField] private Color _tooExpensiveColor = new(0.32f, 0.35f, 0.33f);
+    [SerializeField] private Color _ownedColor = new(0.8f, 0.68f, 0.4f);
+    [SerializeField] private Color _maxedColor = new(1f, 0.78f, 0.25f);
+
+    [Header("카드·글자 색")]
+    [SerializeField] private Color _cardColor = new(0.09f, 0.11f, 0.1f, 0.96f);
+    [Tooltip("최대 레벨 카드 바탕. 금빛이 살짝 돈다.")]
+    [SerializeField] private Color _maxedCardColor = new(0.17f, 0.13f, 0.06f, 0.96f);
+    [SerializeField] private Color _nameColor = new(0.93f, 0.92f, 0.86f);
+    [Tooltip("아직 살 수 없는 노드의 이름 색")]
+    [SerializeField] private Color _dimNameColor = new(0.6f, 0.62f, 0.6f);
+    [SerializeField] private Color _costColor = new(0.95f, 0.93f, 0.85f);
+    [SerializeField] private Color _notEnoughCostColor = new(0.95f, 0.45f, 0.4f);
+    [Tooltip("최대 레벨 노드의 MAX 글자 색")]
+    [SerializeField] private Color _maxedTextColor = new(1f, 0.8f, 0.3f);
 
     [Header("연출")]
     [SerializeField] private float _punchScale = 0.15f;
     [SerializeField] private float _punchDuration = 0.25f;
     [SerializeField] private float _shakeStrength = 8f;
     [SerializeField] private float _shakeDuration = 0.3f;
+    [SerializeField] private float _hoverScale = 1.06f;
+    [SerializeField] private float _hoverDuration = 0.12f;
 
     private readonly Subject<UpgradeData> _onClicked = new();
     private readonly Subject<UpgradeNodeView> _onHoverStarted = new();
     private readonly Subject<UpgradeNodeView> _onHoverEnded = new();
+    private readonly List<Image> _pips = new();
     private RectTransform _rect;
     private Vector2 _restPosition;
 
@@ -58,6 +85,8 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
                 _icon.sprite = _data.Icon;
                 _icon.enabled = _data.Icon != null;
             }
+
+            BuildPips();
         }
     }
 
@@ -79,11 +108,15 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     public void OnPointerEnter(PointerEventData _eventData)
     {
+        transform.DOKill(true);
+        transform.DOScale(_hoverScale, _hoverDuration);
         _onHoverStarted.OnNext(this);
     }
 
     public void OnPointerExit(PointerEventData _eventData)
     {
+        transform.DOKill(true);
+        transform.DOScale(1f, _hoverDuration);
         _onHoverEnded.OnNext(this);
     }
 
@@ -105,24 +138,30 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
             return;
         }
 
-        _frame.color = _state switch
+        Color _stateColor = _state switch
         {
             UpgradeNodeState.Affordable => _affordableColor,
             UpgradeNodeState.Owned => _ownedColor,
             UpgradeNodeState.Maxed => _maxedColor,
             _ => _tooExpensiveColor,
         };
+        _border.color = _stateColor;
+        _frame.color = _state == UpgradeNodeState.Maxed ? _maxedCardColor : _cardColor;
+        _nameText.color = _state == UpgradeNodeState.TooExpensive && _level == 0 ? _dimNameColor : _nameColor;
+        RefreshPips(_level, _stateColor);
 
         if (_state == UpgradeNodeState.Maxed)
         {
             _infoText.text = "MAX";
-            _infoText.color = _maxedColor;
+            _infoText.color = _maxedTextColor;
+            // 이미지만 끄면 가로 정렬이 아이콘 자리를 남겨 MAX가 한쪽으로 밀린다.
+            _costIcon.gameObject.SetActive(false);
             return;
         }
 
-        string _cost = $"{_nextCost}";
-        _infoText.text = _level > 0 ? $"Lv {_level}/{_data.MaxLevel}  {_cost}" : _cost;
+        _infoText.text = $"{_nextCost:N0}";
         _infoText.color = _canAfford ? _costColor : _notEnoughCostColor;
+        _costIcon.gameObject.SetActive(true);
     }
 
     public void PlayPurchased()
@@ -136,5 +175,30 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         Rect.DOKill(true);
         Rect.anchoredPosition = _restPosition;
         Rect.DOShakeAnchorPos(_shakeDuration, _shakeStrength).OnComplete(() => Rect.anchoredPosition = _restPosition);
+    }
+
+    // 최대 레벨만큼 점을 만든다. 1레벨짜리(해금 등)는 점 없이 둔다.
+    private void BuildPips()
+    {
+        if (_pipRoot == null || _pipPrefab == null || _data.MaxLevel <= 1)
+        {
+            return;
+        }
+
+        _pipPrefab.gameObject.SetActive(false);
+        for (int _i = 0; _i < _data.MaxLevel; _i++)
+        {
+            Image _pip = Instantiate(_pipPrefab, _pipRoot);
+            _pip.gameObject.SetActive(true);
+            _pips.Add(_pip);
+        }
+    }
+
+    private void RefreshPips(int _level, Color _filledColor)
+    {
+        for (int _i = 0; _i < _pips.Count; _i++)
+        {
+            _pips[_i].color = _i < _level ? _filledColor : _pipEmptyColor;
+        }
     }
 }

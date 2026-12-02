@@ -54,6 +54,21 @@ public sealed class UIManager : IStartable, IDisposable
 
         _wallet.Wood.Subscribe(_hud.SetWood).AddTo(_disposables);
         _hud.OnPauseClicked.Subscribe(_ => _pause.Pause()).AddTo(_disposables);
+
+        // 결과·강화 화면에는 그 화면의 제목과 재화가 있으므로 HUD는 세션 중에만 보인다.
+        _session.IsActive
+            .Subscribe(_isActive =>
+            {
+                if (_isActive)
+                {
+                    _hud.Show();
+                }
+                else
+                {
+                    _hud.Hide();
+                }
+            })
+            .AddTo(_disposables);
     }
 
     private void BindPause()
