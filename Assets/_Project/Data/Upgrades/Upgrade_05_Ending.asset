@@ -15,10 +15,12 @@ MonoBehaviour:
   _id: ending
   _displayName: Ending
   _description: Plant the last seed and end your journey.
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: cb864fe0897f00c4d8afa200b6997f02, type: 3}
+  _currency: 0
   _maxLevel: 1
   _baseCost: 100000
   _costGrowth: 1
   _effects: []
   _prerequisites:
   - {fileID: 11400000, guid: ed13e4b5f99e4034e81ce6d2f3769578, type: 2}
+  _requiredPrestiges: 0

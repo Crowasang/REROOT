@@ -15,11 +15,11 @@ MonoBehaviour:
   _id: endurance
   _displayName: Endurance
   _description: Stay in the forest 5 seconds longer.
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 7eab9defbaf65be4ea7aa7cb69113e92, type: 3}
   _currency: 0
-  _maxLevel: 4
-  _baseCost: 200
-  _costGrowth: 2
+  _maxLevel: 2
+  _baseCost: 500
+  _costGrowth: 3
   _effects:
   - _stat: 5
     _modifierType: 0

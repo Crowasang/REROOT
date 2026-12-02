@@ -139,10 +139,17 @@ public class PlayerAttack : MonoBehaviour, IDamageSource
         // 맞은 대상이 쓰러지면서 풀로 돌아가도 목록이 흔들리지 않도록 미리 모아 둔 뒤 때린다.
         int _baseDamage = _stats.Damage.CurrentValue;
         float _critChance = _stats.CritChance.CurrentValue;
+        float _doubleStrikeChance = _stats.DoubleStrikeChance.CurrentValue;
         foreach (IDamageable _target in _targets)
         {
             // 치명타는 나무마다 따로 굴린다. 한 번에 여러 그루를 맞히면 그중 일부만 터진다.
             _onDamageDealt.OnNext(PlayerHit.Deal(_target, _baseDamage, _critChance, _stats.CritMultiplier, _attackPoint));
+
+            // Double Strike: 아직 서 있으면 확률로 같은 나무를 한 번 더 벤다(치명타도 다시 굴린다).
+            if (_target.CanTakeDamage && UnityEngine.Random.value < _doubleStrikeChance)
+            {
+                _onDamageDealt.OnNext(PlayerHit.Deal(_target, _baseDamage, _critChance, _stats.CritMultiplier, _attackPoint));
+            }
         }
 
         _targets.Clear();

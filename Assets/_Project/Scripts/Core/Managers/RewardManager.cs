@@ -11,14 +11,18 @@ public sealed class RewardManager : IStartable, IDisposable
     private readonly IWallet _wallet;
     private readonly ISessionService _session;
     private readonly IStatService _stats;
+    private readonly ISessionTimer _timer;
+    private readonly SessionSettings _settings;
     private readonly CompositeDisposable _disposables = new();
 
-    public RewardManager(IForest _forest, IWallet _wallet, ISessionService _session, IStatService _stats)
+    public RewardManager(IForest _forest, IWallet _wallet, ISessionService _session, IStatService _stats, ISessionTimer _timer, SessionSettings _settings)
     {
         this._forest = _forest;
         this._wallet = _wallet;
         this._session = _session;
         this._stats = _stats;
+        this._timer = _timer;
+        this._settings = _settings;
     }
 
     public void Start()
@@ -39,6 +43,10 @@ public sealed class RewardManager : IStartable, IDisposable
             return;
         }
 
-        _wallet.AddWood(Mathf.RoundToInt(_stats.Evaluate(StatType.WoodGain, _tree.Data.Reward)));
+        // Final Harvest: 막판에 벤 나무는 목재가 늘어난다. Lucky Harvest: 확률로 목재를 두 배로 받는다.
+        bool _isFinale = Finale.IsActive(_timer.Remaining.CurrentValue, _settings.FinaleSeconds);
+        float _finale = Finale.Multiplier(_isFinale, _stats.Evaluate(StatType.FinaleWood, 0f));
+        int _wood = Mathf.RoundToInt(_stats.Evaluate(StatType.WoodGain, _tree.Data.Reward) * _finale);
+        _wallet.AddWood(LuckyDrop.Apply(_wood, _stats.Evaluate(StatType.DoubleWoodChance, 0f), UnityEngine.Random.value));
     }
 }

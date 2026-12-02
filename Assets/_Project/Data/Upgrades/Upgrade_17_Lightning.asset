@@ -17,7 +17,7 @@ MonoBehaviour:
   _description: 'Swings have a 5% chance per level (Lv2: 10%) to call lightning on
     up to 5 nearby trees for double damage. Lv2: each bolt arcs to a nearby tree.
     Kept forever.'
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 517290fa2ec20ca4698a50242e2bb04b, type: 3}
   _currency: 1
   _maxLevel: 2
   _baseCost: 1

@@ -15,7 +15,7 @@ MonoBehaviour:
   _id: heartwood
   _displayName: Heartwood
   _description: 'Deal 50% more damage per level (Lv2: 100%). Kept forever.'
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 711a95a67b33303448421ec74aba95ed, type: 3}
   _currency: 1
   _maxLevel: 2
   _baseCost: 1

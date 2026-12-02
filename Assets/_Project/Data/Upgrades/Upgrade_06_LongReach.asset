@@ -15,7 +15,7 @@ MonoBehaviour:
   _id: long_reach
   _displayName: Long Reach
   _description: Each level pushes the swing 0.25m farther forward.
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 0ac314c6f98911548a12f40eb50455e7, type: 3}
   _currency: 0
   _maxLevel: 2
   _baseCost: 500

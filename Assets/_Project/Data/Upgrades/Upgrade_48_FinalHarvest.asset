@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: Upgrade_48_FinalHarvest
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: final_harvest
+  _displayName: Final Harvest
+  _description: Trees felled in the last 10 seconds of a run give 25% more wood per
+    level.
+  _icon: {fileID: 21300000, guid: 5b9136abdfdfb16469a23a1b00cb7562, type: 3}
+  _currency: 0
+  _maxLevel: 4
+  _baseCost: 546750
+  _costGrowth: 1.6
+  _effects:
+  - _stat: 18
+    _modifierType: 0
+    _valuePerLevel: 0.25
+    _startLevel: 1
+  _prerequisites:
+  - {fileID: 11400000, guid: e05a9baa67e6d4c4e81b90f130012be3, type: 2}
+  _requiredPrestiges: 0

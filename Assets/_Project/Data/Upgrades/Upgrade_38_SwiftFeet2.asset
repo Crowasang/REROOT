@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: Upgrade_38_SwiftFeet2
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: swift_feet_2
+  _displayName: Swift Feet II
+  _description: Move 0.25 faster.
+  _icon: {fileID: 21300000, guid: 0807b33c6ff38294ea01a3c202985167, type: 3}
+  _currency: 0
+  _maxLevel: 4
+  _baseCost: 750
+  _costGrowth: 1.6
+  _effects:
+  - _stat: 0
+    _modifierType: 0
+    _valuePerLevel: 0.25
+    _startLevel: 1
+  _prerequisites:
+  - {fileID: 11400000, guid: a292f334c47e98749b8ec187e37908fe, type: 2}
+  _requiredPrestiges: 0
