@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageData
   _stageNumber: 1
   _stageName: Quiet Grove
+  _unlockUpgrade: {fileID: 0}
   _primaryTree: {fileID: 11400000, guid: e1ca359d5e6ab20449de50a36f5b4000, type: 2}
-  _secondaryTree: {fileID: 11400000, guid: abd775edfc1032c41ae9acc37e3ee133, type: 2}
+  _secondaryTree: {fileID: 11400000, guid: ad50d0a0f3d8ae84fb03a3747178e4ac, type: 2}
   _secondaryRatio: 0.3
   _borderWobble: 2

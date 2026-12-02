@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
-  m_Name: Tree_03_LowPolyGreen
+  m_Name: Tree_02_TempGlowingTree
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
-  _stage: 3
-  _treeName: Low Poly Green
-  _maxHp: 2000
-  _reward: 30
-  _prefab: {fileID: 7218334612019178510, guid: 4af10d852c6f4b1469d691398182c545, type: 3}
+  _stage: 1
+  _treeName: Glowing Tree
+  _maxHp: 25
+  _reward: 20
+  _prefab: {fileID: 3459150035622889695, guid: 6dca42988a594804290105556ecc1299, type: 3}

@@ -24,9 +24,12 @@ public sealed class TreePool
         this._onCreated = _onCreated;
     }
 
-    public Trees Get(Trees _prefab)
+    // 데이터의 프리팹(모델) 풀에서 꺼내고, 체력·보상은 넘긴 데이터로 맞춘다.
+    public Trees Get(TreeData _data)
     {
-        return GetPool(_prefab).Get();
+        Trees _tree = GetPool(_data.Prefab).Get();
+        _tree.ResetState(_data);
+        return _tree;
     }
 
     public void Release(Trees _tree)
@@ -43,11 +46,7 @@ public sealed class TreePool
 
         _pool = new ObjectPool<Trees>(
             createFunc: () => Create(_prefab, _pool),
-            actionOnGet: _tree =>
-            {
-                _tree.ResetState();
-                _tree.gameObject.SetActive(true);
-            },
+            actionOnGet: _tree => _tree.gameObject.SetActive(true),
             actionOnRelease: _tree => _tree.gameObject.SetActive(false),
             actionOnDestroy: _tree =>
             {

@@ -17,10 +17,13 @@ public interface IPrestigeService
     // 최대 횟수까지 다 했으면 true
     bool IsMaxed { get; }
 
-    // 환생에 필요한 스테이지를 열었는지(해금 강화를 샀는지). 조건이 없으면 true.
+    // 환생 횟수에 따른 공격력 배율(0회 ×1). StatService가 공격력에 곱한다.
+    float DamageMultiplier { get; }
+
+    // 다음 환생에 필요한 스테이지를 열었는지(해금 강화를 샀는지). 횟수마다 더 깊은 스테이지가 필요하다. 조건이 없으면 true.
     bool IsStageReached { get; }
 
-    // 환생에 필요한 스테이지 이름(해금 강화의 표시 이름). 조건이 없으면 null.
+    // 다음 환생에 필요한 스테이지 이름(해금 강화의 표시 이름). 조건이 없으면 null.
     string RequiredStageName { get; }
 
     bool CanPrestige { get; }

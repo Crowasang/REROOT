@@ -29,4 +29,32 @@ public class PrestigeRuleTests
     {
         Assert.IsFalse(PrestigeRule.CanPrestige(true, 999999, 5000, 4, 4));
     }
+
+    [Test]
+    public void DamageMultiplier_GrowsPerPrestige()
+    {
+        Assert.AreEqual(1f, PrestigeRule.DamageMultiplier(0, 1f));
+        Assert.AreEqual(2f, PrestigeRule.DamageMultiplier(1, 1f));
+        Assert.AreEqual(4f, PrestigeRule.DamageMultiplier(3, 1f));
+        Assert.AreEqual(1.5f, PrestigeRule.DamageMultiplier(1, 0.5f));
+    }
+
+    [Test]
+    public void Seeds_GrowPerPrestige()
+    {
+        // 기본 1개 + 지금까지 한 환생 횟수 × 1개
+        Assert.AreEqual(1, PrestigeRule.SeedsForPrestige(1, 1, 0));
+        Assert.AreEqual(2, PrestigeRule.SeedsForPrestige(1, 1, 1));
+        Assert.AreEqual(4, PrestigeRule.SeedsForPrestige(1, 1, 3));
+        Assert.AreEqual(1, PrestigeRule.SeedsForPrestige(1, 0, 3));
+    }
+
+    [Test]
+    public void RequiredUnlockIndex_FollowsCountThenStaysAtLast()
+    {
+        Assert.AreEqual(0, PrestigeRule.RequiredUnlockIndex(0, 3));
+        Assert.AreEqual(1, PrestigeRule.RequiredUnlockIndex(1, 3));
+        Assert.AreEqual(2, PrestigeRule.RequiredUnlockIndex(5, 3));
+        Assert.AreEqual(-1, PrestigeRule.RequiredUnlockIndex(0, 0));
+    }
 }

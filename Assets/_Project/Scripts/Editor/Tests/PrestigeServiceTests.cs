@@ -61,6 +61,68 @@ public class PrestigeServiceTests
     }
 
     [Test]
+    public void RequiredStage_MovesDeeperEachPrestige_ThenStaysAtLast()
+    {
+        UpgradeData _stage3 = UpgradeTestUtil.CreateUpgrade("unlock_stage_3", 1, 10);
+        UpgradeData _stage5 = UpgradeTestUtil.CreateUpgrade("unlock_stage_5", 1, 10);
+        UpgradeService _service = new(UpgradeTestUtil.CreateCatalog(null, _axe, _roots, _stage3, _stage5), _wallet);
+        PrestigeService _gated = new(_wallet, _service, PrestigeTestUtil.CreateSettings(100, 1.5f, 4, 1, _stage3, _stage5));
+
+        _wallet.AddWood(1000);
+        _service.TryPurchase(_stage3);
+        Assert.IsTrue(_gated.TryPrestige());
+
+        // 두 번째 환생은 스테이지 5까지 열어야 한다.
+        _wallet.AddWood(1000);
+        _service.TryPurchase(_stage3);
+        Assert.IsFalse(_gated.IsStageReached);
+        _service.TryPurchase(_stage5);
+        Assert.IsTrue(_gated.IsStageReached);
+        Assert.IsTrue(_gated.TryPrestige());
+
+        // 목록을 넘어가면 마지막 조건을 그대로 쓴다.
+        _wallet.AddWood(1000);
+        _service.TryPurchase(_stage3);
+        Assert.IsFalse(_gated.IsStageReached);
+        _service.TryPurchase(_stage5);
+        Assert.IsTrue(_gated.IsStageReached);
+        _gated.Dispose();
+        _service.Dispose();
+    }
+
+    [Test]
+    public void Seeds_GrowEachPrestige()
+    {
+        PrestigeSettings _settings = PrestigeTestUtil.CreateSettings(100, 1f, 4, 1);
+        PrestigeTestUtil.SetGrowth(_settings, 1, 1f);
+        PrestigeService _growing = new(_wallet, _upgrades, _settings);
+
+        _wallet.AddWood(100);
+        Assert.IsTrue(_growing.TryPrestige());
+        Assert.AreEqual(1, _wallet.Seeds.CurrentValue);
+
+        _wallet.AddWood(100);
+        Assert.IsTrue(_growing.TryPrestige());
+        Assert.AreEqual(3, _wallet.Seeds.CurrentValue);
+        _growing.Dispose();
+    }
+
+    [Test]
+    public void DamageMultiplier_GrowsEachPrestige()
+    {
+        PrestigeSettings _settings = PrestigeTestUtil.CreateSettings(100, 1f, 4, 1);
+        PrestigeTestUtil.SetGrowth(_settings, 0, 1f);
+        PrestigeService _growing = new(_wallet, _upgrades, _settings);
+        Assert.AreEqual(1f, _growing.DamageMultiplier);
+
+        _wallet.AddWood(100);
+        _growing.TryPrestige();
+
+        Assert.AreEqual(2f, _growing.DamageMultiplier);
+        _growing.Dispose();
+    }
+
+    [Test]
     public void RunWood_CountsEarnedNotSpent()
     {
         _wallet.AddWood(60);

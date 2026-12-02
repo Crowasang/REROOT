@@ -26,8 +26,11 @@ public sealed class PrestigeService : IPrestigeService, ISaveable, IDisposable
     public int RequiredWood => PrestigeRule.RequiredWood(_settings.BaseRequiredWood, _settings.RequiredGrowth, _count.Value);
     public int MaxPrestiges => _settings.MaxPrestiges;
     public bool IsMaxed => _count.Value >= _settings.MaxPrestiges;
-    public bool IsStageReached => _settings.RequiredUnlock == null || _upgrades.GetLevel(_settings.RequiredUnlock) > 0;
-    public string RequiredStageName => _settings.RequiredUnlock != null ? _settings.RequiredUnlock.DisplayName : null;
+    public float DamageMultiplier => PrestigeRule.DamageMultiplier(_count.Value, _settings.DamageBonusPerPrestige);
+    public bool IsStageReached => RequiredUnlock == null || _upgrades.GetLevel(RequiredUnlock) > 0;
+    public string RequiredStageName => RequiredUnlock != null ? RequiredUnlock.DisplayName : null;
+
+    private UpgradeData RequiredUnlock => _settings.GetRequiredUnlock(_count.Value);
     public bool CanPrestige => PrestigeRule.CanPrestige(IsStageReached, _runWood.Value, RequiredWood, _count.Value, _settings.MaxPrestiges);
 
     public bool TryPrestige()
@@ -38,7 +41,7 @@ public sealed class PrestigeService : IPrestigeService, ISaveable, IDisposable
         }
 
         _wallet.ClearWood();
-        _wallet.AddSeeds(_settings.SeedsPerPrestige);
+        _wallet.AddSeeds(PrestigeRule.SeedsForPrestige(_settings.SeedsPerPrestige, _settings.ExtraSeedsPerPrestige, _count.Value));
         _runWood.Value = 0;
         _count.Value += 1;
 

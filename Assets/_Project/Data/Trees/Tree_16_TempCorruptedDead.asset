@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
-  m_Name: Tree_07_GnarledWeeping
+  m_Name: Tree_16_TempCorruptedDead
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
-  _stage: 7
-  _treeName: Gnarled Weeping
-  _maxHp: 78125
-  _reward: 70
-  _prefab: {fileID: 6792263261478770857, guid: fcb8ffc4b4c8f7a42bfb6416497e7611, type: 3}
+  _stage: 8
+  _treeName: Corrupted Dead
+  _maxHp: 42500000
+  _reward: 43740
+  _prefab: {fileID: 8000470922853931289, guid: 6019d2b232f90fb48a863d216e3c5d84, type: 3}

@@ -25,6 +25,27 @@ internal static class UpgradeTestUtil
         _serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
+    // 환생을 이만큼 해야 살 수 있게 한다(4·6·8스테이지 해금).
+    public static void SetRequiredPrestiges(UpgradeData _upgrade, int _count)
+    {
+        SerializedObject _serialized = new(_upgrade);
+        _serialized.FindProperty("_requiredPrestiges").intValue = _count;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // 단계마다 stat에 flat만큼 더하는 효과 하나를 넣는다.
+    public static void SetFlatEffect(UpgradeData _upgrade, StatType _stat, float _valuePerLevel)
+    {
+        SerializedObject _serialized = new(_upgrade);
+        SerializedProperty _effects = _serialized.FindProperty("_effects");
+        _effects.arraySize = 1;
+        SerializedProperty _effect = _effects.GetArrayElementAtIndex(0);
+        _effect.FindPropertyRelative("_stat").intValue = (int)_stat;
+        _effect.FindPropertyRelative("_modifierType").intValue = (int)StatModifierType.Flat;
+        _effect.FindPropertyRelative("_valuePerLevel").floatValue = _valuePerLevel;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
     public static void SetPrerequisites(UpgradeData _upgrade, params UpgradeData[] _prerequisites)
     {
         SerializedObject _serialized = new(_upgrade);

@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
-  m_Name: Tree_05_PurpleTree
+  m_Name: Tree_15_GnarlyDead
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
-  _stage: 5
-  _treeName: Fantasy Purple
-  _maxHp: 12500
-  _reward: 50
-  _prefab: {fileID: 8712636116517581735, guid: 41657115460dde040989c3d89419f3c1, type: 3}
+  _stage: 8
+  _treeName: Gnarly Dead
+  _maxHp: 17000000
+  _reward: 21870
+  _prefab: {fileID: 2091018742505414970, guid: 5c8bfd79b8ece5f408aa58c096eb49a9, type: 3}

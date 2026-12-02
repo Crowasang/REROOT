@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 216fe95b61234dc47bc4674c0504cade, type: 3}
-  m_Name: Stage_03_TaintedWoods
+  m_Name: Stage_07_WitheredWoods
   m_EditorClassIdentifier: Assembly-CSharp::StageData
-  _stageNumber: 3
-  _stageName: Tainted Woods
-  _unlockUpgrade: {fileID: 11400000, guid: bdad433dd31002b4ba6d8dcf18724139, type: 2}
-  _primaryTree: {fileID: 11400000, guid: d57692461de2fc949b6ca27c26fcd442, type: 2}
-  _secondaryTree: {fileID: 11400000, guid: 7c69dadc01313444ab9b947de96600f8, type: 2}
+  _stageNumber: 7
+  _stageName: Withered Woods
+  _unlockUpgrade: {fileID: 11400000, guid: 55d04c0a3e816bf4b8149bca49008dce, type: 2}
+  _primaryTree: {fileID: 11400000, guid: 64c8eb9054613ab4ba53475abc429579, type: 2}
+  _secondaryTree: {fileID: 11400000, guid: 24439bfe0871ede4a9a08ebf0de797ec, type: 2}
   _secondaryRatio: 0.3
   _borderWobble: 2

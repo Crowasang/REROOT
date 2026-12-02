@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
+  m_Name: Tree_13_GnarledWeeping
+  m_EditorClassIdentifier: Assembly-CSharp::TreeData
+  _stage: 7
+  _treeName: Gnarled Weeping
+  _maxHp: 2000000
+  _reward: 7290
+  _prefab: {fileID: 6792263261478770857, guid: fcb8ffc4b4c8f7a42bfb6416497e7611, type: 3}

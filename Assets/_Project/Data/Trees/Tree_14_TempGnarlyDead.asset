@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70be70a24b9401b47bb9394eb16e93f5, type: 3}
+  m_Name: Tree_14_TempGnarlyDead
+  m_EditorClassIdentifier: Assembly-CSharp::TreeData
+  _stage: 7
+  _treeName: Gnarly Dead
+  _maxHp: 5000000
+  _reward: 14580
+  _prefab: {fileID: 2091018742505414970, guid: 5c8bfd79b8ece5f408aa58c096eb49a9, type: 3}

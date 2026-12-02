@@ -14,7 +14,7 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 | Need | Use |
 |---|---|
 | Currency (wood, World Tree Seeds) | `IWallet` (`Wallet`, Root); an upgrade's `Currency` picks which one buys it |
-| Prestige (REROOT) | `IPrestigeService` (`PrestigeService`, Root): run wood, condition (required stage unlock + wood in `PrestigeSettings`), reset; permanent upgrades are Seed-currency `UpgradeData`; their passives (`AxeThrowSkill`, `LightningSkill`) hook `PlayerAttack.OnSwingHit` |
+| Prestige (REROOT) | `IPrestigeService` (`PrestigeService`, Root): run wood, condition (per-count required stage unlock + wood in `PrestigeSettings`), reset, damage multiplier per prestige (applied in `StatService`); permanent upgrades are Seed-currency `UpgradeData`; their passives (`AxeThrowSkill`, `LightningSkill`) hook `PlayerAttack.OnSwingHit` |
 | Upgrade level / cost / purchase | `IUpgradeService` (`UpgradeService`, Root) |
 | Final stat value after upgrades | `IStatService.Evaluate(StatType, baseValue)` (`StatService`, Root) |
 | Lifetime records | `IPlayerRecords` (`PlayerRecords`, Root) |
@@ -25,7 +25,7 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 | Session start/end, result, timer | `ISessionService`, `ISessionTimer` |
 | Pause | `IPauseService` (`IsPaused`, `Pause()`, `Resume()`) |
 | Trees on the map | `IForest` (`TreeSpawner` + `TreePool`), mixed per stage by `StageData` (`Data/Stages/`) |
-| Stage unlock / selection | `IStageService` (`StageService`, scene): unlock = the stage's unlock `UpgradeData` level, picked in the upgrade screen |
+| Stage unlock / selection | `IStageService` (`StageService`, scene): unlock = the stage's unlock `UpgradeData` level (stages 4/6/8 also need prestiges: `UpgradeData.RequiredPrestiges`, checked by `UpgradeState`), picked in the upgrade screen |
 | Something the axe can hit | implement `IDamageable` |
 | Player from outside | `IPlayerSpawner` → `IPlayerControl` (`PlayerController` facade) |
 | Camera / map bounds | `ICameraController` / `IMapBoundary` |

@@ -26,6 +26,8 @@ public class UpgradeData : ScriptableObject
     [Header("스킬트리")]
     [Tooltip("이 강화가 열리려면 모두 1레벨 이상 사야 하는 강화. 비어 있으면 처음부터 열려 있다.")]
     [SerializeField] private UpgradeData[] _prerequisites;
+    [Tooltip("환생을 이만큼 해야 살 수 있다(4·6·8스테이지 해금). 0이면 조건 없음.")]
+    [SerializeField, Min(0)] private int _requiredPrestiges;
 
     public string Id => _id;
     public string DisplayName => _displayName;
@@ -35,6 +37,7 @@ public class UpgradeData : ScriptableObject
     public int MaxLevel => _maxLevel;
     public IReadOnlyList<UpgradeEffect> Effects => _effects;
     public IReadOnlyList<UpgradeData> Prerequisites => _prerequisites ?? System.Array.Empty<UpgradeData>();
+    public int RequiredPrestiges => _requiredPrestiges;
 
     // currentLevel에서 다음 단계로 올리는 비용
     public int GetCost(int _currentLevel)

@@ -1,7 +1,7 @@
-// 강화 레벨·열림·보유 나무로 노드를 어떤 모습으로 보여줄지 정한다.
+// 강화 레벨·열림·환생 횟수·보유 재화로 노드를 어떤 모습으로 보여줄지 정한다.
 public static class UpgradeNodeStateResolver
 {
-    public static UpgradeNodeState Resolve(IUpgradeService _upgrades, UpgradeData _upgrade, int _wood)
+    public static UpgradeNodeState Resolve(IUpgradeService _upgrades, UpgradeData _upgrade, int _balance, int _prestigeCount)
     {
         if (_upgrades.IsMaxLevel(_upgrade))
         {
@@ -19,6 +19,17 @@ public static class UpgradeNodeStateResolver
             return UpgradeNodeState.Hidden;
         }
 
-        return _upgrades.GetNextCost(_upgrade) <= _wood ? UpgradeNodeState.Affordable : UpgradeNodeState.TooExpensive;
+        if (!IsPrestigeEnough(_upgrade, _prestigeCount))
+        {
+            return UpgradeNodeState.NeedsPrestige;
+        }
+
+        return _upgrades.GetNextCost(_upgrade) <= _balance ? UpgradeNodeState.Affordable : UpgradeNodeState.TooExpensive;
+    }
+
+    /// <summary>환생 횟수 조건(4·6·8스테이지 해금 등)을 채웠는지.</summary>
+    public static bool IsPrestigeEnough(UpgradeData _upgrade, int _prestigeCount)
+    {
+        return _prestigeCount >= _upgrade.RequiredPrestiges;
     }
 }

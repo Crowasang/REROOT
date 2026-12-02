@@ -72,7 +72,7 @@ public class TreeSpawner : MonoBehaviour, IForest
         {
             bool _isSecondary = StageTreePicker.IsSecondary(_pose.position, _area, _stage.SecondaryRatio, _stage.BorderWobble, _seed);
             TreeData _data = _isSecondary ? _stage.SecondaryTree : _stage.PrimaryTree;
-            Trees _tree = _pool.Get(_data.Prefab);
+            Trees _tree = _pool.Get(_data);
             _tree.transform.SetPositionAndRotation(_pose.position, _pose.rotation);
             _spawnedTrees.Add(_tree);
         }

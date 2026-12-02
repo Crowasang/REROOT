@@ -52,7 +52,7 @@ public sealed class PrestigeState : IGameState
         {
             if (_upgrade != null && _upgrade.Currency == UpgradeCurrency.Seed)
             {
-                _view.SetNode(_upgrade, UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _seeds), _upgrades.GetLevel(_upgrade), _upgrades.GetNextCost(_upgrade));
+                _view.SetNode(_upgrade, UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _seeds, _prestige.PrestigeCount.CurrentValue), _upgrades.GetLevel(_upgrade), _upgrades.GetNextCost(_upgrade));
             }
         }
     }

@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 216fe95b61234dc47bc4674c0504cade, type: 3}
-  m_Name: Stage_02_DeepWoods
+  m_Name: Stage_02_GlowingGlade
   m_EditorClassIdentifier: Assembly-CSharp::StageData
   _stageNumber: 2
-  _stageName: Deep Woods
-  _unlockUpgrade: {fileID: 11400000, guid: 2d0de73c333bc1546b88aa32644d5f75, type: 2}
-  _primaryTree: {fileID: 11400000, guid: 0b1386efc9685964ead68b5a584c0f0a, type: 2}
-  _secondaryTree: {fileID: 11400000, guid: 1b8036545512cae44bc49e262abefce0, type: 2}
+  _stageName: Glowing Glade
+  _unlockUpgrade: {fileID: 11400000, guid: c165627f2badc4b47b7407ffbd001e87, type: 2}
+  _primaryTree: {fileID: 11400000, guid: abd775edfc1032c41ae9acc37e3ee133, type: 2}
+  _secondaryTree: {fileID: 11400000, guid: 160f4cfaae733c74f9f143b446d47f2d, type: 2}
   _secondaryRatio: 0.3
   _borderWobble: 2
