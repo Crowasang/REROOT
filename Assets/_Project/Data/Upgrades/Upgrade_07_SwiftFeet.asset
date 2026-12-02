@@ -15,7 +15,7 @@ MonoBehaviour:
   _id: swift_feet
   _displayName: Swift Feet
   _description: Move 0.5 faster. Reach far trees before time runs out.
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 0807b33c6ff38294ea01a3c202985167, type: 3}
   _currency: 0
   _maxLevel: 6
   _baseCost: 62

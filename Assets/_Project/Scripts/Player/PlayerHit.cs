@@ -13,7 +13,8 @@ public static class PlayerHit
 
         // 쓰러지면 풀로 돌아가며 위치가 바뀔 수 있으므로 때리기 전에 위치를 잡아 둔다.
         Vector3 _position = _target is Component _component ? _component.transform.position : _fallbackPosition;
+        bool _wasStanding = _target.CanTakeDamage;
         _target.TakeDamage(_damage);
-        return new DamageHit(_position, _damage, _isCritical);
+        return new DamageHit(_position, _damage, _isCritical, _wasStanding && !_target.CanTakeDamage);
     }
 }

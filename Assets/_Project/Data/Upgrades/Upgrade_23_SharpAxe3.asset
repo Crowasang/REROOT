@@ -15,7 +15,7 @@ MonoBehaviour:
   _id: sharp_axe_3
   _displayName: Sharp Axe III
   _description: Each swing deals +30 damage.
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: dd873986199d7464f9578d4a22ed7378, type: 3}
   _currency: 0
   _maxLevel: 10
   _baseCost: 1800

@@ -15,12 +15,12 @@ MonoBehaviour:
   _id: unlock_tainted_woods
   _displayName: Tainted Woods
   _description: Open the Tainted Woods, where the blight begins.
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: cb864fe0897f00c4d8afa200b6997f02, type: 3}
   _currency: 0
   _maxLevel: 1
   _baseCost: 220000
   _costGrowth: 1
   _effects: []
   _prerequisites:
-  - {fileID: 11400000, guid: 6e70178d01120644caa3983cd2a78984, type: 2}
+  - {fileID: 11400000, guid: 00f7bcacc464aa64b93445ec2f5a5a25, type: 2}
   _requiredPrestiges: 0

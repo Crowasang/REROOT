@@ -14,7 +14,7 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 | Need | Use |
 |---|---|
 | Currency (wood, World Tree Seeds) | `IWallet` (`Wallet`, Root); an upgrade's `Currency` picks which one buys it |
-| Prestige (REROOT) | `IPrestigeService` (`PrestigeService`, Root): run wood, condition (per-count required stage unlock + wood in `PrestigeSettings`), reset, damage multiplier per prestige (applied in `StatService`); permanent upgrades are Seed-currency `UpgradeData`; their passives (`AxeThrowSkill`, `LightningSkill`) hook `PlayerAttack.OnSwingHit` |
+| Prestige (REROOT) | `IPrestigeService` (`PrestigeService`, Root): run wood, condition (per-count required stage unlock + wood in `PrestigeSettings`), reset, damage multiplier per prestige (applied in `StatService`); permanent upgrades are Seed-currency `UpgradeData`; their passives (`AxeThrowSkill`, `LightningSkill`) hook `PlayerAttack.OnSwingHit`; the wood upgrade Splinter (`SplinterSkill`) hooks felled hits from `PlayerAttack.OnDamageDealt` |
 | Upgrade level / cost / purchase | `IUpgradeService` (`UpgradeService`, Root) |
 | Final stat value after upgrades | `IStatService.Evaluate(StatType, baseValue)` (`StatService`, Root) |
 | Lifetime records | `IPlayerRecords` (`PlayerRecords`, Root) |

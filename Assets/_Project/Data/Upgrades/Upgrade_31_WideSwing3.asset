@@ -15,10 +15,10 @@ MonoBehaviour:
   _id: wide_swing_3
   _displayName: Wide Swing III
   _description: Each level widens the swing by 0.25m. Clear whole groves in one swing.
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 023b62154e9653744a37734328a0d447, type: 3}
   _currency: 0
   _maxLevel: 2
-  _baseCost: 364500
+  _baseCost: 583200
   _costGrowth: 3
   _effects:
   - _stat: 3
@@ -26,5 +26,5 @@ MonoBehaviour:
     _valuePerLevel: 0.25
     _startLevel: 0
   _prerequisites:
-  - {fileID: 11400000, guid: 55d04c0a3e816bf4b8149bca49008dce, type: 2}
+  - {fileID: 11400000, guid: a74173c8a9bfd0040824ac6bc91f54d2, type: 2}
   _requiredPrestiges: 0

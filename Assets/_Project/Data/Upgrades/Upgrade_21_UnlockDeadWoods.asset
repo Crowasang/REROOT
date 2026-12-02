@@ -15,12 +15,12 @@ MonoBehaviour:
   _id: unlock_dead_woods
   _displayName: Dead Woods
   _description: Open the Dead Woods. Nothing grows here anymore.
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: cb864fe0897f00c4d8afa200b6997f02, type: 3}
   _currency: 0
   _maxLevel: 1
   _baseCost: 6000000
   _costGrowth: 1
   _effects: []
   _prerequisites:
-  - {fileID: 11400000, guid: 55d04c0a3e816bf4b8149bca49008dce, type: 2}
+  - {fileID: 11400000, guid: 7495860ab997d144fa923e473de99286, type: 2}
   _requiredPrestiges: 3

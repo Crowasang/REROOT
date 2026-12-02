@@ -15,12 +15,12 @@ MonoBehaviour:
   _id: unlock_withered_woods
   _displayName: Withered Woods
   _description: Open the Withered Woods. The trees are dying here.
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: cb864fe0897f00c4d8afa200b6997f02, type: 3}
   _currency: 0
   _maxLevel: 1
   _baseCost: 2000000
   _costGrowth: 1
   _effects: []
   _prerequisites:
-  - {fileID: 11400000, guid: 2337478f6ee24424aa37edd0637d41b2, type: 2}
+  - {fileID: 11400000, guid: b27f09d37618fca4488c20cac0704eec, type: 2}
   _requiredPrestiges: 0

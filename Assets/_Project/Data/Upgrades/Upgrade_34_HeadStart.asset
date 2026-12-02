@@ -16,7 +16,7 @@ MonoBehaviour:
   _displayName: Head Start
   _description: 'Start every new run with 3,000 wood per level (Lv2: 6,000). Kept
     forever.'
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 6a926510a64303147821fe3226476480, type: 3}
   _currency: 1
   _maxLevel: 2
   _baseCost: 1

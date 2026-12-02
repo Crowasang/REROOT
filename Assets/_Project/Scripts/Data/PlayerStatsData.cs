@@ -50,6 +50,10 @@ public class PlayerStatsData : ScriptableObject
     [Tooltip("튀기기(Lightning 2단계): 맞은 나무에서 옆 나무로 튈 수 있는 거리. 피해는 번개와 같다.")]
     [SerializeField, Min(0.5f)] private float _lightningChainRadius = 3f;
 
+    [Header("Splinter (일반 강화)")]
+    [Tooltip("쓰러진 나무 둘레에서 Splinter 피해가 닿는 반경")]
+    [SerializeField, Min(0.5f)] private float _splinterRadius = 1.5f;
+
     public float MoveSpeed => _moveSpeed;
     public float TurnSpeed => _turnSpeed;
     public int Damage => _damage;
@@ -69,4 +73,5 @@ public class PlayerStatsData : ScriptableObject
     public int LightningMaxTargets => _lightningMaxTargets;
     public float LightningDamageMultiplier => _lightningDamageMultiplier;
     public float LightningChainRadius => _lightningChainRadius;
+    public float SplinterRadius => _splinterRadius;
 }
