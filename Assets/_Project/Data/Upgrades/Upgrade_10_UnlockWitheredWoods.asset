@@ -16,9 +16,10 @@ MonoBehaviour:
   _displayName: Withered Woods
   _description: Open the Withered Woods. The trees are dying here.
   _icon: {fileID: 0}
+  _currency: 0
   _maxLevel: 1
-  _baseCost: 40000
+  _baseCost: 500000
   _costGrowth: 1
   _effects: []
   _prerequisites:
-  - {fileID: 11400000, guid: bdad433dd31002b4ba6d8dcf18724139, type: 2}
+  - {fileID: 11400000, guid: 2337478f6ee24424aa37edd0637d41b2, type: 2}

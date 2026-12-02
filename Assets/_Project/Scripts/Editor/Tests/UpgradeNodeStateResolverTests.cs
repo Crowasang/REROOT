@@ -25,7 +25,7 @@ public class UpgradeNodeStateResolverTests
         UpgradeService _service = CreateService(_upgrade);
         Assert.IsTrue(_service.TryPurchase(_upgrade));
 
-        Assert.AreEqual(UpgradeNodeState.Maxed, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 0));
+        Assert.AreEqual(UpgradeNodeState.Maxed, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 0, 0));
     }
 
     [Test]
@@ -37,7 +37,7 @@ public class UpgradeNodeStateResolverTests
         UpgradeService _service = CreateService(_root, _child);
         UpgradeTestUtil.SetLevel(_service, _child, 2);
 
-        Assert.AreEqual(UpgradeNodeState.Owned, UpgradeNodeStateResolver.Resolve(_service, _child, 0));
+        Assert.AreEqual(UpgradeNodeState.Owned, UpgradeNodeStateResolver.Resolve(_service, _child, 0, 0));
     }
 
     [Test]
@@ -47,7 +47,7 @@ public class UpgradeNodeStateResolverTests
         UpgradeData _child = UpgradeTestUtil.CreateUpgrade("child", 10, 10, _root);
         UpgradeService _service = CreateService(_root, _child);
 
-        Assert.AreEqual(UpgradeNodeState.Hidden, UpgradeNodeStateResolver.Resolve(_service, _child, 1000));
+        Assert.AreEqual(UpgradeNodeState.Hidden, UpgradeNodeStateResolver.Resolve(_service, _child, 1000, 0));
     }
 
     [Test]
@@ -56,7 +56,7 @@ public class UpgradeNodeStateResolverTests
         UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("root", 10, 10);
         UpgradeService _service = CreateService(_upgrade);
 
-        Assert.AreEqual(UpgradeNodeState.Affordable, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 10));
+        Assert.AreEqual(UpgradeNodeState.Affordable, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 10, 0));
     }
 
     [Test]
@@ -65,7 +65,29 @@ public class UpgradeNodeStateResolverTests
         UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("root", 10, 10);
         UpgradeService _service = CreateService(_upgrade);
 
-        Assert.AreEqual(UpgradeNodeState.TooExpensive, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 9));
+        Assert.AreEqual(UpgradeNodeState.TooExpensive, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 9, 0));
+    }
+
+    [Test]
+    public void Resolve_NeedsPrestige_UntilEnoughPrestiges()
+    {
+        UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("unlock_stage_4", 1, 10);
+        UpgradeTestUtil.SetRequiredPrestiges(_upgrade, 1);
+        UpgradeService _service = CreateService(_upgrade);
+
+        Assert.AreEqual(UpgradeNodeState.NeedsPrestige, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 0));
+        Assert.AreEqual(UpgradeNodeState.Affordable, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 1));
+    }
+
+    [Test]
+    public void Resolve_LockedStaysHidden_EvenIfPrestigeShort()
+    {
+        UpgradeData _root = UpgradeTestUtil.CreateUpgrade("root");
+        UpgradeData _child = UpgradeTestUtil.CreateUpgrade("child", 1, 10, _root);
+        UpgradeTestUtil.SetRequiredPrestiges(_child, 1);
+        UpgradeService _service = CreateService(_root, _child);
+
+        Assert.AreEqual(UpgradeNodeState.Hidden, UpgradeNodeStateResolver.Resolve(_service, _child, 1000, 0));
     }
 
     private UpgradeService CreateService(params UpgradeData[] _upgrades)

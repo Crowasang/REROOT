@@ -16,9 +16,10 @@ MonoBehaviour:
   _displayName: Deep Woods
   _description: Open the Deep Woods. Tougher trees, more wood.
   _icon: {fileID: 0}
+  _currency: 0
   _maxLevel: 1
-  _baseCost: 2000
+  _baseCost: 6000
   _costGrowth: 1
   _effects: []
   _prerequisites:
-  - {fileID: 11400000, guid: c2381a6629beabb4ebca998578a3f62d, type: 2}
+  - {fileID: 11400000, guid: c165627f2badc4b47b7407ffbd001e87, type: 2}

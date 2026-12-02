@@ -7,11 +7,12 @@ using UnityEngine;
 // 나무 종류를 늘릴 때는 이 클래스를 상속하고, 특별한 반응이 필요하면 OnDamaged/FallAsync를 재정의한다.
 public abstract class Trees : MonoBehaviour, IDamageable
 {
-    [SerializeField] protected TreeData _data;
     [SerializeField] private Collider _collider;
     [SerializeField] private TreeView _view;
 
+    // 체력·보상은 프리팹이 아니라 꺼낼 때 받은 TreeData를 쓴다. 같은 모델을 스테이지마다 다른 체력으로 쓰기 위해서다.
     [Header("상태")]
+    [SerializeField, ReadOnly] private TreeData _data;
     [SerializeField, ReadOnly] private int _currentHp;
 
     private readonly Subject<Trees> _onHit = new();
@@ -48,9 +49,10 @@ public abstract class Trees : MonoBehaviour, IDamageable
         _onFelled.Dispose();
     }
 
-    // 풀에서 꺼낼 때마다 호출된다. 처음 생성한 것처럼 되돌린다.
-    public virtual void ResetState()
+    // 풀에서 꺼낼 때마다 호출된다. 이번에 쓸 데이터를 받고 처음 생성한 것처럼 되돌린다.
+    public virtual void ResetState(TreeData _data)
     {
+        this._data = _data;
         _currentHp = _data.MaxHp;
         _collider.enabled = true;
         _view.ResetView();

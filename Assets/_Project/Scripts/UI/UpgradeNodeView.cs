@@ -34,6 +34,8 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
     [SerializeField] private Color _tooExpensiveColor = new(0.32f, 0.35f, 0.33f);
     [SerializeField] private Color _ownedColor = new(0.8f, 0.68f, 0.4f);
     [SerializeField] private Color _maxedColor = new(1f, 0.78f, 0.25f);
+    [Tooltip("환생 횟수가 모자라 아직 못 사는 노드의 테두리·글자 색(REROOT 버튼 색)")]
+    [SerializeField] private Color _needsPrestigeColor = new(0.35f, 0.8f, 0.72f);
 
     [Header("카드·글자 색")]
     [SerializeField] private Color _cardColor = new(0.09f, 0.11f, 0.1f, 0.96f);
@@ -143,12 +145,23 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
             UpgradeNodeState.Affordable => _affordableColor,
             UpgradeNodeState.Owned => _ownedColor,
             UpgradeNodeState.Maxed => _maxedColor,
+            UpgradeNodeState.NeedsPrestige => _needsPrestigeColor,
             _ => _tooExpensiveColor,
         };
         _border.color = _stateColor;
         _frame.color = _state == UpgradeNodeState.Maxed ? _maxedCardColor : _cardColor;
-        _nameText.color = _state == UpgradeNodeState.TooExpensive && _level == 0 ? _dimNameColor : _nameColor;
+        bool _isDim = _level == 0 && (_state == UpgradeNodeState.TooExpensive || _state == UpgradeNodeState.NeedsPrestige);
+        _nameText.color = _isDim ? _dimNameColor : _nameColor;
         RefreshPips(_level, _stateColor);
+
+        // 비용 대신 필요한 환생 횟수를 보여준다.
+        if (_state == UpgradeNodeState.NeedsPrestige)
+        {
+            _infoText.text = $"REROOT {_data.RequiredPrestiges}";
+            _infoText.color = _needsPrestigeColor;
+            _costIcon.gameObject.SetActive(false);
+            return;
+        }
 
         if (_state == UpgradeNodeState.Maxed)
         {

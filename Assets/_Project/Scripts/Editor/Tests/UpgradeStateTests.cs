@@ -82,6 +82,24 @@ public class UpgradeStateTests
     }
 
     [Test]
+    public void NodeNeedingPrestige_RejectedUntilEnoughPrestiges()
+    {
+        UpgradeTestUtil.SetRequiredPrestiges(_root, 1);
+        _wallet.AddWood(100);
+        _state.Enter(_owner);
+
+        _view.NodeClicks.OnNext(_root);
+
+        Assert.AreEqual(0, _service.GetLevel(_root));
+        CollectionAssert.Contains(_view.Rejected, _root);
+
+        _prestige.Load(new SaveData { PrestigeCount = 1 });
+        _view.NodeClicks.OnNext(_root);
+
+        Assert.AreEqual(1, _service.GetLevel(_root));
+    }
+
+    [Test]
     public void PrestigeClick_NotReady_NoConfirm()
     {
         _state.Enter(_owner);

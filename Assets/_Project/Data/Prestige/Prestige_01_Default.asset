@@ -16,4 +16,10 @@ MonoBehaviour:
   _requiredGrowth: 1.5
   _maxPrestiges: 4
   _seedsPerPrestige: 1
-  _requiredUnlock: {fileID: 11400000, guid: bdad433dd31002b4ba6d8dcf18724139, type: 2}
+  _extraSeedsPerPrestige: 1
+  _damageBonusPerPrestige: 1
+  _requiredUnlocks:
+  - {fileID: 11400000, guid: 2d0de73c333bc1546b88aa32644d5f75, type: 2}
+  - {fileID: 11400000, guid: bdad433dd31002b4ba6d8dcf18724139, type: 2}
+  - {fileID: 11400000, guid: 55d04c0a3e816bf4b8149bca49008dce, type: 2}
+  - {fileID: 11400000, guid: 6e611457cf0328e4fab4d831dc3a07ef, type: 2}

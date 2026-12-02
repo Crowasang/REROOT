@@ -16,9 +16,10 @@ MonoBehaviour:
   _displayName: Blighted Heart
   _description: Open the Blighted Heart of the forest.
   _icon: {fileID: 0}
+  _currency: 0
   _maxLevel: 1
-  _baseCost: 120000
+  _baseCost: 4400000
   _costGrowth: 1
   _effects: []
   _prerequisites:
-  - {fileID: 11400000, guid: 55d04c0a3e816bf4b8149bca49008dce, type: 2}
+  - {fileID: 11400000, guid: e05a9baa67e6d4c4e81b90f130012be3, type: 2}

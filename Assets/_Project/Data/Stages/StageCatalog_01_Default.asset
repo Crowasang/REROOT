@@ -14,7 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageCatalog
   _stages:
   - {fileID: 11400000, guid: 14bb533c639bd344db485a25cca8fa41, type: 2}
+  - {fileID: 11400000, guid: 41df01a0a32d9464f846335696af5cfd, type: 2}
   - {fileID: 11400000, guid: 8566b8f7a231a5e44aaa2b3aa014ebe7, type: 2}
+  - {fileID: 11400000, guid: 6841e86d3ee4b98449e124313599ac81, type: 2}
   - {fileID: 11400000, guid: 3a42ed1435d8e87419c70784d1ad2e9d, type: 2}
+  - {fileID: 11400000, guid: 3d93435dea6f04c4bbc103b9ba728ed0, type: 2}
   - {fileID: 11400000, guid: e8f7e31da656bd742a84ac40a0a4c17a, type: 2}
+  - {fileID: 11400000, guid: f7de78e746311db448d2daae43e3b320, type: 2}
   - {fileID: 11400000, guid: 57e73ce30ba45a4458c34306dac3cfec, type: 2}

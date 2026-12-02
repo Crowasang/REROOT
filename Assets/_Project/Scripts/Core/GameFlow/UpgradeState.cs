@@ -43,6 +43,8 @@ public sealed class UpgradeState : IGameState
 
         // REROOT(환생): 이번 회차에 번 목재가 바뀌면 진행 바를 다시 그린다. 확인 창을 거쳐 환생하고 환생 스킬창으로 간다.
         _prestige.RunWoodEarned.Subscribe(_ => RefreshPrestige()).AddTo(_subscriptions);
+        // 환생 횟수가 바뀌면 환생이 필요한 노드(4·6·8스테이지 해금)가 열릴 수 있다.
+        _prestige.PrestigeCount.Skip(1).Subscribe(_ => RefreshAll()).AddTo(_subscriptions);
         _view.OnPrestigeClicked.Where(_ => !_isEnding && _prestige.CanPrestige).Subscribe(_ => _view.ShowPrestigeConfirm()).AddTo(_subscriptions);
         _view.OnPrestigeCanceled.Subscribe(_ => _view.HidePrestigeConfirm()).AddTo(_subscriptions);
         _view.OnPrestigeConfirmed.Where(_ => !_isEnding).Subscribe(_ =>
@@ -102,7 +104,7 @@ public sealed class UpgradeState : IGameState
             // 씨앗 영구 강화는 환생 스킬창(PrestigeState)이 그린다.
             if (_upgrade != null && _upgrade.Currency == UpgradeCurrency.Wood)
             {
-                _view.SetNode(_upgrade, UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _wood), _upgrades.GetLevel(_upgrade), _upgrades.GetNextCost(_upgrade));
+                _view.SetNode(_upgrade, UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _wood, _prestige.PrestigeCount.CurrentValue), _upgrades.GetLevel(_upgrade), _upgrades.GetNextCost(_upgrade));
             }
         }
     }
@@ -132,7 +134,8 @@ public sealed class UpgradeState : IGameState
             return;
         }
 
-        if (_upgrades.TryPurchase(_upgrade))
+        // 환생 횟수 조건은 강화 서비스(Root)가 환생 서비스를 모르므로 여기서 막는다.
+        if (UpgradeNodeStateResolver.IsPrestigeEnough(_upgrade, _prestige.PrestigeCount.CurrentValue) && _upgrades.TryPurchase(_upgrade))
         {
             _view.PlayPurchased(_upgrade);
         }
