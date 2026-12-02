@@ -33,7 +33,7 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 - `ForestState`: 세션을 시작하고, 세션이 끝나면 `ResultState`로 넘긴다.
 - `ResultState`: 결과 창을 띄우고, Continue를 누르면 `UpgradeState`로 넘긴다. 나갈 때 창을 닫는다.
 - `UpgradeState`: 강화 스킬트리를 열고 노드 클릭을 구매로 처리한다. Start 버튼 옆 스테이지 선택기(◀ 이름 ▶)로 `IStageService`의 스테이지를 고른다. Start를 누르면 `ForestState`로 넘긴다. 엔딩 강화는 확인 창을 거쳐 사고 `ISceneLoader.LoadAsync(SceneId.Ending)`로 넘어간다. 이미 산 엔딩을 누르면 확인 없이 엔딩을 다시 본다.
-- 단계에 딸린 화면(결과, 강화 등)은 그 상태가 직접 열고 닫는다. 늘 떠 있는 화면(HUD, 일시정지)은 `UIManager`가 맡는다.
+- 단계에 딸린 화면(결과, 강화 등)은 그 상태가 직접 열고 닫는다. 늘 떠 있는 화면(HUD, 일시정지)은 `UIManager`가 맡는다. HUD는 세션 중(`ISessionService.IsActive`)에만 보이고, 결과·강화 화면에서는 숨는다(그 화면의 제목·재화와 겹치지 않게).
 
 ## 강화와 수치
 
@@ -92,6 +92,7 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
   - `PlanarRotation`(카메라의 좌우 회전만)을 `PlayerMovement`가 주입받아 WASD를 화면 방향으로 바꾼다(`MoveBasis.ToWorld`, W = 화면 위쪽). 플레이어는 처음에 화면 아래쪽을 본다.
 - `AudioPlayer` (`IAudioService`): 배경음 1채널과 효과음 여러 채널. 소리 파일과 볼륨은 `SoundLibrary`.
 - 뷰: `SessionHud` (`IHudView`), `PausePanel` (`IPauseView`), `SessionEndPanel` (`ISessionEndView`), `UpgradeTreePanel` (`IUpgradeTreeView`, 노드는 `UpgradeNodeView`) — 시스템을 모르고 표시와 클릭 알림만 한다.
+- UI 스타일: 어두운 카드 + 상태별 색 테두리 + 금색 강조. 스프라이트는 `Art/UI/`(`UI_RoundRect`, `UI_RoundOutline`, `UI_Vignette`, `UI_Pip`, `UI_IconWood`, `UI_IconClock` 등, 직접 그린 것이라 깃에 올린다), 글꼴은 제목 Cinzel·본문 Nunito(Google Fonts, OFL)로 `Art/Varco/Fonts/`에 둔다(외부 에셋이라 깃 제외, 따로 공유). 강화 노드는 `UpgradeNodeView`가 테두리 색·레벨 점·목재 비용을 그리고, 선행 강화를 산 연결선은 금색으로 칠한다.
 
 ## 새 기능을 붙이는 법
 
