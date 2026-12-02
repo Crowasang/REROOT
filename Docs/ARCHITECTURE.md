@@ -16,8 +16,8 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `Wallet` | `IWallet`, `ISaveable` | 재화: 목재(일반, 환생 때 0), 세계수의 씨앗(환생 재화, 유지). 번 목재를 `OnWoodEarned`로 알린다 |
 | `PlayerRecords` | `IPlayerRecords`, `ISaveable` | 누적 기록(벤 나무, 세션 수) |
 | `UpgradeService` | `IUpgradeService`, `ISaveable` | 강화 레벨, 다음 비용, 구매(`UpgradeData.Currency`가 목재면 목재, 씨앗이면 씨앗으로). `ResetRunUpgrades`는 목재 강화만 0으로 |
-| `PrestigeService` | `IPrestigeService`, `ISaveable` | 환생: 이번 회차에 번 목재, 조건(`PrestigeRule`, 수치와 필요 스테이지 해금 `RequiredUnlock`은 `PrestigeSettings`), 환생 처리(목재 0, 목재 강화 초기화, 씨앗 지급, 횟수 +1) |
-| `StatService` | `IStatService` | 강화 효과를 모아 최종 수치 계산 |
+| `PrestigeService` | `IPrestigeService`, `ISaveable` | 환생: 이번 회차에 번 목재, 조건(`PrestigeRule`, 수치와 회차별 필요 스테이지 해금 `GetRequiredUnlock(횟수)`는 `PrestigeSettings`), 환생 처리(목재 0, 목재 강화 초기화, 씨앗 지급(회차마다 늘어남), 횟수 +1), 환생 횟수 공격력 배율 `DamageMultiplier` |
+| `StatService` | `IStatService` | 강화 효과를 모아 최종 수치 계산. 공격력에는 환생 배율(`IPrestigeService.DamageMultiplier`)도 곱한다 |
 | `SaveService` | `ISaveService` | 시작할 때 불러오기, 저장, 앱 종료 시 저장 |
 | `AutoSaveManager` | — | 강화 구매 직후 저장 |
 | `SceneLoader` | `ISceneLoader` | 저장 후 씬 전환 (`SceneId`: Title / Game / Ending) |
@@ -42,9 +42,9 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 
 - **데이터:** `UpgradeData`(SO, `Data/Upgrades/`) 하나가 강화 하나. id, 최대 레벨, 비용(`baseCost × growth^level`), 효과 목록(`UpgradeEffect`: 어떤 `StatType`을 Flat/Percent로 레벨당 얼마).
 - **목록:** `UpgradeCatalog`(SO)에 모아 `RootLifetimeScope` 프리팹에 연결. `EndingUpgrade`에 사면 엔딩을 보는 강화를 지정한다(목록에도 들어 있어야 저장된다, 최대 레벨 1). 지금은 비워 두었다(엔딩은 세계수 스테이지 작업 때 다시 넣는다). 비어 있으면 엔딩 흐름은 쓰이지 않는다.
-- **스킬트리:** `UpgradeData.Prerequisites`를 **모두** 1레벨 이상 사야 열린다(`IUpgradeService.IsUnlocked`). 안 열린 강화는 살 수 없다. 노드를 어떤 모습으로 보일지는 `UpgradeNodeStateResolver`(`UpgradeNodeState`: Hidden / Affordable / TooExpensive / Owned / Maxed)가 정한다. 이미 산 강화는 열림과 상관없이 보인다.
+- **스킬트리:** `UpgradeData.Prerequisites`를 **모두** 1레벨 이상 사야 열린다(`IUpgradeService.IsUnlocked`). 안 열린 강화는 살 수 없다. 노드를 어떤 모습으로 보일지는 `UpgradeNodeStateResolver`(`UpgradeNodeState`: Hidden / Affordable / TooExpensive / Owned / Maxed / NeedsPrestige)가 정한다. 이미 산 강화는 열림과 상관없이 보인다. `UpgradeData.RequiredPrestiges`가 있으면 환생 횟수가 모자랄 때 NeedsPrestige(노드에 "REROOT n")로 보이고, `UpgradeState`가 구매를 막는다(강화 서비스는 Root에서 환생 서비스보다 먼저라 환생 횟수를 모른다).
 - **노드 위치:** 데이터가 아니라 트리 프리팹 `Prefabs/UI/UpgradeTreePanel`에 `UpgradeNodeView`로 직접 배치한다. 메뉴 `REROOT/Validate Upgrade Tree`가 카탈로그와 노드가 맞는지, 선행 관계가 순환하지 않는지 검사한다.
-- **계산:** `StatService.Evaluate(stat, baseValue)` = `(기본값 + Flat 합) × (1 + Percent 합)`. 레벨이 바뀌면 다시 모으고 `OnChanged`를 알린다.
+- **계산:** `StatService.Evaluate(stat, baseValue)` = `(기본값 + Flat 합) × (1 + Percent 합)`, 공격력만 여기에 환생 배율(`1 + 환생 횟수 × DamageBonusPerPrestige`)을 곱한다. 레벨이나 환생 횟수가 바뀌면 `OnChanged`를 알린다.
 - **쓰는 쪽:** 기본값은 각자의 SO(`PlayerStatsData`, `SessionSettings`, `TreeData`)에 두고, 쓸 때 `Evaluate`를 거친다. 예: `PlayerStats`(공격력·공속·범위·이동속도·치명타 확률·도끼 날리기/번개 확률), `SessionManager`(세션 시간), `RewardManager`(나무 획득량). 세션 시간은 `Endurance` 강화(`SessionDuration`)로만 늘어나고, 나무를 베어도 시간은 늘지 않는다. 치명타는 `PlayerAttack`이 맞은 나무마다 `CriticalHit`(순수 계산)으로 따로 굴리고, 배율은 `PlayerStatsData.CritMultiplier`(2배)를 쓴다.
 
 ## 세이브
@@ -81,10 +81,10 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 
 ## 씬 오브젝트 (MonoBehaviour)
 
-- `TreeSpawner` (`IForest`): 숲 깔기·치우기. `Spawn(StageData)`로 스테이지의 나무 2종을 섞어 깐다. 자리 계산은 `ForestLayout`, 자리마다 어느 나무를 놓을지는 `StageTreePicker`(가운데는 첫 번째 나무, 바깥 테두리 구역은 두 번째 나무. 둘 다 순수 계산), 재사용은 `TreePool`.
+- `TreeSpawner` (`IForest`): 숲 깔기·치우기. `Spawn(StageData)`로 스테이지의 나무 2종을 섞어 깐다. 자리 계산은 `ForestLayout`, 자리마다 어느 나무를 놓을지는 `StageTreePicker`(가운데는 첫 번째 나무, 바깥 테두리 구역은 두 번째 나무. 둘 다 순수 계산), 재사용은 `TreePool`. `TreePool.Get(TreeData)`는 데이터의 프리팹(모델) 풀에서 꺼낸 뒤 `Trees.ResetState(TreeData)`로 체력·보상을 그 데이터로 맞춘다. 그래서 같은 모델을 스테이지마다 다른 체력으로 쓸 수 있다.
 - `StageData` (`Data/Stages/Stage_##_*`): 스테이지 하나의 나무 2종(`PrimaryTree`, `SecondaryTree`), 바깥 구역 넓이 비율(`SecondaryRatio`), 경계 굴곡(`BorderWobble`). `UnlockUpgrade`(사면 열리는 강화, 비우면 처음부터 열림)도 가진다. 순서는 `StageCatalog_01_Default`.
 - `StageService` (`IStageService`, 씬): 열린 스테이지 중 다음 세션에 들어갈 스테이지(`Selected`)를 고른다. 해금은 따로 저장하지 않고 해금 강화의 레벨로 정하므로, 강화가 초기화되면(환생) 스테이지도 닫힌다. 새 스테이지가 열리면 그 스테이지를 고르고, 고른 스테이지가 닫히면 열린 마지막 스테이지로 돌아간다. `SessionManager`가 세션을 시작할 때 `Selected`로 숲을 깐다.
-- `Trees` (`IDamageable`): 나무 로직(체력, 판정, 쓰러짐 알림). 겉모습 연출은 `TreeView`. 일반 나무는 모두 `StandardTree`(`Trees`를 상속, 추가 동작 없음)이고 나무마다 다른 것은 모델과 `TreeData`뿐이다.
+- `Trees` (`IDamageable`): 나무 로직(체력, 판정, 쓰러짐 알림). 겉모습 연출은 `TreeView`. 일반 나무는 모두 `StandardTree`(`Trees`를 상속, 추가 동작 없음)이고 나무마다 다른 것은 모델과 `TreeData`뿐이다. 체력·보상은 프리팹에 붙은 값이 아니라 꺼낼 때 받은 `TreeData`를 쓴다(`Data`).
 - `PlayerSpawner` (`IPlayerSpawner`): 컨테이너로 플레이어를 만들어 `PlayerStats`를 주입한다.
 - `PlayerController` (`IPlayerControl`): 바깥이 플레이어를 다루는 유일한 창구. `PlayerMovement`, `PlayerAttack`, `PlayerAnimator`는 내부 구현.
   - 바라보는 방향은 `PlayerFacing`(순수 클래스)이 정한다. 공격 버튼을 누르고 있는 동안 `PlayerAttack`이 방향을 고정하고, 이동은 위치만 바꾼다. 판정도 고정된 방향으로 한다.
@@ -107,7 +107,7 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 - **저장할 새 값:** `SaveData`에 속성을 추가하고, 그 값을 가진 클래스가 `ISaveable`을 구현해 Root에 등록한다. 기존 세이브와 안 맞으면 버전을 올리고 `Migrate`에 변환을 넣는다.
 - **새 씬:** `SceneId`에 값을 추가하고 `SceneLoader`의 이름 표에 씬 이름을 넣은 뒤 Build Settings에 씬을 등록한다(지금: `GameScene`, `EndingScene`. `ProjectSettings` 변경이라 따로 커밋). 씬마다 자기 LifetimeScope를 하나 두면 Root가 자동으로 부모가 된다.
 - **새 공격 대상(바위 등):** `IDamageable`만 구현하면 `PlayerAttack`이 그대로 때린다.
-- **새 나무 종류:** 기존 나무 프리팹(`Prefabs/Trees/Tree_##_*`)을 복제해 `Visual` 아래 모델만 바꾸고 `TreeData`를 만든다. 특별한 반응이 없으면 `StandardTree`를 그대로 쓴다. 특별한 반응이 필요할 때만 `Trees`를 상속해 `OnDamaged`/`FallAsync`를 재정의한다.
+- **새 나무 종류:** 기존 나무 프리팹(`Prefabs/Trees/Tree_##_*`)을 복제해 `Visual` 아래 모델만 바꾸고, 그 나무가 들어갈 `TreeData`의 `Prefab`을 새 프리팹으로 바꾼다(임시 모델을 쓰는 `Tree_##_Temp*` 자리를 채울 때도 같다). 체력·보상은 `TreeData`에만 있다. 특별한 반응이 없으면 `StandardTree`를 그대로 쓴다. 특별한 반응이 필요할 때만 `Trees`를 상속해 `OnDamaged`/`FallAsync`를 재정의한다.
 - **새 스테이지:** `Data/Stages/`에 `StageData`를 만들고 나무 2종과 비율을 넣은 뒤 `StageCatalog_01_Default`에 순서대로 추가한다. 해금하려면 해금용 `UpgradeData`(최대 1레벨, 효과 없음)를 만들어 `UnlockUpgrade`에 넣고, 강화 카탈로그와 `UpgradeTreePanel`에도 노드로 추가한다. 코드는 안 바꾼다.
 - **사운드:** `SoundId` 맨 뒤에 값을 추가하고(중간에 넣으면 `SoundLibrary`에 저장된 번호가 밀린다) `SoundLibrary` 에셋(`Data/Audio/`)에 파일을 연결한 뒤, `AudioManager`에서 해당 이벤트를 구독해 `PlaySfx`를 부른다.
 - **늘 떠 있는 새 화면:** 뷰 인터페이스를 만들고 `UIManager`에서 연결한다. 단계에 딸린 화면은 그 상태 클래스에서 연다.
