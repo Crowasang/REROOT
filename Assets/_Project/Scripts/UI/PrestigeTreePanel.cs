@@ -4,6 +4,7 @@ using R3;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using VContainer;
 
 // 환생 스킬창 뷰. 환생한 직후 열려 세계수의 씨앗으로 영구 강화를 산다.
 // 노드는 일반 강화와 같은 UpgradeNodeView를 자식으로 배치해 쓴다(비용 아이콘만 씨앗). 구매 판단은 PrestigeState가 한다.
@@ -32,9 +33,24 @@ public class PrestigeTreePanel : MonoBehaviour, IPrestigeView
     private UpgradeNodeView _hoveredNode;
     private int _seeds;
     private bool _isBuilt;
+    private ILocalizationService _localization;
 
     public Observable<UpgradeData> OnNodeClicked => _onNodeClicked;
     public Observable<Unit> OnContinueClicked => _continueButton.OnClickAsObservable();
+
+    // 고정 글자와 영구 강화 이름을 언어에 묶는다.
+    [Inject]
+    public void Construct(ILocalizationService _localization)
+    {
+        this._localization = _localization;
+        LocalizedText.BindAll(this, _localization);
+        foreach (UpgradeNodeView _node in GetComponentsInChildren<UpgradeNodeView>(true))
+        {
+            _node.SetLocalization(_localization);
+        }
+    }
+
+    private string T(string _english) => _localization != null ? _localization.Text(_english) : _english;
 
     private void Awake()
     {
@@ -139,12 +155,12 @@ public class PrestigeTreePanel : MonoBehaviour, IPrestigeView
     {
         _hoveredNode = _node;
         UpgradeData _data = _node.Data;
-        _tooltipTitle.text = _data.DisplayName;
+        _tooltipTitle.text = T(_data.DisplayName);
         // 영구 강화는 2단계까지 있어서 지금 단계도 보여준다.
         string _progress = _node.State == UpgradeNodeState.Maxed
             ? "MAX"
-            : $"Lv {_node.Level}/{_data.MaxLevel}   Cost {_node.NextCost:N0} Seed";
-        _tooltipBody.text = string.IsNullOrEmpty(_data.Description) ? _progress : $"{_data.Description}\n{_progress}";
+            : (_localization != null ? _localization.Format("Lv {0}/{1}   Cost {2} Seed", _node.Level, _data.MaxLevel, _node.NextCost.ToString("N0")) : $"Lv {_node.Level}/{_data.MaxLevel}   Cost {_node.NextCost:N0} Seed");
+        _tooltipBody.text = string.IsNullOrEmpty(_data.Description) ? _progress : $"{T(_data.Description)}\n{_progress}";
         _tooltip.position = _node.Rect.position + (Vector3)(_tooltipOffset * _nodeRoot.lossyScale.x);
         _tooltip.gameObject.SetActive(true);
     }

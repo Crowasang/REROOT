@@ -50,3 +50,4 @@ MonoBehaviour:
   autoInjectGameObjects: []
   _upgradeCatalog: {fileID: 11400000, guid: 1fd6d5a997955554fa22baf491a8ecbf, type: 2}
   _prestigeSettings: {fileID: 11400000, guid: f6c72517c916cc848acfa90c49e4ee83, type: 2}
+  _localizationTable: {fileID: 11400000, guid: 28e7217fce94eb44c93e5f8c56f21520, type: 2}

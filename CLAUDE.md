@@ -4,11 +4,11 @@ Solo Unity game: front-facing quarter view (camera pitch 45°, no yaw, perspecti
 Unity 6000.3, URP 3D (Universal Renderer, Forward+), New Input System, VContainer, UniTask, R3, Cinemachine 3, Newtonsoft JSON.
 - Our assets: `Assets/_Project/`, scripts: `Assets/_Project/Scripts/`
 - Docs: `Docs/` — game design (stages, currency, upgrades, prestige, ending) [Docs/GAME_DESIGN.md](Docs/GAME_DESIGN.md), structure [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md), code [Docs/CODE_CONVENTION.md](Docs/CODE_CONVENTION.md), git [Docs/GIT_CONVENTION.md](Docs/GIT_CONVENTION.md), nature/map art [Docs/자연물 설계의 기본 원리.md](<Docs/자연물 설계의 기본 원리.md>), textures [Docs/텍스쳐관련 기본 가이드라인.md](<Docs/텍스쳐관련 기본 가이드라인.md>)
-- **Write replies, code comments and commit messages in Korean.** In-game UI text stays English.
+- **Write replies, code comments and commit messages in Korean.** In-game UI text is written in English and translated through `LocalizationTable` (English / Korean, picked in the ESC menu).
 
 ## Rule #1: never rebuild existing systems
 
-Do NOT create new managers, save, upgrade, stat, game flow, pause, scene loading, object pool or sound systems.
+Do NOT create new managers, save, upgrade, stat, game flow, pause, scene loading, object pool, sound, localization or settings systems.
 They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`. Read [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md) before coding and build on it.
 
 | Need | Use |
@@ -23,7 +23,9 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 | Scene change | `ISceneLoader.LoadAsync(SceneId)` (saves first) |
 | Game phase (forest / result / upgrade skill tree) | `IGameStateMachine.ChangeState<T>()`, new phase = new `IGameState` class |
 | Session start/end, result, timer | `ISessionService`, `ISessionTimer` |
-| Pause | `IPauseService` (`IsPaused`, `Pause()`, `Resume()`) |
+| Pause | `IPauseService` (`IsPaused`, `Pause()`, `Resume()`); ESC opens `PausePanel` (resume, leave to upgrades, volume, language) |
+| Language (English / Korean) | `ILocalizationService` (`LocalizationService`, Root, saved): pass the English text, get the current language (`Text`, `Format`); entries in `Data/Localization/LocalizationTable_01_Default`; fixed texts get a `LocalizedText` component bound by their view (`LocalizedText.BindAll`) |
+| Settings (volume) | `ISettingsService` (`SettingsService`, Root, saved); `AudioManager` applies it |
 | Trees on the map | `IForest` (`TreeSpawner` + `TreePool`), mixed per stage by `StageData` (`Data/Stages/`) |
 | Stage unlock / selection | `IStageService` (`StageService`, scene): unlock = the stage's unlock `UpgradeData` level (stages 4/6/8 also need prestiges: `UpgradeData.RequiredPrestiges`, checked by `UpgradeState`), picked in the upgrade screen (◀ ▶ or the stage list window) |
 | Something the axe can hit | implement `IDamageable` |
@@ -52,6 +54,7 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 - R3: expose read-only. UniTask: pass a `CancellationToken` (no coroutines, no `async void`).
 - `///` summary on public methods when useful. TODO format: `// TODO: 내용 (작성자)`.
 - Balance numbers live in ScriptableObjects (`Data/`), never hard-coded; don't change SO values at runtime.
+- On-screen text is English in code/prefabs with a Korean entry in `LocalizationTable_01_Default`: fixed texts get `LocalizedText`, code-written texts go through `ILocalizationService.Text`/`Format`. When an upgrade or stage name/description changes, update its table key too.
 - New upgrade = new `UpgradeData` asset (with prerequisites) added to `UpgradeCatalog_01_Default` + an `UpgradeNode` placed in the `Prefabs/UI/UpgradeTreePanel` prefab, then run `REROOT/Validate Upgrade Tree`. No code change. New stat = new `StatType` + `Evaluate` at the use site.
 - Logic gets EditMode tests in `Scripts/Editor/Tests/` (write the failing test first).
 - Frequently created/destroyed objects: object pool, not `Instantiate/Destroy`.

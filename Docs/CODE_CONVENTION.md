@@ -82,6 +82,7 @@ Assets/_Project/
 
 - 다른 스크립트는 구체 클래스가 아니라 인터페이스로 받는다. 받는 방법은 VContainer 생성자 주입(또는 `[Inject]`)이다. 싱글톤과 `FindObjectOfType`은 쓰지 않는다.
 - 자주 생기고 사라지는 오브젝트는 `Instantiate`/`Destroy` 대신 오브젝트 풀을 쓴다.
+- 게임 화면 글자는 영어로 쓰고 `LocalizationTable_01_Default`에 한국어를 함께 넣는다. 고정 글자는 `LocalizedText`를 붙이고, 코드가 쓰는 글자는 `ILocalizationService.Text`/`Format`을 거친다. 강화·스테이지 이름이나 설명을 바꾸면 번역표의 영어 원문도 같이 바꾼다.
 
 ## 주석
 

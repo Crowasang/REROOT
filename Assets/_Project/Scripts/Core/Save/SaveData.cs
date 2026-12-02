@@ -4,7 +4,8 @@ using System.Collections.Generic;
 public sealed class SaveData
 {
     // 2: 세계수의 씨앗, 환생 횟수, 이번 회차에 번 목재 추가
-    public const int CURRENT_VERSION = 2;
+    // 3: 설정(언어, 배경음·효과음 볼륨) 추가
+    public const int CURRENT_VERSION = 3;
 
     public int Version { get; set; } = CURRENT_VERSION;
     public int Wood { get; set; }
@@ -22,4 +23,9 @@ public sealed class SaveData
     // 누적 기록. 엔딩 화면, 업적에 쓴다.
     public int TotalTreesFelled { get; set; }
     public int TotalSessions { get; set; }
+
+    // 설정. 언어는 "en" / "ko", 비어 있으면 시스템 언어로 정한다. 볼륨은 0~1(옛 세이브에 없으면 1).
+    public string Language { get; set; }
+    public float MusicVolume { get; set; } = 1f;
+    public float SfxVolume { get; set; } = 1f;
 }

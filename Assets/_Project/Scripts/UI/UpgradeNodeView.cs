@@ -63,6 +63,7 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
     private readonly List<Image> _pips = new();
     private RectTransform _rect;
     private Vector2 _restPosition;
+    private ILocalizationService _localization;
 
     public UpgradeData Data => _data;
     public RectTransform Rect => _rect != null ? _rect : _rect = (RectTransform)transform;
@@ -73,6 +74,19 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
     public Observable<UpgradeNodeView> OnHoverStarted => _onHoverStarted;
     public Observable<UpgradeNodeView> OnHoverEnded => _onHoverEnded;
 
+    /// <summary>화면(트리 패널)이 언어 서비스를 넘겨 준다. 언어가 바뀌면 강화 이름을 다시 그린다.</summary>
+    public void SetLocalization(ILocalizationService _localization)
+    {
+        this._localization = _localization;
+        _localization.Language.Subscribe(_ =>
+        {
+            if (_data != null)
+            {
+                _nameText.text = _localization.Text(_data.DisplayName);
+            }
+        }).AddTo(this);
+    }
+
     private void Awake()
     {
         _restPosition = Rect.anchoredPosition;
@@ -80,7 +94,7 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
         if (_data != null)
         {
-            _nameText.text = _data.DisplayName;
+            _nameText.text = _localization != null ? _localization.Text(_data.DisplayName) : _data.DisplayName;
             if (_icon != null)
             {
                 // 아이콘이 아직 없는 강화는 이름과 비용만 보여준다.

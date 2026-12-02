@@ -19,6 +19,8 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `PrestigeService` | `IPrestigeService`, `ISaveable` | 환생: 이번 회차에 번 목재, 조건(`PrestigeRule`, 수치와 회차별 필요 스테이지 해금 `GetRequiredUnlock(횟수)`는 `PrestigeSettings`), 환생 처리(목재 0, 목재 강화 초기화, 씨앗 지급(회차마다 늘어남), 횟수 +1), 환생 횟수 공격력 배율 `DamageMultiplier` |
 | `StatService` | `IStatService` | 강화 효과를 모아 최종 수치 계산. 공격력에는 환생 배율(`IPrestigeService.DamageMultiplier`)도 곱한다 |
 | `SaveService` | `ISaveService` | 시작할 때 불러오기, 저장, 앱 종료 시 저장 |
+| `LocalizationService` | `ILocalizationService`, `ISaveable` | 화면 언어(English / Korean). 영어 원문을 키로 `LocalizationTable`(`Data/Localization/`)에서 한국어를 찾는다(`Text`, `Format`, 단계 이름의 로마 숫자는 그대로 붙임). 처음엔 시스템 언어, 고른 언어는 세이브(`SaveData.Language`) |
+| `SettingsService` | `ISettingsService`, `ISaveable` | 배경음·효과음 볼륨(0~1, `SaveData.MusicVolume`·`SfxVolume`). `AudioManager`가 `IAudioService`에 적용, `AutoSaveManager`가 바뀌면 0.5초 뒤 저장 |
 | `AutoSaveManager` | — | 강화 구매 직후 저장 |
 | `SceneLoader` | `ISceneLoader` | 저장 후 씬 전환 (`SceneId`: Title / Game / Ending) |
 
@@ -97,6 +99,8 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
   - 카메라는 정면 쿼터뷰다(`GameCamera` 오브젝트 회전 (45, 0, 0), Cinemachine `PositionComposer` 거리 17). 각도는 이 Transform 한 곳에만 있다. 좌우 회전을 다시 넣어도 이동이 따라온다.
   - `PlanarRotation`(카메라의 좌우 회전만)을 `PlayerMovement`가 주입받아 WASD를 화면 방향으로 바꾼다(`MoveBasis.ToWorld`, W = 화면 위쪽). 플레이어는 처음에 화면 아래쪽을 본다.
 - `AudioPlayer` (`IAudioService`): 배경음 1채널과 효과음 여러 채널. 소리 파일과 볼륨은 `SoundLibrary`.
+- 언어: 고정 글자(버튼·제목)는 `LocalizedText`(영어 원문을 들고 있음)를 붙이고, 그 화면 뷰가 `[Inject] Construct(ILocalizationService)`에서 `LocalizedText.BindAll(this, ...)`로 묶는다. 코드가 쓰는 글자(비용, 강화 이름·설명, 스테이지 이름, 결과 제목)는 뷰가 `ILocalizationService.Text`/`Format`으로 직접 바꾼다. 한글은 `Art/Varco/Fonts/NotoSansKR/`의 Noto Sans KR(OFL, 동적 TMP 글꼴)을 Cinzel·Nunito의 대체 글꼴로 걸어 나온다(외부 글꼴이라 깃 제외, 따로 공유).
+- 일시정지(설정) 창 `PausePanel`: ESC로 열려 계속하기·강화하러 가기와 배경음·효과음 슬라이더, English / 한국어 버튼이 있다. `UIManager`가 `ISettingsService`·`ILocalizationService`와 잇는다.
 - 뷰: `SessionHud` (`IHudView`), `PausePanel` (`IPauseView`), `SessionEndPanel` (`ISessionEndView`), `UpgradeTreePanel` (`IUpgradeTreeView`, 노드는 `UpgradeNodeView`, 스테이지 목록 창의 줄은 `StageListRow`가 `StageListItem`을 그린다) — 시스템을 모르고 표시와 클릭 알림만 한다. 강화 트리의 스크롤 영역은 위(130)·아래(150) 바 사이라 노드가 바에 가리지 않는다.
 - UI 스타일: 어두운 카드 + 상태별 색 테두리 + 금색 강조. 스프라이트는 `Art/UI/`(`UI_RoundRect`, `UI_RoundOutline`, `UI_Vignette`, `UI_Pip`, `UI_IconWood`, `UI_IconClock` 등, 직접 그린 것이라 깃에 올린다), 글꼴은 제목 Cinzel·본문 Nunito(Google Fonts, OFL)로 `Art/Varco/Fonts/`에 둔다(외부 에셋이라 깃 제외, 따로 공유). 강화 노드는 `UpgradeNodeView`가 테두리 색·레벨 점·목재 비용을 그리고, 선행 강화를 산 연결선은 금색으로 칠한다.
 

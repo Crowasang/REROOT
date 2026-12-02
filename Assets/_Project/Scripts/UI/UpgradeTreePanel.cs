@@ -5,6 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using VContainer;
 
 // 강화 스킬트리 화면 뷰. 자식으로 배치된 노드를 모아 선행 관계대로 연결선을 긋고,
 // 드래그(ScrollRect)와 휠 확대·축소, 툴팁, 엔딩 확인 창을 맡는다. 구매 판단은 UpgradeState가 한다.
@@ -78,6 +79,9 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     private UpgradeNodeView _hoveredNode;
     private int _wood;
     private bool _isBuilt;
+    private ILocalizationService _localization;
+    private (int runWood, int requiredWood, bool canPrestige, bool isMaxed, string requiredStage)? _lastPrestige;
+    private (string name, bool hasPrevious, bool hasNext)? _lastStage;
 
     public Observable<UpgradeData> OnNodeClicked => _onNodeClicked;
     public Observable<Unit> OnStartClicked => _startButton.OnClickAsObservable();
@@ -99,6 +103,35 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
         _stageList.SetActive(false);
     }
 
+    // 고정 글자와 강화 이름을 언어에 묶고, 언어가 바뀌면 코드가 쓴 글자(스테이지, REROOT 버튼)도 다시 그린다.
+    [Inject]
+    public void Construct(ILocalizationService _localization)
+    {
+        this._localization = _localization;
+        LocalizedText.BindAll(this, _localization);
+        foreach (UpgradeNodeView _node in GetComponentsInChildren<UpgradeNodeView>(true))
+        {
+            _node.SetLocalization(_localization);
+        }
+
+        _localization.Language.Skip(1).Subscribe(_ =>
+        {
+            if (_lastStage is { } _stage)
+            {
+                SetStage(_stage.name, _stage.hasPrevious, _stage.hasNext);
+            }
+
+            if (_lastPrestige is { } _prestige)
+            {
+                SetPrestige(_prestige.runWood, _prestige.requiredWood, _prestige.canPrestige, _prestige.isMaxed, _prestige.requiredStage);
+            }
+        }).AddTo(this);
+    }
+
+    private string T(string _english) => _localization != null ? _localization.Text(_english) : _english;
+
+    private string F(string _englishFormat, params object[] _args) => _localization != null ? _localization.Format(_englishFormat, _args) : string.Format(_englishFormat, _args);
+
     public void ShowStageList(IReadOnlyList<StageListItem> _items)
     {
         // 줄은 필요한 만큼만 만들고 다음에 다시 쓴다.
@@ -116,7 +149,7 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
             _stageRows[i].gameObject.SetActive(_isUsed);
             if (_isUsed)
             {
-                _stageRows[i].Set(_items[i]);
+                _stageRows[i].Set(_items[i], T(_items[i].Name), T);
             }
         }
 
@@ -183,17 +216,18 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
 
     public void SetPrestige(int _runWood, int _requiredWood, bool _canPrestige, bool _isMaxed, string _requiredStage)
     {
+        _lastPrestige = (_runWood, _requiredWood, _canPrestige, _isMaxed, _requiredStage);
         float _ratio;
         if (_isMaxed)
         {
             _ratio = 1f;
-            _prestigeText.text = "FULLY REROOTED";
+            _prestigeText.text = T("FULLY REROOTED");
         }
         else if (_requiredStage != null)
         {
             // 스테이지를 아직 못 열었으면 진행 바는 비워 두고 어디까지 가야 하는지 알려 준다.
             _ratio = 0f;
-            _prestigeText.text = $"REROOT  ·  Reach {_requiredStage}";
+            _prestigeText.text = _localization != null ? _localization.Format("REROOT  ·  Reach {0}", _localization.Text(_requiredStage)) : $"REROOT  ·  Reach {_requiredStage}";
         }
         else if (_canPrestige)
         {
@@ -228,7 +262,8 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
 
     public void SetStage(string _stageName, bool _hasPrevious, bool _hasNext)
     {
-        _stageText.text = _stageName;
+        _lastStage = (_stageName, _hasPrevious, _hasNext);
+        _stageText.text = T(_stageName);
         _previousStageButton.interactable = _hasPrevious;
         _nextStageButton.interactable = _hasNext;
     }
@@ -366,15 +401,15 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     {
         _hoveredNode = _node;
         UpgradeData _data = _node.Data;
-        _tooltipTitle.text = _data.DisplayName;
+        _tooltipTitle.text = T(_data.DisplayName);
 
         string _progress = _node.State switch
         {
             UpgradeNodeState.Maxed => "MAX",
-            UpgradeNodeState.NeedsPrestige => $"Needs REROOT {_data.RequiredPrestiges}   Cost {_node.NextCost:N0}",
-            _ => $"Lv {_node.Level}/{_data.MaxLevel}   Cost {_node.NextCost:N0}",
+            UpgradeNodeState.NeedsPrestige => F("Needs REROOT {0}   Cost {1}", _data.RequiredPrestiges, _node.NextCost.ToString("N0")),
+            _ => F("Lv {0}/{1}   Cost {2}", _node.Level, _data.MaxLevel, _node.NextCost.ToString("N0")),
         };
-        _tooltipBody.text = string.IsNullOrEmpty(_data.Description) ? _progress : $"{_data.Description}\n{_progress}";
+        _tooltipBody.text = string.IsNullOrEmpty(_data.Description) ? _progress : $"{T(_data.Description)}\n{_progress}";
 
         _tooltip.position = _node.Rect.position + (Vector3)(_tooltipOffset * _content.lossyScale.x);
         _tooltip.gameObject.SetActive(true);

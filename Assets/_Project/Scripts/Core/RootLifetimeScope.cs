@@ -9,11 +9,17 @@ public class RootLifetimeScope : LifetimeScope
 {
     [SerializeField] private UpgradeCatalog _upgradeCatalog;
     [SerializeField] private PrestigeSettings _prestigeSettings;
+    [SerializeField] private LocalizationTable _localizationTable;
 
     protected override void Configure(IContainerBuilder _builder)
     {
         _builder.RegisterInstance(_upgradeCatalog);
         _builder.RegisterInstance(_prestigeSettings);
+        _builder.RegisterInstance(_localizationTable);
+
+        // 설정(저장 대상): 언어, 볼륨
+        _builder.Register<LocalizationService>(Lifetime.Singleton).AsImplementedInterfaces();
+        _builder.Register<SettingsService>(Lifetime.Singleton).AsImplementedInterfaces();
 
         // 진행 상태(저장 대상)
         _builder.Register<Wallet>(Lifetime.Singleton).AsImplementedInterfaces();

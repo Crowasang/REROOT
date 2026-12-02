@@ -3,6 +3,7 @@ using R3;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using VContainer;
 
 // 화면 표시만 맡는 뷰. 어떤 시스템에서 값이 오는지는 모르고, UIManager가 값을 넣어 준다.
 public class SessionHud : MonoBehaviour, IHudView
@@ -21,7 +22,16 @@ public class SessionHud : MonoBehaviour, IHudView
     [SerializeField, Range(0f, 1f)] private float _warningRatio = 0.25f;
     [SerializeField] private Color _warningColor = new(0.9f, 0.3f, 0.25f);
 
+    private ILocalizationService _localization;
+
     public Observable<Unit> OnPauseClicked => _pauseButton.OnClickAsObservable();
+
+    [Inject]
+    public void Construct(ILocalizationService _localization)
+    {
+        this._localization = _localization;
+        LocalizedText.BindAll(this, _localization);
+    }
 
     private void OnDestroy()
     {
@@ -50,7 +60,7 @@ public class SessionHud : MonoBehaviour, IHudView
         _fillRect.anchorMax = new Vector2(_clamped, _fillRect.anchorMax.y);
         _timeFill.enabled = _clamped > 0f;
         _timeFill.color = _clamped <= _warningRatio ? _warningColor : _timeColor;
-        _timeText.text = $"{_seconds}s";
+        _timeText.text = _localization != null ? _localization.Format("{0}s", _seconds) : $"{_seconds}s";
     }
 
     public void SetWood(int _wood)
