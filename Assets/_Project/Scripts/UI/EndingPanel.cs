@@ -10,4 +10,10 @@ public class EndingPanel : MonoBehaviour, IEndingView
 
     public Observable<Unit> OnBackClicked => _backButton.OnClickAsObservable();
     public Observable<Unit> OnQuitClicked => _quitButton.OnClickAsObservable();
+
+    [VContainer.Inject]
+    public void Construct(ILocalizationService _localization)
+    {
+        LocalizedText.BindAll(this, _localization);
+    }
 }

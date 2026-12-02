@@ -15,6 +15,8 @@ public sealed class UIManager : IStartable, IDisposable
     private readonly IWallet _wallet;
     private readonly IPlayerSpawner _playerSpawner;
     private readonly IDamageNumberView _damageNumbers;
+    private readonly ISettingsService _settings;
+    private readonly ILocalizationService _localization;
     private readonly CompositeDisposable _disposables = new();
 
     public UIManager(
@@ -25,7 +27,9 @@ public sealed class UIManager : IStartable, IDisposable
         ISessionTimer _timer,
         IWallet _wallet,
         IPlayerSpawner _playerSpawner,
-        IDamageNumberView _damageNumbers)
+        IDamageNumberView _damageNumbers,
+        ISettingsService _settings,
+        ILocalizationService _localization)
     {
         this._hud = _hud;
         this._pauseView = _pauseView;
@@ -35,6 +39,8 @@ public sealed class UIManager : IStartable, IDisposable
         this._wallet = _wallet;
         this._playerSpawner = _playerSpawner;
         this._damageNumbers = _damageNumbers;
+        this._settings = _settings;
+        this._localization = _localization;
     }
 
     public void Start()
@@ -106,5 +112,13 @@ public sealed class UIManager : IStartable, IDisposable
 
         _pauseView.OnResume.Subscribe(_ => _pause.Resume()).AddTo(_disposables);
         _pauseView.OnLeave.Subscribe(_ => _session.EndSession(SessionEndReason.Left)).AddTo(_disposables);
+
+        // 설정: 지금 값을 창에 그리고, 슬라이더·언어 버튼을 설정에 반영한다.
+        Observable.CombineLatest(_settings.MusicVolume, _settings.SfxVolume, _localization.Language, (_music, _sfx, _language) => (_music, _sfx, _language))
+            .Subscribe(_value => _pauseView.SetSettings(_value._music, _value._sfx, _value._language))
+            .AddTo(_disposables);
+        _pauseView.OnMusicVolumeChanged.Subscribe(_settings.SetMusicVolume).AddTo(_disposables);
+        _pauseView.OnSfxVolumeChanged.Subscribe(_settings.SetSfxVolume).AddTo(_disposables);
+        _pauseView.OnLanguagePicked.Subscribe(_localization.SetLanguage).AddTo(_disposables);
     }
 }

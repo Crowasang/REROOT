@@ -14,6 +14,8 @@ public class UIManagerTests
     private FakePlayerSpawner _spawner;
     private FakeDamageNumberView _damageNumbers;
     private UIManager _manager;
+    private SettingsService _settings;
+    private LocalizationService _localization;
 
     [SetUp]
     public void SetUp()
@@ -26,8 +28,26 @@ public class UIManagerTests
         _wallet = new Wallet();
         _spawner = new FakePlayerSpawner();
         _damageNumbers = new FakeDamageNumberView();
-        _manager = new UIManager(_hud, _pauseView, _session, _pause, _timer, _wallet, _spawner, _damageNumbers);
+        _settings = new SettingsService();
+        _localization = new LocalizationService(null);
+        _localization.SetLanguage(Language.English);
+        _manager = new UIManager(_hud, _pauseView, _session, _pause, _timer, _wallet, _spawner, _damageNumbers, _settings, _localization);
         _manager.Start();
+    }
+
+    [Test]
+    public void PauseSettings_ShowCurrentValues_AndApplyChanges()
+    {
+        Assert.AreEqual((1f, 1f, Language.English), _pauseView.Settings);
+
+        _pauseView.MusicChanges.OnNext(0.3f);
+        _pauseView.SfxChanges.OnNext(0.6f);
+        _pauseView.LanguagePicks.OnNext(Language.Korean);
+
+        Assert.AreEqual(0.3f, _settings.MusicVolume.CurrentValue, 0.0001f);
+        Assert.AreEqual(0.6f, _settings.SfxVolume.CurrentValue, 0.0001f);
+        Assert.AreEqual(Language.Korean, _localization.Language.CurrentValue);
+        Assert.AreEqual(Language.Korean, _pauseView.Settings.language);
     }
 
     [Test]

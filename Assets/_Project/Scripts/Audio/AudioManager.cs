@@ -16,6 +16,7 @@ public sealed class AudioManager : IStartable, IDisposable
     private readonly ISessionEndView _sessionEndView;
     private readonly IUpgradeService _upgrades;
     private readonly IUpgradeTreeView _upgradeTreeView;
+    private readonly ISettingsService _settings;
     private readonly CompositeDisposable _disposables = new();
 
     public AudioManager(
@@ -28,8 +29,10 @@ public sealed class AudioManager : IStartable, IDisposable
         IPauseView _pauseView,
         ISessionEndView _sessionEndView,
         IUpgradeService _upgrades,
-        IUpgradeTreeView _upgradeTreeView)
+        IUpgradeTreeView _upgradeTreeView,
+        ISettingsService _settings)
     {
+        this._settings = _settings;
         this._upgrades = _upgrades;
         this._upgradeTreeView = _upgradeTreeView;
         this._audio = _audio;
@@ -47,6 +50,10 @@ public sealed class AudioManager : IStartable, IDisposable
         BindGameplay();
         BindSession();
         BindUi();
+
+        // 설정 창의 볼륨을 소리에 바로 적용한다(불러온 값 포함).
+        _settings.MusicVolume.Subscribe(_audio.SetMusicVolume).AddTo(_disposables);
+        _settings.SfxVolume.Subscribe(_audio.SetSfxVolume).AddTo(_disposables);
     }
 
     public void Dispose()

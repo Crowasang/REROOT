@@ -23,19 +23,20 @@ public class StageListRow : MonoBehaviour
 
     public Observable<Unit> OnClicked => _button.OnClickAsObservable();
 
-    public void Set(StageListItem _item)
+    /// <summary>displayName: 지금 언어로 바꾼 스테이지 이름. translate: 상태 글자(SELECTED, LOCKED)를 바꿀 번역 함수.</summary>
+    public void Set(StageListItem _item, string _displayName, System.Func<string, string> _translate)
     {
         _numberText.text = _item.Number.ToString();
-        _nameText.text = _item.Name;
+        _nameText.text = _displayName;
         _nameText.color = _item.IsUnlocked ? _nameColor : _dimNameColor;
         _button.interactable = _item.IsUnlocked;
 
         (string _status, Color _color) = _item switch
         {
-            { IsSelected: true } => ("SELECTED", _selectedColor),
+            { IsSelected: true } => (_translate("SELECTED"), _selectedColor),
             { IsUnlocked: true } => (string.Empty, _openColor),
             { RequiredPrestiges: > 0 } => ($"REROOT {_item.RequiredPrestiges}", _needsPrestigeColor),
-            _ => ("LOCKED", _lockedColor),
+            _ => (_translate("LOCKED"), _lockedColor),
         };
         _statusText.text = _status;
         _statusText.color = _color;
