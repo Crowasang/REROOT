@@ -20,4 +20,7 @@ public interface IUpgradeService
 
     // 재화가 모자라거나 최대 단계면 false를 돌려주고 아무것도 바꾸지 않는다.
     bool TryPurchase(UpgradeData _upgrade);
+
+    // 환생: 목재로 사는 강화(일반 강화·스테이지 해금)만 0으로 되돌린다. 씨앗으로 산 영구 강화는 남는다.
+    void ResetRunUpgrades();
 }

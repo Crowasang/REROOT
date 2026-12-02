@@ -51,6 +51,15 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     [SerializeField] private Button _confirmYesButton;
     [SerializeField] private Button _confirmNoButton;
 
+    [Header("REROOT(환생)")]
+    [SerializeField] private Button _prestigeButton;
+    [Tooltip("버튼 안 진행 바. 오른쪽 끝(anchorMax.x)을 진행률만큼 당긴다.")]
+    [SerializeField] private RectTransform _prestigeFill;
+    [SerializeField] private TMP_Text _prestigeText;
+    [SerializeField] private GameObject _prestigeConfirm;
+    [SerializeField] private Button _prestigeYesButton;
+    [SerializeField] private Button _prestigeNoButton;
+
     private readonly Dictionary<UpgradeData, UpgradeNodeView> _nodes = new();
     private readonly List<(Image line, UpgradeNodeView from, UpgradeNodeView to)> _lines = new();
     private readonly Subject<UpgradeData> _onNodeClicked = new();
@@ -64,6 +73,9 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     public Observable<Unit> OnEndingCanceled => _confirmNoButton.OnClickAsObservable();
     public Observable<Unit> OnPreviousStageClicked => _previousStageButton.OnClickAsObservable();
     public Observable<Unit> OnNextStageClicked => _nextStageButton.OnClickAsObservable();
+    public Observable<Unit> OnPrestigeClicked => _prestigeButton.OnClickAsObservable();
+    public Observable<Unit> OnPrestigeConfirmed => _prestigeYesButton.OnClickAsObservable();
+    public Observable<Unit> OnPrestigeCanceled => _prestigeNoButton.OnClickAsObservable();
 
     private void Awake()
     {
@@ -113,6 +125,51 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
         this._wood = _wood;
         // 옆에 목재 아이콘이 있으므로 숫자만 쓴다.
         _woodText.text = $"{_wood:N0}";
+    }
+
+    public void SetPrestige(int _runWood, int _requiredWood, bool _canPrestige, bool _isMaxed, string _requiredStage)
+    {
+        float _ratio;
+        if (_isMaxed)
+        {
+            _ratio = 1f;
+            _prestigeText.text = "FULLY REROOTED";
+        }
+        else if (_requiredStage != null)
+        {
+            // 스테이지를 아직 못 열었으면 진행 바는 비워 두고 어디까지 가야 하는지 알려 준다.
+            _ratio = 0f;
+            _prestigeText.text = $"REROOT  ·  Reach {_requiredStage}";
+        }
+        else if (_canPrestige)
+        {
+            _ratio = 1f;
+            _prestigeText.text = "REROOT";
+        }
+        else
+        {
+            _ratio = _requiredWood <= 0 ? 1f : Mathf.Clamp01((float)_runWood / _requiredWood);
+            _prestigeText.text = $"REROOT  {_runWood:N0} / {_requiredWood:N0}";
+        }
+
+        _prestigeFill.anchorMax = new Vector2(_ratio, _prestigeFill.anchorMax.y);
+        _prestigeButton.interactable = _canPrestige;
+    }
+
+    public void ShowPrestigeConfirm()
+    {
+        HideTooltip();
+        _prestigeConfirm.SetActive(true);
+    }
+
+    public void HidePrestigeConfirm()
+    {
+        if (this == null || _prestigeConfirm == null)
+        {
+            return;
+        }
+
+        _prestigeConfirm.SetActive(false);
     }
 
     public void SetStage(string _stageName, bool _hasPrevious, bool _hasNext)

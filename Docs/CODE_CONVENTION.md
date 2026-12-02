@@ -36,6 +36,7 @@ Assets/_Project/
 │  ├─ Player/     플레이어 이동, 벌목
 │  ├─ Tree/       나무, 나무 스폰
 │  ├─ Upgrade/    강화 레벨·구매·열림 (UpgradeService), 노드 상태 (UpgradeNodeState, UpgradeNodeStateResolver)
+│  ├─ Prestige/   환생 조건·처리 (PrestigeService, PrestigeRule)
 │  ├─ UI/         UI 패널, HUD, 강화 트리, 엔딩 화면 (Views/에 뷰 인터페이스)
 │  ├─ Audio/      소리 재생, 소리 결정(AudioManager)
 │  ├─ Data/       ScriptableObject 정의 (UpgradeData, UpgradeCatalog 포함)

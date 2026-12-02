@@ -11,10 +11,8 @@ using VContainer;
 // 공격 버튼을 누르고 있는 동안 바라보는 방향의 범위 안 대상(IDamageable)을 모두 때린다.
 // 누르고 있는 동안 계속 마우스 쪽을 바라보며 벤다. 이동(WASD)은 바라보는 방향을 바꾸지 않는다.
 // 나무만 아는 게 아니라 IDamageable만 알기 때문에 바위 같은 새 대상도 그대로 맞는다.
-public class PlayerAttack : MonoBehaviour
+public class PlayerAttack : MonoBehaviour, IDamageSource
 {
-    private const int INITIAL_HIT_BUFFER_SIZE = 32;
-
     [Header("타이밍")]
     [Tooltip("한 번 휘두르는 시간 중 실제로 맞는 지점(0~1). 베기 애니메이션에서 도끼가 내려와 닿는 순간에 맞춘다. " +
              "시간이 아닌 비율이라 공격 속도를 강화해도 동작과 판정이 어긋나지 않는다.")]
@@ -23,7 +21,8 @@ public class PlayerAttack : MonoBehaviour
     private readonly List<IDamageable> _targets = new();
     private readonly Subject<Unit> _onSwing = new();
     private readonly Subject<DamageHit> _onDamageDealt = new();
-    private Collider[] _hitCandidates = new Collider[INITIAL_HIT_BUFFER_SIZE];
+    private readonly Subject<SwingHit> _onSwingHit = new();
+    private readonly DamageableQuery _query = new();
     private PlayerMovement _movement;
     private PlayerStats _stats;
     private ICameraController _camera;
@@ -36,6 +35,9 @@ public class PlayerAttack : MonoBehaviour
 
     // 대상 하나를 때릴 때마다 발행한다. 대미지 숫자가 구독한다.
     public Observable<DamageHit> OnDamageDealt => _onDamageDealt;
+
+    // 휘두르기가 맞는 순간마다(맞은 대상이 없어도) 발행한다. 패시브 스킬(도끼 날리기, 번개)이 구독한다.
+    public Observable<SwingHit> OnSwingHit => _onSwingHit;
 
     private void Awake()
     {
@@ -58,6 +60,7 @@ public class PlayerAttack : MonoBehaviour
 
         _onSwing.Dispose();
         _onDamageDealt.Dispose();
+        _onSwingHit.Dispose();
     }
 
     [Inject]
@@ -139,17 +142,11 @@ public class PlayerAttack : MonoBehaviour
         foreach (IDamageable _target in _targets)
         {
             // 치명타는 나무마다 따로 굴린다. 한 번에 여러 그루를 맞히면 그중 일부만 터진다.
-            float _roll = UnityEngine.Random.value;
-            bool _isCritical = CriticalHit.IsCritical(_critChance, _roll);
-            int _damage = CriticalHit.Apply(_baseDamage, _critChance, _stats.CritMultiplier, _roll);
-
-            // 쓰러지면 풀로 돌아가며 위치가 바뀔 수 있으므로 때리기 전에 위치를 잡아 둔다.
-            Vector3 _position = _target is Component _component ? _component.transform.position : _attackPoint;
-            _target.TakeDamage(_damage);
-            _onDamageDealt.OnNext(new DamageHit(_position, _damage, _isCritical));
+            _onDamageDealt.OnNext(PlayerHit.Deal(_target, _baseDamage, _critChance, _stats.CritMultiplier, _attackPoint));
         }
 
         _targets.Clear();
+        _onSwingHit.OnNext(new SwingHit(transform.position, _movement.FacingDirection, _attackPoint));
 
         // 공격 속도만큼 다음 공격을 막는다.
         float _cooldown = _swingDuration - _hitDelay;
@@ -175,33 +172,7 @@ public class PlayerAttack : MonoBehaviour
     private void CollectTargets(Vector3 _attackPoint, float _radius)
     {
         _lastAttackPoint = _attackPoint;
-        _targets.Clear();
-
-        int _count = OverlapAll(_attackPoint, _radius);
-        for (int _i = 0; _i < _count; _i++)
-        {
-            if (_hitCandidates[_i].TryGetComponent(out IDamageable _target) && _target.CanTakeDamage && !_targets.Contains(_target))
-            {
-                _targets.Add(_target);
-            }
-        }
-    }
-
-    // 버퍼가 꽉 차면 범위 안 대상을 놓쳤을 수 있으므로 버퍼를 키워 다시 찾는다.
-    private int OverlapAll(Vector3 _attackPoint, float _radius)
-    {
-        while (true)
-        {
-            int _count = Physics.OverlapSphereNonAlloc(
-                _attackPoint, _radius, _hitCandidates, Physics.AllLayers, QueryTriggerInteraction.Ignore);
-
-            if (_count < _hitCandidates.Length)
-            {
-                return _count;
-            }
-
-            _hitCandidates = new Collider[_hitCandidates.Length * 2];
-        }
+        _query.Collect(_attackPoint, _radius, _targets);
     }
 
     private void OnDrawGizmosSelected()

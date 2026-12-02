@@ -13,7 +13,8 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 
 | Need | Use |
 |---|---|
-| Currency (wood) | `IWallet` (`Wallet`, Root) |
+| Currency (wood, World Tree Seeds) | `IWallet` (`Wallet`, Root); an upgrade's `Currency` picks which one buys it |
+| Prestige (REROOT) | `IPrestigeService` (`PrestigeService`, Root): run wood, condition (required stage unlock + wood in `PrestigeSettings`), reset; permanent upgrades are Seed-currency `UpgradeData`; their passives (`AxeThrowSkill`, `LightningSkill`) hook `PlayerAttack.OnSwingHit` |
 | Upgrade level / cost / purchase | `IUpgradeService` (`UpgradeService`, Root) |
 | Final stat value after upgrades | `IStatService.Evaluate(StatType, baseValue)` (`StatService`, Root) |
 | Lifetime records | `IPlayerRecords` (`PlayerRecords`, Root) |
@@ -35,7 +36,7 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 - Keep the two-level DI: things that survive scene changes go in `RootLifetimeScope` (prefab `Prefabs/Core/RootLifetimeScope`, registered in `Settings/VContainerSettings`); scene-only things go in the scene's LifetimeScope (`GameLifetimeScope`).
 - Keep `VContainerSettings.DisableScriptModifier = true`. Otherwise VContainer overwrites new `*LifetimeScope.cs` files with an empty template. It can still happen to files created outside the editor: check a new scope file after Unity imports it and rewrite it if emptied.
 - Scenes (`Assets/_Project/Scenes/`): `GameScene` and `EndingScene` exist (both in Build Settings). Planned: `TitleScene` (`SceneId`: Title / Game / Ending).
-- Game flow: `ForestState` → `ResultState` → `UpgradeState` (skill tree) → `ForestState`; buying the catalog's `EndingUpgrade` loads `EndingScene` (the catalog has no `EndingUpgrade` for now; it comes back as the world tree stage unlock).
+- Game flow: `ForestState` → `ResultState` → `UpgradeState` (skill tree) → `ForestState`; REROOT in the upgrade screen → `PrestigeState` (seed skill window) → `UpgradeState`; buying the catalog's `EndingUpgrade` loads `EndingScene` (the catalog has no `EndingUpgrade` for now; it comes back as the world tree stage unlock).
 
 ## Code convention ([Docs/CODE_CONVENTION.md](Docs/CODE_CONVENTION.md))
 

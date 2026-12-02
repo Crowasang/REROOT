@@ -11,10 +11,11 @@ public sealed class UpgradeState : IGameState
     private readonly IUpgradeTreeView _view;
     private readonly ISceneLoader _sceneLoader;
     private readonly IStageService _stages;
+    private readonly IPrestigeService _prestige;
     private CompositeDisposable _subscriptions;
     private bool _isEnding;
 
-    public UpgradeState(IUpgradeService _upgrades, IWallet _wallet, UpgradeCatalog _catalog, IUpgradeTreeView _view, ISceneLoader _sceneLoader, IStageService _stages)
+    public UpgradeState(IUpgradeService _upgrades, IWallet _wallet, UpgradeCatalog _catalog, IUpgradeTreeView _view, ISceneLoader _sceneLoader, IStageService _stages, IPrestigeService _prestige)
     {
         this._upgrades = _upgrades;
         this._wallet = _wallet;
@@ -22,6 +23,7 @@ public sealed class UpgradeState : IGameState
         this._view = _view;
         this._sceneLoader = _sceneLoader;
         this._stages = _stages;
+        this._prestige = _prestige;
     }
 
     public void Enter(IGameStateMachine _owner)
@@ -29,6 +31,7 @@ public sealed class UpgradeState : IGameState
         _isEnding = false;
         _subscriptions = new CompositeDisposable();
         _view.HideEndingConfirm();
+        _view.HidePrestigeConfirm();
         _view.Show();
 
         // 나무 수나 레벨이 바뀌면 모든 노드를 다시 그린다(새로 열리는 노드, 비용 색).
@@ -37,11 +40,26 @@ public sealed class UpgradeState : IGameState
             _view.SetWood(_wood);
             RefreshAll();
         }).AddTo(_subscriptions);
-        // 레벨이 바뀌면 스테이지 화살표도 다시 그린다(고른 스테이지는 그대로여도 열린 스테이지 수가 바뀔 수 있다).
+
+        // REROOT(환생): 이번 회차에 번 목재가 바뀌면 진행 바를 다시 그린다. 확인 창을 거쳐 환생하고 환생 스킬창으로 간다.
+        _prestige.RunWoodEarned.Subscribe(_ => RefreshPrestige()).AddTo(_subscriptions);
+        _view.OnPrestigeClicked.Where(_ => !_isEnding && _prestige.CanPrestige).Subscribe(_ => _view.ShowPrestigeConfirm()).AddTo(_subscriptions);
+        _view.OnPrestigeCanceled.Subscribe(_ => _view.HidePrestigeConfirm()).AddTo(_subscriptions);
+        _view.OnPrestigeConfirmed.Where(_ => !_isEnding).Subscribe(_ =>
+        {
+            _view.HidePrestigeConfirm();
+            if (_prestige.TryPrestige())
+            {
+                _owner.ChangeState<PrestigeState>();
+            }
+        }).AddTo(_subscriptions);
+        // 레벨이 바뀌면 스테이지 화살표와 REROOT 버튼도 다시 그린다
+        // (열린 스테이지 수가 바뀌고, 환생 조건인 스테이지 해금을 샀을 수 있다).
         _upgrades.OnLevelChanged.Subscribe(_ =>
         {
             RefreshAll();
             RefreshStage();
+            RefreshPrestige();
         }).AddTo(_subscriptions);
 
         _view.OnNodeClicked.Subscribe(HandleNodeClicked).AddTo(_subscriptions);
@@ -55,6 +73,12 @@ public sealed class UpgradeState : IGameState
         _view.OnNextStageClicked.Where(_ => !_isEnding).Subscribe(_ => _stages.SelectNext()).AddTo(_subscriptions);
     }
 
+    private void RefreshPrestige()
+    {
+        string _requiredStage = _prestige.IsStageReached ? null : _prestige.RequiredStageName;
+        _view.SetPrestige(_prestige.RunWoodEarned.CurrentValue, _prestige.RequiredWood, _prestige.CanPrestige, _prestige.IsMaxed, _requiredStage);
+    }
+
     private void RefreshStage()
     {
         StageData _stage = _stages.Selected.CurrentValue;
@@ -66,6 +90,7 @@ public sealed class UpgradeState : IGameState
         _subscriptions?.Dispose();
         _subscriptions = null;
         _view.HideEndingConfirm();
+        _view.HidePrestigeConfirm();
         _view.Hide();
     }
 
@@ -74,7 +99,8 @@ public sealed class UpgradeState : IGameState
         int _wood = _wallet.Wood.CurrentValue;
         foreach (UpgradeData _upgrade in _catalog.Upgrades)
         {
-            if (_upgrade != null)
+            // 씨앗 영구 강화는 환생 스킬창(PrestigeState)이 그린다.
+            if (_upgrade != null && _upgrade.Currency == UpgradeCurrency.Wood)
             {
                 _view.SetNode(_upgrade, UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _wood), _upgrades.GetLevel(_upgrade), _upgrades.GetNextCost(_upgrade));
             }

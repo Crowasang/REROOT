@@ -26,6 +26,28 @@ public class PlayerStatsData : ScriptableObject
     [Tooltip("치명타일 때 피해 배율")]
     [SerializeField, Min(1f)] private float _critMultiplier = 2f;
 
+    [Header("도끼 날리기 (환생 영구 강화)")]
+    [Tooltip("기본 확률(0~1). 강화(AxeThrowChance)로만 오른다.")]
+    [SerializeField, Range(0f, 1f)] private float _axeThrowChance = 0f;
+    [Tooltip("플레이어에서 날아가는 거리")]
+    [SerializeField, Min(0.5f)] private float _axeThrowRange = 6f;
+    [Tooltip("날아갔다 돌아오는 데 걸리는 시간(초)")]
+    [SerializeField, Min(0.1f)] private float _axeThrowDuration = 0.7f;
+    [Tooltip("날아가는 도끼의 타격 반지름. 가는 길·오는 길에 한 번씩 맞는다.")]
+    [SerializeField, Min(0.05f)] private float _axeThrowRadius = 0.6f;
+    [Tooltip("날아가는 도끼의 회전 속도(도/초)")]
+    [SerializeField] private float _axeThrowSpin = 1080f;
+
+    [Header("번개 (환생 영구 강화)")]
+    [Tooltip("기본 확률(0~1). 강화(LightningChance)로만 오른다.")]
+    [SerializeField, Range(0f, 1f)] private float _lightningChance = 0f;
+    [Tooltip("플레이어 둘레에서 번개가 떨어질 수 있는 반경")]
+    [SerializeField, Min(0.5f)] private float _lightningRadius = 5f;
+    [Tooltip("한 번에 맞는 최대 나무 수(가까운 순)")]
+    [SerializeField, Min(1)] private int _lightningMaxTargets = 5;
+    [Tooltip("번개 피해 = 공격력 × 이 배율")]
+    [SerializeField, Min(0f)] private float _lightningDamageMultiplier = 2f;
+
     public float MoveSpeed => _moveSpeed;
     public float TurnSpeed => _turnSpeed;
     public int Damage => _damage;
@@ -35,4 +57,13 @@ public class PlayerStatsData : ScriptableObject
     public float AttackHeight => _attackHeight;
     public float CritChance => _critChance;
     public float CritMultiplier => _critMultiplier;
+    public float AxeThrowChance => _axeThrowChance;
+    public float AxeThrowRange => _axeThrowRange;
+    public float AxeThrowDuration => _axeThrowDuration;
+    public float AxeThrowRadius => _axeThrowRadius;
+    public float AxeThrowSpin => _axeThrowSpin;
+    public float LightningChance => _lightningChance;
+    public float LightningRadius => _lightningRadius;
+    public int LightningMaxTargets => _lightningMaxTargets;
+    public float LightningDamageMultiplier => _lightningDamageMultiplier;
 }

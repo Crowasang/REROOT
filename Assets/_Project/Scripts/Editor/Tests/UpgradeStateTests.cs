@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEditor;
 using R3;
 
 // 강화 단계: 구매, 엔딩 확인·다시 보기, 숲으로 돌아가기
@@ -12,6 +13,8 @@ public class UpgradeStateTests
     private FakeSceneLoader _sceneLoader;
     private FakeGameStateMachine _owner;
     private StageService _stages;
+    private PrestigeService _prestige;
+    private UpgradeCatalog _catalog;
     private UpgradeState _state;
 
     [SetUp]
@@ -20,25 +23,103 @@ public class UpgradeStateTests
         _wallet = new Wallet();
         _root = UpgradeTestUtil.CreateUpgrade("root", 10, 10);
         _ending = UpgradeTestUtil.CreateUpgrade("ending", 1, 100, _root);
-        UpgradeCatalog _catalog = UpgradeTestUtil.CreateCatalog(_ending, _root, _ending);
+        _catalog = UpgradeTestUtil.CreateCatalog(_ending, _root, _ending);
         _service = new UpgradeService(_catalog, _wallet);
         // root를 사면 Stage 2가 열린다.
         _stages = new StageService(_service, StageTestUtil.CreateCatalog(
             StageTestUtil.CreateStage("Stage 1", 1),
             StageTestUtil.CreateStage("Stage 2", 2, _root)));
+        // 이번 회차에 목재 1,000을 벌면 환생할 수 있다(다른 테스트의 목재가 조건을 채우지 않게 크게 둔다).
+        _prestige = new PrestigeService(_wallet, _service, PrestigeTestUtil.CreateSettings(1000));
         _view = new FakeUpgradeTreeView();
         _sceneLoader = new FakeSceneLoader();
         _owner = new FakeGameStateMachine();
-        _state = new UpgradeState(_service, _wallet, _catalog, _view, _sceneLoader, _stages);
+        _state = new UpgradeState(_service, _wallet, _catalog, _view, _sceneLoader, _stages, _prestige);
     }
 
     [TearDown]
     public void TearDown()
     {
         _state.Exit();
+        _prestige.Dispose();
         _stages.Dispose();
         _service.Dispose();
         _wallet.Dispose();
+    }
+
+    [Test]
+    public void Enter_ShowsPrestigeProgress()
+    {
+        _wallet.AddWood(400);
+
+        _state.Enter(_owner);
+
+        Assert.AreEqual(400, _view.PrestigeRunWood);
+        Assert.AreEqual(1000, _view.PrestigeRequired);
+        Assert.IsFalse(_view.CanPrestige);
+    }
+
+    [Test]
+    public void Prestige_LockedUntilStage_ShowsRequiredStage()
+    {
+        SerializedObject _named = new(_root);
+        _named.FindProperty("_displayName").stringValue = "Deep Woods";
+        _named.ApplyModifiedPropertiesWithoutUndo();
+        PrestigeService _gated = new(_wallet, _service, PrestigeTestUtil.CreateSettings(0, 1.5f, 4, 1, _root));
+        UpgradeState _gatedState = new(_service, _wallet, _catalog, _view, _sceneLoader, _stages, _gated);
+        _wallet.AddWood(10);
+        _gatedState.Enter(_owner);
+
+        Assert.AreEqual("Deep Woods", _view.PrestigeRequiredStage);
+        Assert.IsFalse(_view.CanPrestige);
+
+        _view.NodeClicks.OnNext(_root);
+
+        Assert.IsNull(_view.PrestigeRequiredStage);
+        Assert.IsTrue(_view.CanPrestige);
+        _gatedState.Exit();
+        _gated.Dispose();
+    }
+
+    [Test]
+    public void PrestigeClick_NotReady_NoConfirm()
+    {
+        _state.Enter(_owner);
+
+        _view.PrestigeClicks.OnNext(Unit.Default);
+
+        Assert.IsFalse(_view.IsPrestigeConfirmShown);
+    }
+
+    [Test]
+    public void PrestigeConfirm_PrestigesAndOpensRootsScreen()
+    {
+        _wallet.AddWood(1000);
+        _state.Enter(_owner);
+        Assert.IsTrue(_view.CanPrestige);
+
+        _view.PrestigeClicks.OnNext(Unit.Default);
+        Assert.IsTrue(_view.IsPrestigeConfirmShown);
+        _view.PrestigeConfirms.OnNext(Unit.Default);
+
+        Assert.AreEqual(1, _prestige.PrestigeCount.CurrentValue);
+        Assert.AreEqual(1, _wallet.Seeds.CurrentValue);
+        CollectionAssert.AreEqual(new[] { typeof(PrestigeState) }, _owner.Requested);
+    }
+
+    [Test]
+    public void PrestigeCancel_KeepsEverything()
+    {
+        _wallet.AddWood(1000);
+        _state.Enter(_owner);
+
+        _view.PrestigeClicks.OnNext(Unit.Default);
+        _view.PrestigeCancels.OnNext(Unit.Default);
+
+        Assert.IsFalse(_view.IsPrestigeConfirmShown);
+        Assert.AreEqual(0, _prestige.PrestigeCount.CurrentValue);
+        Assert.AreEqual(1000, _wallet.Wood.CurrentValue);
+        CollectionAssert.IsEmpty(_owner.Requested);
     }
 
     [Test]
@@ -201,7 +282,7 @@ public class UpgradeStateTests
         UpgradeData _solo = UpgradeTestUtil.CreateUpgrade("solo", 1, 10);
         UpgradeCatalog _catalog = UpgradeTestUtil.CreateCatalog(null, _solo);
         UpgradeService _soloService = new(_catalog, _wallet);
-        UpgradeState _soloState = new(_soloService, _wallet, _catalog, _view, _sceneLoader, _stages);
+        UpgradeState _soloState = new(_soloService, _wallet, _catalog, _view, _sceneLoader, _stages, _prestige);
         _wallet.AddWood(10);
         _soloState.Enter(_owner);
 

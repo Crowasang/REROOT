@@ -20,6 +20,21 @@ public interface IUpgradeTreeView
     // 다음 세션에 들어갈 스테이지 이름과, 앞·뒤로 옮길 수 있는지(화살표 켜기)
     void SetStage(string _stageName, bool _hasPrevious, bool _hasNext);
 
+    // REROOT(환생) 버튼과 확인 창
+    Observable<Unit> OnPrestigeClicked { get; }
+
+    Observable<Unit> OnPrestigeConfirmed { get; }
+
+    Observable<Unit> OnPrestigeCanceled { get; }
+
+    // 이번 회차에 번 목재 / 필요 목재, 지금 할 수 있는지, 최대 횟수를 다 했는지,
+    // 아직 열어야 하는 스테이지 이름(이미 열었거나 조건이 없으면 null)
+    void SetPrestige(int _runWood, int _requiredWood, bool _canPrestige, bool _isMaxed, string _requiredStage);
+
+    void ShowPrestigeConfirm();
+
+    void HidePrestigeConfirm();
+
     void Show();
 
     void Hide();

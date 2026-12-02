@@ -13,9 +13,10 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
 | 클래스 | 인터페이스 | 맡는 일 |
 |---|---|---|
-| `Wallet` | `IWallet`, `ISaveable` | 나무(재화) 늘리기·쓰기 |
+| `Wallet` | `IWallet`, `ISaveable` | 재화: 목재(일반, 환생 때 0), 세계수의 씨앗(환생 재화, 유지). 번 목재를 `OnWoodEarned`로 알린다 |
 | `PlayerRecords` | `IPlayerRecords`, `ISaveable` | 누적 기록(벤 나무, 세션 수) |
-| `UpgradeService` | `IUpgradeService`, `ISaveable` | 강화 레벨, 다음 비용, 구매 |
+| `UpgradeService` | `IUpgradeService`, `ISaveable` | 강화 레벨, 다음 비용, 구매(`UpgradeData.Currency`가 목재면 목재, 씨앗이면 씨앗으로). `ResetRunUpgrades`는 목재 강화만 0으로 |
+| `PrestigeService` | `IPrestigeService`, `ISaveable` | 환생: 이번 회차에 번 목재, 조건(`PrestigeRule`, 수치와 필요 스테이지 해금 `RequiredUnlock`은 `PrestigeSettings`), 환생 처리(목재 0, 목재 강화 초기화, 씨앗 지급, 횟수 +1) |
 | `StatService` | `IStatService` | 강화 효과를 모아 최종 수치 계산 |
 | `SaveService` | `ISaveService` | 시작할 때 불러오기, 저장, 앱 종료 시 저장 |
 | `AutoSaveManager` | — | 강화 구매 직후 저장 |
@@ -27,12 +28,14 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
 ```
 GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState(강화) → ForestState …
+                                                            └ REROOT 확인 → PrestigeState(환생 스킬창) → UpgradeState
                                                             └ Ending 강화 구매 → EndingScene
 ```
 
 - `ForestState`: 세션을 시작하고, 세션이 끝나면 `ResultState`로 넘긴다.
 - `ResultState`: 결과 창을 띄우고, Continue를 누르면 `UpgradeState`로 넘긴다. 나갈 때 창을 닫는다.
-- `UpgradeState`: 강화 스킬트리를 열고 노드 클릭을 구매로 처리한다. Start 버튼 옆 스테이지 선택기(◀ 이름 ▶)로 `IStageService`의 스테이지를 고른다. Start를 누르면 `ForestState`로 넘긴다. 엔딩 강화는 확인 창을 거쳐 사고 `ISceneLoader.LoadAsync(SceneId.Ending)`로 넘어간다. 이미 산 엔딩을 누르면 확인 없이 엔딩을 다시 본다.
+- `UpgradeState`: 강화 스킬트리를 열고 노드 클릭을 구매로 처리한다. 왼쪽 아래 REROOT 버튼(진행 바)과 확인 창으로 환생하고 `PrestigeState`로 넘긴다. Start 버튼 옆 스테이지 선택기(◀ 이름 ▶)로 `IStageService`의 스테이지를 고른다. Start를 누르면 `ForestState`로 넘긴다. 엔딩 강화는 확인 창을 거쳐 사고 `ISceneLoader.LoadAsync(SceneId.Ending)`로 넘어간다. 이미 산 엔딩을 누르면 확인 없이 엔딩을 다시 본다.
+- `PrestigeState`: 환생 스킬창(`IPrestigeView`, `PrestigeTreePanel`)을 열어 씨앗으로 영구 강화(씨앗 강화)를 사게 하고, Continue를 누르면 `UpgradeState`로 돌아간다.
 - 단계에 딸린 화면(결과, 강화 등)은 그 상태가 직접 열고 닫는다. 늘 떠 있는 화면(HUD, 일시정지)은 `UIManager`가 맡는다. HUD는 세션 중(`ISessionService.IsActive`)에만 보이고, 결과·강화 화면에서는 숨는다(그 화면의 제목·재화와 겹치지 않게). 대미지 숫자도 `UIManager`가 잇는다: 플레이어(`IPlayerControl.OnDamageDealt`, 타격마다 `DamageHit` 위치·피해·치명타)를 받아 `IDamageNumberView`(`DamageNumberView`)에 넘긴다. 보통은 흰색, 치명타는 빨간색으로 크게 떠오르고, 글자는 풀로 재사용한다.
 
 ## 강화와 수치
@@ -42,14 +45,14 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 - **스킬트리:** `UpgradeData.Prerequisites`를 **모두** 1레벨 이상 사야 열린다(`IUpgradeService.IsUnlocked`). 안 열린 강화는 살 수 없다. 노드를 어떤 모습으로 보일지는 `UpgradeNodeStateResolver`(`UpgradeNodeState`: Hidden / Affordable / TooExpensive / Owned / Maxed)가 정한다. 이미 산 강화는 열림과 상관없이 보인다.
 - **노드 위치:** 데이터가 아니라 트리 프리팹 `Prefabs/UI/UpgradeTreePanel`에 `UpgradeNodeView`로 직접 배치한다. 메뉴 `REROOT/Validate Upgrade Tree`가 카탈로그와 노드가 맞는지, 선행 관계가 순환하지 않는지 검사한다.
 - **계산:** `StatService.Evaluate(stat, baseValue)` = `(기본값 + Flat 합) × (1 + Percent 합)`. 레벨이 바뀌면 다시 모으고 `OnChanged`를 알린다.
-- **쓰는 쪽:** 기본값은 각자의 SO(`PlayerStatsData`, `SessionSettings`, `TreeData`)에 두고, 쓸 때 `Evaluate`를 거친다. 예: `PlayerStats`(공격력·공속·범위·이동속도·치명타 확률), `SessionManager`(세션 시간), `RewardManager`(나무 획득량). 세션 시간은 `Endurance` 강화(`SessionDuration`)로만 늘어나고, 나무를 베어도 시간은 늘지 않는다. 치명타는 `PlayerAttack`이 맞은 나무마다 `CriticalHit`(순수 계산)으로 따로 굴리고, 배율은 `PlayerStatsData.CritMultiplier`(2배)를 쓴다.
+- **쓰는 쪽:** 기본값은 각자의 SO(`PlayerStatsData`, `SessionSettings`, `TreeData`)에 두고, 쓸 때 `Evaluate`를 거친다. 예: `PlayerStats`(공격력·공속·범위·이동속도·치명타 확률·도끼 날리기/번개 확률), `SessionManager`(세션 시간), `RewardManager`(나무 획득량). 세션 시간은 `Endurance` 강화(`SessionDuration`)로만 늘어나고, 나무를 베어도 시간은 늘지 않는다. 치명타는 `PlayerAttack`이 맞은 나무마다 `CriticalHit`(순수 계산)으로 따로 굴리고, 배율은 `PlayerStatsData.CritMultiplier`(2배)를 쓴다.
 
 ## 세이브
 
 - `persistentDataPath/save.json`, Newtonsoft JSON. 임시 파일에 쓴 뒤 교체해서 쓰다 꺼져도 깨지지 않는다. 읽을 수 없는 파일은 `.broken`으로 복사해 두고 새로 시작한다.
 - `SaveData`에 `Version`이 있다. 구조를 바꾸면 `CURRENT_VERSION`을 올리고 `SaveService.Migrate`에 옛 버전 변환을 추가한다.
 - 저장 대상은 `ISaveable`(`Load` / `Write`)을 구현하고 Root에 등록만 하면 `SaveService`가 모두 모아 처리한다.
-- 저장 시점: 세션 종료(`SessionSaveTrigger`), 강화 구매(`AutoSaveManager`), 씬 전환(`SceneLoader`), 앱 종료(`SaveService`).
+- 저장 시점: 세션 종료(`SessionSaveTrigger`), 강화 구매·환생(`AutoSaveManager`, 환생도 강화 레벨이 바뀌므로 저장된다), 씬 전환(`SceneLoader`), 앱 종료(`SaveService`). 세이브 버전 2부터 씨앗·환생 횟수·이번 회차 목재를 저장한다.
 - 없어진 강화 id는 무시하고, 최대 레벨을 넘는 값은 잘라낸다.
 
 ## 게임 씬 매니저 (역할 하나씩)
@@ -86,6 +89,8 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 - `PlayerController` (`IPlayerControl`): 바깥이 플레이어를 다루는 유일한 창구. `PlayerMovement`, `PlayerAttack`, `PlayerAnimator`는 내부 구현.
   - 바라보는 방향은 `PlayerFacing`(순수 클래스)이 정한다. 공격 버튼을 누르고 있는 동안 `PlayerAttack`이 방향을 고정하고, 이동은 위치만 바꾼다. 판정도 고정된 방향으로 한다.
   - 마우스 조준: 공격 버튼을 누르고 있는 동안 매 프레임 마우스가 가리키는 바닥 지점(캐릭터 높이의 수평면) 쪽으로 돈다(`MouseAim`, `ICameraController.ScreenPointToRay`). 판정은 맞는 순간의 방향으로 한다. 이동(WASD)은 바라보는 방향을 바꾸지 않는다.
+  - 타격 공통: 범위 안 대상 찾기는 `DamageableQuery`, 대상 하나 때리기(치명타 굴림·피해·`DamageHit`)는 `PlayerHit.Deal`. 대미지를 내는 컴포넌트는 `IDamageSource`를 구현하고, `PlayerController`가 플레이어에 붙은 것을 모두 합쳐 `OnDamageDealt`로 내보낸다.
+  - 패시브 스킬(환생 영구 강화): `PlayerAttack.OnSwingHit`(`SwingHit`: 위치·방향·타격 지점)을 받아 확률로 발동한다. `AxeThrowSkill`은 도끼 모델을 풀에서 꺼내 DOTween으로 날리고(경로는 `ThrownAxePath`), `LightningSkill`은 가까운 대상(`LightningTargets`)에 풀링한 `LineRenderer` 번개와 점광원 섬광을 띄운다. 확률은 `PlayerStats.AxeThrowChance`/`LightningChance`, 나머지 수치는 `PlayerStatsData`.
 - `GameCamera` (`ICameraController`), `MapBoundary` (`IMapBoundary`). `GameCamera`는 화면을 그리는 `Main Camera`를 참조해 마우스 위치를 광선으로 바꾼다.
   - 마우스 휠 줌: `GameCamera`가 Cinemachine `PositionComposer`의 거리를 바꾼다. 씬에 정해 둔 처음 거리(17)가 가장 가까운 거리, `_maxDistance`(28)가 가장 먼 거리. 계산은 `CameraZoom`(순수 계산). 휠은 `PlayerControlManager`가 조작을 켤 때만 받는다(강화 화면의 휠 줌과 겹치지 않게).
   - 카메라는 정면 쿼터뷰다(`GameCamera` 오브젝트 회전 (45, 0, 0), Cinemachine `PositionComposer` 거리 17). 각도는 이 Transform 한 곳에만 있다. 좌우 회전을 다시 넣어도 이동이 따라온다.
