@@ -12,6 +12,7 @@ public sealed class UpgradeState : IGameState
     private readonly ISceneLoader _sceneLoader;
     private readonly IStageService _stages;
     private readonly IPrestigeService _prestige;
+    private readonly System.Collections.Generic.List<StageListItem> _stageListItems = new();
     private CompositeDisposable _subscriptions;
     private bool _isEnding;
 
@@ -73,6 +74,58 @@ public sealed class UpgradeState : IGameState
         _stages.Selected.Subscribe(_ => RefreshStage()).AddTo(_subscriptions);
         _view.OnPreviousStageClicked.Where(_ => !_isEnding).Subscribe(_ => _stages.SelectPrevious()).AddTo(_subscriptions);
         _view.OnNextStageClicked.Where(_ => !_isEnding).Subscribe(_ => _stages.SelectNext()).AddTo(_subscriptions);
+
+        // 스테이지 목록 창: 이름을 누르면 모든 스테이지를 보여주고, 열린 스테이지를 누르면 고르고 닫는다.
+        _view.OnStageNameClicked.Where(_ => !_isEnding).Subscribe(_ => ShowStageList()).AddTo(_subscriptions);
+        _view.OnStageListPicked.Subscribe(HandleStagePicked).AddTo(_subscriptions);
+        _view.OnStageListClosed.Subscribe(_ => _view.HideStageList()).AddTo(_subscriptions);
+    }
+
+    private void ShowStageList()
+    {
+        _stageListItems.Clear();
+        int _prestigeCount = _prestige.PrestigeCount.CurrentValue;
+        foreach (StageData _stage in _stages.Stages)
+        {
+            if (_stage == null)
+            {
+                continue;
+            }
+
+            bool _isUnlocked = _stages.IsUnlocked(_stage);
+            int _requiredPrestiges = !_isUnlocked && _stage.UnlockUpgrade != null && _stage.UnlockUpgrade.RequiredPrestiges > _prestigeCount
+                ? _stage.UnlockUpgrade.RequiredPrestiges
+                : 0;
+            _stageListItems.Add(new StageListItem(_stage.StageNumber, _stage.StageName, _isUnlocked, _stage == _stages.Selected.CurrentValue, _requiredPrestiges));
+        }
+
+        _view.ShowStageList(_stageListItems);
+    }
+
+    // index는 목록 창에 보여준 순서(= 카탈로그에서 null을 뺀 순서).
+    private void HandleStagePicked(int _index)
+    {
+        int _visible = 0;
+        foreach (StageData _stage in _stages.Stages)
+        {
+            if (_stage == null)
+            {
+                continue;
+            }
+
+            if (_visible++ != _index)
+            {
+                continue;
+            }
+
+            if (_stages.IsUnlocked(_stage))
+            {
+                _stages.Select(_stage);
+                _view.HideStageList();
+            }
+
+            return;
+        }
     }
 
     private void RefreshPrestige()
@@ -93,6 +146,7 @@ public sealed class UpgradeState : IGameState
         _subscriptions = null;
         _view.HideEndingConfirm();
         _view.HidePrestigeConfirm();
+        _view.HideStageList();
         _view.Hide();
     }
 

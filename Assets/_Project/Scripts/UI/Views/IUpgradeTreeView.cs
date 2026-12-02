@@ -20,6 +20,17 @@ public interface IUpgradeTreeView
     // 다음 세션에 들어갈 스테이지 이름과, 앞·뒤로 옮길 수 있는지(화살표 켜기)
     void SetStage(string _stageName, bool _hasPrevious, bool _hasNext);
 
+    // 스테이지 이름을 누르면 스테이지 목록 창을 연다. 목록에서 고른 줄(인덱스), 바깥을 눌러 닫기.
+    Observable<Unit> OnStageNameClicked { get; }
+
+    Observable<int> OnStageListPicked { get; }
+
+    Observable<Unit> OnStageListClosed { get; }
+
+    void ShowStageList(System.Collections.Generic.IReadOnlyList<StageListItem> _items);
+
+    void HideStageList();
+
     // REROOT(환생) 버튼과 확인 창
     Observable<Unit> OnPrestigeClicked { get; }
 

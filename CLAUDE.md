@@ -25,7 +25,7 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 | Session start/end, result, timer | `ISessionService`, `ISessionTimer` |
 | Pause | `IPauseService` (`IsPaused`, `Pause()`, `Resume()`) |
 | Trees on the map | `IForest` (`TreeSpawner` + `TreePool`), mixed per stage by `StageData` (`Data/Stages/`) |
-| Stage unlock / selection | `IStageService` (`StageService`, scene): unlock = the stage's unlock `UpgradeData` level (stages 4/6/8 also need prestiges: `UpgradeData.RequiredPrestiges`, checked by `UpgradeState`), picked in the upgrade screen |
+| Stage unlock / selection | `IStageService` (`StageService`, scene): unlock = the stage's unlock `UpgradeData` level (stages 4/6/8 also need prestiges: `UpgradeData.RequiredPrestiges`, checked by `UpgradeState`), picked in the upgrade screen (◀ ▶ or the stage list window) |
 | Something the axe can hit | implement `IDamageable` |
 | Player from outside | `IPlayerSpawner` → `IPlayerControl` (`PlayerController` facade) |
 | Camera / map bounds | `ICameraController` / `IMapBoundary` |

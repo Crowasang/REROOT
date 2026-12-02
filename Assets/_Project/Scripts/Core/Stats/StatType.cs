@@ -17,4 +17,8 @@ public enum StatType
     AxeThrowChance,
     // 휘두를 때 번개가 떨어질 확률(0~1). 환생 영구 강화.
     LightningChance,
+    // 번개를 맞은 나무마다 옆 나무로 튀는 횟수(소수점은 버린다). 환생 영구 강화 Lightning 2단계.
+    LightningChains,
+    // 환생 스킬창에서 Continue를 누를 때 받는 목재. 환생 영구 강화 Head Start.
+    StartingWood,
 }

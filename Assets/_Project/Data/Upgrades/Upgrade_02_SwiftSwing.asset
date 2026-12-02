@@ -16,12 +16,15 @@ MonoBehaviour:
   _displayName: Swift Swing
   _description: Swing 10% faster.
   _icon: {fileID: 0}
+  _currency: 0
   _maxLevel: 10
-  _baseCost: 25
+  _baseCost: 62
   _costGrowth: 1.5
   _effects:
   - _stat: 2
     _modifierType: 1
     _valuePerLevel: 0.1
+    _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 162cf91d0262ef64bb9480cb61d7839e, type: 2}
+  _requiredPrestiges: 0

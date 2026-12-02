@@ -39,6 +39,16 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     [SerializeField] private TMP_Text _stageText;
     [SerializeField] private Button _previousStageButton;
     [SerializeField] private Button _nextStageButton;
+    [Tooltip("스테이지 이름 위의 투명 버튼. 누르면 스테이지 목록 창을 연다.")]
+    [SerializeField] private Button _stageNameButton;
+
+    [Header("스테이지 목록 창")]
+    [SerializeField] private GameObject _stageList;
+    [Tooltip("창 바깥(어두운 배경)을 누르면 닫는다.")]
+    [SerializeField] private Button _stageListCloseButton;
+    [SerializeField] private RectTransform _stageRowRoot;
+    [Tooltip("복제용 줄(꺼 둔다)")]
+    [SerializeField] private StageListRow _stageRowPrefab;
 
     [Header("툴팁")]
     [SerializeField] private RectTransform _tooltip;
@@ -63,6 +73,8 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     private readonly Dictionary<UpgradeData, UpgradeNodeView> _nodes = new();
     private readonly List<(Image line, UpgradeNodeView from, UpgradeNodeView to)> _lines = new();
     private readonly Subject<UpgradeData> _onNodeClicked = new();
+    private readonly List<StageListRow> _stageRows = new();
+    private readonly Subject<int> _onStageListPicked = new();
     private UpgradeNodeView _hoveredNode;
     private int _wood;
     private bool _isBuilt;
@@ -76,10 +88,51 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     public Observable<Unit> OnPrestigeClicked => _prestigeButton.OnClickAsObservable();
     public Observable<Unit> OnPrestigeConfirmed => _prestigeYesButton.OnClickAsObservable();
     public Observable<Unit> OnPrestigeCanceled => _prestigeNoButton.OnClickAsObservable();
+    public Observable<Unit> OnStageNameClicked => _stageNameButton.OnClickAsObservable();
+    public Observable<int> OnStageListPicked => _onStageListPicked;
+    public Observable<Unit> OnStageListClosed => _stageListCloseButton.OnClickAsObservable();
 
     private void Awake()
     {
         Build();
+        _stageRowPrefab.gameObject.SetActive(false);
+        _stageList.SetActive(false);
+    }
+
+    public void ShowStageList(IReadOnlyList<StageListItem> _items)
+    {
+        // 줄은 필요한 만큼만 만들고 다음에 다시 쓴다.
+        while (_stageRows.Count < _items.Count)
+        {
+            StageListRow _row = Instantiate(_stageRowPrefab, _stageRowRoot);
+            int _index = _stageRows.Count;
+            _row.OnClicked.Subscribe(_ => _onStageListPicked.OnNext(_index)).AddTo(_row);
+            _stageRows.Add(_row);
+        }
+
+        for (int i = 0; i < _stageRows.Count; i++)
+        {
+            bool _isUsed = i < _items.Count;
+            _stageRows[i].gameObject.SetActive(_isUsed);
+            if (_isUsed)
+            {
+                _stageRows[i].Set(_items[i]);
+            }
+        }
+
+        HideTooltip();
+        _stageList.SetActive(true);
+    }
+
+    public void HideStageList()
+    {
+        // 씬이 내려가며 이미 파괴된 뒤에 불릴 수 있다.
+        if (this == null)
+        {
+            return;
+        }
+
+        _stageList.SetActive(false);
     }
 
     private void OnEnable()
@@ -98,6 +151,7 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     private void OnDestroy()
     {
         _onNodeClicked.Dispose();
+        _onStageListPicked.Dispose();
     }
 
     public void Show()

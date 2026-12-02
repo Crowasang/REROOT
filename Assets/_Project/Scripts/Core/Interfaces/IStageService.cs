@@ -14,4 +14,12 @@ public interface IStageService
     void SelectPrevious();
 
     void SelectNext();
+
+    // 카탈로그의 모든 스테이지(잠긴 것 포함, 해금 순서). 스테이지 목록 창이 쓴다.
+    System.Collections.Generic.IReadOnlyList<StageData> Stages { get; }
+
+    bool IsUnlocked(StageData _stage);
+
+    // 열린 스테이지로 바로 옮긴다. 잠겼거나 null이면 아무것도 하지 않는다.
+    void Select(StageData _stage);
 }

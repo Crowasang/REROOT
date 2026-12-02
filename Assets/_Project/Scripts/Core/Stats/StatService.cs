@@ -59,7 +59,7 @@ public sealed class StatService : IStatService, IDisposable
 
             foreach (UpgradeEffect _effect in _upgrade.Effects)
             {
-                float _amount = _effect.ValuePerLevel * _level;
+                float _amount = _effect.ValuePerLevel * _effect.ActiveLevels(_level);
                 if (_effect.ModifierType == StatModifierType.Flat)
                 {
                     _flat[(int)_effect.Stat] += _amount;

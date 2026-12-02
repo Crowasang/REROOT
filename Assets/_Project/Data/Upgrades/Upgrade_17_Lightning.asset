@@ -14,15 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: lightning
   _displayName: Lightning
-  _description: Swings have a 5% chance to call lightning on up to 5 nearby trees
-    for double damage. Kept forever.
+  _description: 'Swings have a 5% chance per level (Lv2: 10%) to call lightning on
+    up to 5 nearby trees for double damage. Lv2: each bolt arcs to a nearby tree.
+    Kept forever.'
   _icon: {fileID: 0}
   _currency: 1
-  _maxLevel: 1
+  _maxLevel: 2
   _baseCost: 1
-  _costGrowth: 1
+  _costGrowth: 2
   _effects:
   - _stat: 10
     _modifierType: 0
     _valuePerLevel: 0.05
+    _startLevel: 1
+  - _stat: 11
+    _modifierType: 0
+    _valuePerLevel: 1
+    _startLevel: 2
   _prerequisites: []
+  _requiredPrestiges: 0

@@ -16,11 +16,14 @@ MonoBehaviour:
   _displayName: Sharp Axe
   _description: Each swing deals +1 damage.
   _icon: {fileID: 0}
+  _currency: 0
   _maxLevel: 10
-  _baseCost: 30
+  _baseCost: 75
   _costGrowth: 1.6
   _effects:
   - _stat: 1
     _modifierType: 0
     _valuePerLevel: 1
+    _startLevel: 0
   _prerequisites: []
+  _requiredPrestiges: 0

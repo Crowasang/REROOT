@@ -50,6 +50,43 @@ public class StageServiceTests
     }
 
     [Test]
+    public void Select_JumpsToAnyUnlockedStage()
+    {
+        CreateService();
+        _wallet.AddWood(20);
+        _upgrades.TryPurchase(_unlock2);
+        _upgrades.TryPurchase(_unlock3);
+        Assert.AreEqual(_stage3, _service.Selected.CurrentValue);
+
+        _service.Select(_stage1);
+
+        Assert.AreEqual(_stage1, _service.Selected.CurrentValue);
+    }
+
+    [Test]
+    public void Select_LockedStage_Ignored()
+    {
+        CreateService();
+
+        _service.Select(_stage3);
+
+        Assert.AreEqual(_stage1, _service.Selected.CurrentValue);
+    }
+
+    [Test]
+    public void Stages_ListsAllInOrder_WithUnlockState()
+    {
+        CreateService();
+        _wallet.AddWood(10);
+        _upgrades.TryPurchase(_unlock2);
+
+        CollectionAssert.AreEqual(new[] { _stage1, _stage2, _stage3 }, _service.Stages);
+        Assert.IsTrue(_service.IsUnlocked(_stage1));
+        Assert.IsTrue(_service.IsUnlocked(_stage2));
+        Assert.IsFalse(_service.IsUnlocked(_stage3));
+    }
+
+    [Test]
     public void LockedStage_CannotBeSelected()
     {
         CreateService();
