@@ -1,7 +1,8 @@
 // 강화 레벨·열림·환생 횟수·보유 재화로 노드를 어떤 모습으로 보여줄지 정한다.
 public static class UpgradeNodeStateResolver
 {
-    public static UpgradeNodeState Resolve(IUpgradeService _upgrades, UpgradeData _upgrade, int _balance, int _prestigeCount)
+    /// <summary>previousStageOpen: 스테이지 해금 노드면 바로 앞 스테이지가 열렸는지(아니면 true).</summary>
+    public static UpgradeNodeState Resolve(IUpgradeService _upgrades, UpgradeData _upgrade, int _balance, int _prestigeCount, bool _previousStageOpen = true)
     {
         if (_upgrades.IsMaxLevel(_upgrade))
         {
@@ -17,6 +18,11 @@ public static class UpgradeNodeStateResolver
         if (!_upgrades.IsUnlocked(_upgrade))
         {
             return UpgradeNodeState.Hidden;
+        }
+
+        if (!_previousStageOpen)
+        {
+            return UpgradeNodeState.NeedsPreviousStage;
         }
 
         if (!IsPrestigeEnough(_upgrade, _prestigeCount))

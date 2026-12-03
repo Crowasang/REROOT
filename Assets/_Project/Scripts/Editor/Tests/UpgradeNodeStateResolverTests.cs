@@ -90,6 +90,30 @@ public class UpgradeNodeStateResolverTests
         Assert.AreEqual(UpgradeNodeState.Hidden, UpgradeNodeStateResolver.Resolve(_service, _child, 1000, 0));
     }
 
+    [Test]
+    public void Resolve_NeedsPreviousStage_BeforePrestigeAndCost()
+    {
+        // 앞 스테이지가 안 열렸으면 환생 횟수·비용보다 그걸 먼저 알려준다.
+        UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("unlock_stage_5", 1, 10);
+        UpgradeTestUtil.SetRequiredPrestiges(_upgrade, 1);
+        UpgradeService _service = CreateService(_upgrade);
+
+        Assert.AreEqual(UpgradeNodeState.NeedsPreviousStage, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 0, false));
+        Assert.AreEqual(UpgradeNodeState.NeedsPrestige, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 0, true));
+        Assert.AreEqual(UpgradeNodeState.Affordable, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 1, true));
+    }
+
+    [Test]
+    public void Resolve_OwnedStageUnlock_NotBlockedByPreviousStage()
+    {
+        // 순서 규칙이 생기기 전 세이브에서 이미 산 해금은 그대로 보인다.
+        UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("unlock_stage_5", 1, 10);
+        UpgradeService _service = CreateService(_upgrade);
+        UpgradeTestUtil.SetLevel(_service, _upgrade, 1);
+
+        Assert.AreEqual(UpgradeNodeState.Maxed, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 0, 0, false));
+    }
+
     private UpgradeService CreateService(params UpgradeData[] _upgrades)
     {
         return new UpgradeService(UpgradeTestUtil.CreateCatalog(null, _upgrades), _wallet);

@@ -211,7 +211,7 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
     {
         this._wood = _wood;
         // 옆에 목재 아이콘이 있으므로 숫자만 쓴다.
-        _woodText.text = $"{_wood:N0}";
+        _woodText.text = ShortNumber.Format(_wood);
     }
 
     public void SetPrestige(int _runWood, int _requiredWood, bool _canPrestige, bool _isMaxed, string _requiredStage)
@@ -237,7 +237,7 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
         else
         {
             _ratio = _requiredWood <= 0 ? 1f : Mathf.Clamp01((float)_runWood / _requiredWood);
-            _prestigeText.text = $"REROOT  {_runWood:N0} / {_requiredWood:N0}";
+            _prestigeText.text = $"REROOT  {ShortNumber.Format(_runWood)} / {ShortNumber.Format(_requiredWood)}";
         }
 
         _prestigeFill.anchorMax = new Vector2(_ratio, _prestigeFill.anchorMax.y);
@@ -268,7 +268,7 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
         _nextStageButton.interactable = _hasNext;
     }
 
-    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost)
+    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost, string _requiredStage)
     {
         Build();
         if (_upgrade == null || !_nodes.TryGetValue(_upgrade, out UpgradeNodeView _node))
@@ -276,7 +276,7 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
             return;
         }
 
-        _node.SetState(_state, _level, _nextCost, _nextCost >= 0 && _nextCost <= _wood);
+        _node.SetState(_state, _level, _nextCost, _nextCost >= 0 && _nextCost <= _wood, _requiredStage);
         RefreshLines(_node);
 
         if (_hoveredNode == _node)
@@ -407,6 +407,7 @@ public class UpgradeTreePanel : MonoBehaviour, IUpgradeTreeView
         {
             UpgradeNodeState.Maxed => "MAX",
             UpgradeNodeState.NeedsPrestige => F("Needs REROOT {0}   Cost {1}", _data.RequiredPrestiges, _node.NextCost.ToString("N0")),
+            UpgradeNodeState.NeedsPreviousStage => F("Unlock {0} first   Cost {1}", T(_node.RequiredStage), _node.NextCost.ToString("N0")),
             _ => F("Lv {0}/{1}   Cost {2}", _node.Level, _data.MaxLevel, _node.NextCost.ToString("N0")),
         };
         _tooltipBody.text = string.IsNullOrEmpty(_data.Description) ? _progress : $"{T(_data.Description)}\n{_progress}";

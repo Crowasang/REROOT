@@ -19,6 +19,7 @@ internal sealed class FakeUpgradeTreeView : IUpgradeTreeView
     public readonly List<StageListItem> StageList = new();
     public bool IsStageListShown;
     public readonly Dictionary<UpgradeData, UpgradeNodeState> States = new();
+    public readonly Dictionary<UpgradeData, string> RequiredStages = new();
     public int PrestigeRunWood;
     public int PrestigeRequired;
     public bool CanPrestige;
@@ -83,7 +84,11 @@ internal sealed class FakeUpgradeTreeView : IUpgradeTreeView
 
     public void SetWood(int _wood) => Wood = _wood;
 
-    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost) => States[_upgrade] = _state;
+    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost, string _requiredStage)
+    {
+        States[_upgrade] = _state;
+        RequiredStages[_upgrade] = _requiredStage;
+    }
 
     public void PlayPurchased(UpgradeData _upgrade) => Purchased.Add(_upgrade);
 

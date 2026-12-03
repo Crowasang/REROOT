@@ -53,7 +53,8 @@ public interface IUpgradeTreeView
     void SetWood(int _wood);
 
     // nextCost: 다음 레벨 비용. 최대 레벨이면 -1.
-    void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost);
+    // requiredStage: NeedsPreviousStage일 때 먼저 열어야 하는 스테이지 이름(영어, 화면이 번역). 아니면 null.
+    void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost, string _requiredStage);
 
     void PlayPurchased(UpgradeData _upgrade);
 
