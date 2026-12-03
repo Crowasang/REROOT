@@ -3,7 +3,7 @@
 VContainer로 조립한다. 조립 담당은 두 단계다.
 
 - **`RootLifetimeScope`** (앱 전체에 하나, 씬이 바뀌어도 유지): 재화·강화·기록·저장·씬 전환. 프리팹 `Prefabs/Core/RootLifetimeScope`를 `Settings/VContainerSettings`에 Root로 등록해 두어 게임이 켜질 때 자동으로 만들어진다.
-- **씬별 LifetimeScope** (`GameLifetimeScope`, `EndingLifetimeScope`): 그 씬에서만 사는 것. Root를 자동으로 부모로 삼아 Root에 등록된 것을 그대로 받아 쓴다.
+- **씬별 LifetimeScope** (`GameLifetimeScope`, `EndingLifetimeScope`, `CoopLifetimeScope`): 그 씬에서만 사는 것. Root를 자동으로 부모로 삼아 Root에 등록된 것을 그대로 받아 쓴다.
 
 각 클래스는 생성자(또는 `[Inject]`)로 **인터페이스만** 받는다. 싱글톤과 `FindObjectOfType`은 쓰지 않는다.
 
@@ -81,12 +81,61 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 | `EndingFlow` | `Back to Forest` → `ISceneLoader.LoadAsync(SceneId.Game)`(진행은 그대로), `Quit` → 게임 종료 | `IEndingView`, `ISceneLoader` |
 | `EndingPanel` (`IEndingView`) | 임시 엔딩 화면("The End", 버튼 두 개). 연출은 나중에 | — |
 
+## 협동 모드 (CoopScene)
+
+1~4인 1인칭 협동 씬이다. 쿼터뷰 `GameScene`·`EndingScene`은 그대로 남아 있고, 협동 씬은 그 옆에 따로 있다(Build Settings에는 아직 로컬에서만 넣어 두었다. 메인 화면(`TitleScene`) 작업 때 함께 커밋한다). 협동 코드는 `Scripts/Coop/`, 수치는 `CoopSettings`(`Data/Coop/`), 프리팹은 `Prefabs/Coop/`.
+
+**네트워크 구조** (Netcode for GameObjects 2.14, Unity Transport, 직접 IP)
+
+| 항목 | 내용 |
+|---|---|
+| 권한 | 호스트 권한. 피해 판정, 가방, 분쇄, 팀 돈은 서버(호스트)만 바꾼다. 참가자는 요청(RPC)만 보낸다 |
+| 씬 NetworkObject | `NetworkForest`(숲 seed·체력표), `GrinderMachine`(분쇄기), `TeamMoneySync`(팀 돈)은 씬에 미리 놓여 있다. 접속하면 NGO가 스폰하고, 나가면 디스폰만 한다(씬에 남음). 씬 관리를 껐으므로 NGO는 참가자의 씬 오브젝트를 지우고 프리팹으로 다시 만들려 한다. 그래서 `CoopNetworkBootstrap`이 `CoopLifetimeScope._sceneNetworkObjects`의 오브젝트마다 `ScenePlacedObjectHandler`를 걸어 씬에 있던 것을 그대로 쓰게 한다. 씬에 NetworkObject를 새로 놓으면 이 목록에도 넣는다 |
+| 동적 NetworkObject | `CoopPlayer` 프리팹, `WoodChunk` 프리팹. `NetworkManager` 프리팹 목록에 넣고 `CoopLifetimeScope._injectedPrefabs`에도 넣는다 |
+| 프리팹 풀 | `CoopNetworkBootstrap`이 프리팹마다 `InjectingPrefabHandler`(`INetworkPrefabInstanceHandler`)를 건다. 컨테이너로 만들어 `[Inject]`를 넣고, 디스폰되면 풀로 돌려 다시 쓴다. 풀에서 꺼낸 것은 자리를 옮긴 뒤에 켠다 |
+| 서버 주기 처리 | `NetworkManager.NetworkTickSystem.Tick` 이벤트(`GrinderMachine`). `Update`·`ITickable`은 쓰지 않는다 |
+| 숲 동기화 | 호스트가 seed를 `NetworkVariable`로 나눈다. 모두 `TreeSpawner.Spawn(StageData, seed)`로 같은 숲을 깔고 나무를 번호로 주고받는다. 서버가 타격(번호·피해)만 보내고, 중간 참가자는 깐 뒤 서버에 체력표를 받아 맞춘다 |
+| 팀 돈 | 서버가 `IWallet.Wood`를 `NetworkVariable`에 써서 모두 같은 값을 본다(임시: 팀 지갑은 다음 계획). 호스트의 지갑이라 `AddWood`가 호스트의 쿼터뷰 환생 판 목재(`IPrestigeService`)도 올리고, `GameScene` 강화에도 쓸 수 있다. 협동 세이브·팀 지갑을 만들 때 끊는다 |
+| 강화 값 | 공격 속도·이동 속도는 서버가 자기 `IStatService`로 계산해 `CoopPlayer`의 서버 쓰기 `NetworkVariable<float>`에 쓰고(스폰 때와 강화가 바뀔 때), 주인은 그 값으로 휘두르고 걷는다. 서버는 `HitRateLimiter`로 `1/공격속도 × CoopSettings.HitRateTolerance`보다 빨리 온 타격을 버린다 |
+| 필요한 Varco 에셋 | `Art/Varco/`는 깃에 없다. 새로 받은 저장소에서는 분쇄기 모델(`Art/Varco/Machines/Machine_01_LogGrinder.fbx`)이 Missing Prefab으로 보이지만 갈기와 충돌은 그대로 동작한다. 에셋은 따로 받아 넣는다 |
+| 접속 | `IConnectionService`(`DirectIpConnectionService`)가 호스트 열기·참가·나가기를 맡는다. 인원 제한은 `LobbyRule`, 끊긴 이유 문구는 `CoopDisconnectReason`("Host left", "Could not connect", "Server is full") |
+| 세션 끝 | 나가기(호스트·참가자), 호스트 종료, 접속 실패 모두 접속 화면으로 돌아오고, 다시 호스트를 열거나 참가하면 숲을 새 seed로 새로 깐다. 씬이 닫히면 접속을 끊고 `NetworkManager`(DontDestroyOnLoad)도 함께 없앤다(`CoopNetworkBootstrap.Dispose`) |
+
+**클래스** (`Scripts/Coop/`, 화면은 `Scripts/UI/`)
+
+| 클래스 | 인터페이스 | 맡는 일 |
+|---|---|---|
+| `CoopLifetimeScope` | — | 협동 씬 조립 |
+| `DirectIpConnectionService` | `IConnectionService` | 호스트 열기·참가·`Shutdown`, 승인 콜백(`LobbyRule`), 접속·끊김 알림(`OnConnected`, `OnDisconnected`). 내가 나가면 빈 이유로 알린다 |
+| `CoopNetworkBootstrap` | — | 시작할 때 프리팹·씬 오브젝트 핸들러 걸기, 끝날 때 떼고 `NetworkManager` 없애기 |
+| `InjectingPrefabHandler` | `INetworkPrefabInstanceHandler` | 네트워크 프리팹 컨테이너 생성 + 풀 |
+| `ScenePlacedObjectHandler` | `INetworkPrefabInstanceHandler` | 씬 NetworkObject를 지우지 않고 그대로 돌려준다(참가자 쪽 숲·팀 돈·분쇄기) |
+| `ConnectPresenter` | — | 접속 화면(`ConnectPanel`, `IConnectView`)과 서비스를 잇는다. 끊기면 화면을 다시 열고 이유를 띄운다 |
+| `LeavePresenter` | — | 나가기 버튼(`LeavePanel`, `ILeaveView`). 내 플레이어가 있고 커서가 풀렸을 때(ESC 뒤)만 보이고, 누르면 `Shutdown`. 호스트가 나가면 참가자는 "Host left" |
+| `CoopCursorLock` | `ICoopCursor` | ESC로 커서를 풀고, 화면(버튼 밖)을 클릭하면 다시 잠근다. 내 플레이어가 없으면 늘 풀려 있다 |
+| `CoopHudPresenter` | — | HUD(`CoopHud`, `ICoopHudView`): 팀 돈, 내 가방, 갈기 안내. 내 플레이어가 없으면 숨긴다 |
+| `LobbyCamera` | — | 접속 전 화면을 비추는 카메라. 내 플레이어가 생기면 꺼진다 |
+| `LocalPlayerRegistry` | `ILocalPlayer` | 내 플레이어(`CoopPlayer`) 기록 |
+| `CoopPlayer` | — | 플레이어 프리팹 루트. 내 것일 때만 입력·카메라·AudioListener를 켠다. 스폰 때마다 다시 정한다. 서버가 계산한 공격·이동 속도를 `NetworkVariable`로 들고 있다 |
+| `FirstPersonLook`, `FirstPersonMovement`, `FirstPersonAttack` | — | 시점, 이동, 베기(서버에 타격을 보내고 서버가 판정). 계산은 `LookAngles`, `LookDeltaFilter`(한 프레임에 누적되어 오는 마우스 값에서 늘어난 만큼만), `FirstPersonMove`, `HitRateLimiter`(서버 타격 간격 검사)(모두 순수) |
+| `CoopSpawnPoint` | `ICoopSpawnPoint` | 플레이어가 서는 자리(`SpawnOffset`) |
+| `NetworkForest` | — | 숲 seed·타격·체력표 동기화, 쓰러짐을 서버에서 한 번만 알림(`FelledGuard`). 체력표는 참가자 한 명에게 세션당 한 번만 보낸다 |
+| `TreeFellEffectPlayer` | — | 나무가 무너질 때 파티클(모든 화면). 풀 크기는 `TreeFellEffect`에서 읽는다 |
+| `WoodChunkSpawner` | `IWoodChunkSpawner`, `IStartable` | 서버 전용. 나무가 쓰러지면 밑동에서 목재 조각을 튀어나오게 한다. 바닥 한도(`FloorWoodLedger`)를 넘으면 오래된 조각부터 치운다. 보상량은 `IStatService`와 `PlayerCountScaling` |
+| `WoodChunk` | — | 바닥 목재 하나. 서버가 물리를 계산하고 줍기를 판정한다. 양은 스폰 도중(`OnNetworkSpawn`)에 `IWoodChunkSpawner.ServerTakePendingAmount`로 정해 스폰 메시지에 실린다. 레이어 2(Ignore Raycast): 베기 판정은 `IDamageable`이 없어 건너뛰고, 레이어는 다시 줍기 검색과 줍기 트리거의 excludeLayers에 쓴다 |
+| `PlayerBackpack` | — | 개인 가방(용량 40, `Backpack` 순수 계산). 서버만 담고 꺼낸다. 디스폰되면 들고 있던 목재를 그 자리에 떨군다 |
+| `GrinderMachine` | `IGrindZone` | 분쇄기. 범위 안에서 E를 누른 사람의 목재를 서버 틱마다 갈아(`Grinder`) 팀 돈에 더한다. 연출은 `GrinderEffectView` |
+| `TeamMoneySync` | `ITeamMoney` | 팀 돈 동기화 |
+
+- 새 협동 클래스도 매니저·세이브·풀을 새로 만들지 않고 위 클래스에 붙인다. 네트워크가 필요 없는 계산은 순수 클래스로 빼서 EditMode 테스트를 쓴다.
+- 협동 모드 세이브는 아직 없다(다음 계획: 호스트 세이브).
+
 ## 씬 오브젝트 (MonoBehaviour)
 
-- `TreeSpawner` (`IForest`): 숲 깔기·치우기. `Spawn(StageData)`로 스테이지의 나무 2종을 섞어 깐다. 자리 계산은 `ForestLayout`, 자리마다 어느 나무를 놓을지는 `StageTreePicker`(가운데는 첫 번째 나무, 바깥 테두리 구역은 두 번째 나무. 둘 다 순수 계산), 재사용은 `TreePool`. `TreePool.Get(TreeData)`는 데이터의 프리팹(모델) 풀에서 꺼낸 뒤 `Trees.ResetState(TreeData)`로 체력·보상을 그 데이터로 맞춘다. 그래서 같은 모델을 스테이지마다 다른 체력으로 쓸 수 있다.
+- `TreeSpawner` (`IForest`): 숲 깔기·치우기. `Spawn(StageData)`로 스테이지의 나무 2종을 섞어 깐다. 협동 숲은 같은 숲을 맞추려고 `Spawn(StageData, int seed)`를 쓰고, 번호로 주고받게 `SpawnedCount`, `IndexOf`, `GetAt`, `SetHealthWithoutEffects`(연출·이벤트 없이 체력만 맞춤)를 준다. `_treeScale`은 나무 크기 배율이고, `_fellEffect`(`TreeFellEffect` SO)를 넣으면 나무가 눕지 않고 제자리에서 무너진다(`Trees.SetFellEffect` → `TreeView.PlayCrumbleAsync`, 곡선은 `CrumbleCurve`). `GameScene`은 `_fellEffect`를 비워 두어 예전 쓰러짐 그대로다. 자리 계산은 `ForestLayout`, 자리마다 어느 나무를 놓을지는 `StageTreePicker`(가운데는 첫 번째 나무, 바깥 테두리 구역은 두 번째 나무. 둘 다 순수 계산), 재사용은 `TreePool`. `TreePool.Get(TreeData)`는 데이터의 프리팹(모델) 풀에서 꺼낸 뒤 `Trees.ResetState(TreeData)`로 체력·보상을 그 데이터로 맞춘다. 그래서 같은 모델을 스테이지마다 다른 체력으로 쓸 수 있다.
 - `StageData` (`Data/Stages/Stage_##_*`): 스테이지 하나의 나무 2종(`PrimaryTree`, `SecondaryTree`), 바깥 구역 넓이 비율(`SecondaryRatio`), 경계 굴곡(`BorderWobble`). `UnlockUpgrade`(사면 열리는 강화, 비우면 처음부터 열림)도 가진다. 순서는 `StageCatalog_01_Default`.
 - `StageService` (`IStageService`, 씬): 열린 스테이지 중 다음 세션에 들어갈 스테이지(`Selected`)를 고른다. 해금은 따로 저장하지 않고 해금 강화의 레벨로 정하므로, 강화가 초기화되면(환생) 스테이지도 닫힌다. 새 스테이지가 열리면 그 스테이지를 고르고, 고른 스테이지가 닫히면 열린 마지막 스테이지로 돌아간다. `SessionManager`가 세션을 시작할 때 `Selected`로 숲을 깐다. 스테이지 목록 창을 위해 모든 스테이지(`Stages`)와 해금 여부(`IsUnlocked`), 열린 스테이지로 바로 옮기기(`Select`)도 준다.
-- `Trees` (`IDamageable`): 나무 로직(체력, 판정, 쓰러짐 알림). 겉모습 연출은 `TreeView`. 일반 나무는 모두 `StandardTree`(`Trees`를 상속, 추가 동작 없음)이고 나무마다 다른 것은 모델과 `TreeData`뿐이다. 체력·보상은 프리팹에 붙은 값이 아니라 꺼낼 때 받은 `TreeData`를 쓴다(`Data`).
+- `Trees` (`IDamageable`): 나무 로직(체력, 판정, 쓰러짐 알림). 겉모습 연출은 `TreeView`. 일반 나무는 모두 `StandardTree`(`Trees`를 상속, 추가 동작 없음)이고 나무마다 다른 것은 모델과 `TreeData`뿐이다. 체력·보상은 프리팹에 붙은 값이 아니라 꺼낼 때 받은 `TreeData`를 쓴다(`Data`).`SetHealthWithoutEffects`로 연출 없이 체력만 맞출 수 있고(협동 중간 참가), 연출은 `_fellEffect`가 있을 때 `PlayCrumbleAsync`, 없으면 `PlayFallAsync`다.
 - `PlayerSpawner` (`IPlayerSpawner`): 컨테이너로 플레이어를 만들어 `PlayerStats`를 주입한다.
 - `PlayerController` (`IPlayerControl`): 바깥이 플레이어를 다루는 유일한 창구. `PlayerMovement`, `PlayerAttack`, `PlayerAnimator`는 내부 구현.
   - 바라보는 방향은 `PlayerFacing`(순수 클래스)이 정한다. 공격 버튼을 누르고 있는 동안 `PlayerAttack`이 방향을 고정하고, 이동은 위치만 바꾼다. 판정도 고정된 방향으로 한다.
