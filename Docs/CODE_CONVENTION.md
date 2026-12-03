@@ -34,6 +34,7 @@ Assets/_Project/
 │  │  ├─ Scenes/    씬 전환 (SceneId, SceneLoader)
 │  │  └─ Stats/     강화가 바꾸는 수치 (StatType, StatService)
 │  ├─ Player/     플레이어 이동, 벌목
+│  ├─ Coop/       협동 모드(CoopScene): 접속, 1인칭 플레이어, 가방, 분쇄기, 목재 조각, 숲 동기화 (새 협동 스크립트는 여기에)
 │  ├─ Tree/       나무, 나무 스폰
 │  ├─ Upgrade/    강화 레벨·구매·열림 (UpgradeService), 노드 상태 (UpgradeNodeState, UpgradeNodeStateResolver)
 │  ├─ Prestige/   환생 조건·처리 (PrestigeService, PrestigeRule)
@@ -77,6 +78,10 @@ Assets/_Project/
 | 기다리기, 시간 재기 | UniTask (`UniTask.Delay`, `UniTask.WaitUntil`) |
 | 부드럽게 바꾸기(이동·회전·페이드) | DOTween |
 | 정말 매 프레임 해야 하는 일(물리 이동 등) | R3 `Observable.EveryUpdate()` / `Observable.EveryUpdate(UnityFrameProvider.FixedUpdate)`를 구독하고 `.AddTo`로 수명을 묶는다 |
+| 협동 모드의 서버 주기 처리(분쇄 등) | Netcode `NetworkManager.NetworkTickSystem.Tick` 이벤트(예외). 스폰될 때 구독하고 디스폰될 때 반드시 뗀다. `Update`·`ITickable`은 여전히 쓰지 않는다 |
+
+- 협동 모드의 네트워크 동작은 EditMode 테스트가 안 되므로, 계산은 순수 클래스(`Backpack`, `Grinder`, `LobbyRule` 등)로 빼서 테스트하고 네트워크 동작은 플레이 모드(Multiplayer Play Mode)에서 확인한다.
+- 목재 조각 프리팹은 레이어 2(Ignore Raycast)에 둔다. 베기 판정(`DamageableQuery`)은 모든 레이어를 보지만 조각에는 `IDamageable`이 없어 건너뛴다. 레이어 2는 `PlayerBackpack`의 다시 줍기 검색과 조각 트리거의 excludeLayers에 쓴다.
 
 ## 의존과 생성
 

@@ -30,14 +30,19 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 | Stage unlock / selection | `IStageService` (`StageService`, scene): unlock = the stage's unlock `UpgradeData` level (stages 4/6/8 also need prestiges: `UpgradeData.RequiredPrestiges`; every stage unlock also needs the previous stage open: `StageUnlockOrder`; both checked by `UpgradeState`), picked in the upgrade screen (◀ ▶ or the stage list window) |
 | Something the axe can hit | implement `IDamageable` |
 | Player from outside | `IPlayerSpawner` → `IPlayerControl` (`PlayerController` facade) |
+| Co-op connect / leave (CoopScene) | `IConnectionService` (`DirectIpConnectionService`, scene): `StartHost`, `StartClient`, `Shutdown`, `OnConnected`, `OnDisconnected(reason)`; the Leave button is `LeavePresenter` (do not reuse `PausePanel`/`IPauseService`, they stop game time) |
+| Co-op local player | `ILocalPlayer` (`LocalPlayerRegistry`, scene): `Player` is null with no session; HUD, lobby camera and cursor follow it |
+| Co-op team money | `ITeamMoney` (`TeamMoneySync`, scene NetworkObject): same value on every computer; the host writes it from `IWallet.Wood` |
+| Co-op forest sync | `NetworkForest` (scene NetworkObject): host seed, hits and snapshot over `IForest`; do not add another tree spawner |
+| Co-op wood on the floor | `IWoodChunkSpawner` (`WoodChunkSpawner`, server only); networked prefabs get `InjectingPrefabHandler` pools from `CoopNetworkBootstrap`; scene NetworkObjects go in `CoopLifetimeScope._sceneNetworkObjects` (`ScenePlacedObjectHandler`, scene management is off) |
 | Camera / map bounds | `ICameraController` / `IMapBoundary` |
 | Sound | `IAudioService` (plays), `AudioManager` (decides what to play), clips in `SoundLibrary` |
 | UI | view interfaces in `UI/Views/`; always-on screens wired in `UIManager`, phase screens opened by their state |
 
 - Missing a feature? Don't build a look-alike. **Tell the user first: "existing code needs this feature added".**
-- Keep the two-level DI: things that survive scene changes go in `RootLifetimeScope` (prefab `Prefabs/Core/RootLifetimeScope`, registered in `Settings/VContainerSettings`); scene-only things go in the scene's LifetimeScope (`GameLifetimeScope`).
+- Keep the two-level DI: things that survive scene changes go in `RootLifetimeScope` (prefab `Prefabs/Core/RootLifetimeScope`, registered in `Settings/VContainerSettings`); scene-only things go in the scene's LifetimeScope (`GameLifetimeScope`; `CoopLifetimeScope` for `CoopScene`).
 - Keep `VContainerSettings.DisableScriptModifier = true`. Otherwise VContainer overwrites new `*LifetimeScope.cs` files with an empty template. It can still happen to files created outside the editor: check a new scope file after Unity imports it and rewrite it if emptied.
-- Scenes (`Assets/_Project/Scenes/`): `GameScene` and `EndingScene` exist (both in Build Settings). Planned: `TitleScene` (`SceneId`: Title / Game / Ending).
+- Scenes (`Assets/_Project/Scenes/`): `GameScene`, `EndingScene` and `CoopScene` exist (`GameScene`/`EndingScene` in Build Settings; `CoopScene` is added only locally until the `TitleScene` PR commits Build Settings). `CoopScene` is the first-person 1-4 player co-op mode (the game's next direction, code in `Scripts/Coop/`, `CoopLifetimeScope`, Netcode for GameObjects, host-authoritative; design in `Docs/specs/2026-12-03-coop-first-person-redesign-design.md`); the quarter-view `GameScene` stays. Planned: `TitleScene` (`SceneId`: Title / Game / Ending).
 - Game flow: `ForestState` → `ResultState` → `UpgradeState` (skill tree) → `ForestState`; REROOT in the upgrade screen → `PrestigeState` (seed skill window) → `UpgradeState`; buying the catalog's `EndingUpgrade` loads `EndingScene` (the catalog has no `EndingUpgrade` for now; it comes back as the world tree stage unlock).
 
 ## Code convention ([Docs/CODE_CONVENTION.md](Docs/CODE_CONVENTION.md))
@@ -49,14 +54,14 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 | Constants | `UPPER_SNAKE_CASE` | `CURRENT_VERSION` |
 | Async methods | `Async` suffix | `FallAsync()` |
 
-- **No `Update` / `FixedUpdate` / `LateUpdate` (VContainer `ITickable` too).** Input: Input System `performed` events. Value changes: R3 subscriptions. Waiting: UniTask. Smooth changes: DOTween. Truly per-frame work (physics movement): R3 `Observable.EveryUpdate()` / `EveryUpdate(UnityFrameProvider.FixedUpdate)` with `.AddTo`.
+- **No `Update` / `FixedUpdate` / `LateUpdate` (VContainer `ITickable` too).** Input: Input System `performed` events. Value changes: R3 subscriptions. Waiting: UniTask. Smooth changes: DOTween. Truly per-frame work (physics movement): R3 `Observable.EveryUpdate()` / `EveryUpdate(UnityFrameProvider.FixedUpdate)` with `.AddTo`. One exception, co-op server work (grinding): Netcode `NetworkManager.NetworkTickSystem.Tick` event, subscribed on spawn and removed on despawn.
 - SOLID, no god objects, no singletons, no `FindObjectOfType`. Take other scripts as interfaces through VContainer constructor injection (or `[Inject]`).
 - R3: expose read-only. UniTask: pass a `CancellationToken` (no coroutines, no `async void`).
 - `///` summary on public methods when useful. TODO format: `// TODO: 내용 (작성자)`.
 - Balance numbers live in ScriptableObjects (`Data/`), never hard-coded; don't change SO values at runtime.
 - On-screen text is English in code/prefabs with a Korean entry in `LocalizationTable_01_Default`: fixed texts get `LocalizedText`, code-written texts go through `ILocalizationService.Text`/`Format`. When an upgrade or stage name/description changes, update its table key too.
 - New upgrade = new `UpgradeData` asset (with prerequisites) added to `UpgradeCatalog_01_Default` + an `UpgradeNode` placed in the `Prefabs/UI/UpgradeTreePanel` prefab, then run `REROOT/Validate Upgrade Tree`. No code change. New stat = new `StatType` + `Evaluate` at the use site.
-- Logic gets EditMode tests in `Scripts/Editor/Tests/` (write the failing test first).
+- Logic gets EditMode tests in `Scripts/Editor/Tests/` (write the failing test first). Co-op network behaviour can't be EditMode-tested: pull the calculation into a pure class (`Backpack`, `HitRateLimiter`, ...) and test that.
 - Frequently created/destroyed objects: object pool, not `Instantiate/Destroy`.
 - File name = type name, one top-level type per file. Asset names: `Type_00_Name` (e.g. `Tree_01_WeepingWillow`).
 - Performance target: 120+ fps.
