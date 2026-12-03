@@ -15,6 +15,21 @@ public static class ForestLayout
         Vector3? _clearCenter,
         float _clearRadius)
     {
+        FillGrid(_results, _area, _spacing, _jitter, _randomYaw, _clearCenter, _clearRadius,
+            new System.Random(Random.Range(0, int.MaxValue)));
+    }
+
+    // 같은 seed의 _random이면 모든 컴퓨터에서 똑같은 자리가 나온다(협동 모드).
+    public static void FillGrid(
+        List<Pose> _results,
+        Bounds _area,
+        float _spacing,
+        float _jitter,
+        bool _randomYaw,
+        Vector3? _clearCenter,
+        float _clearRadius,
+        System.Random _random)
+    {
         _results.Clear();
 
         int _columns = Mathf.FloorToInt(_area.size.x / _spacing) + 1;
@@ -37,11 +52,13 @@ public static class ForestLayout
                     continue;
                 }
 
-                Vector2 _offset = Random.insideUnitCircle * _jitter;
-                _position += new Vector3(_offset.x, 0f, _offset.y);
+                // 원 안에 고르게 퍼지도록 반지름은 제곱근을 쓴다.
+                float _radius = Mathf.Sqrt((float)_random.NextDouble()) * _jitter;
+                float _angle = (float)_random.NextDouble() * Mathf.PI * 2f;
+                _position += new Vector3(Mathf.Cos(_angle) * _radius, 0f, Mathf.Sin(_angle) * _radius);
 
                 // 같은 모델이 똑같은 방향으로 늘어서 보이지 않도록 제자리에서 돌린다.
-                Quaternion _rotation = _randomYaw ? Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) : Quaternion.identity;
+                Quaternion _rotation = _randomYaw ? Quaternion.Euler(0f, (float)_random.NextDouble() * 360f, 0f) : Quaternion.identity;
                 _results.Add(new Pose(_position, _rotation));
             }
         }

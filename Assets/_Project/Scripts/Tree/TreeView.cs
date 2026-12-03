@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
 using UnityEngine;
 
 // 나무의 겉모습 연출만 맡는다. 체력·판정 같은 로직은 Trees가 맡는다.
@@ -27,12 +28,16 @@ public class TreeView : MonoBehaviour
     private Renderer[] _renderers;
     private MaterialPropertyBlock _tintBlock;
     private Vector3 _visualBasePosition;
+    private Vector3 _visualBaseScale;
+    private Quaternion _visualBaseRotation;
+    private Tween _crumbleTween;
     private CancellationTokenSource _hitCts;
     private bool _isInitialized;
 
     private void OnDisable()
     {
         CancelHit();
+        KillCrumble();
     }
 
     // 풀에서 꺼낼 때마다 처음 모습으로 되돌린다.
@@ -40,7 +45,10 @@ public class TreeView : MonoBehaviour
     {
         Initialize();
         CancelHit();
+        KillCrumble();
         _visual.localPosition = _visualBasePosition;
+        _visual.localScale = _visualBaseScale;
+        _visual.localRotation = _visualBaseRotation;
         ClearTint();
         _hpBar.Hide();
     }
@@ -67,6 +75,56 @@ public class TreeView : MonoBehaviour
         await UniTask.Delay(TimeSpan.FromSeconds(_fallDuration), cancellationToken: _token);
     }
 
+    /// <summary>
+    /// 제자리에서 와르르 무너지는 연출. 짧게 휘청거린 뒤 납작하게 주저앉고 약간 기울며 크기 0으로 사라진다.
+    /// 높이(위치)는 내리지 않는다. 풀 재사용 때는 ResetView가 크기와 회전을 되돌린다.
+    /// </summary>
+    public async UniTask PlayCrumbleAsync(TreeFellEffect _effect, CancellationToken _token)
+    {
+        Initialize();
+        CancelHit();
+        KillCrumble();
+        _hpBar.Hide();
+        ClearTint();
+        _visual.localPosition = _visualBasePosition;
+
+        // 루트가 아닌 모델 자식을 움직인다(루트는 TreeSpawner가 배치 크기를 넣어 둔다).
+        _crumbleTween = DOVirtual.Float(0f, 1f, _effect.Duration, _t => ApplyCrumble(_effect, _t))
+            .SetEase(Ease.Linear)
+            .SetLink(gameObject);
+
+        try
+        {
+            await UniTask.Delay(TimeSpan.FromSeconds(_effect.Duration), cancellationToken: _token);
+        }
+        finally
+        {
+            KillCrumble();
+        }
+    }
+
+    private void ApplyCrumble(TreeFellEffect _effect, float _t)
+    {
+        CrumbleCurve.Pose _pose = CrumbleCurve.Evaluate(_t, _effect.WobbleRatio, _effect.WidthGrowth, _effect.TiltDegrees);
+        float _wobble = CrumbleCurve.WobbleOffset(_t, _effect.WobbleRatio, _effect.WobbleStrength);
+
+        // 높이(Y)는 그대로 두고 바닥과 나란하게만 흔든다.
+        _visual.localPosition = _visualBasePosition + new Vector3(_wobble, 0f, 0f);
+        _visual.localScale = Vector3.Scale(_visualBaseScale, _pose.Scale);
+        _visual.localRotation = _visualBaseRotation * Quaternion.Euler(0f, 0f, _pose.TiltDegrees);
+    }
+
+    private void KillCrumble()
+    {
+        if (_crumbleTween == null)
+        {
+            return;
+        }
+
+        _crumbleTween.Kill();
+        _crumbleTween = null;
+    }
+
     // 프리팹이 꺼진 채로 만들어질 수 있으므로 Awake 대신 처음 쓸 때 준비한다.
     private void Initialize()
     {
@@ -79,6 +137,8 @@ public class TreeView : MonoBehaviour
         _renderers = _visual.GetComponentsInChildren<Renderer>();
         _tintBlock = new MaterialPropertyBlock();
         _visualBasePosition = _visual.localPosition;
+        _visualBaseScale = _visual.localScale;
+        _visualBaseRotation = _visual.localRotation;
         _isInitialized = true;
     }
 

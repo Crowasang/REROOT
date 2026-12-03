@@ -315,3 +315,23 @@ MonoBehaviour:
     _korean: "\uC885\uB8CC"
   - _english: Unlock {0} first   Cost {1}
     _korean: "{0} \uBA3C\uC800 \uC5F4\uAE30   \uBE44\uC6A9 {1}"
+  - _english: Host
+    _korean: "\uD638\uC2A4\uD2B8"
+  - _english: Join
+    _korean: "\uCC38\uAC00"
+  - _english: Address (blank = this PC)
+    _korean: "\uC8FC\uC18C (\uBE44\uC6B0\uBA74 \uC774 \uCEF4\uD4E8\uD130)"
+  - _english: Connecting...
+    _korean: "\uC811\uC18D \uC911..."
+  - _english: Server is full
+    _korean: "\uC790\uB9AC\uAC00 \uAC00\uB4DD \uCC3C\uC2B5\uB2C8\uB2E4"
+  - _english: Host left
+    _korean: "\uD638\uC2A4\uD2B8\uAC00 \uB098\uAC14\uC2B5\uB2C8\uB2E4"
+  - _english: Could not connect
+    _korean: "\uC811\uC18D\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4"
+  - _english: Hold E to grind
+    _korean: "E\uB97C \uAFB9 \uB20C\uB7EC \uAC08\uAE30"
+  - _english: Bag {0}/{1}
+    _korean: "\uAC00\uBC29 {0}/{1}"
+  - _english: Leave
+    _korean: "\uB098\uAC00\uAE30"

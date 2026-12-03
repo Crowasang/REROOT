@@ -1,0 +1,18 @@
+using UnityEngine;
+
+// 협동 인원 보정. 나무 체력을 늘리는 대신 받는 피해를 인원 배율로 나눈다.
+// 체력을 바꾸지 않으므로 중간에 사람이 들어오거나 나가도 다음 타격부터 바로 맞는다.
+public static class PlayerCountScaling
+{
+    /// <summary>1 + (호스트 외 인원 수 × 한 명당 비율). 한 명이면 1.</summary>
+    public static float Multiplier(int _players, float _perExtraPlayer)
+    {
+        return 1f + Mathf.Max(0, _players - 1) * _perExtraPlayer;
+    }
+
+    /// <summary>피해를 인원 배율로 나눠 반올림한다. 아무리 줄어도 1은 준다.</summary>
+    public static int ScaleDamage(int _damage, int _players, float _hpPerExtraPlayer)
+    {
+        return Mathf.Max(1, Mathf.RoundToInt(_damage / Multiplier(_players, _hpPerExtraPlayer)));
+    }
+}

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0735f11b6e6ee3340b7a3e93fd1f0e3b, type: 3}
+  m_Name: TreeFellEffect_01_Crumble
+  m_EditorClassIdentifier: Assembly-CSharp::TreeFellEffect
+  _duration: 0.7
+  _wobbleRatio: 0.25
+  _wobbleStrength: 0.08
+  _widthGrowth: 0.2
+  _tiltDegrees: 8
+  _leafPrefab: {fileID: 8055739547625621220, guid: 4fa32db5b689cdd42a6dbc3df12235ed, type: 3}
+  _dustPrefab: {fileID: 3795065253681815862, guid: a1cee865032531a4eae0a75e69f4f311, type: 3}
+  _debrisPrefab: {fileID: 8411414188444816668, guid: 3876e62a60e83e244a85e229afad771f, type: 3}
+  _leafHeightRatio: 0.6
+  _particleLifetime: 2
+  _poolDefaultCapacity: 16
+  _poolMaxSize: 64

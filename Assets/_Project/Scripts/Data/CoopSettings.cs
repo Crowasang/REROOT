@@ -1,0 +1,89 @@
+using UnityEngine;
+
+// 1인칭 협동 모드(CoopScene)의 수치. 네트워크·배낭·분쇄기·시점 값을 한 곳에 둔다.
+[CreateAssetMenu(fileName = "CoopSettings", menuName = "REROOT/Coop Settings")]
+public class CoopSettings : ScriptableObject
+{
+    [Header("방")]
+    [Tooltip("호스트를 포함한 최대 인원")]
+    [SerializeField, Min(1)] private int _maxPlayers = 4;
+    [Tooltip("주소에 포트를 적지 않았을 때 쓰는 포트")]
+    [SerializeField] private ushort _port = 7777;
+
+    [Header("목재")]
+    [Tooltip("배낭에 담을 수 있는 목재 양(조각 하나가 WoodPerChunk만큼 담고 있다. 기본 40 = 통나무 8개)")]
+    [SerializeField, Min(1)] private int _backpackCapacity = 40;
+    [Tooltip("목재 조각 하나가 담고 있는 목재 양")]
+    [SerializeField, Min(1)] private int _woodPerChunk = 5;
+    [Tooltip("바닥에 동시에 놓일 수 있는 목재 조각 수")]
+    [SerializeField, Min(1)] private int _floorChunkLimit = 300;
+    [Tooltip("목재 조각을 줍는 거리(m). 조각의 줍기 트리거 반지름으로 쓴다.")]
+    [SerializeField, Min(0.1f)] private float _pickupRadius = 1f;
+    [Tooltip("나무가 쓰러진 자리에서 조각이 생기는 높이(m)")]
+    [SerializeField, Min(0f)] private float _chunkSpawnHeight = 0.4f;
+    [Tooltip("조각이 생기는 자리를 나무 밑동에서 흩뿌리는 반지름(m)")]
+    [SerializeField, Min(0f)] private float _chunkScatterRadius = 0.3f;
+    [Tooltip("조각이 튀어나가는 바깥쪽 속도(m/s)")]
+    [SerializeField, Min(0f)] private float _chunkLaunchOutward = 2.5f;
+    [Tooltip("조각이 튀어 오르는 위쪽 속도(m/s)")]
+    [SerializeField, Min(0f)] private float _chunkLaunchUp = 3f;
+
+    [Header("분쇄기")]
+    [Tooltip("분쇄기가 1초에 갈아 넣는 목재 양")]
+    [SerializeField, Min(0f)] private float _grindWoodPerSecond = 4f;
+    [Tooltip("목재 1을 갈았을 때 받는 돈")]
+    [SerializeField, Min(0)] private int _moneyPerWood = 1;
+    [Tooltip("분쇄기에 넣을 수 있는 거리")]
+    [SerializeField, Min(0f)] private float _grindRange = 3f;
+
+    [Header("전투 검사(서버)")]
+    [Tooltip("보낸 눈 위치가 서버가 아는 플레이어 위치에서 이만큼 넘게 떨어지면 타격을 무시한다(m)")]
+    [SerializeField, Min(0.1f)] private float _maxEyeDistance = 3f;
+    [Tooltip("타격 간격 하한 비율. 공격 속도 간격(1/APS)에 곱해, 이보다 빨리 온 타격은 버린다(0.8 = 20% 여유).")]
+    [SerializeField, Range(0.1f, 1f)] private float _hitRateTolerance = 0.8f;
+
+    [Header("시점")]
+    [Tooltip("마우스 이동량에 곱하는 시점 회전 감도")]
+    [SerializeField, Min(0f)] private float _lookSensitivity = 0.1f;
+    [Tooltip("내려다볼 수 있는 가장 낮은 각도")]
+    [SerializeField] private float _minPitch = -85f;
+    [Tooltip("올려다볼 수 있는 가장 높은 각도")]
+    [SerializeField] private float _maxPitch = 85f;
+
+    [Header("스폰")]
+    [Tooltip("숲 가운데에서 참가자끼리 떨어져 서는 거리(m). 호스트는 가운데, 다른 사람은 이 거리의 1배·2배 둘레에 선다.")]
+    [SerializeField, Min(0.5f)] private float _spawnSpacing = 1.5f;
+
+    [Header("인원 보정")]
+    [Tooltip("호스트 외 한 명이 늘 때마다 나무 체력에 더하는 비율(0.5 = +50%)")]
+    [SerializeField, Min(0f)] private float _hpPerExtraPlayer = 0f;
+    [Tooltip("호스트 외 한 명이 늘 때마다 보상에 더하는 비율(0.5 = +50%)")]
+    [SerializeField, Min(0f)] private float _rewardPerExtraPlayer = 0f;
+
+    [Header("숲")]
+    [Tooltip("협동 숲에 깔 스테이지(나무 2종과 배치 비율)")]
+    [SerializeField] private StageData _treeLayoutStage;
+
+    public int MaxPlayers => _maxPlayers;
+    public ushort Port => _port;
+    public int BackpackCapacity => _backpackCapacity;
+    public int WoodPerChunk => _woodPerChunk;
+    public int FloorChunkLimit => _floorChunkLimit;
+    public float PickupRadius => _pickupRadius;
+    public float ChunkSpawnHeight => _chunkSpawnHeight;
+    public float ChunkScatterRadius => _chunkScatterRadius;
+    public float ChunkLaunchOutward => _chunkLaunchOutward;
+    public float ChunkLaunchUp => _chunkLaunchUp;
+    public float GrindWoodPerSecond => _grindWoodPerSecond;
+    public int MoneyPerWood => _moneyPerWood;
+    public float GrindRange => _grindRange;
+    public float MaxEyeDistance => _maxEyeDistance;
+    public float HitRateTolerance => _hitRateTolerance;
+    public float LookSensitivity => _lookSensitivity;
+    public float MinPitch => _minPitch;
+    public float MaxPitch => _maxPitch;
+    public float SpawnSpacing => _spawnSpacing;
+    public float HpPerExtraPlayer => _hpPerExtraPlayer;
+    public float RewardPerExtraPlayer => _rewardPerExtraPlayer;
+    public StageData TreeLayoutStage => _treeLayoutStage;
+}

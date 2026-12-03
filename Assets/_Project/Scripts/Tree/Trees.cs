@@ -18,6 +18,7 @@ public abstract class Trees : MonoBehaviour, IDamageable
     private readonly Subject<Trees> _onHit = new();
     private readonly Subject<Trees> _onFelled = new();
     private CancellationTokenSource _activeCts;
+    private TreeFellEffect _fellEffect;
 
     public TreeData Data => _data;
     public int CurrentHp => _currentHp;
@@ -58,6 +59,12 @@ public abstract class Trees : MonoBehaviour, IDamageable
         _view.ResetView();
     }
 
+    /// <summary>쓰러짐 방식을 정한다. null이면 기존 연출(회색으로 물들고 사라짐). 풀에서 꺼낼 때마다 TreeSpawner가 넣는다.</summary>
+    public void SetFellEffect(TreeFellEffect _effect)
+    {
+        _fellEffect = _effect;
+    }
+
     public void TakeDamage(int _damage)
     {
         if (!CanTakeDamage)
@@ -78,6 +85,12 @@ public abstract class Trees : MonoBehaviour, IDamageable
         }
     }
 
+    /// <summary>흔들림·쓰러짐 연출과 OnHit/OnFelled 없이 체력만 맞춘다(0과 최대 체력 사이로 자른다). 0 이하면 쓰러진 상태가 된다.</summary>
+    public void SetHealthWithoutEffects(int _health)
+    {
+        _currentHp = Mathf.Clamp(_health, 0, _data.MaxHp);
+    }
+
     // 맞았지만 아직 서 있을 때의 반응
     protected virtual void OnDamaged()
     {
@@ -87,7 +100,7 @@ public abstract class Trees : MonoBehaviour, IDamageable
     // 쓰러지는 연출. 애니메이션이나 특수 효과가 필요한 나무는 재정의한다.
     protected virtual UniTask FallAsync(CancellationToken _token)
     {
-        return _view.PlayFallAsync(_token);
+        return _fellEffect != null ? _view.PlayCrumbleAsync(_fellEffect, _token) : _view.PlayFallAsync(_token);
     }
 
     private async UniTaskVoid FallAndNotifyAsync(CancellationToken _token)

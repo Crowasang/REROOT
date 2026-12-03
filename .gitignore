@@ -93,3 +93,6 @@ crashlytics-build.properties
 # 에셋은 따로 공유한다.
 /[Aa]ssets/[Rr]esources/
 /[Aa]ssets/[Rr]esources.meta
+
+# Multiplayer Play Mode가 만드는 로컬 설정 파일
+/ProjectSettings/VirtualProjectsConfig.json

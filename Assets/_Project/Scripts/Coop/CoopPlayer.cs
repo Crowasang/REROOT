@@ -1,0 +1,186 @@
+using System;
+using R3;
+using Unity.Netcode;
+using Unity.Netcode.Components;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using VContainer;
+
+// 협동 플레이어 프리팹의 루트. 내 플레이어(IsOwner)일 때만 입력·카메라·AudioListener·1인칭 도끼를 켠다.
+// 다른 사람의 플레이어는 NetworkTransform이 움직이므로 Rigidbody를 키네마틱으로 두고 몸 모델만 보인다.
+// 풀에서 다시 꺼내 쓰므로 스폰할 때마다 켜고 끌 것을 모두 다시 정한다.
+[RequireComponent(typeof(Rigidbody))]
+public class CoopPlayer : NetworkBehaviour
+{
+    [Header("내 플레이어만")]
+    [SerializeField] private Camera _camera;
+    [SerializeField] private AudioListener _audioListener;
+    [Tooltip("카메라 앞에 보이는 1인칭 도끼")]
+    [SerializeField] private GameObject _viewModel;
+
+    [Header("다른 사람에게 보이는 몸")]
+    [Tooltip("내 플레이어일 때는 그림자만 남긴다(카메라가 몸 안에 있으므로).")]
+    [SerializeField] private Renderer[] _bodyRenderers;
+
+    [Header("부품")]
+    [SerializeField] private FirstPersonLook _look;
+    [SerializeField] private FirstPersonMovement _movement;
+    [Tooltip("Attack을 누르는 동안 휘두르고 서버에 타격을 보낸다.")]
+    [SerializeField] private FirstPersonAttack _attack;
+    [Tooltip("루트 위치를 보내는 NetworkTransform(소유자 권한). 처음 자리로 순간이동할 때 쓴다.")]
+    [SerializeField] private NetworkTransform _networkTransform;
+
+    private LocalPlayerRegistry _registry;
+    private PlayerBackpack _backpack;
+    private ICoopSpawnPoint _spawnPoint;
+    private PlayerInputAction _input;
+    private Rigidbody _rb;
+    private IStatService _stats;
+    private PlayerStatsData _statsData;
+    private IDisposable _statsSubscription;
+
+    // 호스트가 자기 강화(IStatService)로 계산해 쓰는 값. 강화는 팀 공용이라 참가자는 읽기만 한다.
+    private readonly NetworkVariable<float> _attacksPerSecond = new();
+    private readonly NetworkVariable<float> _moveSpeed = new();
+
+    /// <summary>호스트가 정한 공격 속도(초당 휘두르는 횟수). 휘두르는 간격과 서버의 타격 간격 검사에 쓴다.</summary>
+    public float AttacksPerSecond => _attacksPerSecond.Value;
+
+    /// <summary>호스트가 정한 이동 속도</summary>
+    public float MoveSpeed => _moveSpeed.Value;
+
+    /// <summary>이 플레이어의 가방(HUD·분쇄기가 읽는다)</summary>
+    public PlayerBackpack Backpack => _backpack;
+
+    /// <summary>서버 전용. 이 플레이어가 E를 누르고 있는지(갈기 요청). 서버가 RPC로 받아 둔다.</summary>
+    public bool ServerWantsGrind { get; private set; }
+
+    private void Awake()
+    {
+        _rb = GetComponent<Rigidbody>();
+        _backpack = GetComponent<PlayerBackpack>();
+    }
+
+    [Inject]
+    public void Construct(LocalPlayerRegistry _registry, ICoopSpawnPoint _spawnPoint, IStatService _stats, PlayerStatsData _statsData)
+    {
+        this._stats = _stats;
+        this._statsData = _statsData;
+        this._registry = _registry;
+        this._spawnPoint = _spawnPoint;
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        ServerWantsGrind = false;
+        // 서버가 먼저 값을 정한다(참가자는 스폰 전에 이미 받아 둔다). 강화가 바뀌면 다시 정한다.
+        if (IsServer)
+        {
+            WriteStats();
+            _statsSubscription?.Dispose();
+            _statsSubscription = _stats.OnChanged.Subscribe(_ => WriteStats());
+        }
+
+        bool _isMine = IsOwner;
+        _camera.enabled = _isMine;
+        _audioListener.enabled = _isMine;
+        _viewModel.SetActive(_isMine);
+        foreach (Renderer _renderer in _bodyRenderers)
+        {
+            _renderer.shadowCastingMode = _isMine ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+        }
+
+        // 내 플레이어는 물리로 걷고(보간으로 카메라가 부드럽게), 다른 사람은 NetworkTransform이 옮긴다.
+        _rb.isKinematic = !_isMine;
+        _rb.interpolation = _isMine ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
+
+        if (!_isMine)
+        {
+            return;
+        }
+
+        _input ??= new PlayerInputAction();
+        _look.Bind(_input.Player.Look, 0f);
+        _movement.Bind(_input.Player.Move, () => _moveSpeed.Value);
+        _attack.Bind(_input.Player.Attack);
+        _input.Player.Interact.performed += HandleInteractPressed;
+        _input.Player.Interact.canceled += HandleInteractReleased;
+        _input.Player.Enable();
+        _registry.Set(this);
+    }
+
+    // NetworkTransform이 스폰을 마친 뒤에 처음 자리로 옮긴다(소유자 권한이라 내 쪽에서 보낸다).
+    protected override void OnNetworkPostSpawn()
+    {
+        if (!IsOwner)
+        {
+            return;
+        }
+
+        Vector3 _start = _spawnPoint.PositionFor(OwnerClientId);
+        _rb.position = _start;
+        _rb.linearVelocity = Vector3.zero;
+        _networkTransform.Teleport(_start, transform.rotation, transform.localScale);
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        _statsSubscription?.Dispose();
+        _statsSubscription = null;
+        ServerWantsGrind = false;
+        if (_input != null)
+        {
+            _input.Player.Interact.performed -= HandleInteractPressed;
+            _input.Player.Interact.canceled -= HandleInteractReleased;
+        }
+
+        _input?.Player.Disable();
+        _look.Unbind();
+        _movement.Unbind();
+        _attack.Unbind();
+        _camera.enabled = false;
+        _audioListener.enabled = false;
+        _registry?.Clear(this);
+    }
+
+    public override void OnDestroy()
+    {
+        _statsSubscription?.Dispose();
+        _input?.Dispose();
+        _input = null;
+        base.OnDestroy();
+    }
+
+    private void WriteStats()
+    {
+        _attacksPerSecond.Value = _stats.Evaluate(StatType.AttacksPerSecond, _statsData.AttacksPerSecond);
+        _moveSpeed.Value = _stats.Evaluate(StatType.MoveSpeed, _statsData.MoveSpeed);
+    }
+
+    // E를 누르는 동안 분쇄기에 갈아 달라고 서버에 알린다. 커서가 풀린 채(메뉴)는 누름을 무시하고, 뗌은 항상 보낸다.
+    private void HandleInteractPressed(InputAction.CallbackContext _context)
+    {
+        if (Cursor.lockState == CursorLockMode.Locked)
+        {
+            SetGrindingServerRpc(true);
+        }
+    }
+
+    private void HandleInteractReleased(InputAction.CallbackContext _context)
+    {
+        SetGrindingServerRpc(false);
+    }
+
+    // 서버에서 실행된다. 주인이 보낸 것만 받는다.
+    [Rpc(SendTo.Server)]
+    private void SetGrindingServerRpc(bool _isGrinding, RpcParams _rpcParams = default)
+    {
+        if (_rpcParams.Receive.SenderClientId != OwnerClientId)
+        {
+            return;
+        }
+
+        ServerWantsGrind = _isGrinding;
+    }
+}
