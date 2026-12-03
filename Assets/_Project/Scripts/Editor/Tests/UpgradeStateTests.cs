@@ -100,6 +100,38 @@ public class UpgradeStateTests
     }
 
     [Test]
+    public void StageUnlock_RejectedUntilPreviousStageOpen()
+    {
+        // 3스테이지 해금은 다른 갈래에 있어도 2스테이지(root)를 먼저 열어야 살 수 있다.
+        UpgradeData _unlock3 = UpgradeTestUtil.CreateUpgrade("unlock_3", 1, 10);
+        UpgradeCatalog _catalog3 = UpgradeTestUtil.CreateCatalog(null, _root, _unlock3);
+        UpgradeService _service3 = new(_catalog3, _wallet);
+        StageService _stages3 = new(_service3, StageTestUtil.CreateCatalog(
+            StageTestUtil.CreateStage("Stage 1", 1),
+            StageTestUtil.CreateStage("Stage 2", 2, _root),
+            StageTestUtil.CreateStage("Stage 3", 3, _unlock3)));
+        UpgradeState _state3 = new(_service3, _wallet, _catalog3, _view, _sceneLoader, _stages3, _prestige);
+        _wallet.AddWood(100);
+        _state3.Enter(_owner);
+
+        Assert.AreEqual(UpgradeNodeState.NeedsPreviousStage, _view.States[_unlock3]);
+        Assert.AreEqual("Stage 2", _view.RequiredStages[_unlock3]);
+
+        _view.NodeClicks.OnNext(_unlock3);
+
+        Assert.AreEqual(0, _service3.GetLevel(_unlock3));
+        CollectionAssert.Contains(_view.Rejected, _unlock3);
+
+        _view.NodeClicks.OnNext(_root);
+        _view.NodeClicks.OnNext(_unlock3);
+
+        Assert.AreEqual(1, _service3.GetLevel(_unlock3));
+        _state3.Exit();
+        _stages3.Dispose();
+        _service3.Dispose();
+    }
+
+    [Test]
     public void StageNameClick_ShowsAllStagesWithLockAndSelection()
     {
         _state.Enter(_owner);

@@ -313,3 +313,5 @@ MonoBehaviour:
     _korean: "\uC232\uC73C\uB85C \uB3CC\uC544\uAC00\uAE30"
   - _english: Quit
     _korean: "\uC885\uB8CC"
+  - _english: Unlock {0} first   Cost {1}
+    _korean: "{0} \uBA3C\uC800 \uC5F4\uAE30   \uBE44\uC6A9 {1}"

@@ -158,7 +158,10 @@ public sealed class UpgradeState : IGameState
             // 씨앗 영구 강화는 환생 스킬창(PrestigeState)이 그린다.
             if (_upgrade != null && _upgrade.Currency == UpgradeCurrency.Wood)
             {
-                _view.SetNode(_upgrade, UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _wood, _prestige.PrestigeCount.CurrentValue), _upgrades.GetLevel(_upgrade), _upgrades.GetNextCost(_upgrade));
+                bool _previousOpen = StageUnlockOrder.IsPreviousStageOpen(_upgrades, _stages.Stages, _upgrade);
+                UpgradeNodeState _state = UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _wood, _prestige.PrestigeCount.CurrentValue, _previousOpen);
+                string _requiredStage = _state == UpgradeNodeState.NeedsPreviousStage ? StageUnlockOrder.PreviousStage(_stages.Stages, _upgrade).StageName : null;
+                _view.SetNode(_upgrade, _state, _upgrades.GetLevel(_upgrade), _upgrades.GetNextCost(_upgrade), _requiredStage);
             }
         }
     }
@@ -188,8 +191,10 @@ public sealed class UpgradeState : IGameState
             return;
         }
 
-        // 환생 횟수 조건은 강화 서비스(Root)가 환생 서비스를 모르므로 여기서 막는다.
-        if (UpgradeNodeStateResolver.IsPrestigeEnough(_upgrade, _prestige.PrestigeCount.CurrentValue) && _upgrades.TryPurchase(_upgrade))
+        // 환생 횟수·스테이지 순서 조건은 강화 서비스(Root)가 환생·스테이지를 모르므로 여기서 막는다.
+        if (UpgradeNodeStateResolver.IsPrestigeEnough(_upgrade, _prestige.PrestigeCount.CurrentValue)
+            && StageUnlockOrder.IsPreviousStageOpen(_upgrades, _stages.Stages, _upgrade)
+            && _upgrades.TryPurchase(_upgrade))
         {
             _view.PlayPurchased(_upgrade);
         }

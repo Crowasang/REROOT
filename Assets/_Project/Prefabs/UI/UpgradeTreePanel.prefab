@@ -709,6 +709,7 @@ MonoBehaviour:
   _nameText: {fileID: 4649124082363083556}
   _infoText: {fileID: 1649973607555262709}
   _costIcon: {fileID: 9105778055874461297}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 9136388150792080881}
   _pipPrefab: {fileID: 1121407631466929623}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -1227,6 +1228,7 @@ MonoBehaviour:
   _nameText: {fileID: 1348152319118900430}
   _infoText: {fileID: 6626883877233980845}
   _costIcon: {fileID: 5561704881686204639}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 1219155637306496072}
   _pipPrefab: {fileID: 2941431209093026280}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -2018,6 +2020,7 @@ MonoBehaviour:
   _nameText: {fileID: 249543030475420792}
   _infoText: {fileID: 2332397676441741751}
   _costIcon: {fileID: 6877083593155733481}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 6872325798015648449}
   _pipPrefab: {fileID: 9086024965066687680}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -3627,6 +3630,7 @@ MonoBehaviour:
   _nameText: {fileID: 8706132222678575478}
   _infoText: {fileID: 1690781411733486779}
   _costIcon: {fileID: 5023400655127464862}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 7831155681978864483}
   _pipPrefab: {fileID: 2886533137750750276}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -4446,6 +4450,7 @@ MonoBehaviour:
   _nameText: {fileID: 4043699470862609627}
   _infoText: {fileID: 1568896008936688488}
   _costIcon: {fileID: 3406507936705310126}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 4356880697717381384}
   _pipPrefab: {fileID: 5065700868070222108}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -5566,6 +5571,7 @@ MonoBehaviour:
   _nameText: {fileID: 603044177221642303}
   _infoText: {fileID: 1637195008203230376}
   _costIcon: {fileID: 7217399367996293395}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 7565373703131098748}
   _pipPrefab: {fileID: 6264344913390704039}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -6965,6 +6971,7 @@ MonoBehaviour:
   _nameText: {fileID: 6431089175917851244}
   _infoText: {fileID: 7038623515324827124}
   _costIcon: {fileID: 1598985760790768442}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 6034816145040544582}
   _pipPrefab: {fileID: 7906119023516234633}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -7132,6 +7139,7 @@ MonoBehaviour:
   _nameText: {fileID: 2983627695917368995}
   _infoText: {fileID: 2870897699673490768}
   _costIcon: {fileID: 1697000022953205018}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 4946093630117909210}
   _pipPrefab: {fileID: 5552653770740061717}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -7299,6 +7307,7 @@ MonoBehaviour:
   _nameText: {fileID: 3512258790904011966}
   _infoText: {fileID: 1382584008466838611}
   _costIcon: {fileID: 4676912221280101275}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 8276212629740357376}
   _pipPrefab: {fileID: 8568215302417355087}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -7466,6 +7475,7 @@ MonoBehaviour:
   _nameText: {fileID: 2042849414164378046}
   _infoText: {fileID: 8326638154188371419}
   _costIcon: {fileID: 1838442003536305313}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 3865056028072346865}
   _pipPrefab: {fileID: 2206779287034214857}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -8888,6 +8898,7 @@ MonoBehaviour:
   _nameText: {fileID: 8772607747800594183}
   _infoText: {fileID: 1873636040011135889}
   _costIcon: {fileID: 3228138999450237792}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 1202938924527593930}
   _pipPrefab: {fileID: 5202369091887784428}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -9511,6 +9522,7 @@ MonoBehaviour:
   _nameText: {fileID: 6567200908011225312}
   _infoText: {fileID: 1184333179395507808}
   _costIcon: {fileID: 5975493772032021734}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 8096394578898076626}
   _pipPrefab: {fileID: 1599510098402237253}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -10590,6 +10602,7 @@ MonoBehaviour:
   _nameText: {fileID: 2186471655319055642}
   _infoText: {fileID: 4777171059656389421}
   _costIcon: {fileID: 9122210721275217592}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 743243117111231360}
   _pipPrefab: {fileID: 2994957176149677407}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -11106,6 +11119,7 @@ MonoBehaviour:
   _nameText: {fileID: 2441536933579395047}
   _infoText: {fileID: 2536068087357218207}
   _costIcon: {fileID: 6243792229306297743}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 54990275663424149}
   _pipPrefab: {fileID: 6483673116120035193}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -11273,6 +11287,7 @@ MonoBehaviour:
   _nameText: {fileID: 6479742298332513068}
   _infoText: {fileID: 120849269082448868}
   _costIcon: {fileID: 658263479792351610}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 3204994839325557967}
   _pipPrefab: {fileID: 2675512311254924597}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -11515,6 +11530,7 @@ MonoBehaviour:
   _nameText: {fileID: 1623214142490003439}
   _infoText: {fileID: 5563469432437391435}
   _costIcon: {fileID: 3543345621231337148}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 3487501397694549847}
   _pipPrefab: {fileID: 9106951744500960466}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -11682,6 +11698,7 @@ MonoBehaviour:
   _nameText: {fileID: 8934293969295126080}
   _infoText: {fileID: 1937390591396005453}
   _costIcon: {fileID: 2215876885705457818}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 1774535129702987062}
   _pipPrefab: {fileID: 5187434349299864764}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -12789,6 +12806,7 @@ MonoBehaviour:
   _nameText: {fileID: 1406431695235667579}
   _infoText: {fileID: 8521005492238871956}
   _costIcon: {fileID: 4074947125646450697}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 6312121129755754687}
   _pipPrefab: {fileID: 8291070775337632477}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -13232,6 +13250,7 @@ MonoBehaviour:
   _nameText: {fileID: 3256780818343694001}
   _infoText: {fileID: 4938324210774276868}
   _costIcon: {fileID: 3039054805377601590}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 2674035243901509110}
   _pipPrefab: {fileID: 9173448485746095073}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -13686,6 +13705,7 @@ MonoBehaviour:
   _nameText: {fileID: 3551314132118890472}
   _infoText: {fileID: 3135702276672588352}
   _costIcon: {fileID: 3205934903128588891}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 7612010561089346493}
   _pipPrefab: {fileID: 2368070631943867491}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -13974,6 +13994,7 @@ MonoBehaviour:
   _nameText: {fileID: 3421082426380999969}
   _infoText: {fileID: 7025422340023091872}
   _costIcon: {fileID: 7819600522440187280}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 4492517206337113639}
   _pipPrefab: {fileID: 1940458040066284229}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -15035,6 +15056,7 @@ MonoBehaviour:
   _nameText: {fileID: 3023067954431417879}
   _infoText: {fileID: 3419982876390491095}
   _costIcon: {fileID: 7843888891787412287}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 1640533976635772124}
   _pipPrefab: {fileID: 3159285940324236178}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -19279,6 +19301,7 @@ MonoBehaviour:
   _nameText: {fileID: 3213711535029831037}
   _infoText: {fileID: 106552321694058531}
   _costIcon: {fileID: 109022882195555236}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 3306308590252120649}
   _pipPrefab: {fileID: 3914393520676078456}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -19637,6 +19660,7 @@ MonoBehaviour:
   _nameText: {fileID: 7474831362398224782}
   _infoText: {fileID: 7859787367813994244}
   _costIcon: {fileID: 7599418695461585102}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 7880212732752814574}
   _pipPrefab: {fileID: 1743048253918860355}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -19914,6 +19938,7 @@ MonoBehaviour:
   _nameText: {fileID: 7507655510249125588}
   _infoText: {fileID: 3786917788707103843}
   _costIcon: {fileID: 515294728652578857}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 5367181046793912500}
   _pipPrefab: {fileID: 3038928347138150557}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -20864,6 +20889,7 @@ MonoBehaviour:
   _nameText: {fileID: 5349558179912299088}
   _infoText: {fileID: 3649531173410098961}
   _costIcon: {fileID: 4973149749867166868}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 5173756285845770997}
   _pipPrefab: {fileID: 4083071544779099805}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -23561,6 +23587,7 @@ MonoBehaviour:
   _nameText: {fileID: 6098606621554305274}
   _infoText: {fileID: 194013042724424056}
   _costIcon: {fileID: 7622045585427431643}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 1215857800122426339}
   _pipPrefab: {fileID: 8282549325278121245}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -23902,6 +23929,7 @@ MonoBehaviour:
   _nameText: {fileID: 5469084804181014546}
   _infoText: {fileID: 2250774922892381603}
   _costIcon: {fileID: 1848726972055381278}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 7010486058564385150}
   _pipPrefab: {fileID: 4398825933251738680}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -24666,6 +24694,7 @@ MonoBehaviour:
   _nameText: {fileID: 6071073921714135208}
   _infoText: {fileID: 1529852196751255258}
   _costIcon: {fileID: 17386200507680669}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 6514248854703129813}
   _pipPrefab: {fileID: 3563548560812116736}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -24970,6 +24999,7 @@ MonoBehaviour:
   _nameText: {fileID: 625089369595148687}
   _infoText: {fileID: 4713546478803990615}
   _costIcon: {fileID: 8846947362526598954}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 1732317628160615483}
   _pipPrefab: {fileID: 5086967994967427755}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -25333,6 +25363,7 @@ MonoBehaviour:
   _nameText: {fileID: 2232513643086239238}
   _infoText: {fileID: 1564570352746332355}
   _costIcon: {fileID: 7212403705794997891}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 3871771709220009612}
   _pipPrefab: {fileID: 5965116758471004822}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -25904,6 +25935,7 @@ MonoBehaviour:
   _nameText: {fileID: 6980799439376861299}
   _infoText: {fileID: 2852218669855794256}
   _costIcon: {fileID: 6782782627705170384}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 3028252075807397972}
   _pipPrefab: {fileID: 1826765904914618237}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -26146,6 +26178,7 @@ MonoBehaviour:
   _nameText: {fileID: 1310434639144758574}
   _infoText: {fileID: 6087472380771687732}
   _costIcon: {fileID: 1728539293347576994}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 2340588952756667964}
   _pipPrefab: {fileID: 2847065971083631775}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -26693,6 +26726,7 @@ MonoBehaviour:
   _nameText: {fileID: 2709775587196843348}
   _infoText: {fileID: 6117902423994935153}
   _costIcon: {fileID: 3425011325169634784}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 5804642501985467081}
   _pipPrefab: {fileID: 5270300015453305489}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -27134,6 +27168,7 @@ MonoBehaviour:
   _nameText: {fileID: 8390783420588209571}
   _infoText: {fileID: 8348673811052036247}
   _costIcon: {fileID: 8049927324954606587}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 6600066828757519282}
   _pipPrefab: {fileID: 6837121446762519306}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -27547,6 +27582,7 @@ MonoBehaviour:
   _nameText: {fileID: 37492408970720384}
   _infoText: {fileID: 6765687147645883745}
   _costIcon: {fileID: 1325504806780102325}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 4502298914978617009}
   _pipPrefab: {fileID: 3826092487502407714}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -29157,6 +29193,7 @@ MonoBehaviour:
   _nameText: {fileID: 2509867362909989401}
   _infoText: {fileID: 195696237754886999}
   _costIcon: {fileID: 954089211658481107}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 5320562015004877958}
   _pipPrefab: {fileID: 6233882167422704382}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -31188,6 +31225,7 @@ MonoBehaviour:
   _nameText: {fileID: 3038382145659868297}
   _infoText: {fileID: 6195931154282920970}
   _costIcon: {fileID: 6658372600518823817}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 5744251353682853128}
   _pipPrefab: {fileID: 7995786434879807039}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -32554,6 +32592,7 @@ MonoBehaviour:
   _nameText: {fileID: 1947855959821572720}
   _infoText: {fileID: 2270692916336391331}
   _costIcon: {fileID: 3526682199268596611}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 2631260750552058380}
   _pipPrefab: {fileID: 1559086215293679414}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -33188,6 +33227,7 @@ MonoBehaviour:
   _nameText: {fileID: 5915057389234773077}
   _infoText: {fileID: 4383760930385817293}
   _costIcon: {fileID: 6141600003786338240}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 2252905390527716301}
   _pipPrefab: {fileID: 7812067369263892575}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -33609,6 +33649,7 @@ MonoBehaviour:
   _nameText: {fileID: 1604026551343588006}
   _infoText: {fileID: 7040077756794821904}
   _costIcon: {fileID: 65687078492087955}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 8995575667014274374}
   _pipPrefab: {fileID: 8245107932907222831}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -33851,6 +33892,7 @@ MonoBehaviour:
   _nameText: {fileID: 2506938169740574888}
   _infoText: {fileID: 4269447734984775345}
   _costIcon: {fileID: 8574980124656467533}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 4912859591652063209}
   _pipPrefab: {fileID: 1598915871863222828}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -33967,9 +34009,9 @@ MonoBehaviour:
   m_fontSize: 26
   m_fontSizeBase: 26
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 16
+  m_fontSizeMax: 26
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
@@ -33981,7 +34023,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -35120,6 +35162,7 @@ MonoBehaviour:
   _nameText: {fileID: 4459480479959794300}
   _infoText: {fileID: 5140821458637182652}
   _costIcon: {fileID: 8771069893222460180}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 3037876114126359073}
   _pipPrefab: {fileID: 5743021234466880041}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -36111,6 +36154,7 @@ MonoBehaviour:
   _nameText: {fileID: 7295808976559851216}
   _infoText: {fileID: 8132510922870878869}
   _costIcon: {fileID: 3798828646377919122}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 6071122028333132623}
   _pipPrefab: {fileID: 866596460426954728}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -39873,6 +39917,7 @@ MonoBehaviour:
   _nameText: {fileID: 1690384824595427427}
   _infoText: {fileID: 5267345304857316953}
   _costIcon: {fileID: 8540335697515596506}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 1047611665770368856}
   _pipPrefab: {fileID: 6205134972639856153}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -40385,6 +40430,7 @@ MonoBehaviour:
   _nameText: {fileID: 1128732692208223872}
   _infoText: {fileID: 282711695549531037}
   _costIcon: {fileID: 9055218983462130634}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 5461606324825214204}
   _pipPrefab: {fileID: 3342539739399124057}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -42321,6 +42367,7 @@ MonoBehaviour:
   _nameText: {fileID: 2314206342556963407}
   _infoText: {fileID: 1776660122272999147}
   _costIcon: {fileID: 4677000797832529917}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 3708780641663423069}
   _pipPrefab: {fileID: 4464151340435812991}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -44173,6 +44220,7 @@ MonoBehaviour:
   _nameText: {fileID: 908675292956907666}
   _infoText: {fileID: 6749110069271463670}
   _costIcon: {fileID: 7213409115693534780}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 6458950548264223907}
   _pipPrefab: {fileID: 6545786815256951411}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
@@ -45831,9 +45879,9 @@ MonoBehaviour:
   m_fontSize: 38
   m_fontSizeBase: 38
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 23
+  m_fontSizeMax: 38
   m_fontStyle: 1
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
@@ -45845,7 +45893,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -50867,6 +50915,7 @@ MonoBehaviour:
   _nameText: {fileID: 3752459138106988303}
   _infoText: {fileID: 7835661571167789808}
   _costIcon: {fileID: 9026131000645086241}
+  _requirementFontSize: 16
   _pipRoot: {fileID: 1813438921078111314}
   _pipPrefab: {fileID: 3203613860090882627}
   _pipEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}

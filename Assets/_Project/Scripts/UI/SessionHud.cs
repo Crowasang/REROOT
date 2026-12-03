@@ -65,6 +65,6 @@ public class SessionHud : MonoBehaviour, IHudView
 
     public void SetWood(int _wood)
     {
-        _woodText.text = $"{_wood:N0}";
+        _woodText.text = ShortNumber.Format(_wood);
     }
 }

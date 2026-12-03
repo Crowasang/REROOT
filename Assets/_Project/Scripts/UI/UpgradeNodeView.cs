@@ -22,6 +22,8 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
     [SerializeField] private TMP_Text _infoText;
     [Tooltip("비용 옆 목재 아이콘. 최대 레벨이면 숨긴다.")]
     [SerializeField] private Image _costIcon;
+    [Tooltip("비용 대신 먼저 열 스테이지 이름을 쓸 때의 글자 크기(긴 이름도 카드에 들어가게)")]
+    [SerializeField] private float _requirementFontSize = 16f;
 
     [Header("레벨 점")]
     [Tooltip("레벨 점을 늘어놓을 부모(가로 정렬)")]
@@ -64,12 +66,15 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
     private RectTransform _rect;
     private Vector2 _restPosition;
     private ILocalizationService _localization;
+    private float _infoFontSize = -1f;
 
     public UpgradeData Data => _data;
     public RectTransform Rect => _rect != null ? _rect : _rect = (RectTransform)transform;
     public UpgradeNodeState State { get; private set; } = UpgradeNodeState.Hidden;
     public int Level { get; private set; }
     public int NextCost { get; private set; } = -1;
+    // NeedsPreviousStage일 때 먼저 열어야 하는 스테이지 이름(영어)
+    public string RequiredStage { get; private set; }
     public Observable<UpgradeData> OnClicked => _onClicked;
     public Observable<UpgradeNodeView> OnHoverStarted => _onHoverStarted;
     public Observable<UpgradeNodeView> OnHoverEnded => _onHoverEnded;
@@ -136,12 +141,13 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         _onHoverEnded.OnNext(this);
     }
 
-    /// <summary>상태를 그린다. canAfford: 다음 비용을 지금 낼 수 있는지(비용 글자 색).</summary>
-    public void SetState(UpgradeNodeState _state, int _level, int _nextCost, bool _canAfford)
+    /// <summary>상태를 그린다. canAfford: 다음 비용을 지금 낼 수 있는지(비용 글자 색). requiredStage: 먼저 열어야 하는 스테이지 이름(영어).</summary>
+    public void SetState(UpgradeNodeState _state, int _level, int _nextCost, bool _canAfford, string _requiredStage = null)
     {
         State = _state;
         Level = _level;
         NextCost = _nextCost;
+        RequiredStage = _requiredStage;
 
         bool _visible = _state != UpgradeNodeState.Hidden;
         if (gameObject.activeSelf != _visible)
@@ -164,9 +170,26 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         };
         _border.color = _stateColor;
         _frame.color = _state == UpgradeNodeState.Maxed ? _maxedCardColor : _cardColor;
-        bool _isDim = _level == 0 && (_state == UpgradeNodeState.TooExpensive || _state == UpgradeNodeState.NeedsPrestige);
+        bool _isDim = _level == 0 && (_state == UpgradeNodeState.TooExpensive || _state == UpgradeNodeState.NeedsPrestige || _state == UpgradeNodeState.NeedsPreviousStage);
         _nameText.color = _isDim ? _dimNameColor : _nameColor;
         RefreshPips(_level, _stateColor);
+
+        // 원래 글자 크기를 기억해 두고, 스테이지 이름을 쓸 때만 줄인다.
+        if (_infoFontSize < 0f)
+        {
+            _infoFontSize = _infoText.fontSize;
+        }
+
+        _infoText.fontSize = _state == UpgradeNodeState.NeedsPreviousStage ? _requirementFontSize : _infoFontSize;
+
+        // 비용 대신 먼저 열어야 하는 스테이지를 보여준다.
+        if (_state == UpgradeNodeState.NeedsPreviousStage)
+        {
+            _infoText.text = _localization != null ? _localization.Text(_requiredStage) : _requiredStage;
+            _infoText.color = _dimNameColor;
+            _costIcon.gameObject.SetActive(false);
+            return;
+        }
 
         // 비용 대신 필요한 환생 횟수를 보여준다.
         if (_state == UpgradeNodeState.NeedsPrestige)
@@ -186,7 +209,7 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
             return;
         }
 
-        _infoText.text = $"{_nextCost:N0}";
+        _infoText.text = ShortNumber.Format(_nextCost);
         _infoText.color = _canAfford ? _costColor : _notEnoughCostColor;
         _costIcon.gameObject.SetActive(true);
     }

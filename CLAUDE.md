@@ -27,7 +27,7 @@ They exist in `Scripts/Core`, `Scripts/Upgrade`, `Scripts/Audio`, `Scripts/Tree`
 | Language (English / Korean) | `ILocalizationService` (`LocalizationService`, Root, saved): pass the English text, get the current language (`Text`, `Format`); entries in `Data/Localization/LocalizationTable_01_Default`; fixed texts get a `LocalizedText` component bound by their view (`LocalizedText.BindAll`) |
 | Settings (volume) | `ISettingsService` (`SettingsService`, Root, saved); `AudioManager` applies it |
 | Trees on the map | `IForest` (`TreeSpawner` + `TreePool`), mixed per stage by `StageData` (`Data/Stages/`) |
-| Stage unlock / selection | `IStageService` (`StageService`, scene): unlock = the stage's unlock `UpgradeData` level (stages 4/6/8 also need prestiges: `UpgradeData.RequiredPrestiges`, checked by `UpgradeState`), picked in the upgrade screen (◀ ▶ or the stage list window) |
+| Stage unlock / selection | `IStageService` (`StageService`, scene): unlock = the stage's unlock `UpgradeData` level (stages 4/6/8 also need prestiges: `UpgradeData.RequiredPrestiges`; every stage unlock also needs the previous stage open: `StageUnlockOrder`; both checked by `UpgradeState`), picked in the upgrade screen (◀ ▶ or the stage list window) |
 | Something the axe can hit | implement `IDamageable` |
 | Player from outside | `IPlayerSpawner` → `IPlayerControl` (`PlayerController` facade) |
 | Camera / map bounds | `ICameraController` / `IMapBoundary` |
