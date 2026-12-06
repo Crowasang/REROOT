@@ -41,8 +41,8 @@ public sealed class SceneLoader : ISceneLoader, IDisposable
         _isLoading.Dispose();
     }
 
-    // Build Settings에 들어간 씬 이름과 맞춘다.
-    private static string GetSceneName(SceneId _scene)
+    /// <summary>Build Settings에 들어간 씬 이름.</summary>
+    public static string GetSceneName(SceneId _scene)
     {
         return _scene switch
         {

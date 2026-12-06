@@ -3,7 +3,7 @@ using R3;
 using VContainer.Unity;
 
 // 나가기 버튼과 접속 서비스를 잇는다. 내 플레이어가 있고 커서가 풀렸을 때(ESC 뒤)만 버튼을 보이고, 누르면 접속을 끊는다.
-// 호스트가 나가면 세션이 끝나 참가자는 "Host left"를 본다. 접속 화면으로 돌아가는 것은 ConnectPresenter가 맡는다.
+// 호스트가 나가면 세션이 끝나 참가자는 "Host left"를 본다. 메인 화면으로 돌아가는 것은 CoopSessionFlow가 맡는다.
 public sealed class LeavePresenter : IStartable, IDisposable
 {
     private readonly ILeaveView _view;

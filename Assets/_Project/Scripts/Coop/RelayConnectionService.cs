@@ -13,7 +13,7 @@ using UnityEngine;
 
 // 참가 코드 접속(Unity Relay). 호스트가 방을 열면 Relay가 6자 코드를 주고, 친구는 그 코드로 인터넷 너머에서 참가한다.
 // Unity Gaming Services에 익명 로그인한 뒤 Relay 자리를 받아 NetworkManager의 전송 계층에 적고 호스트·참가를 시작한다.
-// 호스트에서는 LobbyRule로 인원을 막는다. 프로젝트가 Unity Cloud에 연결되어 있지 않으면 "Online service unavailable"을 알린다.
+// 호스트에서는 LobbyRule로 인원을 막는다. 씬을 넘어 유지되도록 Root에 있고, 협동 씬 이동은 CoopSessionFlow가 맡는다. 프로젝트가 Unity Cloud에 연결되어 있지 않으면 "Online service unavailable"을 알린다.
 public sealed class RelayConnectionService : IConnectionService, IDisposable
 {
     // 같은 PC에서 여러 개를 띄워도(Multiplayer Play Mode 가상 플레이어) 서로 다른 익명 계정이 되도록 실행마다 새 프로필을 쓴다.
@@ -35,6 +35,7 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
     public Observable<Unit> OnConnected => _onConnected;
     public Observable<string> OnDisconnected => _onDisconnected;
     public ReadOnlyReactiveProperty<string> JoinCode => _joinCode;
+    public bool IsHost => _networkManager.IsHost;
 
     public RelayConnectionService(NetworkManager _networkManager, CoopSettings _settings)
     {
@@ -79,10 +80,10 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
         _lifetime.Cancel();
         _lifetime.Dispose();
 
-        // 씬이 닫힐 때 NetworkManager가 먼저 사라졌을 수 있다.
+        // 게임을 끌 때 NetworkManager가 먼저 사라졌을 수 있다.
         if (_networkManager != null)
         {
-            // 씬을 떠나면 접속도 끝낸다(NetworkManager는 DontDestroyOnLoad라 알아서 끊기지 않는다).
+            // 게임을 끌 때 접속도 끝낸다.
             if (_networkManager.IsListening)
             {
                 _isLeaving = true;
@@ -129,7 +130,7 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
         }
         catch (OperationCanceledException)
         {
-            // 씬을 떠나 취소됐다. 알릴 화면이 없다.
+            // 게임을 꺼 취소됐다. 알릴 화면이 없다.
         }
         catch (Exception _exception)
         {
@@ -257,7 +258,8 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
         bool _approved = _isHostItself || LobbyRule.CanJoin(_networkManager.ConnectedClientsIds.Count, _settings.MaxPlayers);
 
         _response.Approved = _approved;
-        _response.CreatePlayerObject = _approved;
+        // 플레이어는 협동 씬을 다 불러온 뒤 CoopPlayerSpawner가 만든다(접속은 메인 화면에서 하므로).
+        _response.CreatePlayerObject = false;
         _response.Reason = _approved ? string.Empty : CoopDisconnectReason.SERVER_FULL;
         _response.Pending = false;
     }

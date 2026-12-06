@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using R3;
 
-// 협동 접속 화면: 누르면 접속 시도, 접속되면 닫고, 끊기면 다시 열어 이유를 보여 준다.
+// 메인 화면의 협동 접속 창: 누르면 접속 시도, 접속되면 협동 씬이 열릴 때까지 그대로, 끊기면 이유를 보여 준다.
 public class ConnectPresenterTests
 {
     private sealed class FakeConnectView : IConnectView
@@ -33,6 +33,7 @@ public class ConnectPresenterTests
         public Observable<Unit> OnConnected => Connected;
         public Observable<string> OnDisconnected => Disconnected;
         public ReadOnlyReactiveProperty<string> JoinCode { get; } = new ReactiveProperty<string>(string.Empty);
+        public bool IsHost { get; set; }
 
         public void StartHost() => Calls.Add("host");
 
@@ -43,7 +44,19 @@ public class ConnectPresenterTests
 
     private FakeConnectView _view;
     private FakeConnectionService _connection;
-    private FakeSceneLoader _sceneLoader;
+    private sealed class FakeSession : ICoopSession
+    {
+        public string Pending = string.Empty;
+
+        public string TakePendingMessage()
+        {
+            string _message = Pending;
+            Pending = string.Empty;
+            return _message;
+        }
+    }
+
+    private FakeSession _session;
     private ConnectPresenter _presenter;
 
     [SetUp]
@@ -51,8 +64,18 @@ public class ConnectPresenterTests
     {
         _view = new FakeConnectView();
         _connection = new FakeConnectionService();
-        _sceneLoader = new FakeSceneLoader();
-        _presenter = new ConnectPresenter(_view, _connection, _sceneLoader);
+        _session = new FakeSession();
+        _presenter = new ConnectPresenter(_view, _connection, _session);
+        _presenter.Start();
+    }
+
+    // 협동 씬에서 돌아온 상황처럼 맡겨 둔 이유를 넣고 다시 시작한다.
+    private void RestartWithPending(string _pending)
+    {
+        _presenter.Dispose();
+        _view = new FakeConnectView();
+        _session.Pending = _pending;
+        _presenter = new ConnectPresenter(_view, _connection, _session);
         _presenter.Start();
     }
 
@@ -63,18 +86,28 @@ public class ConnectPresenterTests
     }
 
     [Test]
-    public void Start_ShowsPanel()
+    public void Start_HidesPanel()
     {
-        Assert.IsTrue(_view.IsShown);
+        Assert.IsFalse(_view.IsShown);
     }
 
     [Test]
-    public void Back_LoadsTitleScene()
+    public void Start_WithPendingReason_ShowsPanelWithReason()
     {
+        RestartWithPending(CoopDisconnectReason.HOST_LEFT);
+
+        Assert.IsTrue(_view.IsShown);
+        Assert.AreEqual("Host left", _view.Message);
+    }
+
+    [Test]
+    public void Back_StopsConnectingAndHidesPanel()
+    {
+        _view.Show();
         _view.BackClicks.OnNext(Unit.Default);
 
-        CollectionAssert.AreEqual(new[] { SceneId.Title }, _sceneLoader.Loaded);
-        CollectionAssert.IsEmpty(_connection.Calls);
+        CollectionAssert.AreEqual(new[] { "shutdown" }, _connection.Calls);
+        Assert.IsFalse(_view.IsShown);
     }
 
     [Test]
@@ -87,20 +120,23 @@ public class ConnectPresenterTests
     }
 
     [Test]
-    public void Join_PassesTypedAddress()
+    public void Join_PassesTypedCode()
     {
-        _view.JoinClicks.OnNext("192.168.0.5:9000");
+        _view.JoinClicks.OnNext("ab12cd");
 
-        CollectionAssert.AreEqual(new[] { "client:192.168.0.5:9000" }, _connection.Calls);
+        CollectionAssert.AreEqual(new[] { "client:ab12cd" }, _connection.Calls);
         Assert.AreEqual("Connecting...", _view.Message);
     }
 
     [Test]
-    public void Connected_HidesPanel()
+    public void Connected_KeepsConnectingUntilCoopSceneOpens()
     {
+        _view.Show();
+        _view.HostClicks.OnNext(Unit.Default);
         _connection.Connected.OnNext(Unit.Default);
 
-        Assert.IsFalse(_view.IsShown);
+        Assert.IsTrue(_view.IsShown);
+        Assert.AreEqual("Connecting...", _view.Message);
     }
 
     [Test]

@@ -1,9 +1,8 @@
 using System;
-using Cysharp.Threading.Tasks;
 using R3;
 using VContainer.Unity;
 
-// 메인 화면과 설정 창을 잇는다. 협동 플레이는 협동 씬(Host·참가 코드 접속 화면)으로 가고,
+// 메인 화면과 설정 창을 잇는다. 협동 플레이는 접속 창(Host·참가 코드, ConnectPresenter)을 열고,
 // 설정은 창을 열어 볼륨·언어를 바꾸며(값은 Root의 설정·언어 서비스가 저장), 종료는 게임을 끈다.
 public sealed class TitlePresenter : IStartable, IDisposable
 {
@@ -11,18 +10,18 @@ public sealed class TitlePresenter : IStartable, IDisposable
     private readonly ISettingsView _settingsView;
     private readonly ISettingsService _settings;
     private readonly ILocalizationService _localization;
-    private readonly ISceneLoader _sceneLoader;
+    private readonly IConnectView _connectView;
     private readonly IApplicationQuitter _quitter;
     private readonly CompositeDisposable _disposables = new();
 
     public TitlePresenter(ITitleView _view, ISettingsView _settingsView, ISettingsService _settings, ILocalizationService _localization,
-        ISceneLoader _sceneLoader, IApplicationQuitter _quitter)
+        IConnectView _connectView, IApplicationQuitter _quitter)
     {
         this._view = _view;
         this._settingsView = _settingsView;
         this._settings = _settings;
         this._localization = _localization;
-        this._sceneLoader = _sceneLoader;
+        this._connectView = _connectView;
         this._quitter = _quitter;
     }
 
@@ -30,7 +29,11 @@ public sealed class TitlePresenter : IStartable, IDisposable
     {
         _settingsView.Hide();
 
-        _view.OnCoopClicked.Subscribe(_ => _sceneLoader.LoadAsync(SceneId.Coop).Forget()).AddTo(_disposables);
+        _view.OnCoopClicked.Subscribe(_ =>
+        {
+            _connectView.ShowMessage(string.Empty);
+            _connectView.Show();
+        }).AddTo(_disposables);
         _view.OnSettingsClicked.Subscribe(_ => _settingsView.Show()).AddTo(_disposables);
         _view.OnQuitClicked.Subscribe(_ => _quitter.Quit()).AddTo(_disposables);
 

@@ -12,6 +12,9 @@ public interface IConnectionService
     /// <summary>지금 방의 참가 코드(호스트는 받은 코드, 참가자는 적은 코드). 접속 전·끊긴 뒤에는 빈 문자열.</summary>
     ReadOnlyReactiveProperty<string> JoinCode { get; }
 
+    /// <summary>내가 방을 연 호스트인지.</summary>
+    bool IsHost { get; }
+
     void StartHost();
 
     /// <summary>접속 화면에 적은 참가 코드로 참가한다(대소문자·공백·하이픈은 무시).</summary>

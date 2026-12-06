@@ -8,7 +8,7 @@ public interface IConnectView
     /// <summary>Join을 누르면 코드 칸에 적은 글자를 그대로 보낸다.</summary>
     Observable<string> OnJoinClicked { get; }
 
-    /// <summary>메인 화면으로 돌아가기.</summary>
+    /// <summary>접속을 멈추고 창 닫기.</summary>
     Observable<Unit> OnBackClicked { get; }
 
     /// <summary>안내 문구(영어 원문)를 지금 언어로 띄운다.</summary>

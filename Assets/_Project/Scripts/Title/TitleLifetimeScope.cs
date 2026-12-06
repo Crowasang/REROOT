@@ -2,17 +2,21 @@ using UnityEngine;
 using VContainer;
 using VContainer.Unity;
 
-// 메인 화면 씬(TitleScene)의 조립 담당. 씬 전환·설정·언어는 부모인 RootLifetimeScope에서 받는다.
+// 메인 화면 씬(TitleScene)의 조립 담당. 씬 전환·설정·언어·협동 접속은 부모인 RootLifetimeScope에서 받는다.
 public class TitleLifetimeScope : LifetimeScope
 {
     [SerializeField] private TitlePanel _titlePanel;
     [SerializeField] private SettingsPanel _settingsPanel;
+    [Tooltip("협동 접속 창(Host·참가 코드). 메뉴 REROOT/Build Title Scene이 만든다.")]
+    [SerializeField] private ConnectPanel _connectPanel;
 
     protected override void Configure(IContainerBuilder _builder)
     {
         _builder.RegisterComponent(_titlePanel).As<ITitleView>();
         _builder.RegisterComponent(_settingsPanel).As<ISettingsView>();
+        _builder.RegisterComponent(_connectPanel).As<IConnectView>();
         _builder.Register<ApplicationQuitter>(Lifetime.Singleton).As<IApplicationQuitter>();
         _builder.RegisterEntryPoint<TitlePresenter>();
+        _builder.RegisterEntryPoint<ConnectPresenter>();
     }
 }
