@@ -6,11 +6,13 @@ using UnityEngine.Serialization;
 using UnityEngine.UI;
 using VContainer;
 
-// 협동 접속 화면 뷰. Host·Join 버튼과 참가 코드 칸, 안내 문구 한 줄. 무엇을 할지는 ConnectPresenter가 정한다.
+// 협동 접속 화면 뷰. Host·Join·Back 버튼과 참가 코드 칸, 안내 문구 한 줄. 무엇을 할지는 ConnectPresenter가 정한다.
 public class ConnectPanel : MonoBehaviour, IConnectView
 {
     [SerializeField] private Button _hostButton;
     [SerializeField] private Button _joinButton;
+    [Tooltip("메인 화면으로 돌아가는 버튼. 메뉴 REROOT/Coop/Setup Connect UI가 만든다.")]
+    [SerializeField] private Button _backButton;
     [FormerlySerializedAs("_addressInput")]
     [SerializeField] private TMP_InputField _codeInput;
     [SerializeField] private TMP_Text _messageText;
@@ -21,6 +23,7 @@ public class ConnectPanel : MonoBehaviour, IConnectView
 
     public Observable<Unit> OnHostClicked => _hostButton.OnClickAsObservable();
     public Observable<string> OnJoinClicked => _joinButton.OnClickAsObservable().Select(_ => _codeInput.text);
+    public Observable<Unit> OnBackClicked => _backButton != null ? _backButton.OnClickAsObservable() : Observable.Empty<Unit>();
 
     [Inject]
     public void Construct(ILocalizationService _localization)
