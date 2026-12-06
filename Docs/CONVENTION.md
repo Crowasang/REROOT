@@ -1,8 +1,8 @@
 # REROOT
 
-Unity 6 (6000.3) 3D(URP) 정면 쿼터뷰(카메라 45도로 내려다보기, 좌우 회전 없음) 벌목·강화·환생 게임. 포트폴리오 겸 출시 후보.
+Unity 6 (6000.3) 3D(URP) 1인칭 최대 4인 협동 벌목 게임. 포트폴리오 겸 출시 후보.
 
-- 게임 기획(스테이지, 재화, 강화, 환생, 엔딩): [Docs/GAME_DESIGN.md](GAME_DESIGN.md)
+- 게임 기획: [Docs/GAME_DESIGN.md](GAME_DESIGN.md)
 - 코드 작성 규칙: [Docs/CODE_CONVENTION.md](CODE_CONVENTION.md)
 - 커밋·브랜치 규칙: [Docs/GIT_CONVENTION.md](GIT_CONVENTION.md)
 - 맵·자연물 아트: [Docs/자연물 설계의 기본 원리.md](<자연물 설계의 기본 원리.md>)

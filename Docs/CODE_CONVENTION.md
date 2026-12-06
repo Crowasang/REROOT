@@ -28,24 +28,21 @@
 ```
 Assets/_Project/
 ├─ Scripts/
-│  ├─ Core/       공용 뼈대 (Interfaces/, Managers/, GameLifetimeScope, RootLifetimeScope)
-│  │  ├─ GameFlow/  게임 단계 상태 머신 (IGameState, GameStateMachine, ForestState, ResultState, UpgradeState)
-│  │  ├─ Save/      세이브 (SaveData, SaveService, PlayerRecords, AutoSaveManager)
+│  ├─ Core/       공용 뼈대 (Interfaces/, Localization/, Wallet, SettingsService, RootLifetimeScope)
+│  │  ├─ Save/      세이브 (SaveData, SaveService, AutoSaveManager)
 │  │  ├─ Scenes/    씬 전환 (SceneId, SceneLoader)
 │  │  └─ Stats/     강화가 바꾸는 수치 (StatType, StatService)
-│  ├─ Player/     플레이어 이동, 벌목
+│  ├─ Player/     타격 계산 공용 (PlayerHit, DamageHit, CriticalHit, DamageableQuery)
 │  ├─ Title/      메인 화면(TitleScene) 조립·흐름 (TitleLifetimeScope, TitlePresenter, ApplicationQuitter)
 │  ├─ Coop/       협동 모드(CoopScene): 접속, 1인칭 플레이어, 가방, 분쇄기, 목재 조각, 숲 동기화 (새 협동 스크립트는 여기에)
 │  ├─ Tree/       나무, 나무 스폰
 │  ├─ Upgrade/    강화 레벨·구매·열림 (UpgradeService), 노드 상태 (UpgradeNodeState, UpgradeNodeStateResolver)
-│  ├─ Prestige/   환생 조건·처리 (PrestigeService, PrestigeRule)
-│  ├─ UI/         UI 패널, HUD, 강화 트리, 메인 화면·설정 창, 엔딩 화면 (Views/에 뷰 인터페이스)
-│  ├─ Audio/      소리 재생, 소리 결정(AudioManager)
+│  ├─ UI/         협동 HUD·강화창·나가기, 메인 화면·설정·접속 창, 강화 노드 (Views/에 뷰 인터페이스)
+│  ├─ Audio/      소리 재생 (AudioPlayer, SoundId, MusicId)
 │  ├─ Data/       ScriptableObject 정의 (UpgradeData, UpgradeCatalog 포함)
 │  └─ Editor/     에디터 전용 (강화 트리 검사기와 메뉴, 협동 강화창·메인 화면 씬 만들기 메뉴와 공용 UI 도우미 EditorUiFactory, Tests/에 EditMode 테스트)
-├─ Data/          ScriptableObject 에셋 (Trees/, Player/, Session/, Audio/, Upgrades/(협동 강화는 Upgrades/Coop/) ...)
-├─ Prefabs/       Player/, Trees/, UI/(UpgradeTreePanel, CoopUpgradePanel, UpgradeNode, UpgradeLine), Core/(RootLifetimeScope) ...
-├─ Animations/    애니메이터 컨트롤러, 아바타 마스크 (클립은 Art/Varco/Animations)
+├─ Data/          ScriptableObject 에셋 (Coop/, Trees/, Stages/, Player/, Audio/, Localization/, Upgrades/(협동 강화는 Upgrades/Coop/) ...)
+├─ Prefabs/       Coop/, Trees/, UI/(CoopUpgradePanel, UpgradeNode, UpgradeLine), Core/(RootLifetimeScope, NetworkManager) ...
 ├─ Scenes/
 ├─ Input/
 ├─ Settings/      VContainerSettings
