@@ -16,19 +16,4 @@ internal static class StageTestUtil
         _serialized.ApplyModifiedPropertiesWithoutUndo();
         return _stage;
     }
-
-    public static StageCatalog CreateCatalog(params StageData[] _stages)
-    {
-        StageCatalog _catalog = ScriptableObject.CreateInstance<StageCatalog>();
-        SerializedObject _serialized = new(_catalog);
-        SerializedProperty _list = _serialized.FindProperty("_stages");
-        _list.arraySize = _stages.Length;
-        for (int _i = 0; _i < _stages.Length; _i++)
-        {
-            _list.GetArrayElementAtIndex(_i).objectReferenceValue = _stages[_i];
-        }
-
-        _serialized.ApplyModifiedPropertiesWithoutUndo();
-        return _catalog;
-    }
 }

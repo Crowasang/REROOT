@@ -18,8 +18,6 @@ public static class TitleSceneBuilder
     private static readonly string[] BUILD_SCENES =
     {
         SCENE_PATH,
-        "Assets/_Project/Scenes/GameScene.unity",
-        "Assets/_Project/Scenes/EndingScene.unity",
         "Assets/_Project/Scenes/CoopScene.unity",
     };
 
