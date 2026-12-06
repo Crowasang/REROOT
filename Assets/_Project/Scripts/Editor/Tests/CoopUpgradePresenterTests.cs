@@ -1,0 +1,232 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using R3;
+using UnityEngine;
+
+// 협동 강화창: Tab으로 여닫고, 열리면 커서를 풀고, 노드를 누르면 팀 강화 구매를 요청한다.
+public class CoopUpgradePresenterTests
+{
+    private sealed class FakeView : ICoopUpgradeView
+    {
+        public readonly Subject<Unit> Toggle = new();
+        public readonly Subject<Unit> Close = new();
+        public readonly Subject<Unit> Cancel = new();
+        public readonly Subject<UpgradeData> Click = new();
+        public readonly Dictionary<UpgradeData, (UpgradeNodeState state, int level, int cost)> Nodes = new();
+        public readonly List<string> Effects = new();
+        public bool IsVisible;
+        public int Money = -1;
+
+        public Observable<Unit> OnToggleRequested => Toggle;
+        public Observable<Unit> OnCloseRequested => Close;
+        public Observable<Unit> OnCancelRequested => Cancel;
+        public Observable<UpgradeData> OnNodeClicked => Click;
+
+        public void Show() => IsVisible = true;
+
+        public void Hide() => IsVisible = false;
+
+        public void SetMoney(int _money) => Money = _money;
+
+        public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost) => Nodes[_upgrade] = (_state, _level, _nextCost);
+
+        public void PlayPurchased(UpgradeData _upgrade) => Effects.Add("bought " + _upgrade.Id);
+
+        public void PlayRejected(UpgradeData _upgrade) => Effects.Add("rejected " + _upgrade.Id);
+    }
+
+    private sealed class FakeTeamUpgrades : ITeamUpgrades
+    {
+        public readonly Subject<UpgradePurchaseResult> Results = new();
+        public readonly List<UpgradeData> Requests = new();
+
+        public Observable<UpgradePurchaseResult> OnPurchaseResult => Results;
+
+        public void RequestPurchase(UpgradeData _upgrade) => Requests.Add(_upgrade);
+    }
+
+    private sealed class FakeTeamMoney : ITeamMoney
+    {
+        public readonly ReactiveProperty<int> Value = new(0);
+
+        public ReadOnlyReactiveProperty<int> Money => Value;
+    }
+
+    private sealed class FakeCursor : ICoopCursor
+    {
+        public readonly ReactiveProperty<bool> Locked = new(true);
+
+        public ReadOnlyReactiveProperty<bool> IsLocked => Locked;
+
+        public void Lock() => Locked.Value = true;
+
+        public void Unlock() => Locked.Value = false;
+    }
+
+    private UpgradeData _bag;
+    private UpgradeData _bag2;
+    private UpgradeCatalog _catalog;
+    private Wallet _wallet;
+    private UpgradeService _upgrades;
+    private FakeView _view;
+    private FakeTeamUpgrades _team;
+    private FakeTeamMoney _money;
+    private FakeCursor _cursor;
+    private LocalPlayerRegistry _registry;
+    private GameObject _playerObject;
+    private CoopPlayer _player;
+    private CoopUpgradePresenter _presenter;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _bag = UpgradeTestUtil.CreateUpgrade("bag", 3, 10);
+        _bag2 = UpgradeTestUtil.CreateUpgrade("bag2", 3, 50, _bag);
+        _catalog = UpgradeTestUtil.CreateCatalog(null, _bag, _bag2);
+        _wallet = new Wallet();
+        _upgrades = new UpgradeService(_catalog, _wallet);
+        _view = new FakeView();
+        _team = new FakeTeamUpgrades();
+        _money = new FakeTeamMoney();
+        _cursor = new FakeCursor();
+        _registry = new LocalPlayerRegistry();
+        _playerObject = new GameObject("Player");
+        _player = _playerObject.AddComponent<CoopPlayer>();
+        _presenter = new CoopUpgradePresenter(_view, _upgrades, _catalog, _money, _team, _registry, _cursor);
+        _presenter.Start();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        _presenter.Dispose();
+        _upgrades.Dispose();
+        _wallet.Dispose();
+        Object.DestroyImmediate(_playerObject);
+        Object.DestroyImmediate(_bag);
+        Object.DestroyImmediate(_bag2);
+        Object.DestroyImmediate(_catalog);
+    }
+
+    [Test]
+    public void Start_Hidden()
+    {
+        Assert.IsFalse(_view.IsVisible);
+    }
+
+    [Test]
+    public void Toggle_WithoutPlayer_StaysClosed()
+    {
+        _view.Toggle.OnNext(Unit.Default);
+
+        Assert.IsFalse(_view.IsVisible);
+    }
+
+    [Test]
+    public void Toggle_OpensAndUnlocksCursor_ThenClosesAndLocks()
+    {
+        _registry.Set(_player);
+
+        _view.Toggle.OnNext(Unit.Default);
+        Assert.IsTrue(_view.IsVisible);
+        Assert.IsFalse(_cursor.Locked.Value);
+
+        _view.Toggle.OnNext(Unit.Default);
+        Assert.IsFalse(_view.IsVisible);
+        Assert.IsTrue(_cursor.Locked.Value);
+    }
+
+    [Test]
+    public void CloseButton_ClosesAndLocksCursor()
+    {
+        _registry.Set(_player);
+        _view.Toggle.OnNext(Unit.Default);
+
+        _view.Close.OnNext(Unit.Default);
+
+        Assert.IsFalse(_view.IsVisible);
+        Assert.IsTrue(_cursor.Locked.Value);
+    }
+
+    [Test]
+    public void Cancel_ClosesButLeavesCursorFree()
+    {
+        _registry.Set(_player);
+        _view.Toggle.OnNext(Unit.Default);
+
+        _view.Cancel.OnNext(Unit.Default);
+
+        Assert.IsFalse(_view.IsVisible);
+        Assert.IsFalse(_cursor.Locked.Value);
+    }
+
+    [Test]
+    public void PlayerGone_ClosesPanel()
+    {
+        _registry.Set(_player);
+        _view.Toggle.OnNext(Unit.Default);
+
+        _registry.Clear(_player);
+
+        Assert.IsFalse(_view.IsVisible);
+    }
+
+    [Test]
+    public void Open_DrawsNodesWithTeamMoney()
+    {
+        _money.Value.Value = 10;
+        _registry.Set(_player);
+
+        _view.Toggle.OnNext(Unit.Default);
+
+        Assert.AreEqual(10, _view.Money);
+        Assert.AreEqual(UpgradeNodeState.Affordable, _view.Nodes[_bag].state);
+        Assert.AreEqual(10, _view.Nodes[_bag].cost);
+        Assert.AreEqual(UpgradeNodeState.Hidden, _view.Nodes[_bag2].state);
+    }
+
+    [Test]
+    public void MoneyChange_WhileOpen_RedrawsAffordability()
+    {
+        _registry.Set(_player);
+        _view.Toggle.OnNext(Unit.Default);
+        Assert.AreEqual(UpgradeNodeState.TooExpensive, _view.Nodes[_bag].state);
+
+        _money.Value.Value = 10;
+
+        Assert.AreEqual(UpgradeNodeState.Affordable, _view.Nodes[_bag].state);
+    }
+
+    [Test]
+    public void LevelChange_WhileOpen_Redraws()
+    {
+        _registry.Set(_player);
+        _view.Toggle.OnNext(Unit.Default);
+
+        UpgradeTestUtil.SetLevel(_upgrades, _bag, 1);
+
+        Assert.AreEqual(UpgradeNodeState.Owned, _view.Nodes[_bag].state);
+        Assert.AreEqual(1, _view.Nodes[_bag].level);
+        Assert.AreNotEqual(UpgradeNodeState.Hidden, _view.Nodes[_bag2].state);
+    }
+
+    [Test]
+    public void NodeClick_RequestsTeamPurchase()
+    {
+        _registry.Set(_player);
+        _view.Toggle.OnNext(Unit.Default);
+
+        _view.Click.OnNext(_bag);
+
+        CollectionAssert.AreEqual(new[] { _bag }, _team.Requests);
+    }
+
+    [Test]
+    public void PurchaseResult_PlaysEffect()
+    {
+        _team.Results.OnNext(new UpgradePurchaseResult(_bag, true));
+        _team.Results.OnNext(new UpgradePurchaseResult(_bag2, false));
+
+        CollectionAssert.AreEqual(new[] { "bought bag", "rejected bag2" }, _view.Effects);
+    }
+}

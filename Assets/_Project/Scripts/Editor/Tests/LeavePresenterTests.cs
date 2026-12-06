@@ -35,6 +35,10 @@ public class LeavePresenterTests
         public readonly ReactiveProperty<bool> Locked = new(false);
 
         public ReadOnlyReactiveProperty<bool> IsLocked => Locked;
+
+        public void Lock() => Locked.Value = true;
+
+        public void Unlock() => Locked.Value = false;
     }
 
     private FakeLeaveView _view;

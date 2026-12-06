@@ -4,13 +4,17 @@ using UnityEngine;
 using VContainer;
 using VContainer.Unity;
 
-// 협동 씬(CoopScene)의 조립 담당. 재화·수치·언어·저장은 부모인 RootLifetimeScope에서 받는다.
+// 협동 씬(CoopScene)의 조립 담당. 언어·설정·저장은 부모인 RootLifetimeScope에서 받는다.
+// 팀 지갑·팀 강화·스탯은 쿼터뷰 세이브와 섞이지 않게 이 씬 전용 인스턴스(Wallet, UpgradeService, StatService)를 따로 둔다.
+// 이 씬의 IWallet·IUpgradeService·IStatService·UpgradeCatalog는 모두 협동 것이다(Root 것을 가린다).
 public class CoopLifetimeScope : LifetimeScope
 {
     [Header("데이터")]
     [SerializeField] private CoopSettings _coopSettings;
     [Tooltip("플레이어 기본 능력치(이동 속도 등). 쿼터뷰와 같은 에셋을 쓴다.")]
     [SerializeField] private PlayerStatsData _playerStatsData;
+    [Tooltip("협동 팀 강화 목록(Tab 강화창). 쿼터뷰 카탈로그와 따로 둔다.")]
+    [SerializeField] private UpgradeCatalog _upgradeCatalog;
 
     [Header("네트워크")]
     [SerializeField] private NetworkManager _networkManager;
@@ -35,18 +39,36 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private GrinderMachine _grinderMachine;
     [Tooltip("팀 돈을 나누는 씬 NetworkObject")]
     [SerializeField] private TeamMoneySync _teamMoneySync;
+    [Tooltip("팀 강화 레벨을 나누고 구매 요청을 받는 씬 NetworkObject")]
+    [SerializeField] private TeamUpgradeSync _teamUpgradeSync;
 
     [Header("UI")]
     [SerializeField] private ConnectPanel _connectPanel;
     [SerializeField] private CoopHud _coopHud;
     [Tooltip("나가기 버튼. 내 플레이어가 있고 커서가 풀렸을 때만 보인다.")]
     [SerializeField] private LeavePanel _leavePanel;
+    [Tooltip("Tab으로 여는 팀 강화창")]
+    [SerializeField] private CoopUpgradePanel _upgradePanel;
 
     protected override void Configure(IContainerBuilder _builder)
     {
+        // 팀 강화 연결이 빠지면 VContainer가 알아보기 어려운 NullReference를 내므로, 무엇을 하면 되는지 먼저 알린다.
+        if (_upgradeCatalog == null || _teamUpgradeSync == null || _upgradePanel == null)
+        {
+            throw new System.InvalidOperationException(
+                "[CoopLifetimeScope] 팀 강화 연결이 비어 있다(_upgradeCatalog, _teamUpgradeSync, _upgradePanel). " +
+                "CoopScene을 연 채로 메뉴 REROOT/Coop/Build Upgrade Panel을 실행하고 씬을 저장한다.");
+        }
+
         // 데이터
         _builder.RegisterInstance(_coopSettings);
         _builder.RegisterInstance(_playerStatsData);
+        _builder.RegisterInstance(_upgradeCatalog);
+
+        // 팀 지갑·팀 강화·스탯(협동 씬 전용 인스턴스. ISaveable로 등록하지 않으므로 쿼터뷰 세이브에 들어가지 않는다)
+        _builder.Register<Wallet>(Lifetime.Singleton).As<IWallet>().AsSelf();
+        _builder.Register<UpgradeService>(Lifetime.Singleton).As<IUpgradeService>().AsSelf();
+        _builder.Register<StatService>(Lifetime.Singleton).As<IStatService>();
 
         // 네트워크
         _builder.RegisterComponent(_networkManager);
@@ -56,6 +78,7 @@ public class CoopLifetimeScope : LifetimeScope
             .WithParameter("_sceneObjects", (IReadOnlyList<NetworkObject>)_sceneNetworkObjects);
         _builder.RegisterComponent(_networkForest);
         _builder.RegisterComponent(_teamMoneySync).As<ITeamMoney>();
+        _builder.RegisterComponent(_teamUpgradeSync).As<ITeamUpgrades>();
 
         // 목재
         _builder.RegisterEntryPoint<WoodChunkSpawner>().WithParameter(_woodChunkPrefab).As<IWoodChunkSpawner>();
@@ -78,11 +101,13 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_connectPanel).AsImplementedInterfaces();
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>();
         _builder.RegisterComponent(_leavePanel).As<ILeaveView>();
+        _builder.RegisterComponent(_upgradePanel).As<ICoopUpgradeView>();
 
         // 흐름
         _builder.RegisterEntryPoint<ConnectPresenter>();
         _builder.RegisterEntryPoint<CoopHudPresenter>();
         _builder.RegisterEntryPoint<CoopCursorLock>().As<ICoopCursor>();
         _builder.RegisterEntryPoint<LeavePresenter>();
+        _builder.RegisterEntryPoint<CoopUpgradePresenter>();
     }
 }
