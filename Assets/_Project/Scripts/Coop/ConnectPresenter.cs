@@ -28,10 +28,10 @@ public sealed class ConnectPresenter : IStartable, IDisposable
             _connection.StartHost();
         }).AddTo(_disposables);
 
-        _view.OnJoinClicked.Subscribe(_address =>
+        _view.OnJoinClicked.Subscribe(_code =>
         {
             _view.ShowMessage(CONNECTING);
-            _connection.StartClient(_address);
+            _connection.StartClient(_code);
         }).AddTo(_disposables);
 
         _connection.OnConnected.Subscribe(_ => _view.Hide()).AddTo(_disposables);

@@ -30,6 +30,7 @@ public class ConnectPresenterTests
 
         public Observable<Unit> OnConnected => Connected;
         public Observable<string> OnDisconnected => Disconnected;
+        public ReadOnlyReactiveProperty<string> JoinCode { get; } = new ReactiveProperty<string>(string.Empty);
 
         public void StartHost() => Calls.Add("host");
 

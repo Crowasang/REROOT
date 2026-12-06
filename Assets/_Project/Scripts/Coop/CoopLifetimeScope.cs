@@ -72,7 +72,7 @@ public class CoopLifetimeScope : LifetimeScope
 
         // 네트워크
         _builder.RegisterComponent(_networkManager);
-        _builder.Register<DirectIpConnectionService>(Lifetime.Singleton).AsImplementedInterfaces();
+        _builder.Register<RelayConnectionService>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.RegisterEntryPoint<CoopNetworkBootstrap>()
             .WithParameter("_prefabs", (IReadOnlyList<NetworkObject>)_injectedPrefabs)
             .WithParameter("_sceneObjects", (IReadOnlyList<NetworkObject>)_sceneNetworkObjects);

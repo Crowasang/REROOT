@@ -2,15 +2,17 @@ using System;
 using R3;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using VContainer;
 
-// 협동 접속 화면 뷰. Host·Join 버튼과 주소 칸, 안내 문구 한 줄. 무엇을 할지는 ConnectPresenter가 정한다.
+// 협동 접속 화면 뷰. Host·Join 버튼과 참가 코드 칸, 안내 문구 한 줄. 무엇을 할지는 ConnectPresenter가 정한다.
 public class ConnectPanel : MonoBehaviour, IConnectView
 {
     [SerializeField] private Button _hostButton;
     [SerializeField] private Button _joinButton;
-    [SerializeField] private TMP_InputField _addressInput;
+    [FormerlySerializedAs("_addressInput")]
+    [SerializeField] private TMP_InputField _codeInput;
     [SerializeField] private TMP_Text _messageText;
 
     private ILocalizationService _localization;
@@ -18,7 +20,7 @@ public class ConnectPanel : MonoBehaviour, IConnectView
     private string _messageEnglish = string.Empty;
 
     public Observable<Unit> OnHostClicked => _hostButton.OnClickAsObservable();
-    public Observable<string> OnJoinClicked => _joinButton.OnClickAsObservable().Select(_ => _addressInput.text);
+    public Observable<string> OnJoinClicked => _joinButton.OnClickAsObservable().Select(_ => _codeInput.text);
 
     [Inject]
     public void Construct(ILocalizationService _localization)

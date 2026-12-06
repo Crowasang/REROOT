@@ -5,6 +5,9 @@ public static class CoopDisconnectReason
     public const string SERVER_FULL = "Server is full";
     public const string HOST_LEFT = "Host left";
     public const string CONNECT_FAILED = "Could not connect";
+    public const string WRONG_CODE = "Wrong code";
+    // Unity Gaming Services에 로그인하지 못함(Unity Cloud 프로젝트 연결이 없거나 인터넷이 없음)
+    public const string SERVICE_UNAVAILABLE = "Online service unavailable";
 
     // 내가 직접 나갔을 때: 보여 줄 안내가 없다.
     public const string LOCAL_LEFT = "";
