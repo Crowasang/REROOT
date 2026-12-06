@@ -15,7 +15,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView
     [SerializeField] private TMP_Text _moneyText;
     [SerializeField] private TMP_Text _bagText;
     [SerializeField] private TMP_Text _promptText;
-    [Tooltip("참가 코드 문구. 메뉴 REROOT/Coop/Setup Connect UI가 만든다.")]
+    [Tooltip("참가 코드 문구(왼쪽 위)")]
     [SerializeField] private TMP_Text _joinCodeText;
 
     private ILocalizationService _localization;

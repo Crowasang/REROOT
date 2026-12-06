@@ -9,7 +9,8 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 // 메뉴 REROOT/Build Title Scene: 메인 화면 씬(TitleScene)을 새로 만들고 Build Settings 맨 앞에 넣는다.
-// 제목 REROOT, 버튼(Play Together → 협동 씬, Settings → 설정 창, Quit), 설정 창(음악·효과음 볼륨, 언어, 닫기).
+// 제목 REROOT, 버튼(Play Together → 접속 창, Settings → 설정 창, Quit), 설정 창(음악·효과음 볼륨, 언어, 닫기),
+// 접속 창(Host, 참가 코드 칸과 Join, 안내 문구, Back). 접속되면 호스트가 협동 씬을 열고 참가자는 따라간다.
 // 다시 돌리면 씬을 새로 만든다(손으로 바꾼 것은 사라진다).
 public static class TitleSceneBuilder
 {
@@ -59,12 +60,14 @@ public static class TitleSceneBuilder
 
         TitlePanel _title = CreateTitlePanel(_canvas.transform, _titleFont, _bodyFont);
         SettingsPanel _settings = CreateSettingsPanel(_canvas.transform, _titleFont, _bodyFont);
+        ConnectPanel _connect = CreateConnectPanel(_canvas.transform, _titleFont, _bodyFont);
 
         GameObject _scopeObject = new("TitleLifetimeScope");
         TitleLifetimeScope _scope = _scopeObject.AddComponent<TitleLifetimeScope>();
         SerializedObject _scopeSerialized = new(_scope);
         _scopeSerialized.FindProperty("_titlePanel").objectReferenceValue = _title;
         _scopeSerialized.FindProperty("_settingsPanel").objectReferenceValue = _settings;
+        _scopeSerialized.FindProperty("_connectPanel").objectReferenceValue = _connect;
         _scopeSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.SaveScene(_scene, SCENE_PATH);
@@ -173,6 +176,83 @@ public static class TitleSceneBuilder
         // 처음에는 닫혀 있다(TitlePresenter도 시작할 때 닫는다).
         _root.SetActive(false);
         return _panel;
+    }
+
+    private static ConnectPanel CreateConnectPanel(Transform _canvas, TMP_FontAsset _titleFont, TMP_FontAsset _bodyFont)
+    {
+        GameObject _root = EditorUiFactory.CreateChild("ConnectPanel", _canvas);
+        EditorUiFactory.Stretch((RectTransform)_root.transform);
+        _root.AddComponent<Image>().color = DIM_COLOR;
+
+        GameObject _card = EditorUiFactory.CreateChild("Card", _root.transform);
+        EditorUiFactory.Place((RectTransform)_card.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 560f));
+        _card.AddComponent<Image>().color = CARD_COLOR;
+
+        TMP_Text _title = EditorUiFactory.CreateText("Title", _card.transform, "Play Together", _titleFont, 52f, GOLD_COLOR, true);
+        EditorUiFactory.Place(_title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(600f, 70f));
+
+        Button _host = EditorUiFactory.CreateButton("HostButton", _card.transform, "Host", _bodyFont, 34f, BUTTON_COLOR, TEXT_COLOR, true);
+        EditorUiFactory.Place((RectTransform)_host.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 100f), new Vector2(480f, 80f));
+
+        TMP_InputField _code = CreateCodeInput(_card.transform, _bodyFont);
+        EditorUiFactory.Place((RectTransform)_code.transform, new Vector2(0.5f, 0.5f), new Vector2(-110f, -10f), new Vector2(260f, 76f));
+        Button _join = EditorUiFactory.CreateButton("JoinButton", _card.transform, "Join", _bodyFont, 34f, BUTTON_COLOR, TEXT_COLOR, true);
+        EditorUiFactory.Place((RectTransform)_join.transform, new Vector2(0.5f, 0.5f), new Vector2(130f, -10f), new Vector2(200f, 76f));
+
+        // 안내 문구는 ConnectPanel이 번역해 넣는다(LocalizedText를 붙이지 않는다).
+        TMP_Text _message = EditorUiFactory.CreateText("MessageText", _card.transform, string.Empty, _bodyFont, 28f, GOLD_COLOR, false);
+        EditorUiFactory.Place(_message.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -105f), new Vector2(680f, 50f));
+
+        Button _back = EditorUiFactory.CreateButton("BackButton", _card.transform, "Back", _bodyFont, 30f, BUTTON_COLOR, TEXT_COLOR, true);
+        EditorUiFactory.Place((RectTransform)_back.transform, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(260f, 70f));
+
+        ConnectPanel _panel = _root.AddComponent<ConnectPanel>();
+        SerializedObject _serialized = new(_panel);
+        _serialized.FindProperty("_hostButton").objectReferenceValue = _host;
+        _serialized.FindProperty("_joinButton").objectReferenceValue = _join;
+        _serialized.FindProperty("_backButton").objectReferenceValue = _back;
+        _serialized.FindProperty("_codeInput").objectReferenceValue = _code;
+        _serialized.FindProperty("_messageText").objectReferenceValue = _message;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+
+        // 처음에는 닫혀 있다(Play Together가 연다).
+        _root.SetActive(false);
+        return _panel;
+    }
+
+    // 참가 코드 칸: 6자, 영문·숫자만, 소문자로 적어도 대문자로 보인다(보내는 값은 JoinCode.Normalize가 대문자로 바꾼다).
+    private static TMP_InputField CreateCodeInput(Transform _parent, TMP_FontAsset _font)
+    {
+        GameObject _object = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
+        _object.name = "CodeInput";
+        _object.transform.SetParent(_parent, false);
+        _object.GetComponent<Image>().color = SLIDER_BACK_COLOR;
+
+        TMP_InputField _input = _object.GetComponent<TMP_InputField>();
+        _input.characterLimit = JoinCode.LENGTH;
+        _input.characterValidation = TMP_InputField.CharacterValidation.Alphanumeric;
+        _input.fontAsset = _font;
+        _input.pointSize = 34f;
+
+        TMP_Text _text = _input.textComponent;
+        _text.font = _font;
+        _text.fontSize = 34f;
+        _text.color = TEXT_COLOR;
+        _text.alignment = TextAlignmentOptions.Center;
+        _text.fontStyle |= FontStyles.UpperCase;
+
+        if (_input.placeholder is TMP_Text _placeholder)
+        {
+            _placeholder.text = "Join code";
+            _placeholder.font = _font;
+            _placeholder.fontSize = 30f;
+            _placeholder.color = new Color(TEXT_COLOR.r, TEXT_COLOR.g, TEXT_COLOR.b, 0.45f);
+            _placeholder.alignment = TextAlignmentOptions.Center;
+            _placeholder.fontStyle = FontStyles.Normal;
+            _placeholder.gameObject.AddComponent<LocalizedText>();
+        }
+
+        return _input;
     }
 
     // 왼쪽에 이름, 오른쪽에 0~1 슬라이더가 있는 한 줄

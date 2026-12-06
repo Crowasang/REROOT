@@ -1,30 +1,38 @@
 using System;
-using Cysharp.Threading.Tasks;
 using R3;
 using VContainer.Unity;
 
-// 접속 화면과 접속 서비스를 잇는다. 누르면 "Connecting..."을 띄우고, 접속되면 화면을 닫고, 끊기면 다시 열어 이유를 보여 준다.
-// Back을 누르면 메인 화면(TitleScene)으로 돌아간다.
+// 메인 화면의 협동 접속 창과 접속 서비스를 잇는다. 창은 메인 화면의 "Play Together"가 연다.
+// Host·Join을 누르면 "Connecting..."을 띄우고, 접속되면 협동 씬이 열릴 때까지 그대로 둔다. 끊기면 이유를 보여 준다.
+// 협동 씬에서 끊겨 돌아왔으면(호스트가 나감 등) 그 이유와 함께 창을 연다. Back은 접속을 멈추고 창을 닫는다.
 public sealed class ConnectPresenter : IStartable, IDisposable
 {
     public const string CONNECTING = "Connecting...";
 
     private readonly IConnectView _view;
     private readonly IConnectionService _connection;
-    private readonly ISceneLoader _sceneLoader;
+    private readonly ICoopSession _session;
     private readonly CompositeDisposable _disposables = new();
 
-    public ConnectPresenter(IConnectView _view, IConnectionService _connection, ISceneLoader _sceneLoader)
+    public ConnectPresenter(IConnectView _view, IConnectionService _connection, ICoopSession _session)
     {
-        this._sceneLoader = _sceneLoader;
         this._view = _view;
         this._connection = _connection;
+        this._session = _session;
     }
 
     public void Start()
     {
-        _view.ShowMessage(string.Empty);
-        _view.Show();
+        string _pending = _session.TakePendingMessage();
+        _view.ShowMessage(_pending);
+        if (string.IsNullOrEmpty(_pending))
+        {
+            _view.Hide();
+        }
+        else
+        {
+            _view.Show();
+        }
 
         _view.OnHostClicked.Subscribe(_ =>
         {
@@ -38,9 +46,13 @@ public sealed class ConnectPresenter : IStartable, IDisposable
             _connection.StartClient(_code);
         }).AddTo(_disposables);
 
-        _view.OnBackClicked.Subscribe(_ => _sceneLoader.LoadAsync(SceneId.Title).Forget()).AddTo(_disposables);
+        _view.OnBackClicked.Subscribe(_ =>
+        {
+            // 끊으면 OnDisconnected가 창을 다시 열므로 끊은 다음에 닫는다.
+            _connection.Shutdown();
+            _view.Hide();
+        }).AddTo(_disposables);
 
-        _connection.OnConnected.Subscribe(_ => _view.Hide()).AddTo(_disposables);
         _connection.OnDisconnected.Subscribe(_reason =>
         {
             _view.Show();

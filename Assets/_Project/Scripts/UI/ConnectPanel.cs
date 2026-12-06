@@ -6,12 +6,12 @@ using UnityEngine.Serialization;
 using UnityEngine.UI;
 using VContainer;
 
-// 협동 접속 화면 뷰. Host·Join·Back 버튼과 참가 코드 칸, 안내 문구 한 줄. 무엇을 할지는 ConnectPresenter가 정한다.
+// 메인 화면의 협동 접속 창 뷰(메뉴 REROOT/Build Title Scene이 만든다). Host·Join·Back 버튼과 참가 코드 칸, 안내 문구 한 줄. 무엇을 할지는 ConnectPresenter가 정한다.
 public class ConnectPanel : MonoBehaviour, IConnectView
 {
     [SerializeField] private Button _hostButton;
     [SerializeField] private Button _joinButton;
-    [Tooltip("메인 화면으로 돌아가는 버튼. 메뉴 REROOT/Coop/Setup Connect UI가 만든다.")]
+    [Tooltip("접속을 멈추고 창을 닫는 버튼")]
     [SerializeField] private Button _backButton;
     [FormerlySerializedAs("_addressInput")]
     [SerializeField] private TMP_InputField _codeInput;

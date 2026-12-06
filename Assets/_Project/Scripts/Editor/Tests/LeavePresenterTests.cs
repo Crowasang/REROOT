@@ -23,6 +23,7 @@ public class LeavePresenterTests
         public Observable<Unit> OnConnected => Observable.Never<Unit>();
         public Observable<string> OnDisconnected => Observable.Never<string>();
         public ReadOnlyReactiveProperty<string> JoinCode { get; } = new ReactiveProperty<string>(string.Empty);
+        public bool IsHost { get; set; }
 
         public void StartHost() => Calls.Add("host");
 

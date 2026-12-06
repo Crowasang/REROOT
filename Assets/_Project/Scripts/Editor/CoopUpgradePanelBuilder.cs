@@ -210,15 +210,11 @@ public static class CoopUpgradePanelBuilder
 
             GameObject _syncObject = new("TeamUpgradeSync");
             _syncObject.transform.SetParent(_parent, false);
-            NetworkObject _networkObject = _syncObject.AddComponent<NetworkObject>();
+            // 씬에 놓인 NetworkObject는 NGO 씬 관리가 참가자 쪽 것과 맞춰 준다.
+            _syncObject.AddComponent<NetworkObject>();
             TeamUpgradeSync _sync = _syncObject.AddComponent<TeamUpgradeSync>();
             Undo.RegisterCreatedObjectUndo(_syncObject, "Install Team Upgrade Sync");
             _syncProperty.objectReferenceValue = _sync;
-
-            // 씬에 놓인 NetworkObject는 참가자가 지우지 않도록 목록에 넣는다(CoopNetworkBootstrap).
-            SerializedProperty _sceneObjects = _scopeSerialized.FindProperty("_sceneNetworkObjects");
-            _sceneObjects.arraySize++;
-            _sceneObjects.GetArrayElementAtIndex(_sceneObjects.arraySize - 1).objectReferenceValue = _networkObject;
         }
 
         _scopeSerialized.ApplyModifiedProperties();
