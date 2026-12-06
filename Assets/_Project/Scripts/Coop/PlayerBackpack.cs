@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using R3;
@@ -6,6 +7,7 @@ using UnityEngine;
 using VContainer;
 
 // 플레이어 프리팹에 붙는 개인 가방. 담기·꺼내기는 서버만 하고, 개수는 NetworkVariable로 모두에게 보인다.
+// 용량은 팀 강화(IStatService의 BackpackCapacity)를 따른다. 강화가 바뀌면 서버가 바로 다시 정한다.
 // 가방이 줄면 서버가 플레이어 몸에 닿은 조각을 다시 줍는다(가득 차서 못 주운 조각이 발밑에 남아 있을 수 있으므로).
 [RequireComponent(typeof(CapsuleCollider))]
 public class PlayerBackpack : NetworkBehaviour
@@ -23,6 +25,8 @@ public class PlayerBackpack : NetworkBehaviour
     private CoopSettings _settings;
     private CapsuleCollider _capsule;
     private Backpack _backpack;
+    private IStatService _stats;
+    private IDisposable _statsSubscription;
 
     /// <summary>들어 있는 목재 양(서버만 쓴다)</summary>
     public NetworkVariable<int> Count => _count;
@@ -41,10 +45,11 @@ public class PlayerBackpack : NetworkBehaviour
     }
 
     [Inject]
-    public void Construct(IWoodChunkSpawner _spawner, CoopSettings _settings)
+    public void Construct(IWoodChunkSpawner _spawner, CoopSettings _settings, IStatService _stats)
     {
         this._spawner = _spawner;
         this._settings = _settings;
+        this._stats = _stats;
         // 조각마다 콜라이더가 둘(실체, 트리거)이라 바닥 한도의 2배면 더미가 아무리 커도 잘리지 않는다.
         _overlapBuffer = new Collider[_settings.FloorChunkLimit * 2];
     }
@@ -57,9 +62,11 @@ public class PlayerBackpack : NetworkBehaviour
         if (IsServer)
         {
             // 풀에서 다시 꺼낸 플레이어도 빈 가방으로 시작한다.
-            _backpack = new Backpack(_settings.BackpackCapacity);
+            _backpack = new Backpack(EvaluateCapacity());
             _count.Value = 0;
             _capacity.Value = _backpack.Capacity;
+            _statsSubscription?.Dispose();
+            _statsSubscription = _stats.OnChanged.Subscribe(_ => ApplyCapacity());
         }
 
         _countView.Value = _count.Value;
@@ -70,6 +77,8 @@ public class PlayerBackpack : NetworkBehaviour
     {
         _count.OnValueChanged -= HandleCountChanged;
         _capacity.OnValueChanged -= HandleCapacityChanged;
+        _statsSubscription?.Dispose();
+        _statsSubscription = null;
 
         // 나간 사람의 가방은 그 자리에 떨군다. NGO는 OnClientDisconnectCallback보다 먼저 플레이어를 디스폰하므로
         // 그 콜백에서는 이 가방을 이미 찾을 수 없다. 그래서 디스폰 때(= 나갈 때) 비운다.
@@ -86,6 +95,7 @@ public class PlayerBackpack : NetworkBehaviour
 
     public override void OnDestroy()
     {
+        _statsSubscription?.Dispose();
         _countView.Dispose();
         _capacityView.Dispose();
         base.OnDestroy();
@@ -146,6 +156,30 @@ public class PlayerBackpack : NetworkBehaviour
         int _wood = _backpack.TakeAll();
         _count.Value = _backpack.Count;
         _spawner.ServerSpawnWood(_wood, _position);
+    }
+
+    private int EvaluateCapacity()
+    {
+        return Mathf.Max(1, Mathf.RoundToInt(_stats.Evaluate(StatType.BackpackCapacity, _settings.BackpackCapacity)));
+    }
+
+    // 용량이 늘면 발밑에 남아 있던 조각을 바로 줍는다(가득 차서 못 주운 조각).
+    private void ApplyCapacity()
+    {
+        if (_backpack == null)
+        {
+            return;
+        }
+
+        int _newCapacity = EvaluateCapacity();
+        if (_newCapacity == _backpack.Capacity)
+        {
+            return;
+        }
+
+        _backpack.SetCapacity(_newCapacity);
+        _capacity.Value = _newCapacity;
+        PickUpNearby();
     }
 
     private void AfterShrink()

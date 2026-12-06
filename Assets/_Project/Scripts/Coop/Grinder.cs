@@ -6,10 +6,16 @@ public sealed class Grinder
     // 부동소수 오차(0.1 * 10 = 0.99999)로 한 틱 늦게 갈리지 않게 하는 여유.
     private const float EPSILON = 1e-4f;
 
-    private readonly float _woodPerSecond;
+    private float _woodPerSecond;
     private float _carry;
 
     public Grinder(float _woodPerSecond)
+    {
+        SetWoodPerSecond(_woodPerSecond);
+    }
+
+    /// <summary>갈기 속도를 바꾼다(분쇄 속도 강화). 다음 Tick부터 적용되고, 쌓아 둔 소수 부분은 그대로 둔다.</summary>
+    public void SetWoodPerSecond(float _woodPerSecond)
     {
         this._woodPerSecond = Mathf.Max(0f, _woodPerSecond);
     }

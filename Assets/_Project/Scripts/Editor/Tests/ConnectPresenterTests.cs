@@ -9,11 +9,13 @@ public class ConnectPresenterTests
     {
         public readonly Subject<Unit> HostClicks = new();
         public readonly Subject<string> JoinClicks = new();
+        public readonly Subject<Unit> BackClicks = new();
         public bool IsShown;
         public string Message;
 
         public Observable<Unit> OnHostClicked => HostClicks;
         public Observable<string> OnJoinClicked => JoinClicks;
+        public Observable<Unit> OnBackClicked => BackClicks;
 
         public void ShowMessage(string _english) => Message = _english;
 
@@ -30,6 +32,7 @@ public class ConnectPresenterTests
 
         public Observable<Unit> OnConnected => Connected;
         public Observable<string> OnDisconnected => Disconnected;
+        public ReadOnlyReactiveProperty<string> JoinCode { get; } = new ReactiveProperty<string>(string.Empty);
 
         public void StartHost() => Calls.Add("host");
 
@@ -40,6 +43,7 @@ public class ConnectPresenterTests
 
     private FakeConnectView _view;
     private FakeConnectionService _connection;
+    private FakeSceneLoader _sceneLoader;
     private ConnectPresenter _presenter;
 
     [SetUp]
@@ -47,7 +51,8 @@ public class ConnectPresenterTests
     {
         _view = new FakeConnectView();
         _connection = new FakeConnectionService();
-        _presenter = new ConnectPresenter(_view, _connection);
+        _sceneLoader = new FakeSceneLoader();
+        _presenter = new ConnectPresenter(_view, _connection, _sceneLoader);
         _presenter.Start();
     }
 
@@ -61,6 +66,15 @@ public class ConnectPresenterTests
     public void Start_ShowsPanel()
     {
         Assert.IsTrue(_view.IsShown);
+    }
+
+    [Test]
+    public void Back_LoadsTitleScene()
+    {
+        _view.BackClicks.OnNext(Unit.Default);
+
+        CollectionAssert.AreEqual(new[] { SceneId.Title }, _sceneLoader.Loaded);
+        CollectionAssert.IsEmpty(_connection.Calls);
     }
 
     [Test]

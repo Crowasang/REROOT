@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: CoopUpgrade_08_GrinderOverdrive2
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: coop_grinder_overdrive_2
+  _displayName: Grinder Overdrive II
+  _description: Grinds +2 wood per second
+  _icon: {fileID: 0}
+  _currency: 0
+  _maxLevel: 5
+  _baseCost: 300
+  _costGrowth: 1.5
+  _effects:
+  - _stat: 20
+    _modifierType: 0
+    _valuePerLevel: 2
+    _startLevel: 0
+  _prerequisites:
+  - {fileID: 11400000, guid: e9c340486b184273a8b5f86c788f03c7, type: 2}
+  _requiredPrestiges: 0

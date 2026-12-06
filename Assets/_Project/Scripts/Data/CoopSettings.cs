@@ -7,8 +7,6 @@ public class CoopSettings : ScriptableObject
     [Header("방")]
     [Tooltip("호스트를 포함한 최대 인원")]
     [SerializeField, Min(1)] private int _maxPlayers = 4;
-    [Tooltip("주소에 포트를 적지 않았을 때 쓰는 포트")]
-    [SerializeField] private ushort _port = 7777;
 
     [Header("목재")]
     [Tooltip("배낭에 담을 수 있는 목재 양(조각 하나가 WoodPerChunk만큼 담고 있다. 기본 40 = 통나무 8개)")]
@@ -65,7 +63,6 @@ public class CoopSettings : ScriptableObject
     [SerializeField] private StageData _treeLayoutStage;
 
     public int MaxPlayers => _maxPlayers;
-    public ushort Port => _port;
     public int BackpackCapacity => _backpackCapacity;
     public int WoodPerChunk => _woodPerChunk;
     public int FloorChunkLimit => _floorChunkLimit;

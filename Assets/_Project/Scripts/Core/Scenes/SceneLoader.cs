@@ -49,6 +49,7 @@ public sealed class SceneLoader : ISceneLoader, IDisposable
             SceneId.Title => "TitleScene",
             SceneId.Game => "GameScene",
             SceneId.Ending => "EndingScene",
+            SceneId.Coop => "CoopScene",
             _ => throw new ArgumentOutOfRangeException(nameof(_scene), _scene, null),
         };
     }

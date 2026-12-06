@@ -33,4 +33,10 @@ public enum StatType
     FinaleDamage,
     // 세션 마지막 몇 초 동안 벤 나무의 목재에 더하는 비율. Final Harvest.
     FinaleWood,
+    // 협동: 가방에 담을 수 있는 목재 양. 기본값은 CoopSettings.BackpackCapacity.
+    BackpackCapacity,
+    // 협동: 분쇄기가 1초에 갈아 넣는 목재 양. 기본값은 CoopSettings.GrindWoodPerSecond.
+    GrindSpeed,
+    // 협동: 목재 1을 갈았을 때 받는 돈. 기본값은 CoopSettings.MoneyPerWood.
+    MoneyPerWood,
 }

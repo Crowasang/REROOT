@@ -3,7 +3,7 @@ using R3;
 using Unity.Netcode;
 using VContainer;
 
-// 팀 돈(씬 NetworkBehaviour). 서버가 IWallet.Wood를 NetworkVariable에 써서 모든 컴퓨터가 같은 값을 본다.
+// 팀 돈(씬 NetworkBehaviour). 서버가 협동 팀 지갑(협동 씬의 IWallet).Wood를 NetworkVariable에 써서 모든 컴퓨터가 같은 값을 본다.
 public class TeamMoneySync : NetworkBehaviour, ITeamMoney
 {
     private readonly NetworkVariable<int> _money = new();
@@ -26,7 +26,7 @@ public class TeamMoneySync : NetworkBehaviour, ITeamMoney
 
         if (IsServer)
         {
-            // TODO: 협동 세이브·팀 지갑으로 교체 (다음 계획) (Claude)
+            // TODO: 협동 세이브(호스트 세이브)에 팀 지갑 저장 (다음 계획) (Claude)
             _walletSubscription?.Dispose();
             _walletSubscription = _wallet.Wood.Subscribe(_wood => _money.Value = _wood);
         }

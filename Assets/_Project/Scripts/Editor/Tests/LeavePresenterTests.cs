@@ -22,6 +22,7 @@ public class LeavePresenterTests
 
         public Observable<Unit> OnConnected => Observable.Never<Unit>();
         public Observable<string> OnDisconnected => Observable.Never<string>();
+        public ReadOnlyReactiveProperty<string> JoinCode { get; } = new ReactiveProperty<string>(string.Empty);
 
         public void StartHost() => Calls.Add("host");
 
@@ -35,6 +36,10 @@ public class LeavePresenterTests
         public readonly ReactiveProperty<bool> Locked = new(false);
 
         public ReadOnlyReactiveProperty<bool> IsLocked => Locked;
+
+        public void Lock() => Locked.Value = true;
+
+        public void Unlock() => Locked.Value = false;
     }
 
     private FakeLeaveView _view;

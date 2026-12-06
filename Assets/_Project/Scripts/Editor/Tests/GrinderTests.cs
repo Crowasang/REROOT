@@ -50,4 +50,20 @@ public class GrinderTests
         Assert.AreEqual(0, _g.Tick(5f, 0));
         Assert.AreEqual(0, _g.Tick(0.5f, 10));
     }
+
+    [Test]
+    public void SetWoodPerSecond_ChangesRateFromNextTick()
+    {
+        var _g = new Grinder(1f);
+        _g.SetWoodPerSecond(8f);
+        Assert.AreEqual(2, _g.Tick(0.25f, 100));
+    }
+
+    [Test]
+    public void SetWoodPerSecond_NegativeBecomesZero()
+    {
+        var _g = new Grinder(4f);
+        _g.SetWoodPerSecond(-3f);
+        Assert.AreEqual(0, _g.Tick(10f, 100));
+    }
 }

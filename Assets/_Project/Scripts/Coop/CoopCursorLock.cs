@@ -49,6 +49,19 @@ public sealed class CoopCursorLock : ICoopCursor, IStartable, IDisposable
         _isLocked.Dispose();
     }
 
+    public void Lock()
+    {
+        if (_localPlayer.Player.CurrentValue != null)
+        {
+            SetLocked(true);
+        }
+    }
+
+    public void Unlock()
+    {
+        SetLocked(false);
+    }
+
     private void HandleUnlock(InputAction.CallbackContext _context)
     {
         SetLocked(false);
