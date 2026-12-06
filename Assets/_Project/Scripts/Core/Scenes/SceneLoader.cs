@@ -47,8 +47,6 @@ public sealed class SceneLoader : ISceneLoader, IDisposable
         return _scene switch
         {
             SceneId.Title => "TitleScene",
-            SceneId.Game => "GameScene",
-            SceneId.Ending => "EndingScene",
             SceneId.Coop => "CoopScene",
             _ => throw new ArgumentOutOfRangeException(nameof(_scene), _scene, null),
         };

@@ -3,21 +3,16 @@ using UnityEditor;
 using UnityEngine;
 
 // 메뉴 REROOT/Validate Upgrade Tree: 카탈로그와 트리 프리팹을 검사해 콘솔에 결과를 남긴다.
-// 쿼터뷰(기본 카탈로그 ↔ 일반 강화 + 환생 영구 강화 트리)와 협동(협동 카탈로그 ↔ Tab 강화창)을 따로 검사한다.
+// 협동 카탈로그와 Tab 강화창(CoopUpgradePanel)의 노드를 맞춰 본다.
 // 강화를 추가하거나 노드를 옮긴 뒤 한 번 돌린다.
 public static class UpgradeTreeValidatorMenu
 {
-    private const string CATALOG_PATH = "Assets/_Project/Data/Upgrades/UpgradeCatalog_01_Default.asset";
-    private const string TREE_PREFAB_PATH = "Assets/_Project/Prefabs/UI/UpgradeTreePanel.prefab";
-    private const string PRESTIGE_PREFAB_PATH = "Assets/_Project/Prefabs/UI/PrestigeTreePanel.prefab";
     private const string COOP_CATALOG_PATH = "Assets/_Project/Data/Upgrades/UpgradeCatalog_02_Coop.asset";
     private const string COOP_PANEL_PREFAB_PATH = "Assets/_Project/Prefabs/UI/CoopUpgradePanel.prefab";
 
     [MenuItem("REROOT/Validate Upgrade Tree")]
     public static void Validate()
     {
-        // 목재 강화는 일반 트리에, 씨앗 영구 강화는 환생 창에 놓는다. 두 곳의 노드를 합쳐서 검사한다.
-        Check("강화 트리", CATALOG_PATH, TREE_PREFAB_PATH, PRESTIGE_PREFAB_PATH);
         Check("협동 강화창", COOP_CATALOG_PATH, COOP_PANEL_PREFAB_PATH);
     }
 

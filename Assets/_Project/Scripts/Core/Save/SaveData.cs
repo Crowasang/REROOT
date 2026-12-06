@@ -16,14 +16,6 @@ public sealed class SaveData
     // 강화 id → 단계(목재 강화와 씨앗 영구 강화 모두)
     public Dictionary<string, int> UpgradeLevels { get; set; } = new();
 
-    // 환생: 지금까지 한 횟수와 이번 회차에 번 목재(다음 환생 조건)
-    public int PrestigeCount { get; set; }
-    public int RunWoodEarned { get; set; }
-
-    // 누적 기록. 엔딩 화면, 업적에 쓴다.
-    public int TotalTreesFelled { get; set; }
-    public int TotalSessions { get; set; }
-
     // 설정. 언어는 "en" / "ko", 비어 있으면 시스템 언어로 정한다. 볼륨은 0~1(옛 세이브에 없으면 1).
     public string Language { get; set; }
     public float MusicVolume { get; set; } = 1f;
