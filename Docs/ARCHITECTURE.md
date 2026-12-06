@@ -2,7 +2,7 @@
 
 VContainer로 조립한다. 조립 담당은 두 단계다.
 
-- **`RootLifetimeScope`** (앱 전체에 하나, 씬이 바뀌어도 유지): 재화·강화·기록·저장·씬 전환. 프리팹 `Prefabs/Core/RootLifetimeScope`를 `Settings/VContainerSettings`에 Root로 등록해 두어 게임이 켜질 때 자동으로 만들어진다.
+- **`RootLifetimeScope`** (앱 전체에 하나, 씬이 바뀌어도 유지): 재화·강화·기록·저장·씬 전환·협동 접속(`NetworkManager`, `RelayConnectionService`, `CoopSessionFlow`). 프리팹 `Prefabs/Core/RootLifetimeScope`를 `Settings/VContainerSettings`에 Root로 등록해 두어 게임이 켜질 때 자동으로 만들어진다.
 - **씬별 LifetimeScope** (`TitleLifetimeScope`, `GameLifetimeScope`, `EndingLifetimeScope`, `CoopLifetimeScope`): 그 씬에서만 사는 것. Root를 자동으로 부모로 삼아 Root에 등록된 것을 그대로 받아 쓴다.
 
 각 클래스는 생성자(또는 `[Inject]`)로 **인터페이스만** 받는다. 싱글톤과 `FindObjectOfType`은 쓰지 않는다.
@@ -79,8 +79,9 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 
 | 클래스 | 맡는 일 | 의존 |
 |---|---|---|
-| `TitleLifetimeScope` | 메인 화면 씬 조립 | — |
-| `TitlePresenter` | `Play Together` → `ISceneLoader.LoadAsync(SceneId.Coop)`(협동 접속 화면), `Settings` → 설정 창 열기와 볼륨·언어 반영, `Quit` → `IApplicationQuitter.Quit` | `ITitleView`, `ISettingsView`, `ISettingsService`, `ILocalizationService`, `ISceneLoader`, `IApplicationQuitter` |
+| `TitleLifetimeScope` | 메인 화면 씬 조립(메뉴 `REROOT/Build Title Scene`이 씬을 만든다) | — |
+| `TitlePresenter` | `Play Together` → 접속 창 열기, `Settings` → 설정 창 열기와 볼륨·언어 반영, `Quit` → `IApplicationQuitter.Quit` | `ITitleView`, `ISettingsView`, `ISettingsService`, `ILocalizationService`, `IConnectView`, `IApplicationQuitter` |
+| `ConnectPresenter` | 접속 창(`ConnectPanel`, `IConnectView`): Host·참가 코드 Join을 누르면 "Connecting...", 끊기면 이유를 띄운다. 협동 씬에서 끊겨 돌아왔으면 `ICoopSession.TakePendingMessage()`의 이유와 함께 창을 연다. `Back`은 접속을 멈추고 창을 닫는다 | `IConnectView`, `IConnectionService`, `ICoopSession` |
 | `TitlePanel` (`ITitleView`) | 제목 REROOT와 버튼 세 개 | — |
 | `SettingsPanel` (`ISettingsView`) | 음악·효과음 슬라이더, 언어 버튼(English / 한국어), 닫기. 값은 Root의 `SettingsService`·`LocalizationService`가 저장한다 | — |
 | `ApplicationQuitter` (`IApplicationQuitter`) | 게임 끄기(에디터에서는 플레이 모드 끝내기) | — |
@@ -95,16 +96,18 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 
 ## 협동 모드 (CoopScene)
 
-1~4인 1인칭 협동 씬이다. 쿼터뷰 `GameScene`·`EndingScene`은 그대로 남아 있고, 협동 씬은 그 옆에 따로 있다. 메인 화면의 `Play Together`로 들어오고, 접속 화면의 `Back`으로 메인 화면에 돌아간다. 협동 코드는 `Scripts/Coop/`, 수치는 `CoopSettings`(`Data/Coop/`), 프리팹은 `Prefabs/Coop/`.
+1~4인 1인칭 협동 씬이다. 쿼터뷰 `GameScene`·`EndingScene`은 그대로 남아 있고, 협동 씬은 그 옆에 따로 있다. 메인 화면의 `Play Together` 접속 창에서 방을 열거나 참가 코드로 들어오면, 호스트가 NGO 씬 관리로 이 씬을 열고 참가자는 따라온다. 나가거나 끊기면 메인 화면으로 돌아간다. 협동 코드는 `Scripts/Coop/`, 수치는 `CoopSettings`(`Data/Coop/`), 프리팹은 `Prefabs/Coop/`.
 
 **네트워크 구조** (Netcode for GameObjects 2.14, Unity Transport, Unity Relay 참가 코드)
 
 | 항목 | 내용 |
 |---|---|
 | 권한 | 호스트 권한. 피해 판정, 가방, 분쇄, 팀 돈은 서버(호스트)만 바꾼다. 참가자는 요청(RPC)만 보낸다 |
-| 씬 NetworkObject | `NetworkForest`(숲 seed·체력표), `GrinderMachine`(분쇄기), `TeamMoneySync`(팀 돈), `TeamUpgradeSync`(팀 강화)는 씬에 미리 놓여 있다. 접속하면 NGO가 스폰하고, 나가면 디스폰만 한다(씬에 남음). 씬 관리를 껐으므로 NGO는 참가자의 씬 오브젝트를 지우고 프리팹으로 다시 만들려 한다. 그래서 `CoopNetworkBootstrap`이 `CoopLifetimeScope._sceneNetworkObjects`의 오브젝트마다 `ScenePlacedObjectHandler`를 걸어 씬에 있던 것을 그대로 쓰게 한다. 씬에 NetworkObject를 새로 놓으면 이 목록에도 넣는다 |
+| 접속·씬 이동 | `NetworkManager`는 Root 프리팹 `Prefabs/Core/NetworkManager`(씬 관리 켬, 플레이어 자동 생성 끔)로 씬을 넘어 산다. 메인 화면에서 접속하면 `CoopSessionFlow`가 호스트일 때 `ICoopSceneSwitcher`(`NetworkCoopSceneSwitcher`, NGO `SceneManager.LoadScene`)로 협동 씬을 연다. 참가자는 접속할 때 NGO가 호스트의 씬으로 맞춰 준다(중간 참가 포함). |
+| 씬 NetworkObject | `NetworkForest`(숲 seed·체력표), `GrinderMachine`(분쇄기), `TeamMoneySync`(팀 돈), `TeamUpgradeSync`(팀 강화)는 씬에 미리 놓여 있다. NGO 씬 관리가 씬을 열 때 스폰하고 참가자 쪽 것과 맞춰 준다. 새로 놓아도 따로 등록하지 않는다 |
+| 플레이어 생성 | `CoopPlayerSpawner`(서버)가 만든다. 호스트는 씬이 열릴 때, 참가자는 씬을 다 불러왔을 때(`SceneManager.OnSynchronizeComplete`). 자리는 `CoopPlayer`가 스폰 뒤에 `ICoopSpawnPoint`로 잡는다 |
 | 동적 NetworkObject | `CoopPlayer` 프리팹, `WoodChunk` 프리팹. `NetworkManager` 프리팹 목록에 넣고 `CoopLifetimeScope._injectedPrefabs`에도 넣는다 |
-| 프리팹 풀 | `CoopNetworkBootstrap`이 프리팹마다 `InjectingPrefabHandler`(`INetworkPrefabInstanceHandler`)를 건다. 컨테이너로 만들어 `[Inject]`를 넣고, 디스폰되면 풀로 돌려 다시 쓴다. 풀에서 꺼낸 것은 자리를 옮긴 뒤에 켠다 |
+| 프리팹 풀 | `CoopNetworkBootstrap`이 씬 컨테이너를 만드는 자리(빌드 콜백)에서 프리팹마다 `InjectingPrefabHandler`(`INetworkPrefabInstanceHandler`)를 걸고, 씬이 닫히면 뗀다(참가자는 씬을 불러오자마자 다른 사람의 플레이어를 받으므로 `Start`를 기다리지 않는다). 컨테이너로 만들어 `[Inject]`를 넣고, 디스폰되면 풀로 돌려 다시 쓴다. 풀에서 꺼낸 것은 자리를 옮긴 뒤에 켠다 |
 | 서버 주기 처리 | `NetworkManager.NetworkTickSystem.Tick` 이벤트(`GrinderMachine`). `Update`·`ITickable`은 쓰지 않는다 |
 | 숲 동기화 | 호스트가 seed를 `NetworkVariable`로 나눈다. 모두 `TreeSpawner.Spawn(StageData, seed)`로 같은 숲을 깔고 나무를 번호로 주고받는다. 서버가 타격(번호·피해)만 보내고, 중간 참가자는 깐 뒤 서버에 체력표를 받아 맞춘다 |
 | 팀 지갑·팀 강화 | `CoopLifetimeScope`가 기존 `Wallet`·`UpgradeService`·`StatService`를 협동 씬 전용 인스턴스로 한 번 더 등록한다(카탈로그는 `UpgradeCatalog_02_Coop`). 그래서 이 씬의 `IWallet`·`IUpgradeService`·`IStatService`·`UpgradeCatalog`는 Root(쿼터뷰 세이브) 것이 아니다. `ISaveable`로 등록하지 않으므로 세이브되지 않고, 호스트를 새로 열면 0에서 시작한다(협동 세이브는 다음 계획). `IPrestigeService`만 Root 것을 쓴다(공격력 배율) |
@@ -112,25 +115,27 @@ GameInitializer → ForestState(벌목) → ResultState(결과) → UpgradeState
 | 팀 강화 | 누가 사든 팀 지갑에서 빠지고 모두에게 적용된다. 참가자는 Tab 강화창에서 구매 요청(카탈로그 번호)만 보내고, 호스트가 `IUpgradeService.TryPurchase`로 산 뒤 요청한 사람에게 결과를 보낸다. 레벨은 카탈로그 순서의 `NetworkList<int>`로 나누고(`TeamUpgradeLevels`), 참가자는 받은 레벨을 자기 협동 `UpgradeService`에 `Load`로 맞춰 화면에 그린다 |
 | 강화 값 | 공격 속도·이동 속도는 서버가 자기 `IStatService`로 계산해 `CoopPlayer`의 서버 쓰기 `NetworkVariable<float>`에 쓰고(스폰 때와 강화가 바뀔 때), 주인은 그 값으로 휘두르고 걷는다. 서버는 `HitRateLimiter`로 `1/공격속도 × CoopSettings.HitRateTolerance`보다 빨리 온 타격을 버린다. 가방 용량(`BackpackCapacity`), 분쇄 속도(`GrindSpeed`), 목재당 돈(`MoneyPerWood`)도 서버가 `IStatService.Evaluate(스탯, CoopSettings 기본값)`으로 읽는다 |
 | 필요한 Varco 에셋 | `Art/Varco/`는 깃에 없다. 새로 받은 저장소에서는 분쇄기 모델(`Art/Varco/Machines/Machine_01_LogGrinder.fbx`)이 Missing Prefab으로 보이지만 갈기와 충돌은 그대로 동작한다. 에셋은 따로 받아 넣는다 |
-| 접속 | `IConnectionService`(`RelayConnectionService`)가 호스트 열기·참가·나가기를 맡는다. 호스트가 방을 열면 Unity Relay가 6자 참가 코드를 주고, 친구는 접속 화면에 그 코드를 적어 인터넷 너머에서 참가한다(`com.unity.services.multiplayer`, Unity Gaming Services 익명 로그인). 코드는 `JoinCode`가 다듬고 검사하며, 접속 중에는 HUD 왼쪽 위에 보인다. 인원 제한은 `LobbyRule`, 끊긴 이유 문구는 `CoopDisconnectReason`("Host left", "Could not connect", "Server is full", "Wrong code", "Online service unavailable") |
+| 접속 | `IConnectionService`(`RelayConnectionService`)가 호스트 열기·참가·나가기를 맡는다. 호스트가 방을 열면 Unity Relay가 6자 참가 코드를 주고, 친구는 메인 화면 접속 창에 그 코드를 적어 인터넷 너머에서 참가한다(`com.unity.services.multiplayer`, Unity Gaming Services 익명 로그인). 코드는 `JoinCode`가 다듬고 검사하며, 접속 중에는 HUD 왼쪽 위에 보인다. 인원 제한은 `LobbyRule`, 끊긴 이유 문구는 `CoopDisconnectReason`("Host left", "Could not connect", "Server is full", "Wrong code", "Online service unavailable") |
 | Unity Cloud 연결 | Relay를 쓰려면 Unity 프로젝트가 Unity Cloud 프로젝트에 연결되어 있고(Edit > Project Settings > Services) 대시보드에서 Relay가 켜져 있어야 한다. 연결이 없거나 인터넷이 없으면 "Online service unavailable"이 뜬다. Multiplayer Play Mode 가상 플레이어도 실행마다 다른 익명 프로필로 로그인한다 |
-| 세션 끝 | 나가기(호스트·참가자), 호스트 종료, 접속 실패 모두 접속 화면으로 돌아오고, 다시 호스트를 열거나 참가하면 숲을 새 seed로 새로 깐다. 씬이 닫히면 접속을 끊고 `NetworkManager`(DontDestroyOnLoad)도 함께 없앤다(`CoopNetworkBootstrap.Dispose`) |
+| 세션 끝 | 협동 씬에서 끊기면(나가기, 호스트 종료) `CoopSessionFlow`가 이유를 맡겨 두고 메인 화면으로 돌아가고, 접속 창이 그 이유를 띄운다(내가 나간 것은 이유 없이 닫힌 채). 메인 화면에서의 접속 실패는 접속 창이 바로 띄운다. 다시 호스트를 열거나 참가하면 숲을 새 seed로 새로 깐다. 접속 없이 협동 씬이 열리면 `CoopSceneGuard`가 메인 화면으로 보낸다 |
 
 **클래스** (`Scripts/Coop/`, 화면은 `Scripts/UI/`)
 
 | 클래스 | 인터페이스 | 맡는 일 |
 |---|---|---|
-| `CoopLifetimeScope` | — | 협동 씬 조립 |
-| `RelayConnectionService` | `IConnectionService` | 익명 로그인, Relay 자리 받기·코드로 참가, 호스트 열기·참가·`Shutdown`, 승인 콜백(`LobbyRule`), 접속·끊김 알림(`OnConnected`, `OnDisconnected`), 지금 방 코드(`JoinCode`). 내가 나가면 빈 이유로 알린다 |
-| `CoopNetworkBootstrap` | — | 시작할 때 프리팹·씬 오브젝트 핸들러 걸기, 끝날 때 떼고 `NetworkManager` 없애기 |
+| `CoopLifetimeScope` | — | 협동 씬 조립(`NetworkManager`·접속 서비스·`CoopSettings`는 Root) |
+| `CoopSessionFlow` | `ICoopSession` | Root. 호스트가 접속되면 협동 씬 열기, 협동 씬에서 끊기면 이유를 맡기고 메인 화면으로(`TakePendingMessage`) |
+| `NetworkCoopSceneSwitcher` | `ICoopSceneSwitcher` | Root. NGO 씬 관리로 협동 씬 열기, 지금 협동 씬인지 |
+| `CoopPlayerSpawner` | — | 서버에서 플레이어 만들기(호스트는 시작할 때, 참가자는 동기화가 끝날 때) |
+| `CoopSceneGuard` | — | 접속 없이 열린 협동 씬을 메인 화면으로 보낸다 |
+| `RelayConnectionService` | `IConnectionService` | Root. 익명 로그인, Relay 자리 받기·코드로 참가, 호스트 열기·참가·`Shutdown`, 승인 콜백(`LobbyRule`, 플레이어는 만들지 않음), 접속·끊김 알림(`OnConnected`, `OnDisconnected`), 지금 방 코드(`JoinCode`), 호스트인지(`IsHost`). 내가 나가면 빈 이유로 알린다 |
+| `CoopNetworkBootstrap` | — | 씬이 열릴 때 프리팹 핸들러 걸기, 닫힐 때 떼기 |
 | `InjectingPrefabHandler` | `INetworkPrefabInstanceHandler` | 네트워크 프리팹 컨테이너 생성 + 풀 |
-| `ScenePlacedObjectHandler` | `INetworkPrefabInstanceHandler` | 씬 NetworkObject를 지우지 않고 그대로 돌려준다(참가자 쪽 숲·팀 돈·분쇄기) |
-| `ConnectPresenter` | — | 접속 화면(`ConnectPanel`, `IConnectView`)과 서비스를 잇는다. 끊기면 화면을 다시 열고 이유를 띄운다. `Back`은 메인 화면(`SceneId.Title`)으로 돌아간다(Back 버튼은 메뉴 `REROOT/Coop/Setup Connect UI`가 만든다) |
-| `LeavePresenter` | — | 나가기 버튼(`LeavePanel`, `ILeaveView`). 내 플레이어가 있고 커서가 풀렸을 때(ESC 뒤)만 보이고, 누르면 `Shutdown`. 호스트가 나가면 참가자는 "Host left" |
+| `LeavePresenter` | — | 나가기 버튼(`LeavePanel`, `ILeaveView`). 내 플레이어가 있고 커서가 풀렸을 때(ESC 뒤)만 보이고, 누르면 `Shutdown`(메인 화면으로). 호스트가 나가면 참가자는 메인 화면에서 "Host left" |
 | `CoopCursorLock` | `ICoopCursor` | ESC로 커서를 풀고, 화면(버튼 밖)을 클릭하면 다시 잠근다. 내 플레이어가 없으면 늘 풀려 있다. 창이 직접 잠그고 풀 수도 있다(`Lock`, `Unlock`) |
 | `CoopUpgradePresenter` | — | Tab 강화창(`CoopUpgradePanel`, `ICoopUpgradeView`). 어디서든 Tab으로 열고 닫는다(게임은 멈추지 않음). 열면 커서를 풀고, Tab·닫기 버튼으로 닫으면 다시 잠그고, ESC로 닫으면 풀린 채로 둔다. 노드를 누르면 `ITeamUpgrades.RequestPurchase` |
-| `CoopHudPresenter` | — | HUD(`CoopHud`, `ICoopHudView`): 팀 돈, 내 가방, 갈기 안내, 방 참가 코드. 내 플레이어가 없으면 숨긴다. 코드 문구는 메뉴 `REROOT/Coop/Setup Connect UI`가 만든다 |
-| `LobbyCamera` | — | 접속 전 화면을 비추는 카메라. 내 플레이어가 생기면 꺼진다 |
+| `CoopHudPresenter` | — | HUD(`CoopHud`, `ICoopHudView`): 팀 돈, 내 가방, 갈기 안내, 방 참가 코드. 내 플레이어가 없으면 숨긴다 |
+| `LobbyCamera` | — | 내 플레이어가 생기기 전 화면을 비추는 카메라. 내 플레이어가 생기면 꺼진다 |
 | `LocalPlayerRegistry` | `ILocalPlayer` | 내 플레이어(`CoopPlayer`) 기록 |
 | `CoopPlayer` | — | 플레이어 프리팹 루트. 내 것일 때만 입력·카메라·AudioListener를 켠다. 스폰 때마다 다시 정한다. 서버가 계산한 공격·이동 속도를 `NetworkVariable`로 들고 있다 |
 | `FirstPersonLook`, `FirstPersonMovement`, `FirstPersonAttack` | — | 시점, 이동, 베기(서버에 타격을 보내고 서버가 판정). 계산은 `LookAngles`, `LookDeltaFilter`(한 프레임에 누적되어 오는 마우스 값에서 늘어난 만큼만), `FirstPersonMove`, `HitRateLimiter`(서버 타격 간격 검사)(모두 순수) |
