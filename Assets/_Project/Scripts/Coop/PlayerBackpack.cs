@@ -119,6 +119,19 @@ public class PlayerBackpack : NetworkBehaviour
         _chunk.ServerConsume(_taken);
     }
 
+    /// <summary>서버 전용. 담을 수 있는 만큼 담고 실제로 담은 양을 돌려준다(벤 나무의 목재가 바로 들어온다).</summary>
+    public int ServerAdd(int _amount)
+    {
+        if (!IsServer || _backpack == null)
+        {
+            return 0;
+        }
+
+        int _added = _backpack.TryAdd(_amount);
+        _count.Value = _backpack.Count;
+        return _added;
+    }
+
     /// <summary>서버 전용. 전부 꺼내고 꺼낸 양을 돌려준다(분쇄기용). 비워진 만큼 발밑 조각을 다시 줍는다.</summary>
     public int ServerTakeAll()
     {

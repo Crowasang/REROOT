@@ -27,12 +27,32 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(0f)] private float _chunkLaunchUp = 3f;
 
     [Header("분쇄기")]
-    [Tooltip("분쇄기가 1초에 갈아 넣는 목재 양")]
-    [SerializeField, Min(0f)] private float _grindWoodPerSecond = 4f;
+    [Tooltip("한 사람이 E를 누르고 있을 때 분쇄기에 1초에 넣는 목재 양")]
+    [SerializeField, Min(0f)] private float _feedWoodPerSecond = 4f;
+    [Tooltip("분쇄기가 안에 든 목재를 1초에 갈아 돈으로 바꾸는 양")]
+    [SerializeField, Min(0f)] private float _grindWoodPerSecond = 1f;
+    [Tooltip("넣은 목재 하나가 플레이어 손에서 투입구까지 날아가는 시간(초). 날아가는 동안은 투입구에 들어가지 않는다.")]
+    [SerializeField, Min(0.05f)] private float _feedFlightSeconds = 0.6f;
+    [Tooltip("분쇄기에 한 번에 담기는 목재 양. 꽉 차면 E·드론·순간이동으로 더 못 넣고 가방에 남는다.")]
+    [SerializeField, Min(1)] private int _hopperCapacity = 100;
     [Tooltip("목재 1을 갈았을 때 받는 돈")]
     [SerializeField, Min(0)] private int _moneyPerWood = 1;
     [Tooltip("분쇄기에 넣을 수 있는 거리")]
     [SerializeField, Min(0f)] private float _grindRange = 3f;
+
+    [Header("운반 드론")]
+    [Tooltip("드론 기본 속도(초당 거리). 강화(HaulerSpeed)가 더한다.")]
+    [SerializeField, Min(0.1f)] private float _haulerSpeed = 3f;
+    [Tooltip("드론이 가방에서 한 번에 가져가는 비율(0~1). 강화(HaulerTakeRatio)가 더한다.")]
+    [SerializeField, Range(0f, 1f)] private float _haulerTakeRatio = 0.3f;
+    [Tooltip("드론이 나는 높이(나무 위)")]
+    [SerializeField, Min(1f)] private float _haulerFlyHeight = 12f;
+    [Tooltip("이 거리 안에 오면 가방에서 가져가거나 분쇄기에 내려놓는다")]
+    [SerializeField, Min(0.1f)] private float _haulerReachDistance = 2f;
+
+    [Header("목재 순간이동(Q)")]
+    [Tooltip("기본 대기 시간(초). 강화(WarpCooldown)가 줄인다.")]
+    [SerializeField, Min(0f)] private float _warpCooldownSeconds = 60f;
 
     [Header("전투 검사(서버)")]
     [Tooltip("보낸 눈 위치가 서버가 아는 플레이어 위치에서 이만큼 넘게 떨어지면 타격을 무시한다(m)")]
@@ -62,6 +82,10 @@ public class CoopSettings : ScriptableObject
     [Tooltip("협동 숲에 깔 스테이지(나무 2종과 배치 비율)")]
     [SerializeField] private StageData _treeLayoutStage;
 
+    [Header("호스트 세이브")]
+    [Tooltip("호스트가 협동 세계를 자동 저장하는 간격(초). 강화 구매·REROOT·나가기·게임 종료 때도 저장한다.")]
+    [SerializeField, Min(5f)] private float _autoSaveSeconds = 30f;
+
     public int MaxPlayers => _maxPlayers;
     public int BackpackCapacity => _backpackCapacity;
     public int WoodPerChunk => _woodPerChunk;
@@ -71,9 +95,17 @@ public class CoopSettings : ScriptableObject
     public float ChunkScatterRadius => _chunkScatterRadius;
     public float ChunkLaunchOutward => _chunkLaunchOutward;
     public float ChunkLaunchUp => _chunkLaunchUp;
+    public float FeedWoodPerSecond => _feedWoodPerSecond;
     public float GrindWoodPerSecond => _grindWoodPerSecond;
+    public float FeedFlightSeconds => _feedFlightSeconds;
+    public int HopperCapacity => _hopperCapacity;
     public int MoneyPerWood => _moneyPerWood;
     public float GrindRange => _grindRange;
+    public float HaulerSpeed => _haulerSpeed;
+    public float HaulerTakeRatio => _haulerTakeRatio;
+    public float HaulerFlyHeight => _haulerFlyHeight;
+    public float HaulerReachDistance => _haulerReachDistance;
+    public float WarpCooldownSeconds => _warpCooldownSeconds;
     public float MaxEyeDistance => _maxEyeDistance;
     public float HitRateTolerance => _hitRateTolerance;
     public float LookSensitivity => _lookSensitivity;
@@ -83,4 +115,5 @@ public class CoopSettings : ScriptableObject
     public float HpPerExtraPlayer => _hpPerExtraPlayer;
     public float RewardPerExtraPlayer => _rewardPerExtraPlayer;
     public StageData TreeLayoutStage => _treeLayoutStage;
+    public float AutoSaveSeconds => _autoSaveSeconds;
 }

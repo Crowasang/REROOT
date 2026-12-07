@@ -5,12 +5,14 @@ using R3;
 // - ESC: 메뉴를 열고(커서 풀기) 다시 누르면 닫는다(커서 잠그기).
 // - Tab 강화창 같은 창: 열면 커서만 풀고 메뉴는 닫는다. 창이 열려 있는 동안의 ESC는 창이 닫기로 쓴다.
 //   창과 이 클래스가 같은 ESC를 받는 순서는 정해져 있지 않으므로, 창이 닫힌 그 프레임의 ESC도 무시한다.
+// - REROOT 화면처럼 스스로 닫을 수 없는 창(OpenFixedWindow): 그 위에서도 ESC로 메뉴를 열고 닫는다(나가기·설정). 메뉴를 닫으면 창으로 돌아갈 뿐 잠그지 않는다.
 public sealed class CoopCursorState : IDisposable
 {
     private readonly ReactiveProperty<bool> _isLocked = new(false);
     private readonly ReactiveProperty<bool> _isMenuOpen = new(false);
     private bool _hasPlayer;
     private bool _isWindowOpen;
+    private bool _isWindowFixed;
     private int _windowClosedFrame = -1;
 
     public ReadOnlyReactiveProperty<bool> IsLocked => _isLocked;
@@ -22,18 +24,19 @@ public sealed class CoopCursorState : IDisposable
     {
         this._hasPlayer = _hasPlayer;
         _isWindowOpen = false;
+        _isWindowFixed = false;
         Set(_hasPlayer, false);
     }
 
     public void PressEscape(int _frame)
     {
-        if (!_hasPlayer || _isWindowOpen || _frame == _windowClosedFrame)
+        if (!_hasPlayer || (_isWindowOpen && !_isWindowFixed) || _frame == _windowClosedFrame)
         {
             return;
         }
 
         bool _open = !_isMenuOpen.Value;
-        Set(!_open, _open);
+        Set(!_open && !_isWindowFixed, _open);
     }
 
     /// <summary>UI가 아닌 게임 화면을 클릭했을 때. 메뉴를 닫고 다시 잠근다.</summary>
@@ -55,7 +58,7 @@ public sealed class CoopCursorState : IDisposable
             return;
         }
 
-        Set(true, false);
+        Set(!_isWindowFixed, false);
     }
 
     public void OpenWindow()
@@ -66,6 +69,20 @@ public sealed class CoopCursorState : IDisposable
         }
 
         _isWindowOpen = true;
+        _isWindowFixed = false;
+        Set(false, false);
+    }
+
+    /// <summary>스스로 닫을 수 없는 창(REROOT 화면). 커서를 풀고, ESC 메뉴는 그 위에서 계속 열 수 있다.</summary>
+    public void OpenFixedWindow()
+    {
+        if (!_hasPlayer)
+        {
+            return;
+        }
+
+        _isWindowOpen = true;
+        _isWindowFixed = true;
         Set(false, false);
     }
 
@@ -77,6 +94,7 @@ public sealed class CoopCursorState : IDisposable
         }
 
         _isWindowOpen = false;
+        _isWindowFixed = false;
         _windowClosedFrame = _frame;
         if (_relock)
         {

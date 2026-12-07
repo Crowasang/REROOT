@@ -15,6 +15,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private PlayerStatsData _playerStatsData;
     [Tooltip("협동 팀 강화 목록(Tab 강화창). 쿼터뷰 카탈로그와 따로 둔다.")]
     [SerializeField] private UpgradeCatalog _upgradeCatalog;
+    [Tooltip("REROOT 비용·씨앗 수치")]
+    [SerializeField] private RerootSettings _rerootSettings;
 
     [Header("네트워크")]
     [Tooltip("협동 플레이어 프리팹. 서버가 씬을 연 뒤 만든다(CoopPlayerSpawner). _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
@@ -38,8 +40,14 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private GrinderMachine _grinderMachine;
     [Tooltip("팀 돈을 나누는 씬 NetworkObject")]
     [SerializeField] private TeamMoneySync _teamMoneySync;
+    [Tooltip("판 흐름(REROOT·다음 판 시작)을 나누는 씬 NetworkObject")]
+    [SerializeField] private CoopRunSync _coopRunSync;
     [Tooltip("팀 강화 레벨을 나누고 구매 요청을 받는 씬 NetworkObject")]
     [SerializeField] private TeamUpgradeSync _teamUpgradeSync;
+    [Tooltip("스킬 연출(번개, 날린 도끼)을 모든 화면에 그리는 씬 NetworkObject")]
+    [SerializeField] private SkillEffects _skillEffects;
+    [Tooltip("운반 드론 프리팹. _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
+    [SerializeField] private NetworkObject _haulerDronePrefab;
 
     [Header("UI")]
     [SerializeField] private CoopHud _coopHud;
@@ -47,6 +55,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private LeavePanel _leavePanel;
     [Tooltip("Tab으로 여는 팀 강화창")]
     [SerializeField] private CoopUpgradePanel _upgradePanel;
+    [Tooltip("판이 끝나면 모두에게 보이는 REROOT 화면(씨앗 강화창)")]
+    [SerializeField] private RerootPanel _rerootPanel;
     [Tooltip("ESC 메뉴의 Settings로 여는 설정 창(메인 화면과 같은 SettingsPanel 프리팹)")]
     [SerializeField] private SettingsPanel _settingsPanel;
 
@@ -66,11 +76,26 @@ public class CoopLifetimeScope : LifetimeScope
                 "CoopScene을 연 채로 메뉴 REROOT/Coop/Build Upgrade Panel을 실행하고 씬을 저장한다.");
         }
 
+        if (_coopRunSync == null || _rerootSettings == null || _rerootPanel == null)
+        {
+            throw new System.InvalidOperationException(
+                "[CoopLifetimeScope] REROOT 연결이 비어 있다(_coopRunSync, _rerootSettings, _rerootPanel). " +
+                "CoopScene의 CoopRunSync 오브젝트, Data/Coop/RerootSettings_01_Default, 메뉴 REROOT/Coop/Build Reroot Panel로 만든 RerootPanel을 넣는다.");
+        }
+
+        if (_skillEffects == null || _haulerDronePrefab == null)
+        {
+            throw new System.InvalidOperationException(
+                "[CoopLifetimeScope] 스킬·드론 연결이 비어 있다(_skillEffects, _haulerDronePrefab). " +
+                "CoopScene의 SkillEffects 오브젝트와 Prefabs/Coop/HaulerDrone 프리팹을 넣는다.");
+        }
+
         // 데이터
         _builder.RegisterInstance(_playerStatsData);
+        _builder.RegisterInstance(_rerootSettings);
         _builder.RegisterInstance(_upgradeCatalog);
 
-        // 팀 지갑·팀 강화·스탯(협동 씬 전용 인스턴스. ISaveable로 등록하지 않으므로 쿼터뷰 세이브에 들어가지 않는다)
+        // 팀 지갑·팀 강화·스탯(협동 씬 전용 인스턴스. ISaveable로 등록하지 않고, 호스트 세이브는 CoopWorldSaver가 모아 ICoopWorldStore에 넣는다)
         _builder.Register<Wallet>(Lifetime.Singleton).As<IWallet>().AsSelf();
         _builder.Register<UpgradeService>(Lifetime.Singleton).As<IUpgradeService>().AsSelf();
         _builder.Register<StatService>(Lifetime.Singleton).As<IStatService>();
@@ -85,12 +110,23 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_networkForest);
         _builder.RegisterComponent(_teamMoneySync).As<ITeamMoney>();
         _builder.RegisterComponent(_teamUpgradeSync).As<ITeamUpgrades>();
+        _builder.RegisterComponent(_coopRunSync).As<ICoopRun>();
+
+        // 타격·스킬(서버에서만 돈다. 휘두르기 판정 뒤 FirstPersonAttack이 ISwingSkill 목록을 차례로 부른다)
+        _builder.Register<ServerHitDealer>(Lifetime.Singleton);
+        // 나무별 마지막에 친 사람(쓰러지면 그 사람 가방에 목재를 넣는다: ServerHitDealer가 적고 WoodChunkSpawner가 꺼낸다)
+        _builder.Register<TreeFellerLedger>(Lifetime.Singleton);
+        _builder.Register<SplinterSkill>(Lifetime.Singleton).As<ISwingSkill>();
+        _builder.Register<LightningSkill>(Lifetime.Singleton).As<ISwingSkill>();
+        _builder.Register<AxeThrowSkill>(Lifetime.Singleton).As<ISwingSkill>();
+        _builder.RegisterComponent(_skillEffects);
 
         // 목재
         _builder.RegisterEntryPoint<WoodChunkSpawner>().WithParameter(_woodChunkPrefab).As<IWoodChunkSpawner>();
 
-        // 분쇄기
+        // 분쇄기·운반 드론(드론 수는 서버만 맞춘다)
         _builder.RegisterComponent(_grinderMachine).As<IGrindZone>();
+        _builder.RegisterEntryPoint<HaulerFleet>().WithParameter(_haulerDronePrefab).AsSelf();
 
         // 플레이어
         _builder.Register<LocalPlayerRegistry>(Lifetime.Singleton).AsSelf().AsImplementedInterfaces();
@@ -107,6 +143,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>();
         _builder.RegisterComponent(_leavePanel).As<ILeaveView>();
         _builder.RegisterComponent(_upgradePanel).As<ICoopUpgradeView>();
+        _builder.RegisterComponent(_rerootPanel).As<IRerootView>();
         _builder.RegisterComponent(_settingsPanel).As<ISettingsView>();
 
         // 흐름
@@ -115,5 +152,9 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<LeavePresenter>();
         _builder.RegisterEntryPoint<SettingsPresenter>();
         _builder.RegisterEntryPoint<CoopUpgradePresenter>();
+        _builder.RegisterEntryPoint<RerootPresenter>();
+
+        // 호스트 세이브(호스트만: 자동 저장 시점, 저장 값은 Root의 ICoopWorldStore)
+        _builder.RegisterEntryPoint<CoopWorldSaver>();
     }
 }

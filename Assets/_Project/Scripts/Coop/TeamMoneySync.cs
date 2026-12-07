@@ -3,16 +3,19 @@ using R3;
 using Unity.Netcode;
 using VContainer;
 
-// 팀 돈(씬 NetworkBehaviour). 서버가 협동 팀 지갑(협동 씬의 IWallet).Wood를 NetworkVariable에 써서 모든 컴퓨터가 같은 값을 본다.
+// 팀 돈·씨앗(씬 NetworkBehaviour). 서버가 협동 팀 지갑(협동 씬의 IWallet)의 Wood·Seeds를 NetworkVariable에 써서 모든 컴퓨터가 같은 값을 본다.
 public class TeamMoneySync : NetworkBehaviour, ITeamMoney
 {
     private readonly NetworkVariable<int> _money = new();
+    private readonly NetworkVariable<int> _seeds = new();
     private readonly ReactiveProperty<int> _moneyView = new(0);
+    private readonly ReactiveProperty<int> _seedsView = new(0);
+    private readonly CompositeDisposable _walletSubscriptions = new();
 
     private IWallet _wallet;
-    private IDisposable _walletSubscription;
 
     public ReadOnlyReactiveProperty<int> Money => _moneyView;
+    public ReadOnlyReactiveProperty<int> Seeds => _seedsView;
 
     [Inject]
     public void Construct(IWallet _wallet)
@@ -23,33 +26,41 @@ public class TeamMoneySync : NetworkBehaviour, ITeamMoney
     public override void OnNetworkSpawn()
     {
         _money.OnValueChanged += HandleMoneyChanged;
+        _seeds.OnValueChanged += HandleSeedsChanged;
 
         if (IsServer)
         {
-            // TODO: 협동 세이브(호스트 세이브)에 팀 지갑 저장 (다음 계획) (Claude)
-            _walletSubscription?.Dispose();
-            _walletSubscription = _wallet.Wood.Subscribe(_wood => _money.Value = _wood);
+            _walletSubscriptions.Clear();
+            _wallet.Wood.Subscribe(_wood => _money.Value = _wood).AddTo(_walletSubscriptions);
+            _wallet.Seeds.Subscribe(_value => _seeds.Value = _value).AddTo(_walletSubscriptions);
         }
 
         _moneyView.Value = _money.Value;
+        _seedsView.Value = _seeds.Value;
     }
 
     public override void OnNetworkDespawn()
     {
         _money.OnValueChanged -= HandleMoneyChanged;
-        _walletSubscription?.Dispose();
-        _walletSubscription = null;
+        _seeds.OnValueChanged -= HandleSeedsChanged;
+        _walletSubscriptions.Clear();
     }
 
     public override void OnDestroy()
     {
-        _walletSubscription?.Dispose();
+        _walletSubscriptions.Dispose();
         _moneyView.Dispose();
+        _seedsView.Dispose();
         base.OnDestroy();
     }
 
     private void HandleMoneyChanged(int _previous, int _current)
     {
         _moneyView.Value = _current;
+    }
+
+    private void HandleSeedsChanged(int _previous, int _current)
+    {
+        _seedsView.Value = _current;
     }
 }

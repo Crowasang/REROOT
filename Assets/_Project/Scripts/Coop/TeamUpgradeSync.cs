@@ -7,7 +7,7 @@ using VContainer;
 // 협동 팀 강화(씬 NetworkBehaviour). 호스트가 팀 지갑으로 강화를 사고, 카탈로그 순서의 레벨 목록을 NetworkList로 모두에게 나눈다.
 // 참가자는 구매 요청만 보내고, 받은 레벨을 자기 컴퓨터의 협동 UpgradeService에 맞춰 강화창이 같은 레벨을 그린다.
 // 스탯 계산(대미지·가방 용량·분쇄 속도 등)은 서버만 하므로 참가자의 레벨은 화면용이다.
-// 호스트를 새로 열면 새 세계라 팀 지갑과 강화를 0에서 시작한다(협동 세이브는 다음 계획).
+// 호스트가 방을 열면 호스트 세이브(ICoopWorldStore)의 팀 지갑과 강화로 이어서 한다(세이브가 없으면 0부터).
 public class TeamUpgradeSync : NetworkBehaviour, ITeamUpgrades
 {
     private readonly Subject<UpgradePurchaseResult> _onPurchaseResult = new();
@@ -15,9 +15,10 @@ public class TeamUpgradeSync : NetworkBehaviour, ITeamUpgrades
     private NetworkList<int> _levels;
 
     private UpgradeCatalog _catalog;
-    // Load(SaveData)로 레벨·돈을 한 번에 맞추려고 구체 타입을 받는다(협동 씬에만 있는 인스턴스라 세이브와는 무관하다).
+    // Load(SaveData)로 레벨·돈을 한 번에 맞추려고 구체 타입을 받는다(협동 씬에만 있는 인스턴스, 저장은 CoopWorldSaver가 모아서 한다).
     private UpgradeService _upgrades;
     private Wallet _wallet;
+    private ICoopWorldStore _worldStore;
     private IDisposable _levelSubscription;
 
     public Observable<UpgradePurchaseResult> OnPurchaseResult => _onPurchaseResult;
@@ -28,19 +29,21 @@ public class TeamUpgradeSync : NetworkBehaviour, ITeamUpgrades
     }
 
     [Inject]
-    public void Construct(UpgradeCatalog _catalog, UpgradeService _upgrades, Wallet _wallet)
+    public void Construct(UpgradeCatalog _catalog, UpgradeService _upgrades, Wallet _wallet, ICoopWorldStore _worldStore)
     {
         this._catalog = _catalog;
         this._upgrades = _upgrades;
         this._wallet = _wallet;
+        this._worldStore = _worldStore;
     }
 
     public override void OnNetworkSpawn()
     {
         if (IsServer)
         {
-            _wallet.Load(new SaveData());
-            _upgrades.Load(new SaveData());
+            SaveData _team = _worldStore.Snapshot.ToSaveData();
+            _wallet.Load(_team);
+            _upgrades.Load(_team);
 
             _levels.Clear();
             foreach (int _level in TeamUpgradeLevels.Capture(_catalog, _upgrades))

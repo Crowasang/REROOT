@@ -22,6 +22,26 @@ public class PlayerStatsData : ScriptableObject
     [Tooltip("치명타일 때 피해 배율")]
     [SerializeField, Min(1f)] private float _critMultiplier = 2f;
 
+    [Header("스킬 — 확률은 강화(StatType)로만 오른다")]
+    [Tooltip("도끼 던지기: 앞으로 날아가는 거리")]
+    [SerializeField, Min(0.5f)] private float _axeThrowRange = 6f;
+    [Tooltip("도끼 던지기: 갔다 돌아오는 시간(초)")]
+    [SerializeField, Min(0.1f)] private float _axeThrowDuration = 0.7f;
+    [Tooltip("도끼 던지기: 날아가는 도끼의 판정 반지름")]
+    [SerializeField, Min(0.05f)] private float _axeThrowRadius = 0.6f;
+    [Tooltip("도끼 던지기: 1초에 도는 각도(연출)")]
+    [SerializeField] private float _axeThrowSpin = 1080f;
+    [Tooltip("번개: 플레이어 둘레에서 나무를 고르는 반지름")]
+    [SerializeField, Min(0.5f)] private float _lightningRadius = 5f;
+    [Tooltip("번개: 한 번에 맞는 나무 수")]
+    [SerializeField, Min(1)] private int _lightningMaxTargets = 5;
+    [Tooltip("번개: 기본 피해 배율")]
+    [SerializeField, Min(0f)] private float _lightningDamageMultiplier = 2f;
+    [Tooltip("번개: 옆 나무로 튀는 반지름")]
+    [SerializeField, Min(0.5f)] private float _lightningChainRadius = 3f;
+    [Tooltip("파편: 쓰러진 나무 둘레 반지름")]
+    [SerializeField, Min(0.5f)] private float _splinterRadius = 1.5f;
+
     public float MoveSpeed => _moveSpeed;
     public int Damage => _damage;
     public float AttacksPerSecond => _attacksPerSecond;
@@ -29,4 +49,13 @@ public class PlayerStatsData : ScriptableObject
     public float AttackRadius => _attackRadius;
     public float CritChance => _critChance;
     public float CritMultiplier => _critMultiplier;
+    public float AxeThrowRange => _axeThrowRange;
+    public float AxeThrowDuration => _axeThrowDuration;
+    public float AxeThrowRadius => _axeThrowRadius;
+    public float AxeThrowSpin => _axeThrowSpin;
+    public float LightningRadius => _lightningRadius;
+    public int LightningMaxTargets => _lightningMaxTargets;
+    public float LightningDamageMultiplier => _lightningDamageMultiplier;
+    public float LightningChainRadius => _lightningChainRadius;
+    public float SplinterRadius => _splinterRadius;
 }

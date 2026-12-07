@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 using VContainer;
 
 // 1인칭 베기. 내 플레이어는 Attack을 누르고 있는 동안 공격 속도에 맞춰 휘두르고, 맞는 순간 눈 위치와 바라보는 방향을 서버에 보낸다.
-// 판정과 피해는 서버만 한다: 눈 앞 범위의 대상을 모아 PlayerHit.Deal로 때리고, 나무면 NetworkForest로 참가자에게 알린다.
+// 판정과 피해는 서버만 한다: 눈 앞 범위의 대상을 모아 ServerHitDealer로 때리고(두 번 치기 포함), 이어서 스킬(ISwingSkill)들을 부른다.
 // 휘두르는 모습(1인칭 팔, 다른 사람에게 보이는 몸)은 OnSwing을 받는 CoopPlayerAnimator가 그린다.
 // 풀에서 다시 꺼내 쓰므로 입력은 CoopPlayer가 스폰마다 Bind/Unbind 한다.
 public class FirstPersonAttack : NetworkBehaviour
@@ -29,9 +29,11 @@ public class FirstPersonAttack : NetworkBehaviour
     /// <summary>내 플레이어가 한 번 휘두르기 시작할 때(맞는 순간은 그 뒤 _hitTiming 지점).</summary>
     public Observable<Unit> OnSwing => _onSwing;
 
+    private readonly List<Vector3> _felledPositions = new();
+
     private CoopPlayer _player;
-    private IForest _forest;
-    private NetworkForest _networkForest;
+    private ServerHitDealer _hitDealer;
+    private IReadOnlyList<ISwingSkill> _skills;
     private IStatService _stats;
     private PlayerStatsData _data;
     private CoopSettings _settings;
@@ -52,10 +54,10 @@ public class FirstPersonAttack : NetworkBehaviour
     }
 
     [Inject]
-    public void Construct(IForest _forest, NetworkForest _networkForest, IStatService _stats, PlayerStatsData _data, CoopSettings _settings)
+    public void Construct(ServerHitDealer _hitDealer, IReadOnlyList<ISwingSkill> _skills, IStatService _stats, PlayerStatsData _data, CoopSettings _settings)
     {
-        this._forest = _forest;
-        this._networkForest = _networkForest;
+        this._hitDealer = _hitDealer;
+        this._skills = _skills;
         this._stats = _stats;
         this._data = _data;
         this._settings = _settings;
@@ -172,17 +174,30 @@ public class FirstPersonAttack : NetworkBehaviour
         float _critChance = Mathf.Clamp01(_stats.Evaluate(StatType.CritChance, _data.CritChance));
         float _critMultiplier = Mathf.Max(1f, _stats.Evaluate(StatType.CritMultiplier, _data.CritMultiplier));
 
-        // 맞은 나무가 쓰러지며 풀로 돌아가도 목록이 흔들리지 않게 미리 모아 둔 뒤 때린다. 번호는 때리기 전에 잡아 둔다.
+        // 맞은 나무가 쓰러지며 풀로 돌아가도 목록이 흔들리지 않게 미리 모아 둔 뒤 때린다.
+        // 두 번 치기: 첫 타격 뒤에도 서 있으면 확률로 한 번 더 때린다.
+        float _doubleStrikeChance = _stats.Evaluate(StatType.DoubleStrikeChance, 0f);
+        _felledPositions.Clear();
         foreach (IDamageable _target in _targets)
         {
-            int _index = _target is Trees _tree ? _forest.IndexOf(_tree) : -1;
-            DamageHit _hit = PlayerHit.Deal(_target, _damage, _critChance, _critMultiplier, _attackPoint);
-            if (_index >= 0)
+            DamageHit _hit = _hitDealer.Deal(OwnerClientId, _target, _damage, _critChance, _critMultiplier, _attackPoint);
+            if (!_hit.IsFelled && _target.CanTakeDamage && ChanceRoll.Hit(_doubleStrikeChance, UnityEngine.Random.value))
             {
-                _networkForest.BroadcastHit(_index, _hit.Amount, _hit.IsCritical);
+                _hit = _hitDealer.Deal(OwnerClientId, _target, _damage, _critChance, _critMultiplier, _attackPoint);
+            }
+
+            if (_hit.IsFelled)
+            {
+                _felledPositions.Add(_hit.Position);
             }
         }
 
         _targets.Clear();
+
+        SwingContext _context = new(OwnerClientId, _eyePosition, _forward.normalized, _attackPoint, _damage, _critChance, _critMultiplier, _felledPositions);
+        for (int i = 0; i < _skills.Count; i++)
+        {
+            _skills[i].ServerOnSwing(_context);
+        }
     }
 }

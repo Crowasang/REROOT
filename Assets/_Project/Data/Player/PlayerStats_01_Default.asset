@@ -19,3 +19,12 @@ MonoBehaviour:
   _attackReach: 0.75
   _attackRadius: 0.35
   _attackHeight: 0.5
+  _axeThrowRange: 6
+  _axeThrowDuration: 0.7
+  _axeThrowRadius: 1.2
+  _axeThrowSpin: 1080
+  _lightningRadius: 10
+  _lightningMaxTargets: 5
+  _lightningDamageMultiplier: 2
+  _lightningChainRadius: 6
+  _splinterRadius: 3

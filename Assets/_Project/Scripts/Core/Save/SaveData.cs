@@ -5,7 +5,8 @@ public sealed class SaveData
 {
     // 2: 세계수의 씨앗, 환생 횟수, 이번 회차에 번 목재 추가
     // 3: 설정(언어, 배경음·효과음 볼륨) 추가
-    public const int CURRENT_VERSION = 3;
+    // 4: 협동 세계 기록(호스트 세이브) 추가
+    public const int CURRENT_VERSION = 4;
 
     public int Version { get; set; } = CURRENT_VERSION;
     public int Wood { get; set; }
@@ -20,4 +21,8 @@ public sealed class SaveData
     public string Language { get; set; }
     public float MusicVolume { get; set; } = 1f;
     public float SfxVolume { get; set; } = 1f;
+
+    // 호스트 세이브: 협동 세계 기록(돈·씨앗·강화·환생 횟수·이번 판 나무 수). 옛 세이브에 없으면 빈 세계.
+    // 위의 Wood·Seeds·UpgradeLevels는 예전 1인 모드 값이라 협동에서는 쓰지 않는다.
+    public CoopWorldData CoopWorld { get; set; } = new();
 }

@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: CoopSettings_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::CoopSettings
   _maxPlayers: 4
-  _port: 7777
   _backpackCapacity: 40
   _woodPerChunk: 5
   _floorChunkLimit: 300
@@ -22,9 +21,17 @@ MonoBehaviour:
   _chunkScatterRadius: 0.3
   _chunkLaunchOutward: 2.5
   _chunkLaunchUp: 3
-  _grindWoodPerSecond: 4
+  _feedWoodPerSecond: 4
+  _grindWoodPerSecond: 0.5
+  _feedFlightSeconds: 0.6
+  _hopperCapacity: 100
   _moneyPerWood: 1
-  _grindRange: 3
+  _grindRange: 7
+  _haulerSpeed: 3
+  _haulerTakeRatio: 0.3
+  _haulerFlyHeight: 12
+  _haulerReachDistance: 2
+  _warpCooldownSeconds: 60
   _maxEyeDistance: 3
   _hitRateTolerance: 0.8
   _lookSensitivity: 0.1
@@ -34,3 +41,4 @@ MonoBehaviour:
   _hpPerExtraPlayer: 0
   _rewardPerExtraPlayer: 0
   _treeLayoutStage: {fileID: 11400000, guid: 14bb533c639bd344db485a25cca8fa41, type: 2}
+  _autoSaveSeconds: 30

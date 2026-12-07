@@ -11,4 +11,7 @@ public interface IWoodChunkSpawner
 
     /// <summary>서버 전용. 지금 스폰하는 조각의 목재 양을 한 번 꺼낸다. 조각이 OnNetworkSpawn에서 양을 정해 스폰 메시지에 실려 가게 한다.</summary>
     int ServerTakePendingAmount();
+
+    /// <summary>서버 전용. 바닥의 모든 조각을 치운다(REROOT).</summary>
+    void ServerClearAll();
 }

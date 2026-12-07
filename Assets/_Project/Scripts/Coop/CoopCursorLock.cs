@@ -63,6 +63,11 @@ public sealed class CoopCursorLock : ICoopCursor, IStartable, IDisposable
         _state.OpenWindow();
     }
 
+    public void OpenFixedWindow()
+    {
+        _state.OpenFixedWindow();
+    }
+
     public void CloseWindow(bool _relock)
     {
         _state.CloseWindow(Time.frameCount, _relock);

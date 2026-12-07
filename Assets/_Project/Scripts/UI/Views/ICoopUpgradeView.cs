@@ -26,4 +26,10 @@ public interface ICoopUpgradeView
     void PlayPurchased(UpgradeData _upgrade);
 
     void PlayRejected(UpgradeData _upgrade);
+
+    // REROOT 카드의 확인 창에서 Reroot를 눌렀을 때(확인 창은 뷰가 연다)
+    Observable<Unit> OnRerootConfirmed { get; }
+
+    /// <summary>REROOT 카드: 비용·받을 씨앗은 모두에게 보이고, 버튼은 호스트 화면에만 있다(참가자는 안내 글자).</summary>
+    void SetReroot(int _cost, int _seeds, bool _canAfford, bool _isHost);
 }

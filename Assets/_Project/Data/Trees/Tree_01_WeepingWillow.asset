@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
   _stage: 1
   _treeName: Weeping Willow
-  _maxHp: 10
+  _maxHp: 5
   _reward: 10
   _prefab: {fileID: 7744961254224761419, guid: 84db230d439118243bab72ae5dadd21e, type: 3}

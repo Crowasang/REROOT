@@ -163,6 +163,7 @@ GameObject:
   - component: {fileID: 238336940363477526}
   - component: {fileID: 5819677360695449515}
   - component: {fileID: 5881697071036175843}
+  - component: {fileID: 1223901012688453591}
   m_Layer: 0
   m_Name: CoopPlayer
   m_TagString: Untagged
@@ -278,7 +279,7 @@ Rigidbody:
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 1
@@ -331,6 +332,7 @@ MonoBehaviour:
   _look: {fileID: 1130389755248874771}
   _movement: {fileID: 2343215331599305658}
   _attack: {fileID: 238336940363477526}
+  _warp: {fileID: 1223901012688453591}
   _networkTransform: {fileID: 5547132661838185782}
 --- !u!114 &1130389755248874771
 MonoBehaviour:
@@ -410,6 +412,19 @@ MonoBehaviour:
   _chopFadeTime: 0.05
   _player: {fileID: 165858558389581616}
   _attack: {fileID: 238336940363477526}
+--- !u!114 &1223901012688453591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1673254159819766394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac9f4d31744e8c641857d68e8cd2f64d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerWarp
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &2250596433088153868
 GameObject:
   m_ObjectHideFlags: 0

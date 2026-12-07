@@ -39,4 +39,18 @@ public enum StatType
     GrindSpeed,
     // 협동: 목재 1을 갈았을 때 받는 돈. 기본값은 CoopSettings.MoneyPerWood.
     MoneyPerWood,
+    // 협동: 한 사람이 E로 분쇄기에 1초에 넣는 목재 양. 기본값은 CoopSettings.FeedWoodPerSecond. Quick Feed.
+    FeedSpeed,
+    // 협동: 분쇄기에 한 번에 담기는 목재 양. 기본값은 CoopSettings.HopperCapacity. Big Hopper.
+    HopperCapacity,
+    // 협동: 운반 드론 대수(소수점은 버린다, 0 = 없음). Hauler Drone.
+    HaulerCount,
+    // 협동: 운반 드론이 나는 속도(m/s). 기본값은 CoopSettings.HaulerSpeed.
+    HaulerSpeed,
+    // 협동: 운반 드론이 가방에서 한 번에 가져가는 비율(0~1). 기본값은 CoopSettings.HaulerTakeRatio.
+    HaulerTakeRatio,
+    // 협동: 목재 순간이동(Q) 해금(1 이상이면 쓸 수 있다). 씨앗 강화 Wood Warp.
+    WarpUnlock,
+    // 협동: 목재 순간이동 쿨타임(초). 기본값은 CoopSettings.WarpCooldownSeconds. Warp Charge.
+    WarpCooldown,
 }

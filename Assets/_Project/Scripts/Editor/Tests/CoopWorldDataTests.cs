@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+
+// 협동 세계 기록 ↔ 팀 지갑·강화(기존 ISaveable Load/Write를 그대로 쓴다)
+public class CoopWorldDataTests
+{
+    [Test]
+    public void ToSaveData_LoadsIntoWallet()
+    {
+        CoopWorldData _world = new() { Money = 40, Seeds = 6 };
+        Wallet _wallet = new();
+
+        _wallet.Load(_world.ToSaveData());
+
+        Assert.AreEqual(40, _wallet.Wood.CurrentValue);
+        Assert.AreEqual(6, _wallet.Seeds.CurrentValue);
+        _wallet.Dispose();
+    }
+
+    [Test]
+    public void ToSaveData_CopiesUpgradeLevels()
+    {
+        CoopWorldData _world = new() { UpgradeLevels = new Dictionary<string, int> { { "a", 2 } } };
+
+        SaveData _data = _world.ToSaveData();
+        _data.UpgradeLevels["a"] = 9;
+
+        Assert.AreEqual(2, _world.UpgradeLevels["a"]);
+    }
+
+    [Test]
+    public void From_CapturesWalletAndRun()
+    {
+        Wallet _wallet = new();
+        _wallet.AddWood(25);
+        _wallet.AddSeeds(4);
+        SaveData _team = new() { UpgradeLevels = new Dictionary<string, int> { { "b", 1 } } };
+        _wallet.Write(_team);
+
+        CoopWorldData _world = CoopWorldData.From(_team, 3, 11, true);
+
+        Assert.AreEqual(25, _world.Money);
+        Assert.AreEqual(4, _world.Seeds);
+        Assert.AreEqual(1, _world.UpgradeLevels["b"]);
+        Assert.AreEqual(3, _world.PrestigeCount);
+        Assert.AreEqual(11, _world.TreesFelled);
+        Assert.IsTrue(_world.IsRerooting);
+        _wallet.Dispose();
+    }
+
+    [Test]
+    public void Clone_DeepCopiesLevels()
+    {
+        CoopWorldData _world = new() { Money = 5, UpgradeLevels = new Dictionary<string, int> { { "a", 1 } } };
+
+        CoopWorldData _copy = _world.Clone();
+        _copy.UpgradeLevels["a"] = 3;
+
+        Assert.AreEqual(5, _copy.Money);
+        Assert.AreEqual(1, _world.UpgradeLevels["a"]);
+    }
+
+    [Test]
+    public void From_NegativeValues_ClampedToZero()
+    {
+        CoopWorldData _world = CoopWorldData.From(new SaveData { Wood = -5, Seeds = -1 }, -2, -3, false);
+
+        Assert.AreEqual(0, _world.Money);
+        Assert.AreEqual(0, _world.Seeds);
+        Assert.AreEqual(0, _world.PrestigeCount);
+        Assert.AreEqual(0, _world.TreesFelled);
+    }
+}

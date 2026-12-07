@@ -5,7 +5,8 @@ using Unity.Netcode;
 using UnityEngine;
 using VContainer.Unity;
 
-// 서버 전용 목재 조각 스포너. 나무가 쓰러지면(모든 연출이 끝난 뒤) 그 밑동에서 통나무 조각을 튀어나오게 한다.
+// 서버 전용 목재 조각 스포너. 나무가 쓰러지면(모든 연출이 끝난 뒤) 목재를 마지막에 친 사람의 가방에 바로 넣고,
+// 가방이 차서 못 담은 만큼만 밑동에서 통나무 조각으로 튀어나오게 한다(친 사람이 나갔으면 전부 조각으로).
 // 바닥 조각 수가 한도를 넘으면 가장 오래된 조각부터 치운다. 참가자(비서버) 컴퓨터에서는 아무것도 하지 않는다.
 public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposable
 {
@@ -16,7 +17,9 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
     private readonly CoopSettings _settings;
     private readonly NetworkObject _chunkPrefab;
     private readonly FloorWoodLedger _ledger;
+    private readonly TreeFellerLedger _fellers;
     private readonly List<int> _amounts = new();
+    private readonly List<ulong> _clearBuffer = new();
     private int _pendingAmount;
     private readonly CompositeDisposable _disposables = new();
 
@@ -26,8 +29,10 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
         IForest _forest,
         IStatService _stats,
         CoopSettings _settings,
-        NetworkObject _chunkPrefab)
+        NetworkObject _chunkPrefab,
+        TreeFellerLedger _fellers)
     {
+        this._fellers = _fellers;
         this._networkManager = _networkManager;
         this._networkForest = _networkForest;
         this._forest = _forest;
@@ -88,6 +93,22 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
         return _taken;
     }
 
+    public void ServerClearAll()
+    {
+        if (!CanSpawn())
+        {
+            return;
+        }
+
+        _ledger.TakeAll(_clearBuffer);
+        foreach (ulong _id in _clearBuffer)
+        {
+            DespawnById(_id);
+        }
+
+        _clearBuffer.Clear();
+    }
+
     private bool CanSpawn()
     {
         return _networkManager != null && _networkManager.IsServer && _networkManager.IsListening && !_networkManager.ShutdownInProgress;
@@ -105,7 +126,27 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
         int _players = Mathf.Max(1, _networkManager.ConnectedClientsIds.Count);
         float _scale = PlayerCountScaling.Multiplier(_players, _settings.RewardPerExtraPlayer);
         int _wood = Mathf.RoundToInt(_stats.Evaluate(StatType.WoodGain, _tree.Data.Reward) * _scale);
-        ServerSpawnWood(_wood, _tree.transform.position);
+        // 행운 수확: 확률로 목재 두 배
+        _wood = ChanceRoll.DoubleIf(_wood, _stats.Evaluate(StatType.DoubleWoodChance, 0f), UnityEngine.Random.value);
+        _wood -= GiveToFeller(_index, _wood);
+        if (_wood > 0)
+        {
+            ServerSpawnWood(_wood, _tree.transform.position);
+        }
+    }
+
+    // 마지막에 친 사람 가방에 담을 수 있는 만큼 넣고 담은 양을 돌려준다.
+    private int GiveToFeller(int _index, int _wood)
+    {
+        if (!_fellers.TryTake(_index, out ulong _clientId)
+            || !_networkManager.ConnectedClients.TryGetValue(_clientId, out NetworkClient _client)
+            || _client.PlayerObject == null
+            || !_client.PlayerObject.TryGetComponent(out PlayerBackpack _backpack))
+        {
+            return 0;
+        }
+
+        return _backpack.ServerAdd(_wood);
     }
 
     // 밑동 둘레 작은 원 안에서 살짝 위에 만들고, 바깥쪽 + 위쪽으로 튀어나가게 한다.
@@ -147,6 +188,7 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
     private void ClearLedger()
     {
         _ledger.Clear();
+        _fellers.Clear();
     }
 
     private void HandleServerStopped(bool _wasHost)

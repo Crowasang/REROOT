@@ -45,6 +45,7 @@ public class NetworkForest : NetworkBehaviour
         }
 
         SpawnForest(_seed.Value);
+        _seed.OnValueChanged += HandleSeedChanged;
 
         // 숲을 깐 다음에 체력표를 달라고 해야, 받은 체력표가 항상 깔린 숲 위에 덮인다.
         if (!IsServer)
@@ -55,6 +56,7 @@ public class NetworkForest : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        _seed.OnValueChanged -= HandleSeedChanged;
         _felledSubscription?.Dispose();
         _felledSubscription = null;
         UnsubscribeDisconnect();
@@ -66,6 +68,26 @@ public class NetworkForest : NetworkBehaviour
         UnsubscribeDisconnect();
         _onTreeFelledOnServer.Dispose();
         base.OnDestroy();
+    }
+
+    /// <summary>서버 전용. 새 seed로 숲을 다시 깐다(REROOT). 참가자는 seed가 바뀌면 같은 숲을 깔고, 중간 참가자는 새 체력표를 받는다.</summary>
+    public void ServerRespawn()
+    {
+        if (!IsServer)
+        {
+            return;
+        }
+
+        int _newSeed = UnityEngine.Random.Range(0, int.MaxValue);
+        if (_newSeed == _seed.Value)
+        {
+            _newSeed = (_newSeed + 1) % int.MaxValue;
+        }
+
+        // 먼저 깔아야 seed 변경 알림(서버에서도 온다)이 같은 숲을 두 번 깔지 않는다.
+        _snapshotSentTo.Clear();
+        SpawnForest(_newSeed);
+        _seed.Value = _newSeed;
     }
 
     /// <summary>서버 전용. 서버에서 준 피해를 참가자에게 알린다(호스트 나무는 이미 맞았으므로 다시 때리지 않는다).</summary>
@@ -91,6 +113,15 @@ public class NetworkForest : NetworkBehaviour
     private void HandleClientDisconnected(ulong _clientId)
     {
         _snapshotSentTo.Remove(_clientId);
+    }
+
+    // REROOT로 호스트가 seed를 바꾸면 참가자도 같은 새 숲을 깐다(서버는 ServerRespawn에서 이미 깔았다).
+    private void HandleSeedChanged(int _previous, int _current)
+    {
+        if (_current != _spawnedSeed)
+        {
+            SpawnForest(_current);
+        }
     }
 
     private void SpawnForest(int _seedValue)

@@ -1,11 +1,15 @@
-// 협동 화면 HUD. 팀 돈, 내 가방, 갈기 안내를 띄운다(참가 코드는 ESC 화면에만). 무엇을 보일지는 CoopHudPresenter가 정한다.
+// 협동 화면 HUD. 팀 돈, 내 가방, 분쇄기 넣기 안내를 띄운다(참가 코드는 ESC 화면에만). 무엇을 보일지는 CoopHudPresenter가 정한다.
 public interface ICoopHudView
 {
     void SetMoney(int _money);
 
     void SetBackpack(int _count, int _capacity);
 
-    void SetGrindPrompt(bool _isVisible);
+    /// <summary>분쇄기 범위 안내. _isFull이면 "꽉 찼다" 안내로 바꾼다.</summary>
+    void SetGrindPrompt(bool _isVisible, bool _isFull);
+
+    /// <summary>목재 순간이동(Q). 열렸을 때만 보인다. _secondsLeft가 0이면 "Q Warp", 아니면 남은 초.</summary>
+    void SetWarp(bool _isVisible, int _secondsLeft);
 
     /// <summary>내 플레이어가 있을 때만 HUD를 보인다.</summary>
     void SetVisible(bool _isVisible);

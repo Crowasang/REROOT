@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: CoopUpgrade_28_DoubleStrike2
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: coop_double_strike_2
+  _displayName: Double Strike II
+  _description: +8% chance to strike twice
+  _icon: {fileID: 0}
+  _currency: 0
+  _maxLevel: 3
+  _baseCost: 2400
+  _costGrowth: 1.5
+  _effects:
+  - _stat: 14
+    _modifierType: 0
+    _valuePerLevel: 0.08
+    _startLevel: 0
+  _prerequisites:
+  - {fileID: 11400000, guid: 55072816d05f0dd41964d90524abb2aa, type: 2}
+  _requiredPrestiges: 0
