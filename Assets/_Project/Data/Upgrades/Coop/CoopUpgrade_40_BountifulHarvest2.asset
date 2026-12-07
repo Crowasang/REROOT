@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: CoopUpgrade_40_BountifulHarvest2
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: coop_bountiful_harvest_2
+  _displayName: Bountiful Harvest II
+  _description: +20% wood from trees
+  _icon: {fileID: 0}
+  _currency: 0
+  _maxLevel: 3
+  _baseCost: 1200
+  _costGrowth: 1.5
+  _effects:
+  - _stat: 7
+    _modifierType: 1
+    _valuePerLevel: 0.2
+    _startLevel: 0
+  _prerequisites:
+  - {fileID: 11400000, guid: f01ea9265f3b3cf4d82a9c2b1781d1e3, type: 2}
+  _requiredPrestiges: 0

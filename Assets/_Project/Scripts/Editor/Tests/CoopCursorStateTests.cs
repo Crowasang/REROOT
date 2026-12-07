@@ -180,4 +180,67 @@ public class CoopCursorStateTests
         Assert.IsFalse(_state.IsLocked.CurrentValue);
         Assert.IsFalse(_state.IsMenuOpen.CurrentValue);
     }
+
+    // REROOT 화면처럼 스스로 닫을 수 없는 창: 그 위에서도 ESC 메뉴(나가기·설정)는 열려야 한다.
+    [Test]
+    public void FixedWindow_Escape_OpensMenu()
+    {
+        _state.SetHasPlayer(true);
+        _state.OpenFixedWindow();
+
+        _state.PressEscape(1);
+
+        Assert.IsTrue(_state.IsMenuOpen.CurrentValue);
+        Assert.IsFalse(_state.IsLocked.CurrentValue);
+    }
+
+    [Test]
+    public void FixedWindow_EscapeAgain_ClosesMenuAndStaysUnlocked()
+    {
+        _state.SetHasPlayer(true);
+        _state.OpenFixedWindow();
+        _state.PressEscape(1);
+
+        _state.PressEscape(2);
+
+        Assert.IsFalse(_state.IsMenuOpen.CurrentValue);
+        Assert.IsFalse(_state.IsLocked.CurrentValue);
+    }
+
+    [Test]
+    public void FixedWindow_Continue_ClosesMenuAndStaysUnlocked()
+    {
+        _state.SetHasPlayer(true);
+        _state.OpenFixedWindow();
+        _state.PressEscape(1);
+
+        _state.CloseMenu();
+
+        Assert.IsFalse(_state.IsMenuOpen.CurrentValue);
+        Assert.IsFalse(_state.IsLocked.CurrentValue);
+    }
+
+    [Test]
+    public void FixedWindow_ClickGame_DoesNotLock()
+    {
+        _state.SetHasPlayer(true);
+        _state.OpenFixedWindow();
+
+        _state.ClickGame();
+
+        Assert.IsFalse(_state.IsLocked.CurrentValue);
+    }
+
+    [Test]
+    public void FixedWindow_Closed_RelocksAndClosesMenu()
+    {
+        _state.SetHasPlayer(true);
+        _state.OpenFixedWindow();
+        _state.PressEscape(1);
+
+        _state.CloseWindow(2, true);
+
+        Assert.IsTrue(_state.IsLocked.CurrentValue);
+        Assert.IsFalse(_state.IsMenuOpen.CurrentValue);
+    }
 }

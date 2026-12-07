@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: SeedUpgrade_16_FleetRoots2
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: seed_fleet_roots_2
+  _displayName: Fleet Roots II
+  _description: +0.5 move speed
+  _icon: {fileID: 0}
+  _currency: 1
+  _maxLevel: 1
+  _baseCost: 3
+  _costGrowth: 1
+  _effects:
+  - _stat: 0
+    _modifierType: 0
+    _valuePerLevel: 0.5
+    _startLevel: 0
+  _prerequisites:
+  - {fileID: 11400000, guid: 4dbce43f89d0c8043afcb51363adccb3, type: 2}
+  _requiredPrestiges: 0

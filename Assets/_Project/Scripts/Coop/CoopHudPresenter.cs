@@ -1,5 +1,6 @@
 using System;
 using R3;
+using Unity.Netcode;
 using VContainer.Unity;
 
 // 협동 HUD와 데이터를 잇는다. 팀 돈, 내 가방, 내 플레이어가 분쇄기 범위에 있는지를 뷰에 전한다.
@@ -10,20 +11,26 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
     private readonly ITeamMoney _teamMoney;
     private readonly ILocalPlayer _localPlayer;
     private readonly IGrindZone _grindZone;
+    private readonly NetworkManager _networkManager;
     private readonly CompositeDisposable _disposables = new();
 
-    public CoopHudPresenter(ICoopHudView _view, ITeamMoney _teamMoney, ILocalPlayer _localPlayer, IGrindZone _grindZone)
+    // 순간이동 남은 초를 다시 세는 간격
+    private const double WARP_REFRESH_SECONDS = 0.25d;
+
+    public CoopHudPresenter(ICoopHudView _view, ITeamMoney _teamMoney, ILocalPlayer _localPlayer, IGrindZone _grindZone, NetworkManager _networkManager)
     {
         this._view = _view;
         this._teamMoney = _teamMoney;
         this._localPlayer = _localPlayer;
         this._grindZone = _grindZone;
+        this._networkManager = _networkManager;
     }
 
     public void Start()
     {
         _view.SetVisible(false);
-        _view.SetGrindPrompt(false);
+        _view.SetGrindPrompt(false, false);
+        _view.SetWarp(false, 0);
         _view.SetBackpack(0, 0);
 
         _teamMoney.Money.Subscribe(_view.SetMoney).AddTo(_disposables);
@@ -39,13 +46,43 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
 
         _localPlayer.Player.Subscribe(_player => _view.SetVisible(_player != null)).AddTo(_disposables);
 
+        // 분쇄기가 꽉 차면(안에 든 양 ≥ 용량) 안내를 "꽉 찼다"로 바꾼다.
+        Observable<bool> _isFull = _grindZone.StoredView
+            .CombineLatest(_grindZone.CapacityView, (_stored, _capacity) => _capacity > 0 && _stored >= _capacity)
+            .DistinctUntilChanged();
+
         _localPlayer.Player
             .Select(_player => _player == null
                 ? Observable.Return(false)
                 : _grindZone.IsLocalPlayerInRange.AsObservable())
             .Switch()
-            .Subscribe(_view.SetGrindPrompt)
+            .CombineLatest(_isFull, (_inRange, _full) => (_inRange, _full))
+            .Subscribe(_prompt => _view.SetGrindPrompt(_prompt.Item1, _prompt.Item2))
             .AddTo(_disposables);
+
+        // 목재 순간이동: 열렸을 때만 보이고, 남은 초는 0.25초마다 서버 시각으로 다시 센다.
+        _localPlayer.Player
+            .Select(_player => _player == null || _player.Warp == null
+                ? Observable.Return((false, 0d))
+                : _player.Warp.IsUnlockedView.CombineLatest(_player.Warp.ReadyAtView, (_unlocked, _readyAt) => (_unlocked, _readyAt)))
+            .Switch()
+            .Select(_warp => _warp.Item1
+                ? Observable.Interval(TimeSpan.FromSeconds(WARP_REFRESH_SECONDS)).Prepend(Unit.Default).Select(_ => (true, SecondsLeft(_warp.Item2)))
+                : Observable.Return((false, 0)))
+            .Switch()
+            .DistinctUntilChanged()
+            .Subscribe(_warp => _view.SetWarp(_warp.Item1, _warp.Item2))
+            .AddTo(_disposables);
+    }
+
+    private int SecondsLeft(double _readyAt)
+    {
+        if (_networkManager == null || !_networkManager.IsListening)
+        {
+            return 0;
+        }
+
+        return Math.Max(0, (int)Math.Ceiling(_readyAt - _networkManager.ServerTime.Time));
     }
 
     public void Dispose()

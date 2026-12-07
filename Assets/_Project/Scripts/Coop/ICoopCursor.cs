@@ -14,6 +14,9 @@ public interface ICoopCursor
     /// <summary>마우스로 누르는 창(강화창 등)을 열 때. 커서를 풀고 ESC 메뉴는 닫는다.</summary>
     void OpenWindow();
 
+    /// <summary>스스로 닫을 수 없는 창(REROOT 화면)을 열 때. 커서를 풀고, ESC 메뉴(나가기·설정)는 그 위에서 계속 열 수 있다.</summary>
+    void OpenFixedWindow();
+
     /// <summary>그 창을 닫을 때. _relock이면 다시 잠근다(ESC로 닫을 때는 풀린 채로 둔다).</summary>
     void CloseWindow(bool _relock);
 }

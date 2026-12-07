@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: CoopUpgrade_26_BrutalEdge
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: coop_brutal_edge
+  _displayName: Brutal Edge
+  _description: +0.5x critical damage
+  _icon: {fileID: 0}
+  _currency: 0
+  _maxLevel: 2
+  _baseCost: 2000
+  _costGrowth: 1.5
+  _effects:
+  - _stat: 13
+    _modifierType: 0
+    _valuePerLevel: 0.5
+    _startLevel: 0
+  _prerequisites:
+  - {fileID: 11400000, guid: 760f6f9f4c539de44a8287f306c1f18e, type: 2}
+  _requiredPrestiges: 0

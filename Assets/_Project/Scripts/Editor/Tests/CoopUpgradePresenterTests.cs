@@ -33,6 +33,13 @@ public class CoopUpgradePresenterTests
         public void PlayPurchased(UpgradeData _upgrade) => Effects.Add("bought " + _upgrade.Id);
 
         public void PlayRejected(UpgradeData _upgrade) => Effects.Add("rejected " + _upgrade.Id);
+
+        public readonly Subject<Unit> RerootConfirm = new();
+        public (int cost, int seeds, bool canAfford, bool isHost)? Reroot;
+
+        public Observable<Unit> OnRerootConfirmed => RerootConfirm;
+
+        public void SetReroot(int _cost, int _seeds, bool _canAfford, bool _isHost) => Reroot = (_cost, _seeds, _canAfford, _isHost);
     }
 
     private sealed class FakeTeamUpgrades : ITeamUpgrades
@@ -50,6 +57,10 @@ public class CoopUpgradePresenterTests
         public readonly ReactiveProperty<int> Value = new(0);
 
         public ReadOnlyReactiveProperty<int> Money => Value;
+
+        public readonly ReactiveProperty<int> SeedValue = new(0);
+
+        public ReadOnlyReactiveProperty<int> Seeds => SeedValue;
     }
 
     private sealed class FakeCursor : ICoopCursor
@@ -63,6 +74,8 @@ public class CoopUpgradePresenterTests
         public ReadOnlyReactiveProperty<bool> IsMenuOpen => MenuOpen;
 
         public void OpenWindow() => Locked.Value = false;
+
+        public void OpenFixedWindow() => Locked.Value = false;
 
         public void CloseWindow(bool _relock)
         {
@@ -88,13 +101,18 @@ public class CoopUpgradePresenterTests
     private GameObject _playerObject;
     private CoopPlayer _player;
     private CoopUpgradePresenter _presenter;
+    private FakeCoopRun _run;
+    private UpgradeData _seedUpgrade;
 
     [SetUp]
     public void SetUp()
     {
         _bag = UpgradeTestUtil.CreateUpgrade("bag", 3, 10);
         _bag2 = UpgradeTestUtil.CreateUpgrade("bag2", 3, 50, _bag);
-        _catalog = UpgradeTestUtil.CreateCatalog(null, _bag, _bag2);
+        _seedUpgrade = UpgradeTestUtil.CreateUpgrade("seedThrow", 2, 1);
+        UpgradeTestUtil.SetCurrency(_seedUpgrade, UpgradeCurrency.Seed);
+        _catalog = UpgradeTestUtil.CreateCatalog(null, _bag, _bag2, _seedUpgrade);
+        _run = new FakeCoopRun();
         _wallet = new Wallet();
         _upgrades = new UpgradeService(_catalog, _wallet);
         _view = new FakeView();
@@ -104,7 +122,7 @@ public class CoopUpgradePresenterTests
         _registry = new LocalPlayerRegistry();
         _playerObject = new GameObject("Player");
         _player = _playerObject.AddComponent<CoopPlayer>();
-        _presenter = new CoopUpgradePresenter(_view, _upgrades, _catalog, _money, _team, _registry, _cursor);
+        _presenter = new CoopUpgradePresenter(_view, _upgrades, _catalog, _money, _team, _registry, _cursor, _run);
         _presenter.Start();
     }
 
@@ -117,7 +135,80 @@ public class CoopUpgradePresenterTests
         Object.DestroyImmediate(_playerObject);
         Object.DestroyImmediate(_bag);
         Object.DestroyImmediate(_bag2);
+        Object.DestroyImmediate(_seedUpgrade);
         Object.DestroyImmediate(_catalog);
+    }
+
+    private void Open()
+    {
+        _registry.Set(_player);
+        _view.Toggle.OnNext(Unit.Default);
+    }
+
+    [Test]
+    public void Refresh_SkipsSeedUpgrades()
+    {
+        Open();
+
+        Assert.IsTrue(_view.Nodes.ContainsKey(_bag));
+        Assert.IsFalse(_view.Nodes.ContainsKey(_seedUpgrade));
+    }
+
+    [Test]
+    public void Refresh_SetsRerootFromRun()
+    {
+        _run.CostValue.Value = 500;
+        _run.SeedsPreviewValue.Value = 3;
+        _run.IsHostValue = true;
+        _money.Value.Value = 600;
+
+        Open();
+
+        Assert.AreEqual((500, 3, true, true), _view.Reroot);
+    }
+
+    [Test]
+    public void Refresh_NotEnoughMoney_CannotAffordReroot()
+    {
+        _run.CostValue.Value = 500;
+        _run.IsHostValue = false;
+        _money.Value.Value = 100;
+
+        Open();
+
+        Assert.AreEqual((500, 0, false, false), _view.Reroot);
+    }
+
+    [Test]
+    public void RerootConfirmed_CallsRequestReroot()
+    {
+        Open();
+
+        _view.RerootConfirm.OnNext(Unit.Default);
+
+        Assert.AreEqual(1, _run.RerootRequests);
+    }
+
+    [Test]
+    public void RerootCostChange_RefreshesWhenOpen()
+    {
+        Open();
+
+        _run.CostValue.Value = 900;
+        _run.SeedsPreviewValue.Value = 4;
+
+        Assert.AreEqual(900, _view.Reroot.Value.cost);
+        Assert.AreEqual(4, _view.Reroot.Value.seeds);
+    }
+
+    [Test]
+    public void Rerooting_ClosesPanel()
+    {
+        Open();
+
+        _run.StateValue.Value = CoopRunState.Rerooting;
+
+        Assert.IsFalse(_view.IsVisible);
     }
 
     [Test]

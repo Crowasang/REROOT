@@ -41,6 +41,24 @@ public class LeavePresenterTests
         public void Shutdown() => Calls.Add("shutdown");
     }
 
+    private sealed class FakeSave : ISaveService
+    {
+        private readonly List<string> _calls;
+
+        public FakeSave(List<string> _calls)
+        {
+            this._calls = _calls;
+        }
+
+        public Cysharp.Threading.Tasks.UniTask SaveAsync()
+        {
+            _calls.Add("save");
+            return Cysharp.Threading.Tasks.UniTask.CompletedTask;
+        }
+
+        public void ResetAll() => _calls.Add("reset");
+    }
+
     private sealed class FakeCursor : ICoopCursor
     {
         public readonly ReactiveProperty<bool> Locked = new(false);
@@ -50,6 +68,8 @@ public class LeavePresenterTests
         public ReadOnlyReactiveProperty<bool> IsMenuOpen => MenuOpen;
 
         public void OpenWindow() => Locked.Value = false;
+
+        public void OpenFixedWindow() => Locked.Value = false;
 
         public void CloseWindow(bool _relock) => Locked.Value = _relock;
 
@@ -79,7 +99,7 @@ public class LeavePresenterTests
         _registry = new LocalPlayerRegistry();
         _playerObject = new GameObject("Player");
         _player = _playerObject.AddComponent<CoopPlayer>();
-        _presenter = new LeavePresenter(_view, _settingsView, _connection, _registry, _cursor);
+        _presenter = new LeavePresenter(_view, _settingsView, _connection, _registry, _cursor, new FakeSave(_connection.Calls));
         _presenter.Start();
     }
 
@@ -208,6 +228,17 @@ public class LeavePresenterTests
 
         CollectionAssert.AreEqual(new[] { "shutdown" }, _connection.Calls);
         Assert.IsFalse(_view.IsVisible);
+    }
+
+    [Test]
+    public void Click_AsHost_SavesBeforeShutdown()
+    {
+        _connection.IsHost = true;
+        _registry.Set(_player);
+        _cursor.MenuOpen.Value = true;
+        _view.Clicks.OnNext(Unit.Default);
+
+        CollectionAssert.AreEqual(new[] { "save", "shutdown" }, _connection.Calls);
     }
 
     [Test]

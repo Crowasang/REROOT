@@ -153,6 +153,9 @@ public sealed class SaveService : ISaveService, IInitializable, IDisposable
 
         // 1 → 2: 씨앗·환생 값이 새로 생겼다. 없던 값은 0으로 시작하므로 따로 바꿀 것은 없다.
         // 2 → 3: 설정 값이 새로 생겼다. 파일에 없으면 SaveData의 기본값(볼륨 1, 언어는 시스템 언어)을 쓴다.
+        // 3 → 4: 협동 세계 기록이 새로 생겼다. 없으면 빈 세계로 시작한다.
+        _data.CoopWorld ??= new CoopWorldData();
+        _data.CoopWorld.UpgradeLevels ??= new Dictionary<string, int>();
         _data.Version = SaveData.CURRENT_VERSION;
         return _data;
     }

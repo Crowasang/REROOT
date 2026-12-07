@@ -18,6 +18,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `LocalizationService` | `ILocalizationService`, `ISaveable` | 화면 언어(English / Korean). 영어 원문을 키로 `LocalizationTable`(`Data/Localization/`)에서 한국어를 찾는다(`Text`, `Format`, 단계 이름의 로마 숫자는 그대로 붙임). 처음엔 시스템 언어, 고른 언어는 세이브(`SaveData.Language`) |
 | `SettingsService` | `ISettingsService`, `ISaveable` | 배경음·효과음 볼륨(0~1, `SaveData.MusicVolume`·`SfxVolume`) |
 | `SaveService` | `ISaveService` | 시작할 때 불러오기, 저장, 앱 종료 시 저장 |
+| `CoopWorldStore` | `ICoopWorldStore`, `ISaveable` | 호스트 세이브 값(`SaveData.CoopWorld`, `CoopWorldData`). 협동 씬의 `CoopWorldSaver`가 지금 값을 주는 함수를 걸어 두면 저장할 때 그 값을 쓴다. 끊긴 뒤에는 마지막 값을 그대로 둔다 |
 | `AutoSaveManager` | — | 언어·볼륨을 바꾸면 0.5초 뒤 저장 |
 | `SceneLoader` | `ISceneLoader` | 저장 후 씬 전환 (`SceneId`: Title / Coop) |
 | `RelayConnectionService`, `NetworkCoopSceneSwitcher`, `CoopSessionFlow` | `IConnectionService`, `ICoopSceneSwitcher`, `ICoopSession` | 협동 접속과 협동 씬 이동(협동 모드 절) |
@@ -26,6 +27,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
 - **데이터:** `UpgradeData`(SO, `Data/Upgrades/Coop/`) 하나가 강화 하나. id, 최대 레벨, 비용(`baseCost × growth^level`), 효과 목록(`UpgradeEffect`: 어떤 `StatType`을 Flat/Percent로 레벨당 얼마, `StartLevel`부터).
 - **목록:** `UpgradeCatalog_02_Coop`(SO)를 `CoopLifetimeScope`에 연결한다.
+- **화폐:** `UpgradeData.Currency`. `Wood`(팀 돈, Tab 강화창 `CoopUpgradePanel`, `Data/Upgrades/Coop/CoopUpgrade_NN_*`)는 REROOT 때 초기화되고, `Seed`(씨앗, REROOT 화면 `RerootPanel`, `Data/Upgrades/Coop/Seed/SeedUpgrade_NN_*`)는 남는다. 두 창 모두 `UpgradeTreeView`로 트리를 그린다.
 - **선행:** `UpgradeData.Prerequisites`를 **모두** 1레벨 이상 사야 열린다(`IUpgradeService.IsUnlocked`). 안 열린 강화는 살 수 없다. 노드를 어떤 모습으로 보일지는 `UpgradeNodeStateResolver`(`UpgradeNodeState`)가 정한다.
 - **계산:** `StatService.Evaluate(stat, baseValue)` = `(기본값 + Flat 합) × (1 + Percent 합)`. 레벨이 바뀌면 `OnChanged`를 알린다.
 - **쓰는 쪽:** 기본값은 각자의 SO(`PlayerStatsData`, `CoopSettings`, `TreeData`)에 두고, 쓸 때 `Evaluate`를 거친다. 예: `CoopPlayer`(공격·이동 속도), `PlayerBackpack`(가방 용량), `GrinderMachine`(분쇄 속도, 목재당 돈). `StatType` 값은 에셋에 번호로 저장되므로 지우거나 중간에 넣지 않고 맨 뒤에 추가한다.
@@ -34,10 +36,14 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 ## 세이브
 
 - `persistentDataPath/save.json`, Newtonsoft JSON. 임시 파일에 쓴 뒤 교체해서 쓰다 꺼져도 깨지지 않는다. 읽을 수 없는 파일은 `.broken`으로 복사해 두고 새로 시작한다.
-- 지금 저장하는 것은 언어와 볼륨뿐이다. 협동 세이브(호스트 세이브)는 다음 계획이다.
+- 저장하는 것: 언어·볼륨, 호스트 세이브(`SaveData.CoopWorld`: 팀 돈, 씨앗, 돈·씨앗 강화 레벨, 환생 횟수, 이번 판 벤 나무 수, REROOT 화면 중인지). `SaveData`의 `Wood`·`Seeds`·`UpgradeLevels`는 옛 쿼터뷰 값으로 쓰지 않는다.
+- 호스트 세이브에는 슬롯도, 새로하기/이어하기 선택도 없다. 호스트로 방을 열면 늘 지난 세이브를 이어받는다. 참가자는 아무것도 저장하지 않는다.
+- 숲·바닥 목재·가방·분쇄기 안 목재는 저장하지 않는다(방을 열 때마다 새 숲).
 - `SaveData`에 `Version`이 있다. 구조를 바꾸면 `CURRENT_VERSION`을 올리고 `SaveService.Migrate`에 옛 버전 변환을 추가한다. 옛 세이브에 있던 다른 값은 읽을 때 무시된다.
 - 저장 대상은 `ISaveable`(`Load` / `Write`)을 구현하고 Root에 등록만 하면 `SaveService`가 모두 모아 처리한다.
 - 저장 시점: 설정 변경(`AutoSaveManager`), 씬 전환(`SceneLoader`), 앱 종료(`SaveService`).
+- 호스트 세이브 저장 시점: `CoopWorldSaver`(협동 씬 진입점, 호스트만)가 `CoopSettings.AutoSaveSeconds`(30초)마다, 강화 구매·REROOT·다음 판 시작 1초 뒤에 저장한다. 나가기 직전 저장은 `LeavePresenter`가 한다(끊으면 판 기록이 처음 값으로 돌아가므로 끊기 전에).
+- 호스트 세이브 불러오기: 서버가 스폰될 때 `TeamUpgradeSync`(팀 지갑·강화)와 `CoopRunSync`(판 기록)가 `ICoopWorldStore.Snapshot`에서 가져온다.
 
 ## 메인 화면 (TitleScene)
 
@@ -64,17 +70,21 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 |---|---|
 | 권한 | 호스트 권한. 피해 판정, 가방, 분쇄, 팀 돈은 서버(호스트)만 바꾼다. 참가자는 요청(RPC)만 보낸다 |
 | 접속·씬 이동 | `NetworkManager`는 Root 프리팹 `Prefabs/Core/NetworkManager`(씬 관리 켬, 플레이어 자동 생성 끔)로 씬을 넘어 산다. 메인 화면에서 접속하면 `CoopSessionFlow`가 호스트일 때 `ICoopSceneSwitcher`(`NetworkCoopSceneSwitcher`, NGO `SceneManager.LoadScene`)로 협동 씬을 연다. 참가자는 접속할 때 NGO가 호스트의 씬으로 맞춰 준다(중간 참가 포함). |
-| 씬 NetworkObject | `NetworkForest`(숲 seed·체력표), `GrinderMachine`(분쇄기), `TeamMoneySync`(팀 돈), `TeamUpgradeSync`(팀 강화)는 씬에 미리 놓여 있다. NGO 씬 관리가 씬을 열 때 스폰하고 참가자 쪽 것과 맞춰 준다. 새로 놓아도 따로 등록하지 않는다 |
+| 씬 NetworkObject | `NetworkForest`(숲 seed·체력표), `GrinderMachine`(분쇄기), `TeamMoneySync`(팀 돈·씨앗), `TeamUpgradeSync`(팀 강화), `CoopRunSync`(판 흐름·REROOT), `SkillEffects`(스킬 연출)는 씬에 미리 놓여 있다. NGO 씬 관리가 씬을 열 때 스폰하고 참가자 쪽 것과 맞춰 준다. 새로 놓아도 따로 등록하지 않는다 |
 | 플레이어 생성 | `CoopPlayerSpawner`(서버)가 만든다. 호스트는 씬이 열릴 때, 참가자는 씬을 다 불러왔을 때(`SceneManager.OnSynchronizeComplete`). 자리는 `CoopPlayer`가 스폰 뒤에 `ICoopSpawnPoint`로 잡는다 |
-| 동적 NetworkObject | `CoopPlayer` 프리팹, `WoodChunk` 프리팹. `NetworkManager` 프리팹 목록에 넣고 `CoopLifetimeScope._injectedPrefabs`에도 넣는다 |
+| 동적 NetworkObject | `CoopPlayer` 프리팹, `WoodChunk` 프리팹, `HaulerDrone` 프리팹. `NetworkManager` 프리팹 목록에 넣고 `CoopLifetimeScope._injectedPrefabs`에도 넣는다 |
 | 프리팹 풀 | `CoopNetworkBootstrap`이 씬 컨테이너를 만드는 자리(빌드 콜백)에서 프리팹마다 `InjectingPrefabHandler`(`INetworkPrefabInstanceHandler`)를 걸고, 씬이 닫히면 뗀다(참가자는 씬을 불러오자마자 다른 사람의 플레이어를 받으므로 `Start`를 기다리지 않는다). 컨테이너로 만들어 `[Inject]`를 넣고, 디스폰되면 풀로 돌려 다시 쓴다. 풀에서 꺼낸 것은 자리를 옮긴 뒤에 켠다 |
-| 서버 주기 처리 | `NetworkManager.NetworkTickSystem.Tick` 이벤트(`GrinderMachine`). `Update`·`ITickable`은 쓰지 않는다 |
+| 서버 주기 처리 | `NetworkManager.NetworkTickSystem.Tick` 이벤트(`GrinderMachine`). 드론 이동은 서버에서만 R3 `Observable.EveryUpdate`(`HaulerDrone`). `Update`·`ITickable`은 쓰지 않는다 |
+| 팀 환생(REROOT) | 호스트만 요청한다(`ICoopRun`, 서버가 보낸 사람을 다시 검사). 돈을 내고 이번 판에 벤 나무 수로 씨앗을 받은 뒤(`CoopRunLedger`, 수치는 `RerootSettings`) 돈·돈 강화·바닥 목재·가방·분쇄기·숲을 초기화한다. 씨앗·씨앗 강화·환생 횟수는 남는다. 판 상태(`CoopRunState`: Playing / Rerooting)와 환생 횟수는 `NetworkVariable`로 모두 본다. Rerooting이면 모두에게 REROOT 화면이 열리고, 호스트가 Start를 누르면 Head Start 돈(`StartingWood`)을 주고 모두 시작 자리로 돌아간다 |
+| 스킬 | 서버가 휘두르기마다 `FirstPersonAttack`에서 `SwingContext`를 만들어 등록된 `ISwingSkill`(파편·번개·도끼 던지기)에 넘긴다. 확률은 `ChanceRoll`, 모든 타격은 `ServerHitDealer` 한 길로 간다. 연출은 `SkillEffects`가 RPC로 모든 화면에 그린다 |
+| 운반 | 드론(`HaulerFleet`·`HaulerDrone`)은 서버가 움직이고 서버 권한 `NetworkTransform`으로 보인다. 순간이동(`PlayerWarp`, Q)은 서버가 판정하고 대기 끝 시각(서버 시간)을 `NetworkVariable`로 나눈다. 둘 다 분쇄기 투입구에 `ServerAdd`로 넣는다 |
 | 숲 동기화 | 호스트가 seed를 `NetworkVariable`로 나눈다. 모두 `TreeSpawner.Spawn(StageData, seed)`로 같은 숲을 깔고 나무를 번호로 주고받는다. 서버가 타격(번호·피해)만 보내고, 중간 참가자는 깐 뒤 서버에 체력표를 받아 맞춘다 |
-| 팀 지갑·팀 강화 | `CoopLifetimeScope`가 `Wallet`·`UpgradeService`·`StatService`를 등록한다(카탈로그는 `UpgradeCatalog_02_Coop`). `ISaveable`로 등록하지 않으므로 세이브되지 않고, 호스트를 새로 열면 0에서 시작한다(협동 세이브는 다음 계획) |
+| 팀 지갑·팀 강화 | `CoopLifetimeScope`가 `Wallet`·`UpgradeService`·`StatService`를 등록한다(카탈로그는 `UpgradeCatalog_02_Coop`). `ISaveable`로 등록하지 않는다. 호스트 세이브는 `CoopWorldSaver`가 지갑·강화 값을 모아 Root의 `ICoopWorldStore`에 넣고, 호스트를 열면 `TeamUpgradeSync`가 거기서 불러온다 |
 | 팀 돈 | 서버가 팀 지갑(`IWallet.Wood`)을 `NetworkVariable`에 써서 모두 같은 값을 본다(`TeamMoneySync`) |
 | 팀 강화 | 누가 사든 팀 지갑에서 빠지고 모두에게 적용된다. 참가자는 Tab 강화창에서 구매 요청(카탈로그 번호)만 보내고, 호스트가 `IUpgradeService.TryPurchase`로 산 뒤 요청한 사람에게 결과를 보낸다. 레벨은 카탈로그 순서의 `NetworkList<int>`로 나누고(`TeamUpgradeLevels`), 참가자는 받은 레벨을 자기 협동 `UpgradeService`에 `Load`로 맞춰 화면에 그린다 |
+| 강화 값(스킬·운반) | 스킬 확률·세기(`CritChance`, `CritMultiplier`, `DoubleStrikeChance`, `SplinterDamage`, `AxeThrowChance`, `LightningChance`, `LightningChains`), 보상(`WoodGain`, `DoubleWoodChance`), 분쇄기(`FeedSpeed`, `HopperCapacity`), 드론(`HaulerCount`, `HaulerSpeed`, `HaulerTakeRatio`), 순간이동(`WarpUnlock`, `WarpCooldown`), 시작 돈(`StartingWood`)도 서버가 `Evaluate`로 읽는다. 반경·사거리 같은 스킬 기본값은 `PlayerStatsData`, 드론·순간이동 기본값은 `CoopSettings` |
 | 강화 값 | 공격 속도·이동 속도는 서버가 자기 `IStatService`로 계산해 `CoopPlayer`의 서버 쓰기 `NetworkVariable<float>`에 쓰고(스폰 때와 강화가 바뀔 때), 주인은 그 값으로 휘두르고 걷는다. 서버는 `HitRateLimiter`로 `1/공격속도 × CoopSettings.HitRateTolerance`보다 빨리 온 타격을 버린다. 가방 용량(`BackpackCapacity`), 분쇄 속도(`GrindSpeed`), 목재당 돈(`MoneyPerWood`)도 서버가 `IStatService.Evaluate(스탯, CoopSettings 기본값)`으로 읽는다 |
-| 필요한 Varco 에셋 | `Art/Varco/`는 깃에 없다. 새로 받은 저장소에서는 분쇄기 모델(`Art/Varco/Machines/Machine_01_LogGrinder.fbx`), 플레이어(`Art/Varco/Player/`), 도끼(`Art/Varco/Weapons/Axes/Axe_01_Rustic`~`Axe_04_Heartwood`, 지금은 1단계만 손에 듦)가 Missing으로 보이지만 게임 동작은 그대로다. 에셋은 따로 받아 넣는다 |
+| 필요한 Varco 에셋 | `Art/Varco/`는 깃에 없다. 새로 받은 저장소에서는 분쇄기 모델(`Art/Varco/Machines/Machine_01_LogGrinder.fbx`), 통나무(`Art/Varco/Logs/Log_01_Chopped.fbx`: 바닥 통나무 `WoodChunk`, 분쇄기 더미·날아가는 통나무), 플레이어(`Art/Varco/Player/`), 도끼(`Art/Varco/Weapons/Axes/Axe_01_Rustic`~`Axe_04_Heartwood`, 지금은 1단계만 손에 듦. 1단계는 Blender에서 직접 만든 둥근 로우폴리 모델로 원본은 `ArtSource/Blender/Axe_01_Rustic_LowPoly.blend`, 색은 팔레트 텍스처 `Axe_01_Rustic_Palette`)가 Missing으로 보이지만 게임 동작은 그대로다. 에셋은 따로 받아 넣는다 |
 | 접속 | `IConnectionService`(`RelayConnectionService`)가 호스트 열기·참가·나가기를 맡는다. 호스트가 방을 열면 Unity Relay가 6자 참가 코드를 주고, 친구는 메인 화면 접속 창에 그 코드를 적어 인터넷 너머에서 참가한다(`com.unity.services.multiplayer`, Unity Gaming Services 익명 로그인). 코드는 `JoinCode`가 다듬고 검사한다. 방송 화면에 새지 않도록 HUD에는 띄우지 않고 ESC 화면에만 가린 채(`******`, `JoinCodeDisplay`) 보이며, Show로 잠깐 보이고 Copy로 가린 채 복사한다. 인원 제한은 `LobbyRule`, 끊긴 이유 문구는 `CoopDisconnectReason`("Host left", "Could not connect", "Server is full", "Wrong code", "Online service unavailable") |
 | Unity Cloud 연결 | Relay를 쓰려면 Unity 프로젝트가 Unity Cloud 프로젝트에 연결되어 있고(Edit > Project Settings > Services) 대시보드에서 Relay가 켜져 있어야 한다. 연결이 없거나 인터넷이 없으면 "Online service unavailable"이 뜬다. Multiplayer Play Mode 가상 플레이어도 실행마다 다른 익명 프로필로 로그인한다 |
 | 세션 끝 | 협동 씬에서 끊기면(나가기, 호스트 종료) `CoopSessionFlow`가 이유를 맡겨 두고 메인 화면으로 돌아가고, 접속 창이 그 이유를 띄운다(내가 나간 것은 이유 없이 닫힌 채). 메인 화면에서의 접속 실패는 접속 창이 바로 띄운다. 다시 호스트를 열거나 참가하면 숲을 새 seed로 새로 깐다. 접속 없이 협동 씬이 열리면 `CoopSceneGuard`가 메인 화면으로 보낸다 |
@@ -92,9 +102,21 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `CoopNetworkBootstrap` | — | 씬이 열릴 때 프리팹 핸들러 걸기, 닫힐 때 떼기 |
 | `InjectingPrefabHandler` | `INetworkPrefabInstanceHandler` | 네트워크 프리팹 컨테이너 생성 + 풀 |
 | `LeavePresenter` | — | ESC 메뉴(`LeavePanel`, `ILeaveView`, 화면 가운데 창): 계속하기·설정·나가기 버튼과 참가 코드 줄(가림·Show·Copy/Copied, 열 때마다 다시 가림). 내 플레이어가 있고 ESC로 메뉴를 열었을 때(`ICoopCursor.IsMenuOpen`)만 보인다(Tab 강화창으로는 안 열림). 계속하기는 `ICoopCursor.CloseMenu`로 게임으로 돌아간다. 설정은 메뉴를 가리고 공용 설정 창만 띄우며, 설정 창을 닫으면 메뉴로 돌아온다. 메뉴가 닫히면 설정 창도 닫는다. 나가기는 `Shutdown`(메인 화면으로). 호스트가 나가면 참가자는 메인 화면에서 "Host left" |
-| `CoopCursorLock` | `ICoopCursor` | 커서 잠금과 ESC 메뉴 상태(`IsLocked`, `IsMenuOpen`). ESC로 메뉴를 열고 닫고(메뉴의 계속하기는 `CloseMenu`), 화면(버튼 밖)을 클릭하면 다시 잠근다. 창은 `OpenWindow`(메뉴 없이 커서만 풂)·`CloseWindow(relock)`으로 알린다. 창이 열려 있거나 같은 프레임에 닫힌 ESC는 무시한다. 내 플레이어가 없으면 늘 풀려 있다. 계산은 `CoopCursorState`(순수) |
+| `CoopCursorLock` | `ICoopCursor` | 커서 잠금과 ESC 메뉴 상태(`IsLocked`, `IsMenuOpen`). ESC로 메뉴를 열고 닫고(메뉴의 계속하기는 `CloseMenu`), 화면(버튼 밖)을 클릭하면 다시 잠근다. 창은 `OpenWindow`(메뉴 없이 커서만 풂)·`CloseWindow(relock)`으로 알린다. 스스로 닫을 수 없는 창(REROOT 화면)은 `OpenFixedWindow`로 열어 그 위에서도 ESC 메뉴(나가기·설정)가 열리고, 메뉴를 닫으면 창으로 돌아간다. 창이 열려 있거나 같은 프레임에 닫힌 ESC는 무시한다. 내 플레이어가 없으면 늘 풀려 있다. 계산은 `CoopCursorState`(순수) |
 | `CoopUpgradePresenter` | — | Tab 강화창(`CoopUpgradePanel`, `ICoopUpgradeView`). 어디서든 Tab으로 열고 닫는다(게임은 멈추지 않음). 열면 `OpenWindow`로 커서를 풀고, Tab·닫기 버튼으로 닫으면 다시 잠그고, ESC로 닫으면 풀린 채로 둔다(ESC 메뉴는 열리지 않음). 노드를 누르면 `ITeamUpgrades.RequestPurchase` |
-| `CoopHudPresenter` | — | HUD(`CoopHud`, `ICoopHudView`): 팀 돈, 내 가방, 갈기 안내(참가 코드는 ESC 화면에만). 내 플레이어가 없으면 숨긴다 |
+| `CoopHudPresenter` | — | HUD(`CoopHud`, `ICoopHudView`): 팀 돈, 내 가방, 갈기 안내, 순간이동(열렸을 때만 "Q Warp" / 남은 초)(참가 코드는 ESC 화면에만). 내 플레이어가 없으면 숨긴다 |
+| `CoopRunSync` | `ICoopRun` | 판 흐름(REROOT, 다음 판 시작). 규칙은 `CoopRunLedger`(순수), 수치는 `RerootSettings`(`Data/Coop/RerootSettings_01_Default`). Tab 강화창 왼쪽 위 REROOT 카드는 비용·받을 씨앗을 모두에게, 버튼은 호스트에게만 보인다 |
+| `RerootPresenter` | — | REROOT 화면(`RerootPanel`, `IRerootView`). 판 상태가 Rerooting이고 내 플레이어가 있으면 모두에게 연다(커서 풂). 씨앗 강화는 누구나 사고, Start는 호스트에게만(참가자는 "Waiting for host...") |
+| `UpgradeTreeView` | — | 강화 트리 그리기(Tab 강화창·REROOT 화면 공용, `Scripts/UI/`): 노드 모으기, 선행 연결선, 툴팁. 트리는 가로 스크롤 칸(`TreeViewport`) 안에 있고, 빌더가 `UpgradeTreeFit`(순수)으로 높이를 맞추고 너비는 0.7배까지만 줄인다 |
+| `ServerHitDealer` | — | 서버 전용 타격 한 길: `PlayerHit.Deal` 후 나무면 `NetworkForest`로 모든 화면에 알림. 기본 베기와 스킬이 같이 쓴다. 친 사람(클라이언트 id)을 `TreeFellerLedger`(나무 번호별 마지막에 친 사람, 순수 계산)에 적는다 |
+| `SplinterSkill`, `LightningSkill`, `AxeThrowSkill` | `ISwingSkill` | 서버 스킬. 파편(쓰러진 나무 둘레에 기본 피해 × `SplinterDamage`, `Splinter`), 번개(확률로 플레이어 둘레의 대상들을 치고 `LightningChains`번 튐, `LightningTargets`), 도끼 던지기(확률로 앞으로 날아갔다 돌아오며 길 위를 때림, 한 사람 한 자루, `ThrownAxePath`) (계산은 모두 순수) |
+| `SkillEffects` | — | 스킬 연출(씬 NetworkObject). 서버가 부르면 RPC로 모든 화면에 그린다: 번개(`LightningBoltView`), 날린 도끼(`ThrownAxeView`), 순간이동 불꽃(파티클) |
+| `GrinderHopper`, `GrinderPileView` | — | 분쇄기 투입구(순수 계산, 용량 `HopperCapacity`)와 앞면 숫자·통나무 더미(모든 화면, 양이 바뀔 때만 켜고 끔) |
+| `WoodChunk` | — | 바닥 통나무(서버 물리). 몸통은 Ignore Raycast 레이어, 플레이어 Rigidbody는 이 레이어를 `excludeLayers`로 빼서 차지 않는다. 줍기 트리거는 Default 레이어 자식 `PickupTrigger` |
+| `GrinderFeedQueue`, `GrinderFeedView` | — | 던져 넣어 날아가는 중인 목재(순수 계산, 도착 시각 = 서버 시간 + `CoopSettings.FeedFlightSeconds`, 날아가는 양은 투입구 빈자리에서 미리 뺌)와 넣기·갈기 연출(모든 화면: 손에서 투입구로 포물선, 갈릴 때마다 통나무가 롤러로 가라앉음, 풀 사용) |
+| `HaulerFleet` | — | 서버 전용 엔트리 포인트. `HaulerCount` 강화에 맞춰 드론 수를 맞추고(REROOT로 0대), 드론마다 맡은 사람을 기록해 겹치지 않게 한다(고르기는 `HaulerTargeting`, 순수) |
+| `HaulerDrone` | — | 운반 드론(동적 NetworkObject). 가방이 가장 많은 사람에게 날아가 `HaulerTakeRatio`만큼 가져와 투입구에 넣는다. 다 못 넣으면 들고 기다린다 |
+| `PlayerWarp` | — | 목재 순간이동(Q, 플레이어 프리팹). 씨앗 강화 `WarpUnlock`으로 열리면 가방 목재를 투입구가 받을 수 있는 만큼 바로 넣는다. 대기 시간은 `CoopSettings.WarpCooldownSeconds` + `WarpCooldown` 강화(`Cooldown`, 순수) |
 | `LobbyCamera` | — | 내 플레이어가 생기기 전 화면을 비추는 카메라. 내 플레이어가 생기면 꺼진다 |
 | `LocalPlayerRegistry` | `ILocalPlayer` | 내 플레이어(`CoopPlayer`) 기록 |
 | `CoopPlayer` | — | 플레이어 프리팹 루트. 내 것일 때만 입력·카메라·AudioListener를 켠다. 스폰 때마다 다시 정한다. 서버가 계산한 공격·이동 속도를 `NetworkVariable`로 들고 있다 |
@@ -103,16 +125,16 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `CoopSpawnPoint` | `ICoopSpawnPoint` | 플레이어가 서는 자리(`SpawnOffset`) |
 | `NetworkForest` | — | 숲 seed·타격·체력표 동기화, 쓰러짐을 서버에서 한 번만 알림(`FelledGuard`). 체력표는 참가자 한 명에게 세션당 한 번만 보낸다 |
 | `TreeFellEffectPlayer` | — | 나무가 무너질 때 파티클(모든 화면). 풀 크기는 `TreeFellEffect`에서 읽는다 |
-| `WoodChunkSpawner` | `IWoodChunkSpawner`, `IStartable` | 서버 전용. 나무가 쓰러지면 밑동에서 목재 조각을 튀어나오게 한다. 바닥 한도(`FloorWoodLedger`)를 넘으면 오래된 조각부터 치운다. 보상량은 `IStatService`와 `PlayerCountScaling` |
+| `WoodChunkSpawner` | `IWoodChunkSpawner`, `IStartable` | 서버 전용. 나무가 쓰러지면 목재를 마지막에 친 사람의 가방에 바로 넣고(`TreeFellerLedger`, `PlayerBackpack.ServerAdd`), 못 담은 만큼(가방이 꽉 참, 친 사람이 나감)만 밑동에서 목재 조각으로 튀어나오게 한다. 바닥 한도(`FloorWoodLedger`)를 넘으면 오래된 조각부터 치운다. 보상량은 `IStatService`와 `PlayerCountScaling` |
 | `WoodChunk` | — | 바닥 목재 하나. 서버가 물리를 계산하고 줍기를 판정한다. 양은 스폰 도중(`OnNetworkSpawn`)에 `IWoodChunkSpawner.ServerTakePendingAmount`로 정해 스폰 메시지에 실린다. 레이어 2(Ignore Raycast): 베기 판정은 `IDamageable`이 없어 건너뛰고, 레이어는 다시 줍기 검색과 줍기 트리거의 excludeLayers에 쓴다 |
 | `PlayerBackpack` | — | 개인 가방(기본 용량 40 + 팀 강화 `BackpackCapacity`, `Backpack` 순수 계산). 서버만 담고 꺼낸다. 용량이 늘면 발밑 조각을 다시 줍는다. 디스폰되면 들고 있던 목재를 그 자리에 떨군다 |
-| `GrinderMachine` | `IGrindZone` | 분쇄기. 범위 안에서 E를 누른 사람의 목재를 서버 틱마다 갈아(`Grinder`) 팀 돈에 더한다. 속도·목재당 돈은 팀 강화(`GrindSpeed`, `MoneyPerWood`). 연출은 `GrinderEffectView` |
+| `GrinderMachine` | `IGrindZone` | 분쇄기. 넣기와 갈기가 나뉜다: 범위 안에서 E를 누른 사람의 가방 목재를 던져 넣고(`FeedSpeed`, 날아가는 동안 `GrinderFeedQueue`에 있다가 도착하면 투입구 `GrinderHopper`로, 꽉 차면 가방에 남음), 서버 틱마다 투입구 목재를 혼자 갈아(`Grinder`) 팀 돈에 더한다(`GrindSpeed`, `MoneyPerWood`). 드론·순간이동은 `ServerAdd`, REROOT는 `ServerClear`. 연출은 `GrinderEffectView`·`GrinderFeedView`(`PlayFeedRpc`), 숫자·더미는 `GrinderPileView` |
 | `TeamMoneySync` | `ITeamMoney` | 팀 돈 동기화 |
-| `TeamUpgradeSync` | `ITeamUpgrades` | 팀 강화 동기화. 호스트를 열면 팀 지갑·강화를 비우고, 레벨 목록을 나누고, 구매 요청을 받아 결과를 요청한 사람에게 보낸다(`UpgradePurchaseResult`) |
+| `TeamUpgradeSync` | `ITeamUpgrades` | 팀 강화 동기화. 호스트를 열면 팀 지갑·강화를 호스트 세이브에서 불러오고, 레벨 목록을 나누고, 구매 요청을 받아 결과를 요청한 사람에게 보낸다(`UpgradePurchaseResult`) |
 
 - 새 협동 클래스도 매니저·세이브·풀을 새로 만들지 않고 위 클래스에 붙인다. 네트워크가 필요 없는 계산은 순수 클래스로 빼서 EditMode 테스트를 쓴다.
-- 협동 모드 세이브는 아직 없다(다음 계획: 호스트 세이브).
-- 협동 강화 추가: 새 `UpgradeData`(`Data/Upgrades/Coop/`)를 `UpgradeCatalog_02_Coop`에 넣고, 같은 종류의 다음 단계는 앞 단계를 선행으로 건다. `REROOT/Coop/Build Upgrade Panel`이 `Prefabs/UI/CoopUpgradePanel`을 다시 만든다(갈래마다 밑에서 위로 한 칸씩, `UpgradeTreeLayout`). 그 뒤 `REROOT/Validate Upgrade Tree`.
+- 협동 모드 세이브는 호스트 세이브 하나다(세이브 절). 새 값을 이어받게 하려면 `CoopWorldData`에 넣고 `CoopWorldSaver.Capture`와 불러오는 쪽을 고친다.
+- 협동 강화 추가: 새 `UpgradeData`(`Data/Upgrades/Coop/`)를 `UpgradeCatalog_02_Coop`에 넣고, 같은 종류의 다음 단계는 앞 단계를 선행으로 건다. `REROOT/Coop/Build Upgrade Panel`이 `Prefabs/UI/CoopUpgradePanel`(돈 강화)을, `REROOT/Coop/Build Reroot Panel`이 `Prefabs/UI/RerootPanel`(씨앗 강화)을 다시 만든다(갈래마다 밑에서 위로 한 칸씩, `UpgradeTreeLayout`). 그 뒤 `REROOT/Validate Upgrade Tree`(두 프리팹을 합쳐 카탈로그와 맞춤).
 
 
 ## 씬 오브젝트 (MonoBehaviour)
@@ -127,7 +149,8 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
 ## 새 기능을 붙이는 법
 
-- **새 강화:** `Data/Upgrades/Coop/`에 `UpgradeData`를 만들어 `UpgradeCatalog_02_Coop`에 넣고(같은 종류의 다음 단계는 앞 단계를 선행으로), `REROOT/Coop/Build Upgrade Panel`로 `CoopUpgradePanel`을 다시 만든 뒤 `REROOT/Validate Upgrade Tree`로 확인한다. 코드는 안 바꾼다.
+- **새 강화:** `Data/Upgrades/Coop/`(씨앗 강화는 `Seed/`)에 `UpgradeData`를 만들어 `UpgradeCatalog_02_Coop`에 넣고(같은 종류의 다음 단계는 앞 단계를 선행으로), `REROOT/Coop/Build Upgrade Panel`(씨앗은 `Build Reroot Panel`)로 창을 다시 만든 뒤 `REROOT/Validate Upgrade Tree`로 확인한다. 코드는 안 바꾼다.
+- **새 스킬:** `ISwingSkill`을 구현해 `CoopLifetimeScope`에 `.As<ISwingSkill>()`로 등록한다. 피해는 `ServerHitDealer`로, 연출은 `SkillEffects`에 RPC를 더해 그린다.
 - **강화가 바꿀 새 수치:** `StatType` 맨 뒤에 값을 추가하고, 그 수치를 쓰는 곳에서 `IStatService.Evaluate`를 거치게 한다.
 - **저장할 새 값:** `SaveData`에 속성을 추가하고, 그 값을 가진 클래스가 `ISaveable`을 구현해 Root에 등록한다. 기존 세이브와 안 맞으면 버전을 올리고 `Migrate`에 변환을 넣는다.
 - **새 씬:** `SceneId`에 값을 추가하고 `SceneLoader`의 이름 표에 씬 이름을 넣은 뒤 Build Settings에 씬을 등록한다(지금: `TitleScene`(맨 앞), `CoopScene`. `ProjectSettings` 변경이라 따로 커밋). 씬마다 자기 LifetimeScope를 하나 두면 Root가 자동으로 부모가 된다.

@@ -14,11 +14,12 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
     private readonly ITeamUpgrades _teamUpgrades;
     private readonly ILocalPlayer _localPlayer;
     private readonly ICoopCursor _cursor;
+    private readonly ICoopRun _run;
     private readonly CompositeDisposable _disposables = new();
     private bool _isOpen;
 
     public CoopUpgradePresenter(ICoopUpgradeView _view, IUpgradeService _upgrades, UpgradeCatalog _catalog, ITeamMoney _teamMoney,
-        ITeamUpgrades _teamUpgrades, ILocalPlayer _localPlayer, ICoopCursor _cursor)
+        ITeamUpgrades _teamUpgrades, ILocalPlayer _localPlayer, ICoopCursor _cursor, ICoopRun _run)
     {
         this._view = _view;
         this._upgrades = _upgrades;
@@ -27,6 +28,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         this._teamUpgrades = _teamUpgrades;
         this._localPlayer = _localPlayer;
         this._cursor = _cursor;
+        this._run = _run;
     }
 
     public void Start()
@@ -41,6 +43,14 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         _teamUpgrades.OnPurchaseResult.Subscribe(HandlePurchaseResult).AddTo(_disposables);
         _upgrades.OnLevelChanged.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
         _teamMoney.Money.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
+
+        // REROOT 카드: 비용·받을 씨앗이 바뀌면 다시 그리고, 확인하면 호스트에게 요청한다(서버가 다시 검사).
+        _view.OnRerootConfirmed.Subscribe(_ => _run.RequestReroot()).AddTo(_disposables);
+        _run.RerootCost.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
+        _run.SeedsPreview.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
+        // REROOT 화면이 열리면 Tab 창은 숨기기만 한다. 커서 창 상태는 REROOT 화면이 이어받는다
+        // (여기서 CloseWindow를 부르면 먼저 열린 REROOT 화면의 창 상태를 지울 수 있다).
+        _run.State.Where(_state => _state == CoopRunState.Rerooting).Subscribe(_ => HideForReroot()).AddTo(_disposables);
 
         // 나가거나 연결이 끊겨 내 플레이어가 없어지면 닫는다.
         _localPlayer.Player.Where(_player => _player == null).Subscribe(_ => Close(false)).AddTo(_disposables);
@@ -59,7 +69,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
             return;
         }
 
-        if (_localPlayer.Player.CurrentValue == null)
+        if (_localPlayer.Player.CurrentValue == null || _run.State.CurrentValue == CoopRunState.Rerooting)
         {
             return;
         }
@@ -83,6 +93,17 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         _cursor.CloseWindow(_relockCursor);
     }
 
+    private void HideForReroot()
+    {
+        if (!_isOpen)
+        {
+            return;
+        }
+
+        _isOpen = false;
+        _view.Hide();
+    }
+
     private void RefreshIfOpen()
     {
         if (_isOpen)
@@ -95,17 +116,22 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
     {
         int _money = _teamMoney.Money.CurrentValue;
         _view.SetMoney(_money);
+        int _prestigeCount = _run.PrestigeCount.CurrentValue;
         foreach (UpgradeData _upgrade in _catalog.Upgrades)
         {
-            if (_upgrade == null)
+            // Tab 창은 돈 강화만 그린다. 씨앗 강화는 REROOT 화면에 있다.
+            if (_upgrade == null || _upgrade.Currency != UpgradeCurrency.Wood)
             {
                 continue;
             }
 
-            // 협동 강화에는 환생 조건이 없다(팀 환생은 다음 계획). 환생 횟수는 0으로 본다.
-            UpgradeNodeState _state = UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _money, 0);
+            UpgradeNodeState _state = UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _money, _prestigeCount);
             _view.SetNode(_upgrade, _state, _upgrades.GetLevel(_upgrade), _upgrades.GetNextCost(_upgrade));
         }
+
+        int _cost = _run.RerootCost.CurrentValue;
+        bool _canAfford = _run.State.CurrentValue == CoopRunState.Playing && _money >= _cost;
+        _view.SetReroot(_cost, _run.SeedsPreview.CurrentValue, _canAfford, _run.IsHost);
     }
 
     private void HandlePurchaseResult(UpgradePurchaseResult _result)

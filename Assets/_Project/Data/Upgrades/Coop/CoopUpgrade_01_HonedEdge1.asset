@@ -17,7 +17,7 @@ MonoBehaviour:
   _description: +1 damage per swing
   _icon: {fileID: 0}
   _currency: 0
-  _maxLevel: 5
+  _maxLevel: 3
   _baseCost: 40
   _costGrowth: 1.5
   _effects:

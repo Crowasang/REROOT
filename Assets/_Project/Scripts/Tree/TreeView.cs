@@ -56,7 +56,7 @@ public class TreeView : MonoBehaviour
     public void PlayHit(float _hpRatio)
     {
         Initialize();
-        _hpBar.Show(_hpRatio);
+        // 체력바는 띄우지 않는다(나무 위 숫자·막대 없이 흔들림으로만 알린다).
 
         // 연달아 맞으면 앞 흔들림을 끊고 새로 흔든다.
         CancelHit();

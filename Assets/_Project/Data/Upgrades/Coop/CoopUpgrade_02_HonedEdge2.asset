@@ -14,16 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_honed_edge_2
   _displayName: Honed Edge II
-  _description: +2 damage per swing
+  _description: +1 damage per swing
   _icon: {fileID: 0}
   _currency: 0
-  _maxLevel: 5
-  _baseCost: 400
+  _maxLevel: 3
+  _baseCost: 320
   _costGrowth: 1.5
   _effects:
   - _stat: 1
     _modifierType: 0
-    _valuePerLevel: 2
+    _valuePerLevel: 1
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 6712fe32b13346ba811d97b1f71809c7, type: 2}

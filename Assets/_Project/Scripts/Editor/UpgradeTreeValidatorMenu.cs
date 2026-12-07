@@ -3,17 +3,19 @@ using UnityEditor;
 using UnityEngine;
 
 // 메뉴 REROOT/Validate Upgrade Tree: 카탈로그와 트리 프리팹을 검사해 콘솔에 결과를 남긴다.
-// 협동 카탈로그와 Tab 강화창(CoopUpgradePanel)의 노드를 맞춰 본다.
+// 협동 카탈로그와 Tab 강화창(CoopUpgradePanel)·REROOT 화면(RerootPanel)의 노드를 맞춰 본다.
 // 강화를 추가하거나 노드를 옮긴 뒤 한 번 돌린다.
 public static class UpgradeTreeValidatorMenu
 {
     private const string COOP_CATALOG_PATH = "Assets/_Project/Data/Upgrades/UpgradeCatalog_02_Coop.asset";
     private const string COOP_PANEL_PREFAB_PATH = "Assets/_Project/Prefabs/UI/CoopUpgradePanel.prefab";
+    private const string REROOT_PANEL_PREFAB_PATH = "Assets/_Project/Prefabs/UI/RerootPanel.prefab";
 
+    // 돈 강화는 Tab 강화창, 씨앗 강화는 REROOT 화면에 있으므로 두 프리팹의 노드를 합쳐 카탈로그와 맞춘다.
     [MenuItem("REROOT/Validate Upgrade Tree")]
     public static void Validate()
     {
-        Check("협동 강화창", COOP_CATALOG_PATH, COOP_PANEL_PREFAB_PATH);
+        Check("협동 강화창", COOP_CATALOG_PATH, COOP_PANEL_PREFAB_PATH, REROOT_PANEL_PREFAB_PATH);
     }
 
     private static void Check(string _label, string _catalogPath, params string[] _prefabPaths)

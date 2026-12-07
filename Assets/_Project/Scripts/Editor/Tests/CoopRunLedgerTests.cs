@@ -1,0 +1,138 @@
+using NUnit.Framework;
+
+// 협동 환생 규칙: 돈으로 사는 REROOT, 벤 나무 수로 씨앗, 환생 횟수 상한 없음, 호스트 시작 전까지 한 번만.
+public class CoopRunLedgerTests
+{
+    private static CoopRunLedger CreateLedger()
+    {
+        return new CoopRunLedger(100, 2f, 10);
+    }
+
+    private static void Fell(CoopRunLedger _ledger, int _count)
+    {
+        for (int i = 0; i < _count; i++)
+        {
+            _ledger.CountFelled();
+        }
+    }
+
+    private static void RerootAndStart(CoopRunLedger _ledger)
+    {
+        _ledger.TryReroot(int.MaxValue, out _, out _);
+        _ledger.TryStart();
+    }
+
+    [Test]
+    public void RerootCost_GrowsWithPrestige()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        Assert.AreEqual(100, _ledger.RerootCost);
+
+        RerootAndStart(_ledger);
+        Assert.AreEqual(200, _ledger.RerootCost);
+
+        RerootAndStart(_ledger);
+        Assert.AreEqual(400, _ledger.RerootCost);
+    }
+
+    [Test]
+    public void SeedsPreview_FloorsTreesPerSeed()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        Fell(_ledger, 25);
+
+        Assert.AreEqual(2, _ledger.SeedsPreview);
+    }
+
+    [Test]
+    public void SeedsPreview_ZeroTreesPerSeed_ReturnsZero()
+    {
+        CoopRunLedger _ledger = new(100, 2f, 0);
+        Fell(_ledger, 25);
+
+        Assert.AreEqual(0, _ledger.SeedsPreview);
+    }
+
+    [Test]
+    public void TryReroot_NotEnoughMoney_Fails()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+
+        Assert.IsFalse(_ledger.TryReroot(99, out _, out _));
+        Assert.AreEqual(CoopRunState.Playing, _ledger.State);
+        Assert.AreEqual(0, _ledger.PrestigeCount);
+    }
+
+    [Test]
+    public void TryReroot_Enough_ReturnsCostAndSeeds()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        Fell(_ledger, 30);
+
+        Assert.IsTrue(_ledger.TryReroot(100, out int _cost, out int _seeds));
+        Assert.AreEqual(100, _cost);
+        Assert.AreEqual(3, _seeds);
+        Assert.AreEqual(CoopRunState.Rerooting, _ledger.State);
+        Assert.AreEqual(0, _ledger.TreesFelled);
+        Assert.AreEqual(1, _ledger.PrestigeCount);
+    }
+
+    [Test]
+    public void TryReroot_WhileRerooting_Fails()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        _ledger.TryReroot(100, out _, out _);
+
+        Assert.IsFalse(_ledger.TryReroot(1000, out _, out _));
+        Assert.AreEqual(1, _ledger.PrestigeCount);
+    }
+
+    [Test]
+    public void CountFelled_WhileRerooting_Ignored()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        _ledger.TryReroot(100, out _, out _);
+
+        _ledger.CountFelled();
+
+        Assert.AreEqual(0, _ledger.TreesFelled);
+    }
+
+    [Test]
+    public void TryStart_OnlyFromRerooting()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        Assert.IsFalse(_ledger.TryStart());
+
+        _ledger.TryReroot(100, out _, out _);
+
+        Assert.IsTrue(_ledger.TryStart());
+        Assert.AreEqual(CoopRunState.Playing, _ledger.State);
+    }
+
+    [Test]
+    public void NoPrestigeCap()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        for (int i = 0; i < 50; i++)
+        {
+            RerootAndStart(_ledger);
+        }
+
+        Assert.AreEqual(50, _ledger.PrestigeCount);
+        Assert.AreEqual(int.MaxValue, _ledger.RerootCost);
+        Assert.IsTrue(_ledger.TryReroot(int.MaxValue, out _, out _));
+    }
+
+    [Test]
+    public void Restore_SetsDisplayValues()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+
+        _ledger.Restore(CoopRunState.Rerooting, 2, 45);
+
+        Assert.AreEqual(CoopRunState.Rerooting, _ledger.State);
+        Assert.AreEqual(400, _ledger.RerootCost);
+        Assert.AreEqual(4, _ledger.SeedsPreview);
+    }
+}

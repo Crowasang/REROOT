@@ -28,6 +28,8 @@ public class CoopPlayer : NetworkBehaviour
     [SerializeField] private FirstPersonMovement _movement;
     [Tooltip("Attack을 누르는 동안 휘두르고 서버에 타격을 보낸다.")]
     [SerializeField] private FirstPersonAttack _attack;
+    [Tooltip("목재 순간이동(Q). 씨앗 강화로 열린다.")]
+    [SerializeField] private PlayerWarp _warp;
     [Tooltip("루트 위치를 보내는 NetworkTransform(소유자 권한). 처음 자리로 순간이동할 때 쓴다.")]
     [SerializeField] private NetworkTransform _networkTransform;
 
@@ -52,6 +54,9 @@ public class CoopPlayer : NetworkBehaviour
 
     /// <summary>이 플레이어의 가방(HUD·분쇄기가 읽는다)</summary>
     public PlayerBackpack Backpack => _backpack;
+
+    /// <summary>이 플레이어의 목재 순간이동(HUD가 남은 초를 읽는다)</summary>
+    public PlayerWarp Warp => _warp;
 
     /// <summary>서버 전용. 이 플레이어가 E를 누르고 있는지(갈기 요청). 서버가 RPC로 받아 둔다.</summary>
     public bool ServerWantsGrind { get; private set; }
@@ -110,6 +115,7 @@ public class CoopPlayer : NetworkBehaviour
         _look.Bind(_input.Player.Look, 0f);
         _movement.Bind(_input.Player.Move, () => _moveSpeed.Value);
         _attack.Bind(_input.Player.Attack);
+        _warp.Bind(_input.Player.Warp);
         _input.Player.Interact.performed += HandleInteractPressed;
         _input.Player.Interact.canceled += HandleInteractReleased;
         _input.Player.Enable();
@@ -124,6 +130,19 @@ public class CoopPlayer : NetworkBehaviour
             return;
         }
 
+        TeleportToSpawn();
+    }
+
+    /// <summary>서버가 부른다. 이 플레이어의 주인 컴퓨터에서 시작 자리로 순간이동한다(다음 판 시작).</summary>
+    [Rpc(SendTo.Owner)]
+    public void ReturnToSpawnRpc()
+    {
+        TeleportToSpawn();
+    }
+
+    // 소유자 권한 NetworkTransform이라 주인 쪽에서 옮겨야 모두에게 퍼진다.
+    private void TeleportToSpawn()
+    {
         Vector3 _start = _spawnPoint.PositionFor(OwnerClientId);
         _rb.position = _start;
         _rb.linearVelocity = Vector3.zero;
@@ -145,6 +164,7 @@ public class CoopPlayer : NetworkBehaviour
         _look.Unbind();
         _movement.Unbind();
         _attack.Unbind();
+        _warp.Unbind();
         _camera.enabled = false;
         _audioListener.enabled = false;
         _registry?.Clear(this);

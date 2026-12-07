@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
   _stage: 1
   _treeName: Oak
-  _maxHp: 25
+  _maxHp: 12
   _reward: 20
   _prefab: {fileID: 4209400944657512484, guid: bdc3333aa57724c4e97dc4dd12bed752, type: 3}

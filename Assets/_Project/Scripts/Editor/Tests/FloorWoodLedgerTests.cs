@@ -63,4 +63,18 @@ public class FloorWoodLedgerTests
         _l.Remove(1);
         Assert.AreEqual(1, _l.Count);
     }
+
+    [Test]
+    public void TakeAll_CopiesIdsAndClears()
+    {
+        var _l = new FloorWoodLedger(5);
+        _l.Add(1);
+        _l.Add(2);
+        var _ids = new System.Collections.Generic.List<ulong> { 99 };
+
+        _l.TakeAll(_ids);
+
+        CollectionAssert.AreEqual(new ulong[] { 1, 2 }, _ids);
+        Assert.AreEqual(0, _l.Count);
+    }
 }

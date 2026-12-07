@@ -4,6 +4,8 @@ using VContainer;
 
 // 바닥에 떨어진 작은 통나무 하나. 움직임은 서버가 물리로 계산하고(NetworkRigidbody가 참가자 쪽은 키네마틱으로 둔다)
 // NetworkTransform이 위치를 보낸다. 줍기 판정은 서버만 한다.
+// 몸통(캡슐)은 Ignore Raycast 레이어이고, 플레이어 Rigidbody가 이 레이어를 빼 두어(excludeLayers) 발에 차이지 않는다.
+// 줍기 트리거는 Default 레이어 자식(PickupTrigger)에 있어 플레이어와 닿는다(트리거 알림은 이 Rigidbody로 온다).
 [RequireComponent(typeof(Rigidbody))]
 public class WoodChunk : NetworkBehaviour
 {

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: SeedUpgrade_12_RichSoil2
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: seed_rich_soil_2
+  _displayName: Rich Soil II
+  _description: +1 money for each wood ground
+  _icon: {fileID: 0}
+  _currency: 1
+  _maxLevel: 1
+  _baseCost: 3
+  _costGrowth: 1
+  _effects:
+  - _stat: 21
+    _modifierType: 0
+    _valuePerLevel: 1
+    _startLevel: 0
+  _prerequisites:
+  - {fileID: 11400000, guid: 41561404a117c0c4c94ab09cb4532b74, type: 2}
+  _requiredPrestiges: 0

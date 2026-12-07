@@ -42,6 +42,14 @@ public sealed class FloorWoodLedger
         }
     }
 
+    /// <summary>장부의 모든 id를 오래된 순서로 _into에 옮겨 담고(앞 내용은 지운다) 장부를 비운다(REROOT 때 바닥 조각 모두 치우기).</summary>
+    public void TakeAll(List<ulong> _into)
+    {
+        _into.Clear();
+        _into.AddRange(_order);
+        Clear();
+    }
+
     public void Clear()
     {
         _order.Clear();
