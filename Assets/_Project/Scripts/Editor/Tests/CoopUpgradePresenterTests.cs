@@ -56,11 +56,23 @@ public class CoopUpgradePresenterTests
     {
         public readonly ReactiveProperty<bool> Locked = new(true);
 
+        public readonly ReactiveProperty<bool> MenuOpen = new(false);
+
         public ReadOnlyReactiveProperty<bool> IsLocked => Locked;
 
-        public void Lock() => Locked.Value = true;
+        public ReadOnlyReactiveProperty<bool> IsMenuOpen => MenuOpen;
 
-        public void Unlock() => Locked.Value = false;
+        public void OpenWindow() => Locked.Value = false;
+
+        public void CloseWindow(bool _relock)
+        {
+            if (_relock)
+            {
+                Locked.Value = true;
+            }
+        }
+
+        public void CloseMenu() => MenuOpen.Value = false;
     }
 
     private UpgradeData _bag;

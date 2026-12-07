@@ -47,6 +47,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private LeavePanel _leavePanel;
     [Tooltip("Tab으로 여는 팀 강화창")]
     [SerializeField] private CoopUpgradePanel _upgradePanel;
+    [Tooltip("ESC 메뉴의 Settings로 여는 설정 창(메인 화면과 같은 SettingsPanel 프리팹)")]
+    [SerializeField] private SettingsPanel _settingsPanel;
 
     protected override void Configure(IContainerBuilder _builder)
     {
@@ -105,11 +107,13 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>();
         _builder.RegisterComponent(_leavePanel).As<ILeaveView>();
         _builder.RegisterComponent(_upgradePanel).As<ICoopUpgradeView>();
+        _builder.RegisterComponent(_settingsPanel).As<ISettingsView>();
 
         // 흐름
         _builder.RegisterEntryPoint<CoopHudPresenter>();
         _builder.RegisterEntryPoint<CoopCursorLock>().As<ICoopCursor>();
         _builder.RegisterEntryPoint<LeavePresenter>();
+        _builder.RegisterEntryPoint<SettingsPresenter>();
         _builder.RegisterEntryPoint<CoopUpgradePresenter>();
     }
 }

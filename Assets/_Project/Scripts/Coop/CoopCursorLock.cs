@@ -6,21 +6,24 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using VContainer.Unity;
 
-// 마우스 커서 잠금. 내 플레이어가 있으면 잠그고, ESC를 누르면 풀고, 게임 화면을 왼쪽 클릭했다 떼면 다시 잠근다.
+// 마우스 커서 잠금과 ESC 메뉴. 입력을 받아 CoopCursorState에 넘기고, 그 결과대로 커서를 잠그거나 푼다.
+// 내 플레이어가 있으면 잠그고, ESC로 메뉴를 열고 닫으며, 게임 화면(UI 밖)을 왼쪽 클릭했다 떼면 다시 잠근다.
 // 접속 화면은 내 플레이어가 없을 때(접속 전, 끊김)만 보이므로 그때는 늘 풀려 있다.
 public sealed class CoopCursorLock : ICoopCursor, IStartable, IDisposable
 {
     private readonly ILocalPlayer _localPlayer;
     private readonly CompositeDisposable _disposables = new();
-    private readonly ReactiveProperty<bool> _isLocked = new(false);
+    private readonly CoopCursorState _state = new();
     // 플레이어 입력(PlayerInputAction)과 따로 둔다: 커서는 내 플레이어 입력이 켜지기 전·꺼진 뒤에도 다뤄야 한다.
-    private readonly InputAction _unlockAction = new("UnlockCursor", InputActionType.Button, "<Keyboard>/escape");
+    private readonly InputAction _escapeAction = new("CoopMenu", InputActionType.Button, "<Keyboard>/escape");
     private readonly InputAction _relockAction = new("RelockCursor", InputActionType.Button, "<Mouse>/leftButton");
 
     private readonly List<RaycastResult> _raycastResults = new();
     private PointerEventData _pointerData;
 
-    public ReadOnlyReactiveProperty<bool> IsLocked => _isLocked;
+    public ReadOnlyReactiveProperty<bool> IsLocked => _state.IsLocked;
+
+    public ReadOnlyReactiveProperty<bool> IsMenuOpen => _state.IsMenuOpen;
 
     public CoopCursorLock(ILocalPlayer _localPlayer)
     {
@@ -29,51 +32,53 @@ public sealed class CoopCursorLock : ICoopCursor, IStartable, IDisposable
 
     public void Start()
     {
-        _unlockAction.performed += HandleUnlock;
+        _escapeAction.performed += HandleEscape;
         // 버튼을 뗄 때(canceled) 잠근다. 누르는 순간에는 아직 풀려 있으므로 같은 클릭이 베기(FirstPersonAttack)로 이어지지 않는다.
         _relockAction.canceled += HandleRelock;
-        _unlockAction.Enable();
+        _escapeAction.Enable();
         _relockAction.Enable();
 
-        _localPlayer.Player.Subscribe(_player => SetLocked(_player != null)).AddTo(_disposables);
+        _state.IsLocked.Subscribe(ApplyLock).AddTo(_disposables);
+        _localPlayer.Player.Subscribe(_player => _state.SetHasPlayer(_player != null)).AddTo(_disposables);
     }
 
     public void Dispose()
     {
-        _unlockAction.performed -= HandleUnlock;
+        _escapeAction.performed -= HandleEscape;
         _relockAction.canceled -= HandleRelock;
-        _unlockAction.Dispose();
+        _escapeAction.Dispose();
         _relockAction.Dispose();
         _disposables.Dispose();
         ApplyLock(false);
-        _isLocked.Dispose();
+        _state.Dispose();
     }
 
-    public void Lock()
+    public void CloseMenu()
     {
-        if (_localPlayer.Player.CurrentValue != null)
-        {
-            SetLocked(true);
-        }
+        _state.CloseMenu();
     }
 
-    public void Unlock()
+    public void OpenWindow()
     {
-        SetLocked(false);
+        _state.OpenWindow();
     }
 
-    private void HandleUnlock(InputAction.CallbackContext _context)
+    public void CloseWindow(bool _relock)
     {
-        SetLocked(false);
+        _state.CloseWindow(Time.frameCount, _relock);
+    }
+
+    private void HandleEscape(InputAction.CallbackContext _context)
+    {
+        _state.PressEscape(Time.frameCount);
     }
 
     private void HandleRelock(InputAction.CallbackContext _context)
     {
         // 버튼(나가기 등)을 누른 클릭은 다시 잠그지 않는다. 안 그러면 버튼이 눌리기 전에 숨겨진다.
-        bool _overUi = IsPointerOverUi();
-        if (_localPlayer.Player.CurrentValue != null && !_overUi)
+        if (!IsPointerOverUi())
         {
-            SetLocked(true);
+            _state.ClickGame();
         }
     }
 
@@ -93,12 +98,6 @@ public sealed class CoopCursorLock : ICoopCursor, IStartable, IDisposable
         _raycastResults.Clear();
         _eventSystem.RaycastAll(_pointerData, _raycastResults);
         return _raycastResults.Count > 0;
-    }
-
-    private void SetLocked(bool _locked)
-    {
-        ApplyLock(_locked);
-        _isLocked.Value = _locked;
     }
 
     private static void ApplyLock(bool _locked)

@@ -46,16 +46,17 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | 클래스 | 맡는 일 | 의존 |
 |---|---|---|
 | `TitleLifetimeScope` | 메인 화면 씬 조립(메뉴 `REROOT/Build Title Scene`이 씬을 만든다) | — |
-| `TitlePresenter` | `Play Together` → 접속 창 열기, `Settings` → 설정 창 열기와 볼륨·언어 반영, `Quit` → `IApplicationQuitter.Quit` | `ITitleView`, `ISettingsView`, `ISettingsService`, `ILocalizationService`, `IConnectView`, `IApplicationQuitter` |
+| `TitlePresenter` | `Play` → 접속 창 열기, `Settings` → 설정 창 열기, `Quit` → `IApplicationQuitter.Quit` | `ITitleView`, `ISettingsView`, `IConnectView`, `IApplicationQuitter` |
+| `SettingsPresenter` | 설정 창(`ISettingsView`)을 잇는다. 처음엔 숨기고, 지금 볼륨·언어를 그리고, 슬라이더·언어 버튼을 서비스에 반영, 닫기로 숨긴다. 메인 화면과 협동 ESC 메뉴가 같이 쓴다(`Scripts/UI/`) | `ISettingsView`, `ISettingsService`, `ILocalizationService` |
 | `ConnectPresenter` | 접속 창(`ConnectPanel`, `IConnectView`): Host·참가 코드 Join을 누르면 "Connecting...", 끊기면 이유를 띄운다. 협동 씬에서 끊겨 돌아왔으면 `ICoopSession.TakePendingMessage()`의 이유와 함께 창을 연다. `Back`은 접속을 멈추고 창을 닫는다 | `IConnectView`, `IConnectionService`, `ICoopSession` |
 | `TitlePanel` (`ITitleView`) | 제목 REROOT와 버튼 세 개 | — |
-| `SettingsPanel` (`ISettingsView`) | 음악·효과음 슬라이더, 언어 버튼(English / 한국어), 닫기. 값은 Root의 `SettingsService`·`LocalizationService`가 저장한다 | — |
+| `SettingsPanel` (`ISettingsView`) | 음악·효과음 슬라이더, 언어 버튼(English / 한국어), 닫기. 값은 Root의 `SettingsService`·`LocalizationService`가 저장한다. 협동 씬은 같은 프리팹 `Prefabs/UI/SettingsPanel`을 쓴다 | — |
 | `ApplicationQuitter` (`IApplicationQuitter`) | 게임 끄기(에디터에서는 플레이 모드 끝내기) | — |
 
 
 ## 협동 모드 (CoopScene)
 
-1~4인 1인칭 협동 씬이고, 게임은 이 씬 하나로 한다(혼자 해도 호스트 혼자). 메인 화면의 `Play Together` 접속 창에서 방을 열거나 참가 코드로 들어오면, 호스트가 NGO 씬 관리로 이 씬을 열고 참가자는 따라온다. 나가거나 끊기면 메인 화면으로 돌아간다. 협동 코드는 `Scripts/Coop/`, 수치는 `CoopSettings`(`Data/Coop/`), 프리팹은 `Prefabs/Coop/`.
+1~4인 1인칭 협동 씬이고, 게임은 이 씬 하나로 한다(혼자 해도 호스트 혼자). 메인 화면의 `Play` 접속 창에서 방을 열거나 참가 코드로 들어오면, 호스트가 NGO 씬 관리로 이 씬을 열고 참가자는 따라온다. 나가거나 끊기면 메인 화면으로 돌아간다. 협동 코드는 `Scripts/Coop/`, 수치는 `CoopSettings`(`Data/Coop/`), 프리팹은 `Prefabs/Coop/`.
 
 **네트워크 구조** (Netcode for GameObjects 2.14, Unity Transport, Unity Relay 참가 코드)
 
@@ -73,8 +74,8 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | 팀 돈 | 서버가 팀 지갑(`IWallet.Wood`)을 `NetworkVariable`에 써서 모두 같은 값을 본다(`TeamMoneySync`) |
 | 팀 강화 | 누가 사든 팀 지갑에서 빠지고 모두에게 적용된다. 참가자는 Tab 강화창에서 구매 요청(카탈로그 번호)만 보내고, 호스트가 `IUpgradeService.TryPurchase`로 산 뒤 요청한 사람에게 결과를 보낸다. 레벨은 카탈로그 순서의 `NetworkList<int>`로 나누고(`TeamUpgradeLevels`), 참가자는 받은 레벨을 자기 협동 `UpgradeService`에 `Load`로 맞춰 화면에 그린다 |
 | 강화 값 | 공격 속도·이동 속도는 서버가 자기 `IStatService`로 계산해 `CoopPlayer`의 서버 쓰기 `NetworkVariable<float>`에 쓰고(스폰 때와 강화가 바뀔 때), 주인은 그 값으로 휘두르고 걷는다. 서버는 `HitRateLimiter`로 `1/공격속도 × CoopSettings.HitRateTolerance`보다 빨리 온 타격을 버린다. 가방 용량(`BackpackCapacity`), 분쇄 속도(`GrindSpeed`), 목재당 돈(`MoneyPerWood`)도 서버가 `IStatService.Evaluate(스탯, CoopSettings 기본값)`으로 읽는다 |
-| 필요한 Varco 에셋 | `Art/Varco/`는 깃에 없다. 새로 받은 저장소에서는 분쇄기 모델(`Art/Varco/Machines/Machine_01_LogGrinder.fbx`)이 Missing Prefab으로 보이지만 갈기와 충돌은 그대로 동작한다. 에셋은 따로 받아 넣는다 |
-| 접속 | `IConnectionService`(`RelayConnectionService`)가 호스트 열기·참가·나가기를 맡는다. 호스트가 방을 열면 Unity Relay가 6자 참가 코드를 주고, 친구는 메인 화면 접속 창에 그 코드를 적어 인터넷 너머에서 참가한다(`com.unity.services.multiplayer`, Unity Gaming Services 익명 로그인). 코드는 `JoinCode`가 다듬고 검사하며, 접속 중에는 HUD 왼쪽 위에 보인다. 인원 제한은 `LobbyRule`, 끊긴 이유 문구는 `CoopDisconnectReason`("Host left", "Could not connect", "Server is full", "Wrong code", "Online service unavailable") |
+| 필요한 Varco 에셋 | `Art/Varco/`는 깃에 없다. 새로 받은 저장소에서는 분쇄기 모델(`Art/Varco/Machines/Machine_01_LogGrinder.fbx`), 플레이어(`Art/Varco/Player/`), 도끼(`Art/Varco/Weapons/Axes/Axe_01_Rustic`~`Axe_04_Heartwood`, 지금은 1단계만 손에 듦)가 Missing으로 보이지만 게임 동작은 그대로다. 에셋은 따로 받아 넣는다 |
+| 접속 | `IConnectionService`(`RelayConnectionService`)가 호스트 열기·참가·나가기를 맡는다. 호스트가 방을 열면 Unity Relay가 6자 참가 코드를 주고, 친구는 메인 화면 접속 창에 그 코드를 적어 인터넷 너머에서 참가한다(`com.unity.services.multiplayer`, Unity Gaming Services 익명 로그인). 코드는 `JoinCode`가 다듬고 검사한다. 방송 화면에 새지 않도록 HUD에는 띄우지 않고 ESC 화면에만 가린 채(`******`, `JoinCodeDisplay`) 보이며, Show로 잠깐 보이고 Copy로 가린 채 복사한다. 인원 제한은 `LobbyRule`, 끊긴 이유 문구는 `CoopDisconnectReason`("Host left", "Could not connect", "Server is full", "Wrong code", "Online service unavailable") |
 | Unity Cloud 연결 | Relay를 쓰려면 Unity 프로젝트가 Unity Cloud 프로젝트에 연결되어 있고(Edit > Project Settings > Services) 대시보드에서 Relay가 켜져 있어야 한다. 연결이 없거나 인터넷이 없으면 "Online service unavailable"이 뜬다. Multiplayer Play Mode 가상 플레이어도 실행마다 다른 익명 프로필로 로그인한다 |
 | 세션 끝 | 협동 씬에서 끊기면(나가기, 호스트 종료) `CoopSessionFlow`가 이유를 맡겨 두고 메인 화면으로 돌아가고, 접속 창이 그 이유를 띄운다(내가 나간 것은 이유 없이 닫힌 채). 메인 화면에서의 접속 실패는 접속 창이 바로 띄운다. 다시 호스트를 열거나 참가하면 숲을 새 seed로 새로 깐다. 접속 없이 협동 씬이 열리면 `CoopSceneGuard`가 메인 화면으로 보낸다 |
 
@@ -90,14 +91,15 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `RelayConnectionService` | `IConnectionService` | Root. 익명 로그인, Relay 자리 받기·코드로 참가, 호스트 열기·참가·`Shutdown`, 승인 콜백(`LobbyRule`, 플레이어는 만들지 않음), 접속·끊김 알림(`OnConnected`, `OnDisconnected`), 지금 방 코드(`JoinCode`), 호스트인지(`IsHost`). 내가 나가면 빈 이유로 알린다 |
 | `CoopNetworkBootstrap` | — | 씬이 열릴 때 프리팹 핸들러 걸기, 닫힐 때 떼기 |
 | `InjectingPrefabHandler` | `INetworkPrefabInstanceHandler` | 네트워크 프리팹 컨테이너 생성 + 풀 |
-| `LeavePresenter` | — | 나가기 버튼(`LeavePanel`, `ILeaveView`). 내 플레이어가 있고 커서가 풀렸을 때(ESC 뒤)만 보이고, 누르면 `Shutdown`(메인 화면으로). 호스트가 나가면 참가자는 메인 화면에서 "Host left" |
-| `CoopCursorLock` | `ICoopCursor` | ESC로 커서를 풀고, 화면(버튼 밖)을 클릭하면 다시 잠근다. 내 플레이어가 없으면 늘 풀려 있다. 창이 직접 잠그고 풀 수도 있다(`Lock`, `Unlock`) |
-| `CoopUpgradePresenter` | — | Tab 강화창(`CoopUpgradePanel`, `ICoopUpgradeView`). 어디서든 Tab으로 열고 닫는다(게임은 멈추지 않음). 열면 커서를 풀고, Tab·닫기 버튼으로 닫으면 다시 잠그고, ESC로 닫으면 풀린 채로 둔다. 노드를 누르면 `ITeamUpgrades.RequestPurchase` |
-| `CoopHudPresenter` | — | HUD(`CoopHud`, `ICoopHudView`): 팀 돈, 내 가방, 갈기 안내, 방 참가 코드. 내 플레이어가 없으면 숨긴다 |
+| `LeavePresenter` | — | ESC 메뉴(`LeavePanel`, `ILeaveView`, 화면 가운데 창): 계속하기·설정·나가기 버튼과 참가 코드 줄(가림·Show·Copy/Copied, 열 때마다 다시 가림). 내 플레이어가 있고 ESC로 메뉴를 열었을 때(`ICoopCursor.IsMenuOpen`)만 보인다(Tab 강화창으로는 안 열림). 계속하기는 `ICoopCursor.CloseMenu`로 게임으로 돌아간다. 설정은 메뉴를 가리고 공용 설정 창만 띄우며, 설정 창을 닫으면 메뉴로 돌아온다. 메뉴가 닫히면 설정 창도 닫는다. 나가기는 `Shutdown`(메인 화면으로). 호스트가 나가면 참가자는 메인 화면에서 "Host left" |
+| `CoopCursorLock` | `ICoopCursor` | 커서 잠금과 ESC 메뉴 상태(`IsLocked`, `IsMenuOpen`). ESC로 메뉴를 열고 닫고(메뉴의 계속하기는 `CloseMenu`), 화면(버튼 밖)을 클릭하면 다시 잠근다. 창은 `OpenWindow`(메뉴 없이 커서만 풂)·`CloseWindow(relock)`으로 알린다. 창이 열려 있거나 같은 프레임에 닫힌 ESC는 무시한다. 내 플레이어가 없으면 늘 풀려 있다. 계산은 `CoopCursorState`(순수) |
+| `CoopUpgradePresenter` | — | Tab 강화창(`CoopUpgradePanel`, `ICoopUpgradeView`). 어디서든 Tab으로 열고 닫는다(게임은 멈추지 않음). 열면 `OpenWindow`로 커서를 풀고, Tab·닫기 버튼으로 닫으면 다시 잠그고, ESC로 닫으면 풀린 채로 둔다(ESC 메뉴는 열리지 않음). 노드를 누르면 `ITeamUpgrades.RequestPurchase` |
+| `CoopHudPresenter` | — | HUD(`CoopHud`, `ICoopHudView`): 팀 돈, 내 가방, 갈기 안내(참가 코드는 ESC 화면에만). 내 플레이어가 없으면 숨긴다 |
 | `LobbyCamera` | — | 내 플레이어가 생기기 전 화면을 비추는 카메라. 내 플레이어가 생기면 꺼진다 |
 | `LocalPlayerRegistry` | `ILocalPlayer` | 내 플레이어(`CoopPlayer`) 기록 |
 | `CoopPlayer` | — | 플레이어 프리팹 루트. 내 것일 때만 입력·카메라·AudioListener를 켠다. 스폰 때마다 다시 정한다. 서버가 계산한 공격·이동 속도를 `NetworkVariable`로 들고 있다 |
-| `FirstPersonLook`, `FirstPersonMovement`, `FirstPersonAttack` | — | 시점, 이동, 베기(서버에 타격을 보내고 서버가 판정). 계산은 `LookAngles`, `LookDeltaFilter`(한 프레임에 누적되어 오는 마우스 값에서 늘어난 만큼만), `FirstPersonMove`, `HitRateLimiter`(서버 타격 간격 검사)(모두 순수) |
+| `CoopPlayerAnimator` | — | 플레이어 겉모습 애니메이션(`Animations/Player/PlayerAnimator`). 몸(`ChibiBody`, 다른 사람에게 보이고 내 화면에선 그림자만)은 위치 변화로 대기·달리기를 섞고, 1인칭 팔(`Eye/FirstPersonArms`, 내 화면에만, 팔·손만 남긴 메시 `Player_ChibiBoy_Arms`)과 몸 모두 휘두를 때 베기를 처음부터 튼다. 휘두르기는 주인 쓰기 `NetworkVariable<int>` 횟수로 다른 컴퓨터에 알린다. 계산은 `PlayerAnimationMath`(순수) |
+| `FirstPersonLook`, `FirstPersonMovement`, `FirstPersonAttack` | — | 시점, 이동, 베기(서버에 타격을 보내고 서버가 판정, 휘두르기 시작을 `OnSwing`으로 알림). 계산은 `LookAngles`, `LookDeltaFilter`(한 프레임에 누적되어 오는 마우스 값에서 늘어난 만큼만), `FirstPersonMove`, `HitRateLimiter`(서버 타격 간격 검사)(모두 순수) |
 | `CoopSpawnPoint` | `ICoopSpawnPoint` | 플레이어가 서는 자리(`SpawnOffset`) |
 | `NetworkForest` | — | 숲 seed·타격·체력표 동기화, 쓰러짐을 서버에서 한 번만 알림(`FelledGuard`). 체력표는 참가자 한 명에게 세션당 한 번만 보낸다 |
 | `TreeFellEffectPlayer` | — | 나무가 무너질 때 파티클(모든 화면). 풀 크기는 `TreeFellEffect`에서 읽는다 |

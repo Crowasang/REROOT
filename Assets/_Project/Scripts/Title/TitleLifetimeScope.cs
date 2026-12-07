@@ -17,6 +17,7 @@ public class TitleLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_connectPanel).As<IConnectView>();
         _builder.Register<ApplicationQuitter>(Lifetime.Singleton).As<IApplicationQuitter>();
         _builder.RegisterEntryPoint<TitlePresenter>();
+        _builder.RegisterEntryPoint<SettingsPresenter>();
         _builder.RegisterEntryPoint<ConnectPresenter>();
     }
 }
