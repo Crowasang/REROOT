@@ -1,0 +1,107 @@
+using R3;
+using Unity.Netcode;
+using UnityEngine;
+
+// 협동 플레이어 애니메이션만 맡는다. 이동·공격 로직은 모르고 결과(위치 변화, 휘두르기)만 받아 애니메이터에 넘긴다.
+// - 몸(다른 사람에게 보이는 치비): 위치 변화로 대기·달리기를 섞고, 휘두르면 베기(Clip_Chop)를 튼다.
+// - 1인칭 팔(내 화면에만 보이는 치비 팔과 도끼): 휘두르면 같은 베기를 튼다.
+// 휘두르기는 주인이 _swingCount를 올려 알리고, 다른 컴퓨터는 값이 바뀔 때 베기를 튼다(중간 참가자는 지난 값을 무시).
+public class CoopPlayerAnimator : NetworkBehaviour
+{
+    private static readonly int SPEED_ID = Animator.StringToHash("Speed");
+    private static readonly int CHOP_STATE_ID = Animator.StringToHash("Chop");
+    private static readonly int ATTACK_SPEED_ID = Animator.StringToHash("AttackSpeed");
+    private const string ACTION_LAYER = "Action";
+
+    [Tooltip("다른 사람에게 보이는 몸의 애니메이터(휴머노이드)")]
+    [SerializeField] private Animator _bodyAnimator;
+    [Tooltip("내 화면에만 보이는 1인칭 팔의 애니메이터(휴머노이드)")]
+    [SerializeField] private Animator _armsAnimator;
+    [Tooltip("베기 상태에 쓴 클립. 길이를 읽어 공격 속도에 맞게 재생 속도를 정한다.")]
+    [SerializeField] private AnimationClip _chopClip;
+    [Tooltip("달리기 ↔ 대기 전환을 부드럽게 하는 시간(초)")]
+    [SerializeField] private float _speedDampTime = 0.08f;
+    [Tooltip("휘두를 때 베기로 넘어가는 시간(초). 길면 타격 순간이 늦게 보인다.")]
+    [SerializeField] private float _chopFadeTime = 0.05f;
+
+    [SerializeField] private CoopPlayer _player;
+    [SerializeField] private FirstPersonAttack _attack;
+
+    // 주인만 쓴다. 휘두를 때마다 1씩 올린다.
+    private readonly NetworkVariable<int> _swingCount = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    private readonly CompositeDisposable _spawnDisposables = new();
+    private Vector3 _lastPosition;
+
+    private void Awake()
+    {
+        _bodyAnimator.applyRootMotion = false;
+        _armsAnimator.applyRootMotion = false;
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        _lastPosition = transform.position;
+        _bodyAnimator.SetFloat(SPEED_ID, 0f);
+        _armsAnimator.SetFloat(SPEED_ID, 0f);
+
+        if (IsOwner)
+        {
+            _attack.OnSwing.Subscribe(_ =>
+            {
+                PlayChop(_armsAnimator);
+                PlayChop(_bodyAnimator);
+                _swingCount.Value++;
+            }).AddTo(_spawnDisposables);
+        }
+        else
+        {
+            _swingCount.OnValueChanged += HandleSwingCountChanged;
+        }
+
+        // 대기 ↔ 달리기 섞기는 매 프레임 감쇠를 줘야 부드러우므로 프레임마다 값을 넘긴다.
+        // 다른 사람은 NetworkTransform이 옮기므로 속도 대신 위치 변화로 구한다(모든 컴퓨터가 같은 식).
+        Observable.EveryUpdate()
+            .Subscribe(_ => UpdateSpeed())
+            .AddTo(_spawnDisposables);
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        _swingCount.OnValueChanged -= HandleSwingCountChanged;
+        _spawnDisposables.Clear();
+    }
+
+    public override void OnDestroy()
+    {
+        _spawnDisposables.Dispose();
+        base.OnDestroy();
+    }
+
+    private void HandleSwingCountChanged(int _previous, int _current)
+    {
+        PlayChop(_bodyAnimator);
+    }
+
+    private void UpdateSpeed()
+    {
+        Vector3 _position = transform.position;
+        float _speed = PlayerAnimationMath.NormalizedSpeed(_position - _lastPosition, Time.deltaTime, _player.MoveSpeed);
+        _lastPosition = _position;
+        _bodyAnimator.SetFloat(SPEED_ID, _speed, _speedDampTime, Time.deltaTime);
+    }
+
+    private void PlayChop(Animator _animator)
+    {
+        if (!_animator.isActiveAndEnabled)
+        {
+            return;
+        }
+
+        // 클립 한 번이 휘두르기 한 번(1 / 공격 속도) 안에 끝나도록 재생 속도를 맞춘다.
+        _animator.SetFloat(ATTACK_SPEED_ID, PlayerAnimationMath.ChopPlaybackSpeed(_chopClip.length, _player.AttacksPerSecond));
+
+        // 트리거·전환을 거치면 이전 베기가 끝나는 전환 동안 시작이 늦어져 타격 판정과 어긋난다.
+        // 휘두를 때마다 베기를 처음부터 바로 시작해, 클립의 타격 프레임(50%)이 FirstPersonAttack의 타격 시점과 맞게 한다.
+        _animator.CrossFadeInFixedTime(CHOP_STATE_ID, _chopFadeTime, _animator.GetLayerIndex(ACTION_LAYER), 0f);
+    }
+}

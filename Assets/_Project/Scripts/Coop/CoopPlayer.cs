@@ -88,6 +88,12 @@ public class CoopPlayer : NetworkBehaviour
         _viewModel.SetActive(_isMine);
         foreach (Renderer _renderer in _bodyRenderers)
         {
+            // 겉모습 에셋(Art/Varco, 깃에 없음)이 빠지면 칸이 비어 있을 수 있다. 여기서 멈추면 입력이 안 켜지므로 건너뛴다.
+            if (_renderer == null)
+            {
+                continue;
+            }
+
             _renderer.shadowCastingMode = _isMine ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
         }
 

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using DG.Tweening;
+using R3;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -10,25 +10,24 @@ using VContainer;
 
 // 1인칭 베기. 내 플레이어는 Attack을 누르고 있는 동안 공격 속도에 맞춰 휘두르고, 맞는 순간 눈 위치와 바라보는 방향을 서버에 보낸다.
 // 판정과 피해는 서버만 한다: 눈 앞 범위의 대상을 모아 PlayerHit.Deal로 때리고, 나무면 NetworkForest로 참가자에게 알린다.
+// 휘두르는 모습(1인칭 팔, 다른 사람에게 보이는 몸)은 OnSwing을 받는 CoopPlayerAnimator가 그린다.
 // 풀에서 다시 꺼내 쓰므로 입력은 CoopPlayer가 스폰마다 Bind/Unbind 한다.
 public class FirstPersonAttack : NetworkBehaviour
 {
     [Tooltip("카메라가 붙은 눈. 이 위치와 정면 방향으로 판정한다.")]
     [SerializeField] private Transform _eye;
-    [Tooltip("휘두를 때 돌리는 1인칭 도끼(내 화면에만 보인다)")]
-    [SerializeField] private Transform _viewModel;
 
     [Header("타이밍")]
-    [Tooltip("한 번 휘두르는 시간 중 실제로 맞는 지점(0~1). 쿼터뷰 PlayerAttack과 같은 규칙이다.")]
+    [Tooltip("한 번 휘두르는 시간 중 실제로 맞는 지점(0~1). 베기 클립(Clip_Chop)의 타격 프레임과 같은 50%다.")]
     [SerializeField, Range(0f, 1f)] private float _hitTiming = 0.5f;
-
-    [Header("연출")]
-    [Tooltip("맞는 순간 도끼가 눈 기준으로 더 도는 각도. x가 양수면 앞으로 내려찍는다.")]
-    [SerializeField] private Vector3 _swingEuler = new(70f, 0f, 0f);
 
     private readonly List<IDamageable> _targets = new();
     private readonly DamageableQuery _query = new();
     private readonly HitRateLimiter _rateLimiter = new();
+    private readonly Subject<Unit> _onSwing = new();
+
+    /// <summary>내 플레이어가 한 번 휘두르기 시작할 때(맞는 순간은 그 뒤 _hitTiming 지점).</summary>
+    public Observable<Unit> OnSwing => _onSwing;
 
     private CoopPlayer _player;
     private IForest _forest;
@@ -39,13 +38,10 @@ public class FirstPersonAttack : NetworkBehaviour
 
     private InputAction _attackAction;
     private CancellationTokenSource _cts;
-    private Sequence _swingTween;
-    private Quaternion _restRotation;
     private bool _isHolding;
 
     private void Awake()
     {
-        _restRotation = _viewModel.localRotation;
         _player = GetComponentInParent<CoopPlayer>();
     }
 
@@ -85,19 +81,12 @@ public class FirstPersonAttack : NetworkBehaviour
         _cts?.Cancel();
         _cts?.Dispose();
         _cts = null;
-
-        _swingTween?.Kill();
-        _swingTween = null;
-        // 파괴 중에는 뷰모델이 이미 사라졌을 수 있다.
-        if (_viewModel != null)
-        {
-            _viewModel.localRotation = _restRotation;
-        }
     }
 
     public override void OnDestroy()
     {
         Unbind();
+        _onSwing.Dispose();
         base.OnDestroy();
     }
 
@@ -135,7 +124,7 @@ public class FirstPersonAttack : NetworkBehaviour
         float _swingDuration = 1f / Mathf.Max(0.1f, _player.AttacksPerSecond);
         float _hitDelay = _swingDuration * _hitTiming;
         float _cooldown = _swingDuration - _hitDelay;
-        PlaySwing(_hitDelay, _cooldown);
+        _onSwing.OnNext(Unit.Default);
 
         await UniTask.Delay(TimeSpan.FromSeconds(_hitDelay), cancellationToken: _token);
         HitServerRpc(_eye.position, _eye.forward);
@@ -144,18 +133,6 @@ public class FirstPersonAttack : NetworkBehaviour
         {
             await UniTask.Delay(TimeSpan.FromSeconds(_cooldown), cancellationToken: _token);
         }
-    }
-
-    // 맞는 순간까지 내려찍고 남은 시간 동안 제자리로 돌아온다.
-    private void PlaySwing(float _downDuration, float _upDuration)
-    {
-        _swingTween?.Kill();
-        _viewModel.localRotation = _restRotation;
-        Quaternion _hitRotation = Quaternion.Euler(_swingEuler) * _restRotation;
-        _swingTween = DOTween.Sequence()
-            .Append(_viewModel.DOLocalRotateQuaternion(_hitRotation, _downDuration).SetEase(Ease.InQuad))
-            .Append(_viewModel.DOLocalRotateQuaternion(_restRotation, _upDuration).SetEase(Ease.OutQuad))
-            .SetLink(gameObject);
     }
 
     // 서버에서 실행된다. 보낸 사람이 이 플레이어의 주인인지, 눈 위치가 몸 근처인지 확인한 뒤 판정한다.
