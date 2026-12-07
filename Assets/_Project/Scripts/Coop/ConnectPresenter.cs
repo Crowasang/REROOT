@@ -2,7 +2,7 @@ using System;
 using R3;
 using VContainer.Unity;
 
-// 메인 화면의 협동 접속 창과 접속 서비스를 잇는다. 창은 메인 화면의 "Play Together"가 연다.
+// 메인 화면의 협동 접속 창과 접속 서비스를 잇는다. 창은 메인 화면의 "Play"가 연다.
 // Host·Join을 누르면 "Connecting..."을 띄우고, 접속되면 협동 씬이 열릴 때까지 그대로 둔다. 끊기면 이유를 보여 준다.
 // 협동 씬에서 끊겨 돌아왔으면(호스트가 나감 등) 그 이유와 함께 창을 연다. Back은 접속을 멈추고 창을 닫는다.
 public sealed class ConnectPresenter : IStartable, IDisposable

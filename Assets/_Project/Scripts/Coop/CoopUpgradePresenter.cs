@@ -68,7 +68,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         _isOpen = true;
         _view.Show();
         Refresh();
-        _cursor.Unlock();
+        _cursor.OpenWindow();
     }
 
     private void Close(bool _relockCursor)
@@ -80,10 +80,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
 
         _isOpen = false;
         _view.Hide();
-        if (_relockCursor)
-        {
-            _cursor.Lock();
-        }
+        _cursor.CloseWindow(_relockCursor);
     }
 
     private void RefreshIfOpen()

@@ -9,7 +9,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 // 메뉴 REROOT/Build Title Scene: 메인 화면 씬(TitleScene)을 새로 만들고 Build Settings 맨 앞에 넣는다.
-// 제목 REROOT, 버튼(Play Together → 접속 창, Settings → 설정 창, Quit), 설정 창(음악·효과음 볼륨, 언어, 닫기),
+// 제목 REROOT, 버튼(Play → 접속 창, Settings → 설정 창, Quit), 설정 창(음악·효과음 볼륨, 언어, 닫기),
 // 접속 창(Host, 참가 코드 칸과 Join, 안내 문구, Back). 접속되면 호스트가 협동 씬을 열고 참가자는 따라간다.
 // 다시 돌리면 씬을 새로 만든다(손으로 바꾼 것은 사라진다).
 public static class TitleSceneBuilder
@@ -113,7 +113,7 @@ public static class TitleSceneBuilder
         TMP_Text _logo = EditorUiFactory.CreateText("Logo", _root.transform, "REROOT", _titleFont, 150f, GOLD_COLOR, false);
         EditorUiFactory.Place(_logo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 250f), new Vector2(1200f, 200f));
 
-        Button _coop = CreateMenuButton("CoopButton", _root.transform, "Play Together", _bodyFont, 0f);
+        Button _coop = CreateMenuButton("CoopButton", _root.transform, "Play", _bodyFont, 0f);
         Button _settings = CreateMenuButton("SettingsButton", _root.transform, "Settings", _bodyFont, -110f);
         Button _quit = CreateMenuButton("QuitButton", _root.transform, "Quit", _bodyFont, -220f);
 
@@ -186,7 +186,7 @@ public static class TitleSceneBuilder
         EditorUiFactory.Place((RectTransform)_card.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 560f));
         _card.AddComponent<Image>().color = CARD_COLOR;
 
-        TMP_Text _title = EditorUiFactory.CreateText("Title", _card.transform, "Play Together", _titleFont, 52f, GOLD_COLOR, true);
+        TMP_Text _title = EditorUiFactory.CreateText("Title", _card.transform, "Play", _titleFont, 52f, GOLD_COLOR, true);
         EditorUiFactory.Place(_title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(600f, 70f));
 
         Button _host = EditorUiFactory.CreateButton("HostButton", _card.transform, "Host", _bodyFont, 34f, BUTTON_COLOR, TEXT_COLOR, true);
@@ -213,7 +213,7 @@ public static class TitleSceneBuilder
         _serialized.FindProperty("_messageText").objectReferenceValue = _message;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
 
-        // 처음에는 닫혀 있다(Play Together가 연다).
+        // 처음에는 닫혀 있다(Play가 연다).
         _root.SetActive(false);
         return _panel;
     }

@@ -4,26 +4,23 @@ using TMPro;
 using UnityEngine;
 using VContainer;
 
-// 협동 HUD 뷰. 팀 돈(오른쪽 위), 참가 코드(왼쪽 위), 가방(왼쪽 아래), 갈기 안내(가운데). 값을 받아 지금 언어로 그린다.
+// 협동 HUD 뷰. 팀 돈(오른쪽 위), 가방(왼쪽 아래), 갈기 안내(가운데). 값을 받아 지금 언어로 그린다.
+// 참가 코드는 방송 화면에 새지 않도록 HUD에 두지 않고 ESC 화면(LeavePanel)에서만 보인다.
 public class CoopHud : MonoBehaviour, ICoopHudView
 {
     public const string BAG_FORMAT = "Bag {0}/{1}";
     public const string GRIND_PROMPT = "Hold E to grind";
-    public const string JOIN_CODE_FORMAT = "Code: {0}";
 
     [SerializeField] private GameObject _root;
     [SerializeField] private TMP_Text _moneyText;
     [SerializeField] private TMP_Text _bagText;
     [SerializeField] private TMP_Text _promptText;
-    [Tooltip("참가 코드 문구(왼쪽 위)")]
-    [SerializeField] private TMP_Text _joinCodeText;
 
     private ILocalizationService _localization;
     private IDisposable _languageSubscription;
     private int _money;
     private int _bagCount;
     private int _bagCapacity;
-    private string _joinCode = string.Empty;
 
     [Inject]
     public void Construct(ILocalizationService _localization)
@@ -51,12 +48,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView
         _promptText.gameObject.SetActive(_isVisible);
     }
 
-    public void SetJoinCode(string _code)
-    {
-        _joinCode = _code ?? string.Empty;
-        Refresh();
-    }
-
     public void SetVisible(bool _isVisible)
     {
         _root.SetActive(_isVisible);
@@ -72,11 +63,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView
         _moneyText.text = ShortNumber.Format(_money);
         _bagText.text = _localization.Format(BAG_FORMAT, ShortNumber.Format(_bagCount), ShortNumber.Format(_bagCapacity));
         _promptText.text = _localization.Text(GRIND_PROMPT);
-        if (_joinCodeText != null)
-        {
-            _joinCodeText.gameObject.SetActive(_joinCode.Length > 0);
-            _joinCodeText.text = _localization.Format(JOIN_CODE_FORMAT, _joinCode);
-        }
     }
 
     private void OnDestroy()
