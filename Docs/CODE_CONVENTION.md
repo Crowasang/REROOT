@@ -42,6 +42,7 @@ Assets/_Project/
 │  ├─ Data/       ScriptableObject 정의 (UpgradeData, UpgradeCatalog 포함)
 │  └─ Editor/     에디터 전용 (강화 트리 검사기와 메뉴, 협동 강화창·메인 화면 씬 만들기 메뉴와 공용 UI 도우미 EditorUiFactory, Tests/에 EditMode 테스트)
 ├─ Data/          ScriptableObject 에셋 (Coop/, Trees/, Stages/, Player/, Audio/, Localization/, Upgrades/(협동 강화는 Upgrades/Coop/) ...)
+├─ Animations/    Player/ (플레이어 애니메이터 PlayerAnimator, 베기·도끼 들기·손 쥐기 클립, 상체·팔 마스크)
 ├─ Prefabs/       Coop/, Trees/, UI/(CoopUpgradePanel, UpgradeNode, UpgradeLine), Core/(RootLifetimeScope, NetworkManager) ...
 ├─ Scenes/
 ├─ Input/
