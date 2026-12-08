@@ -10,13 +10,11 @@ public interface IGrindZone
     /// <summary>모든 화면용. 분쇄기 안에서 갈리기를 기다리는 목재 양</summary>
     ReadOnlyReactiveProperty<int> StoredView { get; }
 
-    /// <summary>모든 화면용. 분쇄기에 한 번에 담기는 목재 양</summary>
-    ReadOnlyReactiveProperty<int> CapacityView { get; }
 
     /// <summary>드론이 목재를 내려놓는 위치(투입구 위)</summary>
     Vector3 DropPoint { get; }
 
-    /// <summary>서버 전용. 지금 더 넣을 수 있는 양</summary>
+    /// <summary>서버 전용. 지금 더 넣을 수 있는 양(투입구에 제한이 없어 서버가 돌면 int.MaxValue)</summary>
     int ServerFreeSpace { get; }
 
     /// <summary>서버 전용. 목재를 넣고 실제로 들어간 양을 돌려준다(넘친 양은 넣은 쪽에 남겨야 한다).</summary>

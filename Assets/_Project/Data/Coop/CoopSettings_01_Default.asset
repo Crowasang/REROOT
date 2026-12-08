@@ -24,7 +24,6 @@ MonoBehaviour:
   _feedWoodPerSecond: 4
   _grindWoodPerSecond: 0.5
   _feedFlightSeconds: 0.6
-  _hopperCapacity: 100
   _moneyPerWood: 1
   _grindRange: 7
   _haulerSpeed: 3

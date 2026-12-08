@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
-  m_Name: CoopUpgrade_20_WideSwing2
+  m_Name: CoopUpgrade_20_RangeUp2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_wide_swing_2
-  _displayName: Wide Swing II
-  _description: +15% swing width
+  _displayName: Range Up II
+  _description: +15% swing width, +0.1 reach
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 3
@@ -24,6 +24,10 @@ MonoBehaviour:
   - _stat: 3
     _modifierType: 1
     _valuePerLevel: 0.15
+    _startLevel: 0
+  - _stat: 4
+    _modifierType: 0
+    _valuePerLevel: 0.1
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 4bd1323959d42994c8cfff18565748a5, type: 2}

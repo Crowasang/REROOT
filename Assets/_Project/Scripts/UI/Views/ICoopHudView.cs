@@ -5,8 +5,8 @@ public interface ICoopHudView
 
     void SetBackpack(int _count, int _capacity);
 
-    /// <summary>분쇄기 범위 안내. _isFull이면 "꽉 찼다" 안내로 바꾼다.</summary>
-    void SetGrindPrompt(bool _isVisible, bool _isFull);
+    /// <summary>분쇄기 범위 안내(Hold E to feed).</summary>
+    void SetGrindPrompt(bool _isVisible);
 
     /// <summary>목재 순간이동(Q). 열렸을 때만 보인다. _secondsLeft가 0이면 "Q Warp", 아니면 남은 초.</summary>
     void SetWarp(bool _isVisible, int _secondsLeft);

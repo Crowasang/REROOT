@@ -2,8 +2,8 @@ using DG.Tweening;
 using R3;
 using UnityEngine;
 
-// 분쇄기 연출(모든 화면). GrinderMachine이 갈고 있다고 알리면 롤러·플라이휠을 돌리고 파티클을 켠다.
-// 회전은 DOTween 무한 반복 트윈의 timeScale을 올리고 내려서 부드럽게 시작하고 멈춘다. 파티클은 켜고 끌 때 방출만 바꾼다.
+// 분쇄기 연출(모든 화면). GrinderMachine이 갈고 있다고 알리면 롤러·플라이휠을 돌린다(통나무가 갈리는 파티클은 없다).
+// 회전은 DOTween 무한 반복 트윈의 timeScale을 올리고 내려서 부드럽게 시작하고 멈춘다.
 public class GrinderEffectView : MonoBehaviour
 {
     [SerializeField] private GrinderMachine _machine;
@@ -13,12 +13,6 @@ public class GrinderEffectView : MonoBehaviour
     [SerializeField] private Transform _rollerLeft;
     [SerializeField] private Transform _rollerRight;
     [SerializeField] private Transform _flywheel;
-
-    [Header("파티클")]
-    [Tooltip("배출구에서 나무 부스러기가 튀는 파티클")]
-    [SerializeField] private ParticleSystem _chips;
-    [Tooltip("호퍼 위에서 작은 통나무가 떨어지는 파티클(Mesh 렌더)")]
-    [SerializeField] private ParticleSystem _logs;
 
     private Tween _rollerLeftTween;
     private Tween _rollerRightTween;
@@ -76,9 +70,6 @@ public class GrinderEffectView : MonoBehaviour
                 .SetEase(Ease.InOutSine)
                 .SetLink(gameObject);
         }
-
-        SetEmitting(_chips, _isOn);
-        SetEmitting(_logs, _isOn);
     }
 
     private void ApplySpeed(float _value)
@@ -87,26 +78,5 @@ public class GrinderEffectView : MonoBehaviour
         if (_rollerLeftTween != null) _rollerLeftTween.timeScale = _value;
         if (_rollerRightTween != null) _rollerRightTween.timeScale = _value;
         if (_flywheelTween != null) _flywheelTween.timeScale = _value;
-    }
-
-    private static void SetEmitting(ParticleSystem _particles, bool _isOn)
-    {
-        if (_particles == null)
-        {
-            return;
-        }
-
-        if (_isOn)
-        {
-            if (!_particles.isPlaying)
-            {
-                _particles.Play();
-            }
-        }
-        else
-        {
-            // 이미 나온 조각은 그대로 떨어지게 두고 새로 내보내기만 멈춘다.
-            _particles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-        }
     }
 }

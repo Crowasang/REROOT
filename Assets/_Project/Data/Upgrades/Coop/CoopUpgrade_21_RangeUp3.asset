@@ -10,21 +10,25 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
-  m_Name: CoopUpgrade_23_LongReach2
+  m_Name: CoopUpgrade_21_RangeUp3
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
-  _id: coop_long_reach_2
-  _displayName: Long Reach II
-  _description: +0.25 reach
+  _id: coop_wide_swing_3
+  _displayName: Range Up III
+  _description: +15% swing width, +0.1 reach
   _icon: {fileID: 0}
   _currency: 0
-  _maxLevel: 2
-  _baseCost: 800
+  _maxLevel: 3
+  _baseCost: 5120
   _costGrowth: 1.5
   _effects:
+  - _stat: 3
+    _modifierType: 1
+    _valuePerLevel: 0.15
+    _startLevel: 0
   - _stat: 4
     _modifierType: 0
-    _valuePerLevel: 0.25
+    _valuePerLevel: 0.1
     _startLevel: 0
   _prerequisites:
-  - {fileID: 11400000, guid: 5fc24cc396a50b549a191abcf405f5b7, type: 2}
+  - {fileID: 11400000, guid: ae20ce132bae78c4e9abc6f7ae13fdc9, type: 2}
   _requiredPrestiges: 0

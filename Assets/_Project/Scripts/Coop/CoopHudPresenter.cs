@@ -29,7 +29,7 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
     public void Start()
     {
         _view.SetVisible(false);
-        _view.SetGrindPrompt(false, false);
+        _view.SetGrindPrompt(false);
         _view.SetWarp(false, 0);
         _view.SetBackpack(0, 0);
 
@@ -46,18 +46,12 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
 
         _localPlayer.Player.Subscribe(_player => _view.SetVisible(_player != null)).AddTo(_disposables);
 
-        // 분쇄기가 꽉 차면(안에 든 양 ≥ 용량) 안내를 "꽉 찼다"로 바꾼다.
-        Observable<bool> _isFull = _grindZone.StoredView
-            .CombineLatest(_grindZone.CapacityView, (_stored, _capacity) => _capacity > 0 && _stored >= _capacity)
-            .DistinctUntilChanged();
-
         _localPlayer.Player
             .Select(_player => _player == null
                 ? Observable.Return(false)
                 : _grindZone.IsLocalPlayerInRange.AsObservable())
             .Switch()
-            .CombineLatest(_isFull, (_inRange, _full) => (_inRange, _full))
-            .Subscribe(_prompt => _view.SetGrindPrompt(_prompt.Item1, _prompt.Item2))
+            .Subscribe(_view.SetGrindPrompt)
             .AddTo(_disposables);
 
         // 목재 순간이동: 열렸을 때만 보이고, 남은 초는 0.25초마다 서버 시각으로 다시 센다.
