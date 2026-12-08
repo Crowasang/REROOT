@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_honed_edge_3
   _displayName: Honed Edge III
-  _description: +1 damage per swing
+  _description: +1 damage
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 3

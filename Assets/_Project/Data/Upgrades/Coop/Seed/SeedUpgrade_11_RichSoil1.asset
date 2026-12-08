@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_rich_soil_1
   _displayName: Rich Soil I
-  _description: +1 money for each wood ground
+  _description: +1 money per wood
   _icon: {fileID: 0}
   _currency: 1
   _maxLevel: 1

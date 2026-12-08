@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_quick_feed_2
   _displayName: Quick Feed II
-  _description: Feed +4 wood per second
+  _description: Feed speed +4/s
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 5

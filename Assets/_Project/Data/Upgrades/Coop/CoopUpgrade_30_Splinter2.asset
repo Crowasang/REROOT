@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_splinter_2
   _displayName: Splinter II
-  _description: Felled trees hit nearby trees for +15% damage
+  _description: Felling splashes nearby trees +15%
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 2

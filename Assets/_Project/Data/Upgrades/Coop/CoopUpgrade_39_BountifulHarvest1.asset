@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_bountiful_harvest_1
   _displayName: Bountiful Harvest I
-  _description: +20% wood from trees
+  _description: +20% wood
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 3

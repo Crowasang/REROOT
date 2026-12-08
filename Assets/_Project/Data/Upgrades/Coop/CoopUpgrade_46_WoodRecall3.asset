@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_wood_recall_3
   _displayName: Wood Recall III
-  _description: Recall takes 10% more of each backpack
+  _description: Recall amount +10%
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 3

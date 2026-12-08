@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_wood_recall_2
   _displayName: Wood Recall II
-  _description: Recall comes 3s sooner
+  _description: Recall interval -3s
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 3

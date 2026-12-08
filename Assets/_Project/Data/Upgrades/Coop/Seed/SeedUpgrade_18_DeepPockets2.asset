@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_deep_pockets_2
   _displayName: Deep Pockets II
-  _description: Carry +50 wood
+  _description: Backpack +50
   _icon: {fileID: 0}
   _currency: 1
   _maxLevel: 1
