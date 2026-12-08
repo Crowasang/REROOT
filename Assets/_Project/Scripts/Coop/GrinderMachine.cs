@@ -156,6 +156,8 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         if (IsServer && !_playersInRange.Contains(_player))
         {
             _playersInRange.Add(_player);
+            // 범위 밖에서 누른 E로 들어오자마자 넣지 않게 요청을 비운다.
+            _player.ServerFeed.Cancel();
         }
 
         if (_player.IsSpawned && _player.IsOwner)
@@ -227,7 +229,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
 
             // 꽉 차면 넣을 수 있는 양이 0이라 가방에서 빼지 않는다(목재는 가방에 남는다).
             int _available = Mathf.Min(_player.Backpack.Count.Value, ServerFreeSpace);
-            if (!_player.ServerWantsGrind || _available <= 0)
+            if (!_player.ServerFeed.Continue(_available))
             {
                 _feeder.Stop();
                 continue;
@@ -275,6 +277,12 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     private void RemovePlayer(CoopPlayer _player)
     {
         _playersInRange.Remove(_player);
+        // 범위를 나가면 넣기를 끈다(다시 와서 E를 눌러야 한다).
+        if (_player != null)
+        {
+            _player.ServerFeed.Cancel();
+        }
+
         if (_player != null && _feeders.TryGetValue(_player, out Grinder _feeder))
         {
             _feeder.Stop();
