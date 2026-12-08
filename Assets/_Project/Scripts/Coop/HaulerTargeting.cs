@@ -34,4 +34,12 @@ public static class HaulerTargeting
 
         return Mathf.Min(_backpackCount, Mathf.CeilToInt(_backpackCount * Mathf.Min(_ratio, 1f) - 0.0001f));
     }
+
+    /// <summary>가방에서 가져갈 수 있는 거리인지. 높이는 보지 않는다(내려오는 동안 플레이어가 움직여도 놓치지 않는다).</summary>
+    public static bool IsInPickupRange(UnityEngine.Vector3 _drone, UnityEngine.Vector3 _player, float _radius)
+    {
+        float _dx = _drone.x - _player.x;
+        float _dz = _drone.z - _player.z;
+        return _dx * _dx + _dz * _dz <= _radius * _radius;
+    }
 }

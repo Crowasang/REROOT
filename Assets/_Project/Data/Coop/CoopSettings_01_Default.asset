@@ -30,6 +30,7 @@ MonoBehaviour:
   _haulerTakeRatio: 0.3
   _haulerFlyHeight: 12
   _haulerReachDistance: 2
+  _haulerPickupRadius: 5
   _warpCooldownSeconds: 60
   _maxEyeDistance: 3
   _hitRateTolerance: 0.8
@@ -40,4 +41,5 @@ MonoBehaviour:
   _hpPerExtraPlayer: 0
   _rewardPerExtraPlayer: 0
   _treeLayoutStage: {fileID: 11400000, guid: 14bb533c639bd344db485a25cca8fa41, type: 2}
+  _treeGoal: 1000000
   _autoSaveSeconds: 30

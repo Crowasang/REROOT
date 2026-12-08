@@ -6,15 +6,16 @@ using TMPro;
 using UnityEngine;
 using VContainer;
 
-// 협동 HUD 뷰. 팀 돈(오른쪽 위, 숫자 앞에 동전), 가방(왼쪽 아래, 가득 차면 빨강), 분쇄기 넣기 안내(가운데), 목재 순간이동(오른쪽 아래). 값을 받아 지금 언어로 그린다.
+// 협동 HUD 뷰. 팀 돈(오른쪽 위, 숫자 앞에 동전), 나무 수(돈 아래, 벤 수 / 목표, 앞에 나무 아이콘), 가방(왼쪽 아래, 가득 차면 빨강), 분쇄기 넣기 안내(가운데), 목재 순간이동(오른쪽 아래). 값을 받아 지금 언어로 그린다.
 // 참가 코드는 방송 화면에 새지 않도록 HUD에 두지 않고 ESC 화면(LeavePanel)에서만 보인다.
-public class CoopHud : MonoBehaviour, ICoopHudView
+public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
 {
     public const string BAG_FORMAT = "Bag {0}/{1}";
     public const string GRIND_PROMPT = "Hold E to feed";
     public const string WARP_READY = "Q Warp";
     public const string WARP_COOLDOWN_FORMAT = "Q {0}s";
     public const string BAG_FULL_NOTICE = "Bag full - can't chop trees";
+    public const string TREES_FORMAT = "{0} / {1}";
 
     [SerializeField] private GameObject _root;
     [SerializeField] private TMP_Text _moneyText;
@@ -32,6 +33,10 @@ public class CoopHud : MonoBehaviour, ICoopHudView
     [SerializeField] private TMP_Text _noticeText;
     [Tooltip("가운데 안내가 떠 있는 시간(초)")]
     [SerializeField, Min(0.1f)] private float _noticeSeconds = 1.5f;
+    [Tooltip("이번 판에 벤 나무 / 최종 목표(돈 아래, 숫자만, 큰 수는 1M처럼 줄여 쓴다)")]
+    [SerializeField] private TMP_Text _treesText;
+    [Tooltip("나무 수 숫자 바로 앞에 붙는 나무 아이콘(나무 수 글자의 자식)")]
+    [SerializeField] private RectTransform _treesIcon;
 
     private ILocalizationService _localization;
     private IDisposable _languageSubscription;
@@ -42,6 +47,8 @@ public class CoopHud : MonoBehaviour, ICoopHudView
     private bool _hasBagNormalColor;
     private CancellationTokenSource _noticeCts;
     private int _warpSecondsLeft;
+    private int _treesFelled;
+    private int _treesTotal;
 
     [Inject]
     public void Construct(ILocalizationService _localization)
@@ -49,6 +56,13 @@ public class CoopHud : MonoBehaviour, ICoopHudView
         this._localization = _localization;
         // 언어가 바뀌면 다시 번역해 그린다.
         _languageSubscription = _localization.Language.Subscribe(_ => Refresh());
+    }
+
+    public void SetTrees(int _felled, int _total)
+    {
+        _treesFelled = _felled;
+        _treesTotal = _total;
+        Refresh();
     }
 
     public void SetMoney(int _money)
@@ -109,7 +123,13 @@ public class CoopHud : MonoBehaviour, ICoopHudView
         }
 
         _moneyText.text = ShortNumber.Format(_money);
-        PlaceMoneyIcon();
+        PlaceIcon(_moneyText, _moneyIcon);
+        if (_treesText != null)
+        {
+            _treesText.text = string.Format(TREES_FORMAT, ShortNumber.Format(_treesFelled), ShortNumber.Format(_treesTotal));
+            PlaceIcon(_treesText, _treesIcon);
+        }
+
         _bagText.text = _localization.Format(BAG_FORMAT, ShortNumber.Format(_bagCount), ShortNumber.Format(_bagCapacity));
         PaintBag();
         _promptText.text = _localization.Text(GRIND_PROMPT);
@@ -148,17 +168,17 @@ public class CoopHud : MonoBehaviour, ICoopHudView
         _bagText.color = _isFull ? _bagFullColor : _bagNormalColor;
     }
 
-    // 숫자는 오른쪽 정렬이라 길이에 따라 왼쪽 끝이 움직인다. 동전을 숫자 왼쪽 끝 바로 앞에 붙인다.
-    private void PlaceMoneyIcon()
+    // 숫자는 오른쪽 정렬이라 길이에 따라 왼쪽 끝이 움직인다. 아이콘을 숫자 왼쪽 끝 바로 앞에 붙인다(돈과 나무 수가 같이 쓴다).
+    private void PlaceIcon(TMP_Text _text, RectTransform _icon)
     {
-        if (_moneyIcon == null)
+        if (_text == null || _icon == null)
         {
             return;
         }
 
-        Vector2 _position = _moneyIcon.anchoredPosition;
-        _position.x = -(_moneyText.preferredWidth + _moneyIconGap);
-        _moneyIcon.anchoredPosition = _position;
+        Vector2 _position = _icon.anchoredPosition;
+        _position.x = -(_text.preferredWidth + _moneyIconGap);
+        _icon.anchoredPosition = _position;
     }
 
     private void OnDestroy()

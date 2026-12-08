@@ -47,6 +47,8 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(1f)] private float _haulerFlyHeight = 12f;
     [Tooltip("이 거리 안에 오면 가방에서 가져가거나 분쇄기에 내려놓는다")]
     [SerializeField, Min(0.1f)] private float _haulerReachDistance = 2f;
+    [Tooltip("드론이 플레이어 머리 위 이 가로 거리 안에 들어오면 높이와 상관없이 가방에서 가져간다(움직이는 플레이어도 놓치지 않게)")]
+    [SerializeField, Min(0.1f)] private float _haulerPickupRadius = 5f;
 
     [Header("목재 순간이동(Q)")]
     [Tooltip("기본 대기 시간(초). 강화(WarpCooldown)가 줄인다.")]
@@ -79,6 +81,8 @@ public class CoopSettings : ScriptableObject
     [Header("숲")]
     [Tooltip("협동 숲에 깔 스테이지(나무 2종과 배치 비율)")]
     [SerializeField] private StageData _treeLayoutStage;
+    [Tooltip("최종 목표 나무 수(이만큼 베면 세계수로 가는 길이 열린다). HUD에 벤 수 / 이 값으로 보인다.")]
+    [SerializeField, Min(1)] private int _treeGoal = 1000000;
 
     [Header("호스트 세이브")]
     [Tooltip("호스트가 협동 세계를 자동 저장하는 간격(초). 강화 구매·REROOT·나가기·게임 종료 때도 저장한다.")]
@@ -102,6 +106,7 @@ public class CoopSettings : ScriptableObject
     public float HaulerTakeRatio => _haulerTakeRatio;
     public float HaulerFlyHeight => _haulerFlyHeight;
     public float HaulerReachDistance => _haulerReachDistance;
+    public float HaulerPickupRadius => _haulerPickupRadius;
     public float WarpCooldownSeconds => _warpCooldownSeconds;
     public float MaxEyeDistance => _maxEyeDistance;
     public float HitRateTolerance => _hitRateTolerance;
@@ -112,5 +117,6 @@ public class CoopSettings : ScriptableObject
     public float HpPerExtraPlayer => _hpPerExtraPlayer;
     public float RewardPerExtraPlayer => _rewardPerExtraPlayer;
     public StageData TreeLayoutStage => _treeLayoutStage;
+    public int TreeGoal => _treeGoal;
     public float AutoSaveSeconds => _autoSaveSeconds;
 }

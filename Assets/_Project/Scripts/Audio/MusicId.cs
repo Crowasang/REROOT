@@ -2,4 +2,6 @@
 public enum MusicId
 {
     Forest,
+    // 새 값은 항상 맨 뒤에 붙인다. 중간에 넣으면 SoundLibrary에 저장된 번호가 밀린다.
+    Title,
 }

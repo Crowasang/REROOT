@@ -10,6 +10,9 @@ public class RootLifetimeScope : LifetimeScope
 {
     [SerializeField] private LocalizationTable _localizationTable;
 
+    [Tooltip("Data/Audio/SoundLibrary_01_Default")]
+    [SerializeField] private SoundLibrary _soundLibrary;
+
     [Header("협동 접속(메인 화면에서 접속하고 협동 씬까지 이어진다)")]
     [Tooltip("Prefabs/Core/NetworkManager(씬 관리 켬, 플레이어 자동 생성 끔)")]
     [SerializeField] private NetworkManager _networkManagerPrefab;
@@ -29,6 +32,11 @@ public class RootLifetimeScope : LifetimeScope
         // 설정(저장 대상): 언어, 볼륨
         _builder.Register<LocalizationService>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.Register<SettingsService>(Lifetime.Singleton).AsImplementedInterfaces();
+
+        // 소리: 씬을 넘어 유지되고, 볼륨은 설정에서 받는다. 무엇을 틀지는 씬의 소리 담당(CoopSoundPresenter)이 정한다.
+        _builder.RegisterInstance(_soundLibrary);
+        _builder.RegisterComponentOnNewGameObject<AudioPlayer>(Lifetime.Singleton, "AudioPlayer").DontDestroyOnLoad().AsImplementedInterfaces();
+        _builder.RegisterEntryPoint<AudioSettingsBinder>();
 
         // 저장·씬(협동 세계 기록 = 호스트 세이브, 언제 저장할지는 협동 씬의 CoopWorldSaver)
         _builder.Register<CoopWorldStore>(Lifetime.Singleton).AsImplementedInterfaces();

@@ -1,0 +1,63 @@
+using System;
+using R3;
+using VContainer.Unity;
+
+// 협동 씬에서 무엇을 언제 틀지 정한다. 실제 소리는 IAudioService가 낸다.
+// 나무 찍기·쓰러짐과 분쇄기 투입은 그 위치에서(3D), 내 휘두르기·강화 구매는 화면 전체로 들린다. 팀 돈 증가는 분쇄 중 계속 울려 시끄러워서 소리를 내지 않는다.
+public sealed class CoopSoundPresenter : IStartable, IDisposable
+{
+    private readonly IAudioService _audio;
+    private readonly IForest _forest;
+    private readonly ITeamUpgrades _teamUpgrades;
+    private readonly ICoopCursor _cursor;
+    private readonly ILocalPlayer _localPlayer;
+    private readonly IGrindZone _grinder;
+    private readonly CompositeDisposable _disposables = new();
+
+    public CoopSoundPresenter(IAudioService _audio, IForest _forest, ITeamUpgrades _teamUpgrades,
+        ICoopCursor _cursor, ILocalPlayer _localPlayer, IGrindZone _grinder)
+    {
+        this._audio = _audio;
+        this._forest = _forest;
+        this._teamUpgrades = _teamUpgrades;
+        this._cursor = _cursor;
+        this._localPlayer = _localPlayer;
+        this._grinder = _grinder;
+    }
+
+    public void Start()
+    {
+        // 내 플레이어가 생긴 뒤(접속된 뒤)에 튼다. 에디터에서 협동 씬을 바로 실행하면 접속 없이 열렸다가 메인 화면으로 넘어가는데, 그때 숲 배경음이 먼저 나오지 않게 한다.
+        _localPlayer.Player.Where(_player => _player != null).Take(1)
+            .Subscribe(_ => _audio.PlayMusic(MusicId.Forest)).AddTo(_disposables);
+        _cursor.IsMenuOpen.Subscribe(_isOpen => _audio.SetMusicDucked(_isOpen)).AddTo(_disposables);
+
+        // 나무 맞음은 모든 화면에서 온다(호스트는 직접, 참가자는 NetworkForest RPC로).
+        _forest.OnTreeHit.Subscribe(_tree =>
+        {
+            _audio.PlaySfxAt(SoundId.Chop, _tree.transform.position);
+            if (_tree.IsFelled)
+            {
+                _audio.PlaySfxAt(SoundId.TreeFall, _tree.transform.position);
+            }
+        }).AddTo(_disposables);
+
+        _localPlayer.Player
+            .Select(_player => _player == null || _player.Attack == null ? Observable.Empty<Unit>() : _player.Attack.OnSwing)
+            .Switch()
+            .Subscribe(_ => _audio.PlaySfx(SoundId.Swing))
+            .AddTo(_disposables);
+
+        // 사람이 넣든 드론·순간이동이 넣든 분쇄기 안 목재가 늘면 투입구에서 소리가 난다.
+        _grinder.StoredView.Pairwise().Where(_pair => _pair.Current > _pair.Previous)
+            .Subscribe(_ => _audio.PlaySfxAt(SoundId.Feed, _grinder.DropPoint)).AddTo(_disposables);
+
+        _teamUpgrades.OnPurchaseResult.Where(_result => _result.IsSuccess)
+            .Subscribe(_ => _audio.PlaySfx(SoundId.UpgradeBuy)).AddTo(_disposables);
+    }
+
+    public void Dispose()
+    {
+        _disposables.Dispose();
+    }
+}
