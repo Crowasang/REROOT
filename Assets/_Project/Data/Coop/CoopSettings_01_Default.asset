@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CoopSettings_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::CoopSettings
   _maxPlayers: 4
-  _backpackCapacity: 40
+  _backpackCapacity: 100
   _woodPerChunk: 5
   _floorChunkLimit: 300
   _pickupRadius: 1
@@ -21,7 +21,7 @@ MonoBehaviour:
   _chunkScatterRadius: 0.3
   _chunkLaunchOutward: 2.5
   _chunkLaunchUp: 3
-  _feedWoodPerSecond: 4
+  _feedWoodPerSecond: 10
   _grindWoodPerSecond: 0.5
   _feedFlightSeconds: 0.6
   _moneyPerWood: 1
