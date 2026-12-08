@@ -83,6 +83,22 @@ public class CoopSettings : ScriptableObject
     [SerializeField] private StageData _treeLayoutStage;
     [Tooltip("최종 목표 나무 수(이만큼 베면 세계수로 가는 길이 열린다). HUD에 벤 수 / 이 값으로 보인다.")]
     [SerializeField, Min(1)] private int _treeGoal = 1000000;
+    [Tooltip("나무 밑동 사이 격자 간격(m). 간격 - 밑동 지름이 플레이어 폭보다 작아야 베지 않고는 지나갈 수 없다.")]
+    [SerializeField, Min(0.5f)] private float _treeSpacing = 2.5f;
+    [Tooltip("숲을 나누는 칸(청크) 한 변의 자리 수. 20이면 칸 하나가 20×20 자리(간격 2.5m면 50m).")]
+    [SerializeField, Min(1)] private int _treeChunkCells = 20;
+    [Tooltip("숲 가운데(스폰·분쇄기 자리)를 비우는 반지름(m)")]
+    [SerializeField, Min(0f)] private float _treeClearRadius = 14f;
+    [Tooltip("격자 자리에서 나무를 흔드는 거리(m). 간격의 절반을 넘지 않는다.")]
+    [SerializeField, Min(0f)] private float _treeJitter = 0.6f;
+    [Tooltip("나무 기본 크기(배율)")]
+    [SerializeField, Min(0.1f)] private float _treeBaseScale = 2.5f;
+    [Tooltip("나무마다 크기를 흔드는 비율(0.2 = ±20%)")]
+    [SerializeField, Range(0f, 0.9f)] private float _treeScaleVariation = 0.2f;
+    [Tooltip("나무 줄기 반지름(크기 1 기준, m). 나무 크기를 곱해 공격이 줄기에 닿는지 잰다. 나무 프리팹 콜라이더 반지름과 맞춘다.")]
+    [SerializeField, Min(0.01f)] private float _treeTrunkRadius = 0.3f;
+    [Tooltip("배치 규칙 버전. 배치 값이나 계산을 바꾸면 올린다. 세이브의 버전과 다르면 숲만 새로 깐다(돈·강화는 그대로).")]
+    [SerializeField, Min(1)] private int _forestLayoutVersion = 1;
 
     [Header("호스트 세이브")]
     [Tooltip("호스트가 협동 세계를 자동 저장하는 간격(초). 강화 구매·REROOT·나가기·게임 종료 때도 저장한다.")]
@@ -118,5 +134,13 @@ public class CoopSettings : ScriptableObject
     public float RewardPerExtraPlayer => _rewardPerExtraPlayer;
     public StageData TreeLayoutStage => _treeLayoutStage;
     public int TreeGoal => _treeGoal;
+    public float TreeSpacing => _treeSpacing;
+    public int TreeChunkCells => _treeChunkCells;
+    public float TreeClearRadius => _treeClearRadius;
+    public float TreeJitter => _treeJitter;
+    public float TreeBaseScale => _treeBaseScale;
+    public float TreeScaleVariation => _treeScaleVariation;
+    public float TreeTrunkRadius => _treeTrunkRadius;
+    public int ForestLayoutVersion => _forestLayoutVersion;
     public float AutoSaveSeconds => _autoSaveSeconds;
 }

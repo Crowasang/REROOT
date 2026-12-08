@@ -1,94 +1,56 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using R3;
 using UnityEngine;
 
-// 나무의 로직: 체력, 피해 판정, 쓰러짐 알림. 겉모습 연출은 TreeView에 맡긴다.
-// 나무 종류를 늘릴 때는 이 클래스를 상속하고, 특별한 반응이 필요하면 OnDamaged/FallAsync를 재정의한다.
-public abstract class Trees : MonoBehaviour, IDamageable
+// 내 근처에 꺼내 놓은 나무 한 그루의 겉모습. 체력·판정은 숲(IForest)이 번호로 맡고, 이 오브젝트는 보이기만 한다.
+// TreeSpawner가 풀에서 꺼내 Bind로 번호·종류·남은 체력을 맞추고, 숲이 맞았다고 알리면 PlayHit/PlayFallAsync를 부른다.
+// 콜라이더는 플레이어가 베지 않고 걸어서 지나가지 못하게 막는 용도로만 남는다.
+// 나무 종류를 늘릴 때는 이 클래스를 상속하고, 특별한 연출이 필요하면 OnDamaged/FallAsync를 재정의한다.
+public abstract class Trees : MonoBehaviour
 {
     [SerializeField] private Collider _collider;
     [SerializeField] private TreeView _view;
 
-    // 체력·보상은 프리팹이 아니라 꺼낼 때 받은 TreeData를 쓴다. 같은 모델을 스테이지마다 다른 체력으로 쓰기 위해서다.
     [Header("상태")]
+    [SerializeField, ReadOnly] private int _index = -1;
     [SerializeField, ReadOnly] private TreeData _data;
     [SerializeField, ReadOnly] private int _currentHp;
 
-    private readonly Subject<Trees> _onHit = new();
-    private readonly Subject<Trees> _onFelled = new();
-    private CancellationTokenSource _activeCts;
     private TreeFellEffect _fellEffect;
 
+    public int Index => _index;
     public TreeData Data => _data;
     public int CurrentHp => _currentHp;
-    public bool IsFelled => _currentHp <= 0;
-    public bool CanTakeDamage => !IsFelled;
 
-    // 맞을 때마다 발행한다. 이번 타격으로 쓰러졌으면 IsFelled가 true다.
-    public Observable<Trees> OnHit => _onHit;
-
-    // 쓰러지는 연출까지 끝나서 풀에 돌아갈 준비가 됐을 때 발행한다.
-    public Observable<Trees> OnFelled => _onFelled;
-
-    protected virtual void OnEnable()
+    /// <summary>풀에서 꺼낼 때마다 부른다. 숲의 번호·종류·남은 체력으로 맞추고 처음 모습으로 되돌린다.</summary>
+    public virtual void Bind(int _index, TreeData _data, int _hp)
     {
-        _activeCts = new CancellationTokenSource();
-    }
-
-    protected virtual void OnDisable()
-    {
-        // 풀에 돌아가면 진행 중인 쓰러짐을 멈춘다.
-        _activeCts.Cancel();
-        _activeCts.Dispose();
-        _activeCts = null;
-    }
-
-    protected virtual void OnDestroy()
-    {
-        _onHit.Dispose();
-        _onFelled.Dispose();
-    }
-
-    // 풀에서 꺼낼 때마다 호출된다. 이번에 쓸 데이터를 받고 처음 생성한 것처럼 되돌린다.
-    public virtual void ResetState(TreeData _data)
-    {
+        this._index = _index;
         this._data = _data;
-        _currentHp = _data.MaxHp;
+        _currentHp = Mathf.Clamp(_hp, 0, _data.MaxHp);
         _collider.enabled = true;
         _view.ResetView();
     }
 
-    /// <summary>쓰러짐 방식을 정한다. null이면 기존 연출(회색으로 물들고 사라짐). 풀에서 꺼낼 때마다 TreeSpawner가 넣는다.</summary>
+    /// <summary>쓰러짐 방식을 정한다. null이면 기존 연출(회색으로 물들고 사라짐).</summary>
     public void SetFellEffect(TreeFellEffect _effect)
     {
         _fellEffect = _effect;
     }
 
-    public void TakeDamage(int _damage)
+    /// <summary>맞은 흔들림. 숲이 이미 체력을 깎았으므로 여기서는 보이는 체력만 맞춘다.</summary>
+    public void PlayHit(int _damage)
     {
-        if (!CanTakeDamage)
-        {
-            return;
-        }
-
         _currentHp = Mathf.Max(0, _currentHp - _damage);
-        _onHit.OnNext(this);
-
-        if (IsFelled)
-        {
-            FallAndNotifyAsync(_activeCts.Token).Forget();
-        }
-        else
-        {
-            OnDamaged();
-        }
+        OnDamaged();
     }
 
-    /// <summary>흔들림·쓰러짐 연출과 OnHit/OnFelled 없이 체력만 맞춘다(0과 최대 체력 사이로 자른다). 0 이하면 쓰러진 상태가 된다.</summary>
-    public void SetHealthWithoutEffects(int _health)
+    /// <summary>쓰러지는 연출. 그동안 길을 막지 않게 콜라이더를 끈다. 끝나면 TreeSpawner가 풀로 돌려준다.</summary>
+    public UniTask PlayFallAsync(CancellationToken _token)
     {
-        _currentHp = Mathf.Clamp(_health, 0, _data.MaxHp);
+        _currentHp = 0;
+        _collider.enabled = false;
+        return FallAsync(_token);
     }
 
     // 맞았지만 아직 서 있을 때의 반응
@@ -101,14 +63,5 @@ public abstract class Trees : MonoBehaviour, IDamageable
     protected virtual UniTask FallAsync(CancellationToken _token)
     {
         return _fellEffect != null ? _view.PlayCrumbleAsync(_fellEffect, _token) : _view.PlayFallAsync(_token);
-    }
-
-    private async UniTaskVoid FallAndNotifyAsync(CancellationToken _token)
-    {
-        // 쓰러지는 동안 플레이어 길을 막거나 다시 맞지 않도록 콜라이더를 끈다.
-        _collider.enabled = false;
-
-        await FallAsync(_token);
-        _onFelled.OnNext(this);
     }
 }

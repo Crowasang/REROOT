@@ -60,6 +60,9 @@ public class CoopPlayer : NetworkBehaviour
     /// <summary>이 플레이어의 목재 순간이동(HUD가 남은 초를 읽는다)</summary>
     public PlayerWarp Warp => _warp;
 
+    // 내 플레이어의 시점 카메라(인스턴싱 숲의 시야 판정에 쓴다)
+    public Camera Camera => _camera;
+
     /// <summary>서버 전용. 이 플레이어가 E를 누르고 있는지(갈기 요청). 서버가 RPC로 받아 둔다.</summary>
     public bool ServerWantsGrind { get; private set; }
 

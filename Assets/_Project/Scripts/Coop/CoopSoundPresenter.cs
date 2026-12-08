@@ -33,12 +33,12 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
         _cursor.IsMenuOpen.Subscribe(_isOpen => _audio.SetMusicDucked(_isOpen)).AddTo(_disposables);
 
         // 나무 맞음은 모든 화면에서 온다(호스트는 직접, 참가자는 NetworkForest RPC로).
-        _forest.OnTreeHit.Subscribe(_tree =>
+        _forest.OnTreeHit.Subscribe(_hit =>
         {
-            _audio.PlaySfxAt(SoundId.Chop, _tree.transform.position);
-            if (_tree.IsFelled)
+            _audio.PlaySfxAt(SoundId.Chop, _hit.Position);
+            if (_hit.IsFelled)
             {
-                _audio.PlaySfxAt(SoundId.TreeFall, _tree.transform.position);
+                _audio.PlaySfxAt(SoundId.TreeFall, _hit.Position);
             }
         }).AddTo(_disposables);
 

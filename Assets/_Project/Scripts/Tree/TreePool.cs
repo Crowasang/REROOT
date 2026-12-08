@@ -28,7 +28,7 @@ public sealed class TreePool
     public Trees Get(TreeData _data)
     {
         Trees _tree = GetPool(_data.Prefab).Get();
-        _tree.ResetState(_data);
+        _tree.Bind(-1, _data, _data.MaxHp);
         return _tree;
     }
 

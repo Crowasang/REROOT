@@ -38,7 +38,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 - `persistentDataPath/save.json`, Newtonsoft JSON. 임시 파일에 쓴 뒤 교체해서 쓰다 꺼져도 깨지지 않는다. 읽을 수 없는 파일은 `.broken`으로 복사해 두고 새로 시작한다.
 - 저장하는 것: 언어·볼륨, 호스트 세이브(`SaveData.CoopWorld`: 팀 돈, 씨앗, 돈·씨앗 강화 레벨, 환생 횟수, 이번 판 벤 나무 수, REROOT 화면 중인지). `SaveData`의 `Wood`·`Seeds`·`UpgradeLevels`는 옛 쿼터뷰 값으로 쓰지 않는다.
 - 호스트 세이브에는 슬롯도, 새로하기/이어하기 선택도 없다. 호스트로 방을 열면 늘 지난 세이브를 이어받는다. 참가자는 아무것도 저장하지 않는다.
-- 숲·바닥 목재·가방·분쇄기 안 목재는 저장하지 않는다(방을 열 때마다 새 숲).
+- 숲은 호스트 세이브에 저장한다(`ForestSaveData`: seed, 배치 버전, 압축한 쓰러짐 비트, 맞은 나무 체력). 배치 버전(`CoopSettings.ForestLayoutVersion`)이 다르면 숲만 새로 깐다. 바닥 목재·가방·분쇄기 안 목재는 저장하지 않는다.
 - `SaveData`에 `Version`이 있다. 구조를 바꾸면 `CURRENT_VERSION`을 올리고 `SaveService.Migrate`에 옛 버전 변환을 추가한다. 옛 세이브에 있던 다른 값은 읽을 때 무시된다.
 - 저장 대상은 `ISaveable`(`Load` / `Write`)을 구현하고 Root에 등록만 하면 `SaveService`가 모두 모아 처리한다.
 - 저장 시점: 설정 변경(`AutoSaveManager`), 씬 전환(`SceneLoader`), 앱 종료(`SaveService`).
@@ -70,7 +70,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 |---|---|
 | 권한 | 호스트 권한. 피해 판정, 가방, 분쇄, 팀 돈은 서버(호스트)만 바꾼다. 참가자는 요청(RPC)만 보낸다 |
 | 접속·씬 이동 | `NetworkManager`는 Root 프리팹 `Prefabs/Core/NetworkManager`(씬 관리 켬, 플레이어 자동 생성 끔)로 씬을 넘어 산다. 메인 화면에서 접속하면 `CoopSessionFlow`가 호스트일 때 `ICoopSceneSwitcher`(`NetworkCoopSceneSwitcher`, NGO `SceneManager.LoadScene`)로 협동 씬을 연다. 참가자는 접속할 때 NGO가 호스트의 씬으로 맞춰 준다(중간 참가 포함). |
-| 씬 NetworkObject | `NetworkForest`(숲 seed·체력표), `GrinderMachine`(분쇄기), `TeamMoneySync`(팀 돈·씨앗), `TeamUpgradeSync`(팀 강화), `CoopRunSync`(판 흐름·REROOT), `SkillEffects`(스킬 연출)는 씬에 미리 놓여 있다. NGO 씬 관리가 씬을 열 때 스폰하고 참가자 쪽 것과 맞춰 준다. 새로 놓아도 따로 등록하지 않는다 |
+| 씬 NetworkObject | `NetworkForest`(숲 seed·타격·스냅샷), `GrinderMachine`(분쇄기), `TeamMoneySync`(팀 돈·씨앗), `TeamUpgradeSync`(팀 강화), `CoopRunSync`(판 흐름·REROOT), `SkillEffects`(스킬 연출)는 씬에 미리 놓여 있다. NGO 씬 관리가 씬을 열 때 스폰하고 참가자 쪽 것과 맞춰 준다. 새로 놓아도 따로 등록하지 않는다 |
 | 플레이어 생성 | `CoopPlayerSpawner`(서버)가 만든다. 호스트는 씬이 열릴 때, 참가자는 씬을 다 불러왔을 때(`SceneManager.OnSynchronizeComplete`). 자리는 `CoopPlayer`가 스폰 뒤에 `ICoopSpawnPoint`로 잡는다 |
 | 동적 NetworkObject | `CoopPlayer` 프리팹, `WoodChunk` 프리팹, `HaulerDrone` 프리팹. `NetworkManager` 프리팹 목록에 넣고 `CoopLifetimeScope._injectedPrefabs`에도 넣는다 |
 | 프리팹 풀 | `CoopNetworkBootstrap`이 씬 컨테이너를 만드는 자리(빌드 콜백)에서 프리팹마다 `InjectingPrefabHandler`(`INetworkPrefabInstanceHandler`)를 걸고, 씬이 닫히면 뗀다(참가자는 씬을 불러오자마자 다른 사람의 플레이어를 받으므로 `Start`를 기다리지 않는다). 컨테이너로 만들어 `[Inject]`를 넣고, 디스폰되면 풀로 돌려 다시 쓴다. 풀에서 꺼낸 것은 자리를 옮긴 뒤에 켠다 |
@@ -78,7 +78,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | 팀 환생(REROOT) | 호스트만 요청한다(`ICoopRun`, 서버가 보낸 사람을 다시 검사). 돈을 내고 이번 판에 벤 나무 수로 씨앗을 받은 뒤(`CoopRunLedger`, 수치는 `RerootSettings`) 돈·돈 강화·바닥 목재·가방·분쇄기·숲을 초기화한다. 씨앗·씨앗 강화·환생 횟수는 남는다. 판 상태(`CoopRunState`: Playing / Rerooting)와 환생 횟수는 `NetworkVariable`로 모두 본다. Rerooting이면 모두에게 REROOT 화면이 열리고, 호스트가 Start를 누르면 Head Start 돈(`StartingWood`)을 주고 모두 시작 자리로 돌아간다 |
 | 스킬 | 서버가 휘두르기마다 `FirstPersonAttack`에서 `SwingContext`를 만들어 등록된 `ISwingSkill`(파편·번개·도끼 던지기)에 넘긴다. 확률은 `ChanceRoll`, 모든 타격은 `ServerHitDealer` 한 길로 간다. 연출은 `SkillEffects`가 RPC로 모든 화면에 그린다 |
 | 운반 | 드론(`HaulerFleet`·`HaulerDrone`)은 서버가 움직이고 서버 권한 `NetworkTransform`으로 보인다. 대상 머리 위 가로 거리 `CoopSettings.HaulerPickupRadius` 안에 들어오면 높이와 상관없이 가방에서 가져간다(움직이는 플레이어도 놓치지 않게). 순간이동(`PlayerWarp`, Q)은 서버가 판정하고 대기 끝 시각(서버 시간)을 `NetworkVariable`로 나눈다. 둘 다 분쇄기 투입구에 `ServerAdd`로 넣는다 |
-| 숲 동기화 | 호스트가 seed를 `NetworkVariable`로 나눈다. 모두 `TreeSpawner.Spawn(StageData, seed)`로 같은 숲을 깔고 나무를 번호로 주고받는다. 서버가 타격(번호·피해)만 보내고, 중간 참가자는 깐 뒤 서버에 체력표를 받아 맞춘다 |
+| 숲 동기화 | 숲은 정확히 `CoopSettings.TreeGoal`(100만) 그루이고 오브젝트가 아니라 번호로 돈다(`Forest`). 호스트가 seed를 `NetworkVariable`로 나누면 모두 같은 seed로 같은 숲을 계산한다(`ForestGrid` 자리 번호, `ForestPlacement` 배치). 서버가 판정(`ServerHitDealer.DealTree` → `IForest.Hit`)하고 타격(번호·피해)만 보내면 참가자도 같은 `Hit`으로 반영한다. 중간 참가자는 깐 뒤 서버에 스냅샷(압축한 쓰러짐 비트 + 맞은 나무 체력)을 4KB 조각으로 받아(`ForestSnapshotAssembler`) `Restore`한다. 조각이 모이는 동안 온 타격은 보관했다가 적용한다 |
 | 팀 지갑·팀 강화 | `CoopLifetimeScope`가 `Wallet`·`UpgradeService`·`StatService`를 등록한다(카탈로그는 `UpgradeCatalog_02_Coop`). `ISaveable`로 등록하지 않는다. 호스트 세이브는 `CoopWorldSaver`가 지갑·강화 값을 모아 Root의 `ICoopWorldStore`에 넣고, 호스트를 열면 `TeamUpgradeSync`가 거기서 불러온다 |
 | 팀 돈 | 서버가 팀 지갑(`IWallet.Wood`)을 `NetworkVariable`에 써서 모두 같은 값을 본다(`TeamMoneySync`) |
 | 팀 강화 | 누가 사든 팀 지갑에서 빠지고 모두에게 적용된다. 참가자는 Tab 강화창에서 구매 요청(카탈로그 번호)만 보내고, 호스트가 `IUpgradeService.TryPurchase`로 산 뒤 요청한 사람에게 결과를 보낸다. 레벨은 카탈로그 순서의 `NetworkList<int>`로 나누고(`TeamUpgradeLevels`), 참가자는 받은 레벨을 자기 협동 `UpgradeService`에 `Load`로 맞춰 화면에 그린다 |
@@ -87,7 +87,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | 필요한 Varco 에셋 | `Art/Varco/`는 깃에 없다. 새로 받은 저장소에서는 분쇄기 모델(`Art/Varco/Machines/Machine_01_LogGrinder.fbx`), 통나무(`Art/Varco/Logs/Log_01_Chopped.fbx`: 바닥 통나무 `WoodChunk`, 분쇄기 더미·날아가는 통나무), 플레이어(`Art/Varco/Player/`), 도끼(`Art/Varco/Weapons/Axes/Axe_01_Rustic`~`Axe_04_Heartwood`, 지금은 1단계만 손에 듦. 1단계는 Blender에서 직접 만든 둥근 로우폴리 모델로 원본은 `ArtSource/Blender/Axe_01_Rustic_LowPoly.blend`, 색은 팔레트 텍스처 `Axe_01_Rustic_Palette`)가 Missing으로 보이지만 게임 동작은 그대로다. 에셋은 따로 받아 넣는다 |
 | 접속 | `IConnectionService`(`RelayConnectionService`)가 호스트 열기·참가·나가기를 맡는다. 호스트가 방을 열면 Unity Relay가 6자 참가 코드를 주고, 친구는 메인 화면 접속 창에 그 코드를 적어 인터넷 너머에서 참가한다(`com.unity.services.multiplayer`, Unity Gaming Services 익명 로그인). 코드는 `JoinCode`가 다듬고 검사한다. 방송 화면에 새지 않도록 HUD에는 띄우지 않고 ESC 화면에만 가린 채(`******`, `JoinCodeDisplay`) 보이며, Show로 잠깐 보이고 Copy로 가린 채 복사한다. 인원 제한은 `LobbyRule`, 끊긴 이유 문구는 `CoopDisconnectReason`("Host left", "Could not connect", "Server is full", "Wrong code", "Online service unavailable") |
 | Unity Cloud 연결 | Relay를 쓰려면 Unity 프로젝트가 Unity Cloud 프로젝트에 연결되어 있고(Edit > Project Settings > Services) 대시보드에서 Relay가 켜져 있어야 한다. 연결이 없거나 인터넷이 없으면 "Online service unavailable"이 뜬다. Multiplayer Play Mode 가상 플레이어도 실행마다 다른 익명 프로필로 로그인한다 |
-| 세션 끝 | 협동 씬에서 끊기면(나가기, 호스트 종료) `CoopSessionFlow`가 이유를 맡겨 두고 메인 화면으로 돌아가고, 접속 창이 그 이유를 띄운다(내가 나간 것은 이유 없이 닫힌 채). 메인 화면에서의 접속 실패는 접속 창이 바로 띄운다. 다시 호스트를 열거나 참가하면 숲을 새 seed로 새로 깐다. 접속 없이 협동 씬이 열리면 `CoopSceneGuard`가 메인 화면으로 보낸다 |
+| 세션 끝 | 협동 씬에서 끊기면(나가기, 호스트 종료) `CoopSessionFlow`가 이유를 맡겨 두고 메인 화면으로 돌아가고, 접속 창이 그 이유를 띄운다(내가 나간 것은 이유 없이 닫힌 채). 메인 화면에서의 접속 실패는 접속 창이 바로 띄운다. 다시 호스트를 열면 저장된 숲으로 이어서 하고(없으면 새 seed), 참가하면 호스트의 숲을 받는다. 접속 없이 협동 씬이 열리면 `CoopSceneGuard`가 메인 화면으로 보낸다 |
 
 **클래스** (`Scripts/Coop/`, 화면은 `Scripts/UI/`)
 
@@ -109,7 +109,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `CoopRunSync` | `ICoopRun` | 판 흐름(REROOT, 다음 판 시작). 규칙은 `CoopRunLedger`(순수), 수치는 `RerootSettings`(`Data/Coop/RerootSettings_01_Default`). Tab 강화창 왼쪽 위 REROOT 카드는 비용·받을 씨앗을 모두에게, 버튼은 호스트에게만 보인다 |
 | `RerootPresenter` | — | REROOT 화면(`RerootPanel`, `IRerootView`). 판 상태가 Rerooting이고 내 플레이어가 있으면 모두에게 연다(커서 풂). 씨앗 강화는 누구나 사고, Start는 호스트에게만(참가자는 "Waiting for host...") |
 | `UpgradeTreeView` | — | 강화 트리 그리기(Tab 강화창·REROOT 화면 공용, `Scripts/UI/`): 노드 모으기, 선행 연결선, 툴팁. 트리는 가로 스크롤 칸(`TreeViewport`) 안에 있고, 빌더가 `UpgradeTreeFit`(순수)으로 높이를 맞추고 너비는 0.7배까지만 줄인다 |
-| `ServerHitDealer` | — | 서버 전용 타격 한 길: `PlayerHit.Deal` 후 나무면 `NetworkForest`로 모든 화면에 알림. 기본 베기와 스킬이 같이 쓴다. 친 사람(클라이언트 id)을 `TreeFellerLedger`(나무 번호별 마지막에 친 사람, 순수 계산)에 적는다 |
+| `ServerHitDealer` | — | 서버 전용 타격 한 길: 나무는 번호로 `DealTree`(치명타 굴림 `PlayerHit.RollDamage` → `IForest.Hit` → `NetworkForest`로 모든 화면에 알림), 나무가 아닌 대상은 `Deal`(`PlayerHit.Deal`). 기본 베기와 스킬이 같이 쓴다. 친 사람(클라이언트 id)을 `TreeFellerLedger`(나무 번호별 마지막에 친 사람, 순수 계산)에 적는다 |
 | `SplinterSkill`, `LightningSkill`, `AxeThrowSkill` | `ISwingSkill` | 서버 스킬. 파편(쓰러진 나무 둘레에 기본 피해 × `SplinterDamage`, `Splinter`), 번개(확률로 플레이어 둘레의 대상들을 치고 `LightningChains`번 튐, `LightningTargets`), 도끼 던지기(확률로 앞으로 날아갔다 돌아오며 길 위를 때림, 한 사람 한 자루, `ThrownAxePath`) (계산은 모두 순수) |
 | `SkillEffects` | — | 스킬 연출(씬 NetworkObject). 서버가 부르면 RPC로 모든 화면에 그린다: 번개(`LightningBoltView`), 날린 도끼(`ThrownAxeView`), 순간이동 불꽃(파티클) |
 | `GrinderHopper`, `GrinderCountView` | — | 분쇄기 투입구(순수 계산, 제한 없음)와 분쇄기 앞판에 붙은 숫자(모든 화면, 양이 바뀔 때만 바꿈) |
@@ -124,7 +124,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `CoopPlayerAnimator` | — | 플레이어 겉모습 애니메이션(`Animations/Player/PlayerAnimator`). 몸(`ChibiBody`, 다른 사람에게 보이고 내 화면에선 그림자만)은 위치 변화로 대기·달리기를 섞고, 1인칭 팔(`Eye/FirstPersonArms`, 내 화면에만, 팔·손만 남긴 메시 `Player_ChibiBoy_Arms`)과 몸 모두 휘두를 때 베기를 처음부터 튼다. 휘두르기는 주인 쓰기 `NetworkVariable<int>` 횟수로 다른 컴퓨터에 알린다. 계산은 `PlayerAnimationMath`(순수) |
 | `FirstPersonLook`, `FirstPersonMovement`, `FirstPersonAttack` | — | 시점, 이동, 베기(서버에 타격을 보내고 서버가 판정, 가방이 가득 차면 휘두르기는 하되 서버가 타격을 무시하고 HUD 가운데에 안내가 뜸, 휘두르기 시작을 `OnSwing`으로 알림). 계산은 `LookAngles`, `LookDeltaFilter`(한 프레임에 누적되어 오는 마우스 값에서 늘어난 만큼만), `FirstPersonMove`, `HitRateLimiter`(서버 타격 간격 검사)(모두 순수) |
 | `CoopSpawnPoint` | `ICoopSpawnPoint` | 플레이어가 서는 자리(`SpawnOffset`) |
-| `NetworkForest` | — | 숲 seed·타격·체력표 동기화, 쓰러짐을 서버에서 한 번만 알림(`FelledGuard`). 체력표는 참가자 한 명에게 세션당 한 번만 보낸다 |
+| `NetworkForest` | — | 숲 seed·타격·스냅샷 동기화, 쓰러짐을 서버에서 한 번만 알림(`ForestState.ApplyDamage`가 쓰러뜨리는 타격에서만 알린다). 호스트는 스폰될 때 호스트 세이브의 숲으로 `Restore`한다. 스냅샷은 참가자 한 명에게 세션당 한 번만 보낸다 |
 | `TreeFellEffectPlayer` | — | 나무가 무너질 때 파티클(모든 화면). 풀 크기는 `TreeFellEffect`에서 읽는다 |
 | `WoodChunkSpawner` | `IWoodChunkSpawner`, `IStartable` | 서버 전용. 나무가 쓰러지면 목재를 마지막에 친 사람의 가방에 용량을 넘어도 전부 넣고(`TreeFellerLedger`, `PlayerBackpack.ServerAddAll`), 친 사람이 나갔을 때만 밑동에서 목재 조각으로 튀어나오게 한다. 바닥 한도(`FloorWoodLedger`)를 넘으면 오래된 조각부터 치운다. 보상량은 `IStatService`와 `PlayerCountScaling` |
 | `WoodChunk` | — | 바닥 목재 하나. 서버가 물리를 계산하고 줍기를 판정한다. 양은 스폰 도중(`OnNetworkSpawn`)에 `IWoodChunkSpawner.ServerTakePendingAmount`로 정해 스폰 메시지에 실린다. 레이어 2(Ignore Raycast): 베기 판정은 `IDamageable`이 없어 건너뛰고, 레이어는 다시 줍기 검색과 줍기 트리거의 excludeLayers에 쓴다 |
@@ -140,7 +140,20 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
 ## 씬 오브젝트 (MonoBehaviour)
 
-- `TreeSpawner` (`IForest`): 숲 깔기·치우기. 협동 숲은 모두 같은 숲을 맞추려고 `Spawn(StageData, int seed)`를 쓰고, 번호로 주고받게 `SpawnedCount`, `IndexOf`, `GetAt`, `SetHealthWithoutEffects`(연출·이벤트 없이 체력만 맞춤)를 준다. `_treeScale`은 나무 크기 배율이고, `_fellEffect`(`TreeFellEffect` SO)를 넣으면 나무가 제자리에서 무너진다(`Trees.SetFellEffect` → `TreeView.PlayCrumbleAsync`, 곡선은 `CrumbleCurve`). 자리 계산은 `ForestLayout`, 자리마다 어느 나무를 놓을지는 `StageTreePicker`(가운데는 첫 번째 나무, 바깥 테두리 구역은 두 번째 나무. 둘 다 순수 계산), 재사용은 `TreePool`. `TreePool.Get(TreeData)`는 데이터의 프리팹(모델) 풀에서 꺼낸 뒤 `Trees.ResetState(TreeData)`로 체력·보상을 그 데이터로 맞춘다.
+- 숲(100만 그루, 오브젝트 없음): `Forest`(`IForest`, `CoopLifetimeScope`)가 번호로 돈다. 나무 수는 정확히 `CoopSettings.TreeGoal`.
+  | 클래스 | 하는 일 |
+  |---|---|
+  | `ForestGrid` | 자리 격자(간격 `TreeSpacing` 2.5m, 가운데 `TreeClearRadius` 14m 비움). 한 변 N(홀수)칸, 자리 번호 = 칸(청크, `TreeChunkCells` 20×20) 번호 × 칸당 자리 + 칸 안 순서. 넘치는 자리는 바깥 고리에서 뺀다. `QuerySlots`로 범위 질의 |
+  | `ForestPlacement` | seed와 번호로 위치·방향·크기·종류(`TreePlacement`)를 계산(정수 해시, 저장·전송 없음). 종류 경계는 `StageTreePicker`(격자 전체 경계 `ForestGrid.Area`) |
+  | `ForestState` | 쓰러짐 비트(100만 = 125KB) + 맞은 나무 남은 체력(`Damaged`) |
+  | `ForestBitCodec` | 쓰러짐 비트 런 길이 압축(저장·스냅샷) |
+  | `Forest` | `Spawn`/`Restore`(연출 없이), `Hit`(서버·참가자 같은 길, `OnTreeHit`/`OnTreeFelled`는 쓰러지는 순간), `QueryStanding`, `QueryHittable`(줄기 반지름 `TreeTrunkRadius` × 크기) |
+  | `TreeSpawner` | 근처 나무만 오브젝트로: 보는 위치(내 플레이어, 없으면 로비 카메라) 둘레 `ForestRenderSettings.NearRadius`(30m)의 서 있는 나무(`NearSet.Compute`)를 `TreePool`에서 꺼내 `Trees.Bind`. 맞음 흔들림·쓰러짐 연출, 근처 밖(보이는 거리 안)에서 쓰러진 나무도 잠깐 꺼내 쓰러짐만 보여 준다. `NearIndices`, `IsNear`, `OnNearSetChanged` |
+  | `ForestInstanceRenderer` | 근처 너머를 GPU 인스턴싱으로: 보이는 거리(`ViewDistance` 150m) 안이면서 시야에 든 칸만 종류별 `Graphics.RenderMeshInstanced`. 칸 행렬 목록은 `ChunkInstanceCache`(칸이 들어올 때·쓰러질 때·근처 집합이 바뀔 때만 다시 만든다). 그 너머는 거리 안개(`FogStart`~`FogEnd`)가 가린다 |
+  | `Trees` | 보이기 전용(`IDamageable` 아님): `Bind(번호, TreeData, 체력)`, `PlayHit`, `PlayFallAsync`. 콜라이더는 길 막기용. `_fellEffect`(`TreeFellEffect` SO)를 넣으면 제자리에서 무너진다(`TreeView.PlayCrumbleAsync`, 곡선은 `CrumbleCurve`) |
+  | `ForestSaveData` | 호스트 세이브의 숲(`CoopWorldData.Forest`). `CoopWorldSaver`가 채우고 `NetworkForest`가 스폰될 때 `TryRestore` |
+  | `ForestSnapshotAssembler` | 중간 참가 스냅샷을 묶고(`Pack`) 4KB로 나누고(`Split`) 다시 모은다. 옛 seed 조각은 버리고, 모이는 동안 온 타격은 보관 |
+- 협동 씬 바닥(`Floor`)은 숲보다 조금 넓고(약 2.55km), 숲 바깥 네 변에 보이지 않는 벽(`ForestBoundary`)이 있다.
 - `StageData` (`Data/Stages/Stage_##_*`): 숲 하나의 나무 2종(`PrimaryTree`, `SecondaryTree`), 바깥 구역 넓이 비율(`SecondaryRatio`), 경계 굴곡(`BorderWobble`). 협동 숲은 `CoopSettings.TreeLayoutStage`를 쓴다.
 - `Trees` (`IDamageable`): 나무 로직(체력, 판정, 쓰러짐 알림). 겉모습 연출은 `TreeView`. 일반 나무는 모두 `StandardTree`(`Trees`를 상속, 추가 동작 없음)이고 나무마다 다른 것은 모델과 `TreeData`뿐이다. 체력·보상은 꺼낼 때 받은 `TreeData`를 쓴다(`Data`).
 - 타격 공통: 범위 안 대상 찾기는 `DamageableQuery`, 대상 하나 때리기(치명타 굴림 `CriticalHit`·피해·`DamageHit`)는 `PlayerHit.Deal`(`DamageHit.IsFelled` = 이 타격으로 쓰러졌는지).
@@ -155,7 +168,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 - **강화가 바꿀 새 수치:** `StatType` 맨 뒤에 값을 추가하고, 그 수치를 쓰는 곳에서 `IStatService.Evaluate`를 거치게 한다.
 - **저장할 새 값:** `SaveData`에 속성을 추가하고, 그 값을 가진 클래스가 `ISaveable`을 구현해 Root에 등록한다. 기존 세이브와 안 맞으면 버전을 올리고 `Migrate`에 변환을 넣는다.
 - **새 씬:** `SceneId`에 값을 추가하고 `SceneLoader`의 이름 표에 씬 이름을 넣은 뒤 Build Settings에 씬을 등록한다(지금: `TitleScene`(맨 앞), `CoopScene`. `ProjectSettings` 변경이라 따로 커밋). 씬마다 자기 LifetimeScope를 하나 두면 Root가 자동으로 부모가 된다.
-- **새 공격 대상(바위 등):** `IDamageable`을 구현한다. 협동에서는 서버가 판정하므로 `NetworkForest`처럼 번호로 주고받는 동기화도 붙인다.
+- **새 공격 대상(바위 등):** `IDamageable`을 구현한다(휘두르기·도끼 던지기가 `ServerHitDealer.Deal`로 친다). 협동에서는 서버가 판정하므로 `NetworkForest`처럼 번호로 주고받는 동기화도 붙인다. 나무는 `IDamageable`이 아니라 숲 번호로 친다.
 - **새 나무 종류:** 기존 나무 프리팹(`Prefabs/Trees/Tree_##_*`)을 복제해 `Visual` 아래 모델만 바꾸고, 그 나무가 들어갈 `TreeData`의 `Prefab`을 새 프리팹으로 바꾼다. 모델은 Blender에서 높이 1, 바닥 중앙 피벗, 7,000 삼각형, 1024 텍스처로 맞추고, 스케일을 메시에 굽게(`FBX_SCALE_ALL`) FBX로 내보낸다(아니면 유니티에서 100배 작게 들어온다). 체력·보상은 `TreeData`에만 있다. 특별한 반응이 필요할 때만 `Trees`를 상속해 `OnDamaged`/`FallAsync`를 재정의한다.
 - **사운드:** `SoundId` 맨 뒤에 값을 추가하고(중간에 넣으면 `SoundLibrary`에 저장된 번호가 밀린다) `SoundLibrary` 에셋(`Data/Audio/`)에 파일을 연결한 뒤 `CoopSoundPresenter`에서 `IAudioService.PlaySfx`(화면 전체) 또는 `PlaySfxAt`(그 위치, 3D)을 부른다.
 - **새 화면:** `UI/Views/`에 뷰 인터페이스를 만들고, 뷰는 표시와 클릭 알림만 한다. 프레젠터가 서비스와 잇고 씬 LifetimeScope에 `RegisterEntryPoint`로 등록한다.

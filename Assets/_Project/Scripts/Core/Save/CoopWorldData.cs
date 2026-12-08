@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 // 호스트 세이브에 들어가는 협동 세계 기록. 호스트가 같은 컴퓨터에서 다시 방을 열면 이 값으로 이어서 한다.
-// 바닥 목재·가방·분쇄기 안 목재·숲 상태·플레이어 위치는 저장하지 않는다(다시 열면 처음부터).
+// 숲은 seed·쓰러짐 비트·맞은 나무 체력(ForestSaveData)으로 저장한다. 바닥 목재·가방·분쇄기 안 목재·플레이어 위치는 저장하지 않는다.
 public sealed class CoopWorldData
 {
     // 팀 돈(협동 팀 지갑 Wood)
@@ -20,6 +20,19 @@ public sealed class CoopWorldData
 
     // REROOT 화면 중에 저장됐으면 다시 열었을 때도 REROOT 화면부터
     public bool IsRerooting { get; set; }
+
+    // 숲 상태(없으면 다시 열 때 새 숲)
+    public ForestSaveData Forest { get; set; }
+
+    /// <summary>
+    /// 다시 열 때 이어받을 이번 판 벤 수. 저장된 숲을 이어 깔 수 없으면(숲 없음·배치 버전 다름) 숲이 새로 깔리므로 0.
+    /// 벤 수는 쓰러진 나무 수와 같아야 HUD "N / 1M"이 실제 숲과 맞는다.
+    /// </summary>
+    public int RestoredTreesFelled(int _layoutVersion)
+    {
+        bool _isForestKept = Forest != null && Forest.LayoutVersion == _layoutVersion && !string.IsNullOrEmpty(Forest.FelledBits);
+        return _isForestKept ? Math.Max(0, TreesFelled) : 0;
+    }
 
     /// <summary>팀 지갑·강화가 쓰는 SaveData 모양으로 바꾼다(Wallet.Load, UpgradeService.Load에 넘긴다).</summary>
     public SaveData ToSaveData()
@@ -56,6 +69,7 @@ public sealed class CoopWorldData
             PrestigeCount = PrestigeCount,
             TreesFelled = TreesFelled,
             IsRerooting = IsRerooting,
+            Forest = Forest?.Clone(),
         };
     }
 }

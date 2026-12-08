@@ -22,16 +22,19 @@ public sealed class AxeThrowSkill : ISwingSkill, IDisposable
     private readonly NetworkManager _networkManager;
     private readonly DamageableQuery _query = new();
     private readonly List<IDamageable> _targets = new();
+    private readonly List<int> _treeTargets = new();
+    private readonly IForest _forest;
     private readonly HashSet<ulong> _flying = new();
     private readonly CancellationTokenSource _cts = new();
 
-    public AxeThrowSkill(IStatService _stats, PlayerStatsData _data, ServerHitDealer _dealer, SkillEffects _effects, NetworkManager _networkManager)
+    public AxeThrowSkill(IStatService _stats, PlayerStatsData _data, ServerHitDealer _dealer, SkillEffects _effects, NetworkManager _networkManager, IForest _forest)
     {
         this._stats = _stats;
         this._data = _data;
         this._dealer = _dealer;
         this._effects = _effects;
         this._networkManager = _networkManager;
+        this._forest = _forest;
     }
 
     public void ServerOnSwing(in SwingContext _context)
@@ -66,6 +69,9 @@ public sealed class AxeThrowSkill : ISwingSkill, IDisposable
 
     private async UniTaskVoid FlyAsync(ulong _owner, Vector3 _start, Vector3 _far, float _duration, int _damage, float _critChance, float _critMultiplier, CancellationToken _token)
     {
+        // 가는 길과 돌아오는 길에서 각각 한 번씩만 때린다(나무는 번호, 그 밖의 대상은 오브젝트로 거른다).
+        HashSet<int> _treesOut = HashSetPool<int>.Get();
+        HashSet<int> _treesBack = HashSetPool<int>.Get();
         HashSet<IDamageable> _hitOut = HashSetPool<IDamageable>.Get();
         HashSet<IDamageable> _hitBack = HashSetPool<IDamageable>.Get();
         try
@@ -77,14 +83,27 @@ public sealed class AxeThrowSkill : ISwingSkill, IDisposable
                 _elapsed += Time.deltaTime;
                 float _t = Mathf.Clamp01(_elapsed / _duration);
                 Vector3 _position = ThrownAxePath.Position(_start, _far, ReturnPoint(_owner, _start), _t);
-                HashSet<IDamageable> _hitSet = ThrownAxePath.IsReturning(_t) ? _hitBack : _hitOut;
+                bool _isReturning = ThrownAxePath.IsReturning(_t);
 
+                HashSet<int> _treeSet = _isReturning ? _treesBack : _treesOut;
+                _forest.QueryHittable(_position, _data.AxeThrowRadius, _treeTargets);
+                foreach (int _index in _treeTargets)
+                {
+                    if (_treeSet.Add(_index))
+                    {
+                        _dealer.DealTree(_owner, _index, _damage, _critChance, _critMultiplier);
+                    }
+                }
+
+                _treeTargets.Clear();
+
+                HashSet<IDamageable> _hitSet = _isReturning ? _hitBack : _hitOut;
                 _query.Collect(_position, _data.AxeThrowRadius, _targets);
                 foreach (IDamageable _target in _targets)
                 {
                     if (_hitSet.Add(_target))
                     {
-                        _dealer.Deal(_owner, _target, _damage, _critChance, _critMultiplier, _position);
+                        _dealer.Deal(_target, _damage, _critChance, _critMultiplier, _position);
                     }
                 }
 
@@ -94,6 +113,8 @@ public sealed class AxeThrowSkill : ISwingSkill, IDisposable
         finally
         {
             _flying.Remove(_owner);
+            HashSetPool<int>.Release(_treesOut);
+            HashSetPool<int>.Release(_treesBack);
             HashSetPool<IDamageable>.Release(_hitOut);
             HashSetPool<IDamageable>.Release(_hitBack);
         }

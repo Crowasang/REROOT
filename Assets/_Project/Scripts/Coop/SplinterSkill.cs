@@ -8,14 +8,15 @@ public sealed class SplinterSkill : ISwingSkill
     private readonly IStatService _stats;
     private readonly PlayerStatsData _data;
     private readonly ServerHitDealer _dealer;
-    private readonly DamageableQuery _query = new();
-    private readonly List<IDamageable> _targets = new();
+    private readonly IForest _forest;
+    private readonly List<int> _targets = new();
 
-    public SplinterSkill(IStatService _stats, PlayerStatsData _data, ServerHitDealer _dealer)
+    public SplinterSkill(IStatService _stats, PlayerStatsData _data, ServerHitDealer _dealer, IForest _forest)
     {
         this._stats = _stats;
         this._data = _data;
         this._dealer = _dealer;
+        this._forest = _forest;
     }
 
     public void ServerOnSwing(in SwingContext _context)
@@ -33,11 +34,10 @@ public sealed class SplinterSkill : ISwingSkill
 
         for (int i = 0; i < _context.FelledPositions.Count; i++)
         {
-            Vector3 _position = _context.FelledPositions[i];
-            _query.Collect(_position, _data.SplinterRadius, _targets);
-            foreach (IDamageable _target in _targets)
+            _forest.QueryHittable(_context.FelledPositions[i], _data.SplinterRadius, _targets);
+            foreach (int _index in _targets)
             {
-                _dealer.Deal(_context.OwnerClientId, _target, _damage, 0f, 1f, _position);
+                _dealer.DealTree(_context.OwnerClientId, _index, _damage, 0f, 1f);
             }
         }
 

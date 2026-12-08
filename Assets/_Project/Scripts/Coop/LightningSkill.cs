@@ -5,15 +5,12 @@ using UnityEngine;
 // 피해 = 기본 피해 × 배율(치명타는 대상마다 따로). LightningChains ≥ 1이면 맞은 나무마다 옆 나무로 튀어 같은 피해를 준다.
 public sealed class LightningSkill : ISwingSkill
 {
-    // 눈 높이에서 바닥 나무까지 닿도록 찾는 구의 반지름에 더하는 여유(대상은 Pick이 바닥 거리로 다시 거른다).
-    private const float VERTICAL_SLACK = 2f;
-
     private readonly IStatService _stats;
     private readonly PlayerStatsData _data;
     private readonly ServerHitDealer _dealer;
     private readonly SkillEffects _effects;
-    private readonly DamageableQuery _query = new();
-    private readonly List<IDamageable> _found = new();
+    private readonly IForest _forest;
+    private readonly List<int> _found = new();
     private readonly List<Vector3> _positions = new();
     private readonly List<int> _picked = new();
     private readonly List<int> _struck = new();
@@ -22,12 +19,13 @@ public sealed class LightningSkill : ISwingSkill
     private readonly List<Vector3> _chainFrom = new();
     private readonly List<Vector3> _chainTo = new();
 
-    public LightningSkill(IStatService _stats, PlayerStatsData _data, ServerHitDealer _dealer, SkillEffects _effects)
+    public LightningSkill(IStatService _stats, PlayerStatsData _data, ServerHitDealer _dealer, SkillEffects _effects, IForest _forest)
     {
         this._stats = _stats;
         this._data = _data;
         this._dealer = _dealer;
         this._effects = _effects;
+        this._forest = _forest;
     }
 
     public void ServerOnSwing(in SwingContext _context)
@@ -41,12 +39,12 @@ public sealed class LightningSkill : ISwingSkill
 
         // 튀기기가 있으면 번개 반경 바깥의 옆 나무까지 후보로 모은다(떨어지는 대상은 Pick이 번개 반경 안으로 거른다).
         Vector3 _origin = _context.Eye;
-        float _searchRadius = _data.LightningRadius + (_chains > 0 ? _data.LightningChainRadius : 0f) + VERTICAL_SLACK;
-        _query.Collect(_origin, _searchRadius, _found);
+        float _searchRadius = _data.LightningRadius + (_chains > 0 ? _data.LightningChainRadius : 0f);
+        _forest.QueryStanding(_origin, _searchRadius, _found);
         _positions.Clear();
-        foreach (IDamageable _target in _found)
+        foreach (int _index in _found)
         {
-            _positions.Add(_target is Component _component ? _component.transform.position : _origin);
+            _positions.Add(_forest.PlacementOf(_index).Position);
         }
 
         LightningTargets.Pick(_positions, _origin, _data.LightningRadius, _data.LightningMaxTargets, _picked);
@@ -97,10 +95,10 @@ public sealed class LightningSkill : ISwingSkill
 
     private void Strike(int _index, int _damage, in SwingContext _context)
     {
-        IDamageable _target = _found[_index];
-        if (_target.CanTakeDamage)
+        int _tree = _found[_index];
+        if (_forest.IsStanding(_tree))
         {
-            _dealer.Deal(_context.OwnerClientId, _target, _damage, _context.CritChance, _context.CritMultiplier, _positions[_index]);
+            _dealer.DealTree(_context.OwnerClientId, _tree, _damage, _context.CritChance, _context.CritMultiplier);
         }
     }
 }

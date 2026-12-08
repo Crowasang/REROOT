@@ -22,6 +22,7 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     private readonly ReactiveProperty<int> _lastSeedsView = new(0);
 
     private RerootSettings _settings;
+    private CoopSettings _coopSettings;
     private NetworkForest _networkForest;
     private IWallet _wallet;
     private IUpgradeService _upgrades;
@@ -52,7 +53,8 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         IWoodChunkSpawner _chunkSpawner,
         IGrindZone _grindZone,
         IConnectionService _connection,
-        ICoopWorldStore _worldStore)
+        ICoopWorldStore _worldStore,
+        CoopSettings _coopSettings)
     {
         this._settings = _settings;
         this._networkForest = _networkForest;
@@ -63,6 +65,7 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         this._grindZone = _grindZone;
         this._connection = _connection;
         this._worldStore = _worldStore;
+        this._coopSettings = _coopSettings;
         _ledger = CreateLedger();
         RefreshViews();
     }
@@ -77,9 +80,10 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         if (IsServer)
         {
             // 호스트 세이브에서 판 기록(환생 횟수·이번 판 나무 수·REROOT 화면 중인지)을 이어받는다. 세이브가 없으면 처음부터.
+            // 저장된 숲을 이어 깔 수 없으면(NetworkForest가 새 숲을 깐다) 벤 수도 0부터.
             _ledger = CreateLedger();
             CoopWorldData _world = _worldStore.Snapshot;
-            _ledger.Restore(_world.IsRerooting ? CoopRunState.Rerooting : CoopRunState.Playing, _world.PrestigeCount, _world.TreesFelled);
+            _ledger.Restore(_world.IsRerooting ? CoopRunState.Rerooting : CoopRunState.Playing, _world.PrestigeCount, _world.RestoredTreesFelled(_coopSettings.ForestLayoutVersion));
             _lastSeedsGained.Value = 0;
             WriteLedger();
             _felledSubscription?.Dispose();

@@ -7,44 +7,67 @@ using VContainer;
 // 협동 숲(씬 NetworkBehaviour). 호스트가 seed를 뽑아 나누고, 모든 컴퓨터가 같은 seed로 같은 숲을 깐다.
 // 같은 seed면 나무 자리와 번호가 같아서 나무를 번호로 주고받을 수 있다.
 // 피해 판정은 서버(호스트)만 하고, 결과(번호·피해)를 참가자에게 보내 같은 나무에 같은 피해를 준다.
-// 중간에 들어온 사람은 숲을 깐 뒤 서버에 지금 체력표를 달라고 해서 맞춘다.
+// 중간에 들어온 사람은 숲을 깐 뒤 서버에 지금 상태(쓰러짐 비트 압축 + 맞은 나무 체력)를 달라고 해서 맞춘다.
 public class NetworkForest : NetworkBehaviour
 {
+    // 스냅샷 조각 크기. Unity Transport 기본 최대 메시지(6KB)보다 작게 둔다.
+    private const int SNAPSHOT_PART_BYTES = 4096;
+
     private readonly NetworkVariable<int> _seed = new();
-    private readonly FelledGuard _felledGuard = new();
     private readonly Subject<int> _onTreeFelledOnServer = new();
-    // 서버 전용. 이번 세션에서 체력표를 이미 보낸 참가자(같은 사람이 계속 요청해 서버를 흔들지 못하게 한다).
+    // 서버 전용. 이번 세션에서 숲 상태를 이미 보낸 참가자(같은 사람이 계속 요청해 서버를 흔들지 못하게 한다).
     private readonly HashSet<ulong> _snapshotSentTo = new();
+    // 참가자 전용. 조각으로 오는 스냅샷을 모으고, 모이는 동안 온 타격을 보관한다.
+    private readonly ForestSnapshotAssembler _assembler = new();
 
     private IForest _forest;
     private CoopSettings _settings;
+    private ICoopWorldStore _worldStore;
     private IDisposable _felledSubscription;
     private int _spawnedSeed;
 
-    /// <summary>서버에서만 발행한다. 나무가 쓰러지는 연출까지 끝났을 때 그 나무 번호를 한 번만 알린다.</summary>
+    /// <summary>서버에서만 발행한다. 나무가 쓰러지는 순간 그 나무 번호를 한 번만 알린다.</summary>
     public Observable<int> OnTreeFelledOnServer => _onTreeFelledOnServer;
 
     [Inject]
-    public void Construct(IForest _forest, CoopSettings _settings)
+    public void Construct(IForest _forest, CoopSettings _settings, ICoopWorldStore _worldStore)
     {
         this._forest = _forest;
         this._settings = _settings;
+        this._worldStore = _worldStore;
     }
 
     public override void OnNetworkSpawn()
     {
-        // 서버는 여기서 seed를 정한다. 참가자(중간 참가 포함)는 스폰되기 전에 호스트의 값을 이미 받아 둔다.
+        // 서버는 여기서 숲을 정한다: 호스트 세이브에 숲이 있으면 그대로 이어서, 없거나 배치 버전이 다르면 새 seed로.
+        // 참가자(중간 참가 포함)는 스폰되기 전에 호스트의 seed를 이미 받아 둔다.
+        bool _isRestored = false;
         if (IsServer)
         {
             _snapshotSentTo.Clear();
             NetworkManager.OnClientDisconnectCallback -= HandleClientDisconnected;
             NetworkManager.OnClientDisconnectCallback += HandleClientDisconnected;
-            _seed.Value = UnityEngine.Random.Range(0, int.MaxValue);
             _felledSubscription?.Dispose();
-            _felledSubscription = _forest.OnTreeFelled.Subscribe(HandleTreeFelledOnServer);
+            _felledSubscription = _forest.OnTreeFelled.Subscribe(_hit => HandleTreeFelledOnServer(_hit.Index));
+
+            ForestSaveData _saved = _worldStore?.Snapshot?.Forest;
+            _isRestored = _saved != null && _saved.TryRestore(_forest, _settings.TreeLayoutStage, _settings.ForestLayoutVersion);
+            if (_isRestored)
+            {
+                _spawnedSeed = _saved.Seed;
+                _seed.Value = _saved.Seed;
+            }
+            else
+            {
+                _seed.Value = UnityEngine.Random.Range(0, int.MaxValue);
+            }
         }
 
-        SpawnForest(_seed.Value);
+        if (!_isRestored)
+        {
+            SpawnForest(_seed.Value);
+        }
+
         _seed.OnValueChanged += HandleSeedChanged;
 
         // 숲을 깐 다음에 체력표를 달라고 해야, 받은 체력표가 항상 깔린 숲 위에 덮인다.
@@ -116,80 +139,96 @@ public class NetworkForest : NetworkBehaviour
     }
 
     // REROOT로 호스트가 seed를 바꾸면 참가자도 같은 새 숲을 깐다(서버는 ServerRespawn에서 이미 깔았다).
+    // 옛 숲의 스냅샷을 모으던 중이면 버린다(새 숲은 모두 서 있으므로 스냅샷이 필요 없다).
     private void HandleSeedChanged(int _previous, int _current)
     {
         if (_current != _spawnedSeed)
         {
+            _assembler.Reset();
+            _assembler.ClearQueuedHits();
             SpawnForest(_current);
         }
     }
 
     private void SpawnForest(int _seedValue)
     {
-        _felledGuard.Clear();
         _spawnedSeed = _seedValue;
         _forest.Spawn(_settings.TreeLayoutStage, _seedValue);
     }
 
-    // 서버가 아닌 컴퓨터만 받는다. 기존 TakeDamage를 그대로 써서 흔들림·쓰러짐 연출과 체력이 함께 맞는다.
+    // 서버가 아닌 컴퓨터만 받는다. 서버와 같은 Hit 길로 반영해 체력·쓰러짐과 근처 나무 연출이 함께 맞는다.
+    // 스냅샷 조각을 모으는 중이면 보관했다가, 스냅샷을 적용한 뒤 순서대로 적용한다.
+    // (첫 조각보다 먼저 온 타격은 서버가 스냅샷을 만들기 전 것이라 스냅샷에 이미 들어 있다. 지금 숲에 적용해도 스냅샷이 덮는다.)
     [Rpc(SendTo.NotServer)]
     private void TreeHitClientRpc(int _index, int _damage, bool _isCritical)
     {
-        Trees _tree = _forest.GetAt(_index);
-        if (_tree != null)
+        if (_assembler.IsAssembling)
         {
-            _tree.TakeDamage(_damage);
+            _assembler.QueueHit(_index, _damage, _isCritical);
+            return;
         }
+
+        _forest.Hit(_index, _damage, _isCritical);
     }
 
-    // 참가자가 숲을 깐 직후 보낸다. 서버는 그 사람에게만 지금 체력표를 보낸다.
+    // 참가자가 숲을 깐 직후 보낸다. 서버는 그 사람에게만 지금 숲 상태를 조각으로 나눠 보낸다.
     [Rpc(SendTo.Server)]
     private void RequestSnapshotRpc(RpcParams _rpcParams = default)
     {
-        // 한 참가자에게는 세션당 한 번만 답한다(조작된 클라이언트가 큰 체력표를 계속 요청하는 것을 막는다).
+        // 한 참가자에게는 세션당 한 번만 답한다(조작된 클라이언트가 큰 상태를 계속 요청하는 것을 막는다).
         ulong _senderId = _rpcParams.Receive.SenderClientId;
         if (!_snapshotSentTo.Add(_senderId))
         {
             return;
         }
 
-        int _count = _forest.SpawnedCount;
-        int[] _hp = new int[_count];
-        for (int i = 0; i < _count; i++)
+        byte[] _blob = ForestSnapshotAssembler.Pack(ForestBitCodec.Encode(_forest.State.GetFelledBits()), _forest.State.Damaged);
+        List<byte[]> _parts = ForestSnapshotAssembler.Split(_blob, SNAPSHOT_PART_BYTES);
+        for (int _part = 0; _part < _parts.Count; _part++)
         {
-            // 쓰러진 나무는 0(쓰러지는 중인 나무도 체력이 이미 0이다).
-            Trees _tree = _forest.GetAt(i);
-            _hp[i] = _tree != null ? _tree.CurrentHp : 0;
+            ForestSnapshotPartRpc(_seed.Value, _part, _parts.Count, _parts[_part], RpcTarget.Single(_senderId, RpcTargetUse.Temp));
         }
-
-        ForestSnapshotClientRpc(_seed.Value, _hp, RpcTarget.Single(_senderId, RpcTargetUse.Temp));
     }
 
-    // 체력표를 받은 참가자만 실행한다. 연출·이벤트 없이 체력을 맞추고, 0인 나무는 바로 치운다.
+    // 스냅샷 조각. 다 모이면 연출·이벤트 없이 숲을 서버 상태로 맞추고, 그동안 보관한 타격을 적용한다.
     [Rpc(SendTo.SpecifiedInParams)]
-    private void ForestSnapshotClientRpc(int _seedValue, int[] _hp, RpcParams _rpcParams)
+    private void ForestSnapshotPartRpc(int _seedValue, int _part, int _partCount, byte[] _data, RpcParams _rpcParams)
     {
-        if (_seedValue != _spawnedSeed)
+        // 옛 seed 조각(REROOT 전 숲)은 버린다.
+        if (_seedValue != _seed.Value || _partCount <= 0)
         {
-            SpawnForest(_seedValue);
+            return;
         }
 
-        int _count = Math.Min(_hp.Length, _forest.SpawnedCount);
-        for (int i = 0; i < _count; i++)
+        _assembler.Begin(_seedValue, _partCount);
+        if (!_assembler.AddPart(_seedValue, _part, _data) || !_assembler.IsComplete)
         {
-            // 서버보다 체력이 많은 나무만 맞춘다(그 사이 이미 받은 타격으로 더 낮아진 나무는 건드리지 않는다).
-            Trees _tree = _forest.GetAt(i);
-            if (_tree != null && _hp[i] < _tree.CurrentHp)
-            {
-                _forest.SetHealthWithoutEffects(i, _hp[i]);
-            }
+            return;
+        }
+
+        byte[] _blob = _assembler.Combine();
+        _assembler.Reset();
+        if (!ForestSnapshotAssembler.TryUnpack(_blob, out byte[] _encodedBits, out Dictionary<int, int> _damaged))
+        {
+            UnityEngine.Debug.LogWarning("[NetworkForest] 숲 스냅샷이 깨져 서버 상태를 맞추지 못했다.");
+            _assembler.ClearQueuedHits();
+            return;
+        }
+
+        _spawnedSeed = _seedValue;
+        byte[] _felledBits = ForestBitCodec.Decode(_encodedBits, (_forest.Grid.SlotCount + 7) / 8);
+        _forest.Restore(_settings.TreeLayoutStage, _seedValue, _felledBits, _damaged);
+
+        foreach ((int _index, int _damage, bool _isCritical) in _assembler.TakeQueuedHits())
+        {
+            _forest.Hit(_index, _damage, _isCritical);
         }
     }
 
-    private void HandleTreeFelledOnServer(Trees _tree)
+    private void HandleTreeFelledOnServer(int _index)
     {
-        int _index = _forest.IndexOf(_tree);
-        if (_index >= 0 && _felledGuard.TryMark(_index))
+        // 한 나무는 ForestState.ApplyDamage가 쓰러뜨릴 때 한 번만 알리므로 따로 막지 않는다.
+        if (_index >= 0)
         {
             _onTreeFelledOnServer.OnNext(_index);
         }

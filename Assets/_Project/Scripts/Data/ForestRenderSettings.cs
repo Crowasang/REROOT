@@ -1,0 +1,38 @@
+using UnityEngine;
+
+// 100만 그루 숲을 그리는 수치. 근처 나무는 오브젝트로, 그 너머 보이는 거리까지는 인스턴싱으로 그리고, 더 먼 곳은 안개가 가린다.
+[CreateAssetMenu(fileName = "ForestRenderSettings", menuName = "REROOT/Forest Render Settings")]
+public class ForestRenderSettings : ScriptableObject
+{
+    [Header("근처 나무(오브젝트)")]
+    [Tooltip("이 반지름(m) 안의 서 있는 나무만 오브젝트로 꺼낸다(맞음 흔들림·쓰러짐 연출·길 막기).")]
+    [SerializeField, Min(5f)] private float _nearRadius = 30f;
+    [Tooltip("한 프레임에 풀에서 꺼내는 나무 수 상한. 크게 움직여도 한 프레임이 튀지 않게 나눠 꺼낸다.")]
+    [SerializeField, Min(1)] private int _nearSpawnPerFrame = 64;
+    [Tooltip("보는 위치를 확인하는 간격(초). 다른 칸으로 옮겼을 때만 근처 나무를 다시 고른다.")]
+    [SerializeField, Min(0.05f)] private float _nearCheckSeconds = 0.25f;
+
+    [Header("먼 나무(인스턴싱)와 안개")]
+    [Tooltip("이 거리(m)까지 나무를 그린다. 그 너머는 그리지 않고 안개가 가린다.")]
+    [SerializeField, Min(10f)] private float _viewDistance = 150f;
+    [Tooltip("안개가 시작되는 거리(m)")]
+    [SerializeField, Min(0f)] private float _fogStart = 90f;
+    [Tooltip("안개가 완전히 덮는 거리(m). 보이는 거리와 같게 둔다.")]
+    [SerializeField, Min(1f)] private float _fogEnd = 150f;
+
+    [Tooltip("한 프레임에 새로 만드는 칸(청크) 인스턴스 목록 수 상한. 처음 들어가거나 크게 움직여도 한 프레임이 튀지 않게 나눈다.")]
+    [SerializeField, Min(1)] private int _chunkBuildsPerFrame = 8;
+
+    [Header("근처 밖 쓰러짐 연출")]
+    [Tooltip("근처 밖(보이는 거리 안)에서 쓰러지는 나무에 잠깐 빌려 쓰는 오브젝트 수 상한")]
+    [SerializeField, Min(0)] private int _fallAnimationPoolMax = 64;
+
+    public float NearRadius => _nearRadius;
+    public int NearSpawnPerFrame => _nearSpawnPerFrame;
+    public float NearCheckSeconds => _nearCheckSeconds;
+    public float ViewDistance => _viewDistance;
+    public float FogStart => _fogStart;
+    public float FogEnd => _fogEnd;
+    public int ChunkBuildsPerFrame => _chunkBuildsPerFrame;
+    public int FallAnimationPoolMax => _fallAnimationPoolMax;
+}
