@@ -14,16 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_wood_recall_2
   _displayName: Wood Recall II
-  _description: Recall every 10s sooner
+  _description: Recall comes 3s sooner
   _icon: {fileID: 0}
   _currency: 0
-  _maxLevel: 1
+  _maxLevel: 3
   _baseCost: 3000
-  _costGrowth: 1
+  _costGrowth: 1.5
   _effects:
   - _stat: 29
     _modifierType: 0
-    _valuePerLevel: -10
+    _valuePerLevel: -3
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: d29158f2170f3f74790f3f08ec3d7c06, type: 2}

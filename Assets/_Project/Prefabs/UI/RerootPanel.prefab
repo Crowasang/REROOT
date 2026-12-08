@@ -169,7 +169,7 @@ RectTransform:
   - {fileID: 550675977846254482}
   - {fileID: 2440261527015039481}
   - {fileID: 4621610106093167376}
-  - {fileID: 770306014748797080}
+  - {fileID: 3677422032331043148}
   - {fileID: 90164475716232277}
   - {fileID: 5692383616759008099}
   - {fileID: 6612614989920946452}
@@ -1003,6 +1003,7 @@ GameObject:
   - component: {fileID: 4440478348934043677}
   - component: {fileID: 398053960017423994}
   - component: {fileID: 8711409759016246324}
+  - component: {fileID: 6892222252442032313}
   m_Layer: 0
   m_Name: Window
   m_TagString: Untagged
@@ -1087,6 +1088,19 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &6892222252442032313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6887166407326704127}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bfc89ec880e35b40a16f9b70987a9ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeTreeWheelScroll
+  _scroll: {fileID: 2795861079415916766}
 --- !u!1 &7084400305607473515
 GameObject:
   m_ObjectHideFlags: 0
@@ -1977,7 +1991,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5b1d42652060b824689539b32be0d5a1, type: 3}
---- !u!224 &770306014748797080 stripped
+--- !u!224 &3677422032331043148 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4159213790761294299, guid: 5b1d42652060b824689539b32be0d5a1, type: 3}
   m_PrefabInstance: {fileID: 770306014748797079}

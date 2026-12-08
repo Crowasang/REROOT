@@ -246,6 +246,8 @@ public static class CoopUpgradePanelBuilder
         _scroll.vertical = false;
         _scroll.movementType = ScrollRect.MovementType.Clamped;
         _scroll.scrollSensitivity = 60f;
+        // 트리 밖(머리말·설명) 위에서 굴린 휠도 트리를 옆으로 움직이게 창에 연결한다.
+        _window.gameObject.AddComponent<UpgradeTreeWheelScroll>().Bind(_scroll);
         return _scroll;
     }
 
