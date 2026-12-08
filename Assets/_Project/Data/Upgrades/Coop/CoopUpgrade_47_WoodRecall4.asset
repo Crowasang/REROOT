@@ -10,24 +10,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
-  m_Name: CoopUpgrade_47_HaulerDrone4
+  m_Name: CoopUpgrade_47_WoodRecall4
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
-  _id: coop_hauler_drone_4
-  _displayName: Hauler Drone IV
-  _description: Drones fly faster and carry more
+  _id: coop_wood_recall_4
+  _displayName: Wood Recall IV
+  _description: Recall every 10s sooner
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 1
   _baseCost: 30000
   _costGrowth: 1
   _effects:
-  - _stat: 25
+  - _stat: 29
     _modifierType: 0
-    _valuePerLevel: 2
-    _startLevel: 0
-  - _stat: 26
-    _modifierType: 0
-    _valuePerLevel: 0.25
+    _valuePerLevel: -10
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: f8855b273945c504fab83dcd4d6f4ff2, type: 2}

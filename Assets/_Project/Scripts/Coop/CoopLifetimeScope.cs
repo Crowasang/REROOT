@@ -51,7 +51,6 @@ public class CoopLifetimeScope : LifetimeScope
     [Tooltip("스킬 연출(번개, 날린 도끼)을 모든 화면에 그리는 씬 NetworkObject")]
     [SerializeField] private SkillEffects _skillEffects;
     [Tooltip("운반 드론 프리팹. _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
-    [SerializeField] private NetworkObject _haulerDronePrefab;
 
     [Header("UI")]
     [SerializeField] private CoopHud _coopHud;
@@ -87,11 +86,11 @@ public class CoopLifetimeScope : LifetimeScope
                 "CoopScene의 CoopRunSync 오브젝트, Data/Coop/RerootSettings_01_Default, 메뉴 REROOT/Coop/Build Reroot Panel로 만든 RerootPanel을 넣는다.");
         }
 
-        if (_skillEffects == null || _haulerDronePrefab == null)
+        if (_skillEffects == null)
         {
             throw new System.InvalidOperationException(
-                "[CoopLifetimeScope] 스킬·드론 연결이 비어 있다(_skillEffects, _haulerDronePrefab). " +
-                "CoopScene의 SkillEffects 오브젝트와 Prefabs/Coop/HaulerDrone 프리팹을 넣는다.");
+                "[CoopLifetimeScope] 스킬 연결이 비어 있다(_skillEffects). " +
+                "CoopScene의 SkillEffects 오브젝트를 넣는다.");
         }
 
         // 데이터
@@ -129,9 +128,9 @@ public class CoopLifetimeScope : LifetimeScope
         // 목재
         _builder.RegisterEntryPoint<WoodChunkSpawner>().WithParameter(_woodChunkPrefab).As<IWoodChunkSpawner>();
 
-        // 분쇄기·운반 드론(드론 수는 서버만 맞춘다)
+        // 분쇄기·목재 회수(회수는 서버만 한다)
         _builder.RegisterComponent(_grinderMachine).As<IGrindZone>();
-        _builder.RegisterEntryPoint<HaulerFleet>().WithParameter(_haulerDronePrefab).AsSelf();
+        _builder.RegisterEntryPoint<WoodRecaller>();
 
         // 플레이어
         _builder.Register<LocalPlayerRegistry>(Lifetime.Singleton).AsSelf().AsImplementedInterfaces();

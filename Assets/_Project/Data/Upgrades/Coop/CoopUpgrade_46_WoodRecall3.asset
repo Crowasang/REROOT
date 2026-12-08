@@ -10,21 +10,21 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
-  m_Name: CoopUpgrade_48_HaulerDrone5
+  m_Name: CoopUpgrade_46_WoodRecall3
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
-  _id: coop_hauler_drone_5
-  _displayName: Hauler Drone V
-  _description: Drones take the whole backpack
+  _id: coop_wood_recall_3
+  _displayName: Wood Recall III
+  _description: Recall takes 25% more of each backpack
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 1
-  _baseCost: 80000
+  _baseCost: 10000
   _costGrowth: 1
   _effects:
-  - _stat: 26
+  - _stat: 30
     _modifierType: 0
     _valuePerLevel: 0.25
     _startLevel: 0
   _prerequisites:
-  - {fileID: 11400000, guid: 278adcfe138d4404da374fd3a089d3c3, type: 2}
+  - {fileID: 11400000, guid: 0193fe1d508c6f6438c239575ceef932, type: 2}
   _requiredPrestiges: 0

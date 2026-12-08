@@ -289,7 +289,6 @@ MonoBehaviour:
   _coopRunSync: {fileID: 944969823}
   _teamUpgradeSync: {fileID: 827046391}
   _skillEffects: {fileID: 9093456}
-  _haulerDronePrefab: {fileID: 6305164437392790124, guid: d2b87d36d8261d14797dabf567ef4366, type: 3}
   _coopHud: {fileID: 463587493}
   _leavePanel: {fileID: 90262244}
   _upgradePanel: {fileID: 667843528}
@@ -8695,7 +8694,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 12
+  m_fontSize: 11.6
   m_fontSizeBase: 12
   m_fontWeight: 400
   m_enableAutoSizing: 1
