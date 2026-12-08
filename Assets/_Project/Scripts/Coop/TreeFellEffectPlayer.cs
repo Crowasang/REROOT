@@ -14,7 +14,8 @@ public class TreeFellEffectPlayer : MonoBehaviour
 {
     [SerializeField] private TreeFellEffect _effect;
 
-    private readonly List<Renderer> _rendererBuffer = new();
+    private readonly Dictionary<TreeData, float> _crownHeights = new();
+    private IForest _forest;
     private ObjectPool<ParticleSystem> _leafPool;
     private ObjectPool<ParticleSystem> _dustPool;
     private ObjectPool<ParticleSystem> _debrisPool;
@@ -22,6 +23,7 @@ public class TreeFellEffectPlayer : MonoBehaviour
     [Inject]
     public void Construct(IForest _forest)
     {
+        this._forest = _forest;
         if (_effect == null)
         {
             Debug.LogWarning("TreeFellEffectPlayer: _effect가 비어 있어 나무 쓰러짐 파티클을 재생하지 않습니다.", this);
@@ -33,7 +35,7 @@ public class TreeFellEffectPlayer : MonoBehaviour
         _debrisPool = CreatePool(_effect.DebrisPrefab);
 
         _forest.OnTreeHit
-            .Where(_tree => _tree.IsFelled)
+            .Where(_hit => _hit.IsFelled)
             .Subscribe(Play)
             .AddTo(this);
     }
@@ -57,34 +59,58 @@ public class TreeFellEffectPlayer : MonoBehaviour
             false, _effect.PoolDefaultCapacity, _effect.PoolMaxSize);
     }
 
-    private void Play(Trees _tree)
+    private void Play(ForestHit _hit)
     {
-        Vector3 _basePosition = _tree.transform.position;
+        TreePlacement _placement = _forest.PlacementOf(_hit.Index);
+        TreeData _data = _forest.DataFor(_placement);
+        Vector3 _basePosition = _hit.Position;
         Vector3 _crownPosition = _basePosition;
-        _crownPosition.y = GetCrownHeight(_tree);
+        _crownPosition.y += GetCrownHeight(_data) * _placement.Scale;
 
-        Emit(_leafPool, _crownPosition, _tree.transform.lossyScale.x);
-        Emit(_dustPool, _basePosition, _tree.transform.lossyScale.x);
-        Emit(_debrisPool, _basePosition, _tree.transform.lossyScale.x);
+        Emit(_leafPool, _crownPosition, _placement.Scale);
+        Emit(_dustPool, _basePosition, _placement.Scale);
+        Emit(_debrisPool, _basePosition, _placement.Scale);
     }
 
-    // 렌더러 bounds의 아래~위 사이에서 _leafHeightRatio 위치의 월드 높이
-    private float GetCrownHeight(Trees _tree)
+    // 크기 1일 때 밑동에서 잎 높이까지(m). 프리팹 메시 경계의 아래~위 사이 _leafHeightRatio 위치. 종류마다 한 번만 계산한다.
+    private float GetCrownHeight(TreeData _data)
     {
-        _tree.GetComponentsInChildren(_rendererBuffer);
-        if (_rendererBuffer.Count == 0)
+        if (_data == null || _data.Prefab == null)
         {
-            return _tree.transform.position.y;
+            return 0f;
         }
 
-        Bounds _bounds = _rendererBuffer[0].bounds;
-        for (int _i = 1; _i < _rendererBuffer.Count; _i++)
+        if (_crownHeights.TryGetValue(_data, out float _cached))
         {
-            _bounds.Encapsulate(_rendererBuffer[_i].bounds);
+            return _cached;
         }
 
-        _rendererBuffer.Clear();
-        return Mathf.Lerp(_bounds.min.y, _bounds.max.y, _effect.LeafHeightRatio);
+        // 프리팹 에셋의 렌더러는 씬에 없어 bounds가 비므로, 메시 경계를 프리팹 루트 기준으로 옮겨 잰다.
+        Transform _root = _data.Prefab.transform;
+        float _min = float.MaxValue;
+        float _max = float.MinValue;
+        foreach (MeshFilter _filter in _data.Prefab.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (_filter.sharedMesh == null)
+            {
+                continue;
+            }
+
+            Matrix4x4 _toRoot = _root.worldToLocalMatrix * _filter.transform.localToWorldMatrix;
+            Bounds _bounds = _filter.sharedMesh.bounds;
+            for (int _corner = 0; _corner < 8; _corner++)
+            {
+                Vector3 _point = _bounds.center + Vector3.Scale(_bounds.extents, new Vector3(
+                    (_corner & 1) == 0 ? -1f : 1f, (_corner & 2) == 0 ? -1f : 1f, (_corner & 4) == 0 ? -1f : 1f));
+                float _y = _toRoot.MultiplyPoint3x4(_point).y;
+                _min = Mathf.Min(_min, _y);
+                _max = Mathf.Max(_max, _y);
+            }
+        }
+
+        float _height = _min <= _max ? Mathf.Lerp(_min, _max, _effect.LeafHeightRatio) : 0f;
+        _crownHeights[_data] = _height;
+        return _height;
     }
 
     private void Emit(ObjectPool<ParticleSystem> _pool, Vector3 _position, float _scale)

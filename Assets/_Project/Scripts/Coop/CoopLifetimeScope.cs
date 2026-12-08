@@ -17,6 +17,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private UpgradeCatalog _upgradeCatalog;
     [Tooltip("REROOT 비용·씨앗 수치")]
     [SerializeField] private RerootSettings _rerootSettings;
+    [Tooltip("100만 그루 숲 그리기 수치(근처 나무 반지름·보이는 거리·안개)")]
+    [SerializeField] private ForestRenderSettings _forestRenderSettings;
 
     [Header("네트워크")]
     [Tooltip("협동 플레이어 프리팹. 서버가 씬을 연 뒤 만든다(CoopPlayerSpawner). _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
@@ -30,6 +32,8 @@ public class CoopLifetimeScope : LifetimeScope
 
     [Header("씬 오브젝트")]
     [SerializeField] private TreeSpawner _treeSpawner;
+    [Tooltip("근처 너머 숲을 GPU 인스턴싱으로 그린다")]
+    [SerializeField] private ForestInstanceRenderer _forestInstanceRenderer;
     [SerializeField] private CoopSpawnPoint _spawnPoint;
     [Tooltip("나무가 무너질 때 파티클을 재생한다")]
     [SerializeField] private TreeFellEffectPlayer _treeFellEffectPlayer;
@@ -93,6 +97,7 @@ public class CoopLifetimeScope : LifetimeScope
         // 데이터
         _builder.RegisterInstance(_playerStatsData);
         _builder.RegisterInstance(_rerootSettings);
+        _builder.RegisterInstance(_forestRenderSettings);
         _builder.RegisterInstance(_upgradeCatalog);
 
         // 팀 지갑·팀 강화·스탯(협동 씬 전용 인스턴스. ISaveable로 등록하지 않고, 호스트 세이브는 CoopWorldSaver가 모아 ICoopWorldStore에 넣는다)
@@ -132,12 +137,16 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.Register<LocalPlayerRegistry>(Lifetime.Singleton).AsSelf().AsImplementedInterfaces();
 
         // 씬 오브젝트
-        _builder.RegisterComponent(_treeSpawner).AsImplementedInterfaces();
+        // 숲은 번호로 도는 데이터(Forest), 근처 나무 오브젝트는 TreeSpawner가 꺼낸다.
+        _builder.Register<Forest>(Lifetime.Singleton).As<IForest>().AsSelf();
+        _builder.RegisterComponent(_treeSpawner);
+        _builder.RegisterComponent(_forestInstanceRenderer);
         _builder.RegisterComponent(_spawnPoint).AsImplementedInterfaces();
         _builder.RegisterComponent(_lobbyCamera);
         _builder.RegisterComponent(_treeFellEffectPlayer);
         // 아무도 가져다 쓰지 않으므로 컨테이너가 만들어지면 바로 꺼내 [Inject]가 실행되게 한다.
         _builder.RegisterBuildCallback(_container => _container.Resolve<TreeFellEffectPlayer>());
+        _builder.RegisterBuildCallback(_container => _container.Resolve<ForestInstanceRenderer>());
 
         // 뷰
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();

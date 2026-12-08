@@ -29,27 +29,6 @@ public class CoopSoundPresenterTests
         public void SetMusicVolume(float _volume) { }
     }
 
-    private sealed class FakeForest : IForest
-    {
-        public readonly Subject<Trees> Hits = new();
-
-        public int RemainingCount => 0;
-        public Observable<Trees> OnTreeHit => Hits;
-        public Observable<Trees> OnTreeFelled => Observable.Empty<Trees>();
-        public Observable<Unit> OnCleared => Observable.Empty<Unit>();
-        public int SpawnedCount => 0;
-
-        public void Spawn(StageData _stage) { }
-
-        public void Spawn(StageData _stage, int _seed) { }
-
-        public int IndexOf(Trees _tree) => -1;
-
-        public Trees GetAt(int _index) => null;
-
-        public void SetHealthWithoutEffects(int _index, int _health) { }
-    }
-
     private sealed class FakeTeamUpgrades : ITeamUpgrades
     {
         public readonly Subject<UpgradePurchaseResult> Results = new();
@@ -92,17 +71,13 @@ public class CoopSoundPresenterTests
         public void ServerClear() { }
     }
 
-    private sealed class TestTree : Trees
-    {
-    }
-
     private FakeAudio _audio;
-    private FakeForest _forest;
+    private readonly List<Object> _created = new();
+    private Forest _forest;
     private FakeTeamUpgrades _upgrades;
     private FakeCursor _cursor;
     private FakeGrindZone _grinder;
     private CoopSoundPresenter _presenter;
-    private GameObject _treeObject;
     private FakeLocalPlayer _localPlayer;
     private GameObject _playerObject;
 
@@ -110,7 +85,7 @@ public class CoopSoundPresenterTests
     public void SetUp()
     {
         _audio = new FakeAudio();
-        _forest = new FakeForest();
+        _forest = TestForests.Create(10, _created, out _);
         _upgrades = new FakeTeamUpgrades();
         _cursor = new FakeCursor();
         _grinder = new FakeGrindZone();
@@ -123,10 +98,13 @@ public class CoopSoundPresenterTests
     public void TearDown()
     {
         _presenter.Dispose();
-        if (_treeObject != null)
+        _forest.Dispose();
+        foreach (Object _object in _created)
         {
-            Object.DestroyImmediate(_treeObject);
+            Object.DestroyImmediate(_object);
         }
+
+        _created.Clear();
 
         if (_playerObject != null)
         {
@@ -163,23 +141,25 @@ public class CoopSoundPresenterTests
     [Test]
     public void TreeHit_StandingTree_PlaysChopAtTree()
     {
-        Trees _tree = NewTree(new Vector3(5f, 0f, 7f), 3);
+        int _target = TestForests.StandingNear(_forest)[0];
 
-        _forest.Hits.OnNext(_tree);
+        ForestHit _hit = _forest.Hit(_target, 3, false);
 
         Assert.AreEqual(1, _audio.PlayedAt.Count);
         Assert.AreEqual(SoundId.Chop, _audio.PlayedAt[0].Id);
-        Assert.AreEqual(new Vector3(5f, 0f, 7f), _audio.PlayedAt[0].Position);
+        Assert.AreEqual(_hit.Position, _audio.PlayedAt[0].Position);
     }
 
     [Test]
     public void TreeHit_FelledTree_PlaysChopAndTreeFall()
     {
-        Trees _tree = NewTree(new Vector3(1f, 0f, 1f), 0);
+        int _target = TestForests.StandingNear(_forest)[0];
 
-        _forest.Hits.OnNext(_tree);
+        ForestHit _hit = _forest.Hit(_target, 10, false);
 
+        Assert.IsTrue(_hit.IsFelled);
         CollectionAssert.AreEqual(new[] { SoundId.Chop, SoundId.TreeFall }, _audio.PlayedAt.ConvertAll(_call => _call.Id));
+        Assert.AreEqual(_hit.Position, _audio.PlayedAt[1].Position);
     }
 
     [Test]
@@ -200,16 +180,5 @@ public class CoopSoundPresenterTests
         _upgrades.Results.OnNext(new UpgradePurchaseResult(null, true));
 
         CollectionAssert.AreEqual(new[] { SoundId.UpgradeBuy }, _audio.Played);
-    }
-
-    private Trees NewTree(Vector3 _position, int _hp)
-    {
-        _treeObject = new GameObject("Tree");
-        _treeObject.transform.position = _position;
-        TestTree _tree = _treeObject.AddComponent<TestTree>();
-        SerializedObject _serialized = new(_tree);
-        _serialized.FindProperty("_currentHp").intValue = _hp;
-        _serialized.ApplyModifiedPropertiesWithoutUndo();
-        return _tree;
     }
 }

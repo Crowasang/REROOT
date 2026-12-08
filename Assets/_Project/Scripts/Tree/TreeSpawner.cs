@@ -1,170 +1,280 @@
+using System;
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using R3;
 using UnityEngine;
+using VContainer;
 
-// 숲(IForest)의 구현. 자리 계산은 ForestLayout, 오브젝트 재사용은 TreePool에 맡기고
-// 이 클래스는 세션마다 숲을 깔고 치우며 쓰러진 나무를 알리는 일만 한다.
-public class TreeSpawner : MonoBehaviour, IForest
+// 근처 나무 담당. 숲(IForest)은 번호로만 돌아가고, 이 컴포넌트는 보는 위치 둘레(NearRadius)의 서 있는 나무만
+// 풀 오브젝트로 꺼내 맞음 흔들림·쓰러짐 연출과 길 막기를 맡긴다. 그 너머는 인스턴싱(ForestInstanceRenderer)이 그린다.
+// 보는 위치는 내 플레이어, 없으면 로비 카메라다. 다른 칸으로 옮겼거나 숲이 바뀌었을 때만 근처 나무를 다시 고른다.
+public class TreeSpawner : MonoBehaviour
 {
-    [Tooltip("나무를 깔 영역. 바닥(XZ) 크기만 쓴다.")]
-    [SerializeField] private BoxCollider _spawnArea;
     [SerializeField] private Transform _treeRoot;
-
-    [Header("배치")]
-    [Tooltip("나무 밑동 사이의 격자 간격. 간격 - 밑동 지름이 플레이어 폭보다 작아야 베지 않고는 지나갈 수 없다.")]
-    [SerializeField] private float _spacing = 1f;
-    [Tooltip("격자 위치에서 무작위로 흔드는 거리. 0이면 고르게 놓인다.")]
-    [SerializeField] private float _positionJitter = 0f;
-    [Tooltip("나무마다 Y축으로 무작위 회전. 같은 모델이 반복돼 보이는 것을 줄인다.")]
-    [SerializeField] private bool _randomYaw = true;
-
-    [Header("비워 둘 곳")]
-    [Tooltip("이 지점 주변에는 나무를 놓지 않는다. 플레이어 스폰 지점을 넣는다.")]
-    [SerializeField] private Transform _keepClearPoint;
-    [SerializeField] private float _keepClearRadius = 1.5f;
-
-    [Tooltip("놓을 때 나무 전체에 곱하는 크기. 1이면 원래 크기.")]
-    [SerializeField] private float _treeScale = 1f;
 
     [Tooltip("쓰러짐 연출. 비우면 기존 연출(회색으로 물들고 사라짐), 넣으면 제자리에서 와르르 무너진다.")]
     [SerializeField] private TreeFellEffect _fellEffect;
 
     [Header("풀")]
-    [SerializeField] private int _poolDefaultCapacity = 1100;
-    [SerializeField] private int _poolMaxSize = 1500;
+    [SerializeField] private int _poolDefaultCapacity = 600;
+    [SerializeField] private int _poolMaxSize = 1000;
 
-    private readonly List<Trees> _spawnedTrees = new();
-    // 깔린 순서대로의 번호표. 쓰러진 나무 자리는 null로 남아 번호가 밀리지 않는다.
-    private readonly List<Trees> _byIndex = new();
-    private readonly Dictionary<Trees, int> _indexLookup = new();
-    private readonly List<Pose> _poses = new();
-    private readonly Subject<Trees> _onTreeHit = new();
-    private readonly Subject<Trees> _onTreeFelled = new();
-    private readonly Subject<Unit> _onCleared = new();
+    // 지금 오브젝트로 서 있는 근처 나무(번호 → 오브젝트). 쓰러지는 중인 나무는 빠진다.
+    private readonly Dictionary<int, Trees> _active = new();
+    // 근처에 있어야 할 서 있는 나무
+    private readonly HashSet<int> _wanted = new();
+    // 아직 못 꺼낸 나무. 먼 것부터 쌓아 끝(가까운 것)부터 꺼낸다.
+    private readonly List<int> _pending = new();
+    private readonly List<int> _releaseBuffer = new();
+    private readonly Subject<int> _onNearSetChanged = new();
+
+    private IForest _forest;
+    private ForestRenderSettings _render;
+    private ILocalPlayer _localPlayer;
+    private LobbyCamera _lobbyCamera;
     private TreePool _pool;
+    private Vector2Int _lastCell;
+    private bool _isDirty = true;
+    // 근처 밖에서 쓰러짐 연출 중인 나무 수
+    private int _fallingFar;
 
-    public int RemainingCount => _spawnedTrees.Count;
-    public int SpawnedCount => _byIndex.Count;
-    public Observable<Trees> OnTreeHit => _onTreeHit;
-    public Observable<Trees> OnTreeFelled => _onTreeFelled;
-    public Observable<Unit> OnCleared => _onCleared;
+    /// <summary>지금 오브젝트로 보이는 근처 나무 번호. 인스턴싱이 같은 나무를 두 번 그리지 않도록 쓴다.</summary>
+    public IReadOnlyCollection<int> NearIndices => _active.Keys;
+
+    /// <summary>근처 오브젝트 집합에 들어오거나 빠진 나무 번호(꺼냄·돌려줌·쓰러짐). 인스턴싱은 그 나무의 칸만 다시 만든다.</summary>
+    public Observable<int> OnNearSetChanged => _onNearSetChanged;
 
     private void Awake()
     {
         Transform _root = _treeRoot != null ? _treeRoot : transform;
+        _pool = new TreePool(_root, _poolDefaultCapacity, _poolMaxSize, null);
+    }
 
-        // 인스턴스는 재사용되므로 처음 만들 때 한 번만 구독한다.
-        _pool = new TreePool(_root, _poolDefaultCapacity, _poolMaxSize, _tree =>
-        {
-            _tree.OnHit.Subscribe(_onTreeHit.OnNext).AddTo(_tree);
-            _tree.OnFelled.Subscribe(HandleTreeFelled).AddTo(_tree);
-        });
+    [Inject]
+    public void Construct(IForest _forest, ForestRenderSettings _render, ILocalPlayer _localPlayer, LobbyCamera _lobbyCamera)
+    {
+        this._forest = _forest;
+        this._render = _render;
+        this._localPlayer = _localPlayer;
+        this._lobbyCamera = _lobbyCamera;
+
+        _forest.OnSpawned.Subscribe(_ => HandleForestSpawned()).AddTo(this);
+        _forest.OnTreeHit.Subscribe(HandleTreeHit).AddTo(this);
+
+        Observable.Interval(TimeSpan.FromSeconds(_render.NearCheckSeconds))
+            .Subscribe(_ => CheckViewer())
+            .AddTo(this);
+
+        // 꺼낼 나무가 쌓였을 때만 한 프레임에 정해진 수씩 꺼낸다.
+        Observable.EveryUpdate()
+            .Where(_ => _pending.Count > 0)
+            .Subscribe(_ => SpawnPending())
+            .AddTo(this);
     }
 
     private void OnDestroy()
     {
-        _onTreeHit.Dispose();
-        _onTreeFelled.Dispose();
-        _onCleared.Dispose();
+        _onNearSetChanged.Dispose();
     }
 
-    public void Spawn(StageData _stage)
+    private Vector3 ViewerPosition()
     {
-        // 배치와 경계 굴곡이 세션마다 달라지도록 seed를 새로 뽑는다.
-        Spawn(_stage, Random.Range(0, int.MaxValue));
-    }
-
-    public int IndexOf(Trees _tree)
-    {
-        return _tree != null && _indexLookup.TryGetValue(_tree, out int _index) ? _index : -1;
-    }
-
-    public Trees GetAt(int _index)
-    {
-        return _index >= 0 && _index < _byIndex.Count ? _byIndex[_index] : null;
-    }
-
-    public void Spawn(StageData _stage, int _seed)
-    {
-        Clear();
-
-        Vector3? _clearCenter = _keepClearPoint != null ? _keepClearPoint.position : null;
-        ForestLayout.FillGrid(_poses, _spawnArea.bounds, _spacing, _positionJitter, _randomYaw, _clearCenter, _keepClearRadius,
-            new System.Random(_seed));
-
-        // 가운데는 첫 번째 나무, 바깥 테두리 구역은 두 번째 나무. 경계 굴곡도 같은 seed에서 만든다.
-        Bounds _area = _spawnArea.bounds;
-        foreach (Pose _pose in _poses)
+        CoopPlayer _player = _localPlayer?.Player.CurrentValue;
+        if (_player != null)
         {
-            bool _isSecondary = StageTreePicker.IsSecondary(_pose.position, _area, _stage.SecondaryRatio, _stage.BorderWobble, _seed);
-            TreeData _data = _isSecondary ? _stage.SecondaryTree : _stage.PrimaryTree;
-            Trees _tree = _pool.Get(_data);
-            _tree.transform.SetPositionAndRotation(_pose.position, _pose.rotation);
-            _tree.transform.localScale = Vector3.one * _treeScale;
-            _tree.SetFellEffect(_fellEffect);
-            _indexLookup[_tree] = _byIndex.Count;
-            _byIndex.Add(_tree);
-            _spawnedTrees.Add(_tree);
+            return _player.transform.position;
         }
+
+        return _lobbyCamera != null ? _lobbyCamera.transform.position : transform.position;
     }
 
-    public void SetHealthWithoutEffects(int _index, int _health)
+    private void HandleForestSpawned()
     {
-        Trees _tree = GetAt(_index);
-        if (_tree == null)
+        // 새 숲(REROOT·스냅샷): 지금 꺼내 둔 나무는 번호가 다른 나무일 수 있으므로 모두 돌려주고 다시 고른다.
+        foreach (Trees _tree in _active.Values)
+        {
+            _pool.Release(_tree);
+        }
+
+        _active.Clear();
+        _wanted.Clear();
+        _pending.Clear();
+        // 인스턴싱은 새 숲이 깔리면 칸 목록을 모두 버리므로 따로 알리지 않는다.
+        _isDirty = true;
+        CheckViewer();
+    }
+
+    private void CheckViewer()
+    {
+        if (_forest.Stage == null)
         {
             return;
         }
 
-        if (_health > 0)
+        Vector3 _viewer = ViewerPosition();
+        float _spacing = _forest.Grid.Spacing;
+        Vector2Int _cell = new(Mathf.FloorToInt(_viewer.x / _spacing), Mathf.FloorToInt(_viewer.z / _spacing));
+        if (!_isDirty && _cell == _lastCell)
         {
-            _tree.SetHealthWithoutEffects(_health);
             return;
         }
 
-        // 스냅샷이므로 쓰러짐 연출과 OnTreeFelled/OnCleared 없이 바로 치운다.
-        _spawnedTrees.Remove(_tree);
-        ReleaseTree(_tree);
+        _isDirty = false;
+        _lastCell = _cell;
+        Refresh(_viewer);
     }
 
-    // 번호표를 비우고 풀에 돌려준다. 쓰러짐 처리와 조용한 제거가 함께 쓴다.
-    private void ReleaseTree(Trees _tree)
+    private void Refresh(Vector3 _viewer)
     {
-        if (_indexLookup.Remove(_tree, out int _index))
-        {
-            _byIndex[_index] = null;
-        }
+        NearSet.Compute(_forest.Grid, _forest.State, _viewer, _render.NearRadius, _wanted);
 
-        _pool.Release(_tree);
-    }
-
-    private void Clear()
-    {
-        foreach (Trees _tree in _spawnedTrees)
+        // 멀어진 나무는 풀로 돌려준다.
+        foreach (KeyValuePair<int, Trees> _entry in _active)
         {
-            if (_tree != null)
+            if (!_wanted.Contains(_entry.Key))
             {
-                _pool.Release(_tree);
+                _releaseBuffer.Add(_entry.Key);
             }
         }
 
-        _spawnedTrees.Clear();
-        _byIndex.Clear();
-        _indexLookup.Clear();
+        foreach (int _index in _releaseBuffer)
+        {
+            _pool.Release(_active[_index]);
+            _active.Remove(_index);
+            _onNearSetChanged.OnNext(_index);
+        }
+
+        _releaseBuffer.Clear();
+
+        // 새로 들어온 나무는 가까운 것부터 꺼내도록 먼 것부터 쌓는다.
+        _pending.Clear();
+        foreach (int _index in _wanted)
+        {
+            if (!_active.ContainsKey(_index))
+            {
+                _pending.Add(_index);
+            }
+        }
+
+        Vector2 _flat = new(_viewer.x, _viewer.z);
+        ForestGrid _grid = _forest.Grid;
+        _pending.Sort((_a, _b) => (_grid.CellCenter(_b) - _flat).sqrMagnitude.CompareTo((_grid.CellCenter(_a) - _flat).sqrMagnitude));
     }
 
-    private void HandleTreeFelled(Trees _tree)
+    private void SpawnPending()
     {
-        _spawnedTrees.Remove(_tree);
-
-        // 구독자가 IndexOf로 쓰러진 나무의 번호를 알 수 있도록 번호표는 알린 뒤에 비운다.
-        _onTreeFelled.OnNext(_tree);
-        ReleaseTree(_tree);
-
-        // 쓰러짐 구독자(보상 등)가 모두 처리된 뒤에 알려야 마지막 나무 보상이 빠지지 않는다.
-        if (_spawnedTrees.Count == 0)
+        int _budget = _render.NearSpawnPerFrame;
+        while (_budget > 0 && _pending.Count > 0)
         {
-            _onCleared.OnNext(Unit.Default);
+            int _index = _pending[^1];
+            _pending.RemoveAt(_pending.Count - 1);
+            if (!_wanted.Contains(_index) || _active.ContainsKey(_index) || !_forest.IsStanding(_index))
+            {
+                continue;
+            }
+
+            TreePlacement _placement = _forest.PlacementOf(_index);
+            TreeData _data = _forest.DataFor(_placement);
+            if (_data == null || _data.Prefab == null)
+            {
+                continue;
+            }
+
+            Trees _tree = _pool.Get(_data);
+            _tree.transform.SetPositionAndRotation(_placement.Position, Quaternion.Euler(0f, _placement.Yaw, 0f));
+            _tree.transform.localScale = Vector3.one * _placement.Scale;
+            _tree.SetFellEffect(_fellEffect);
+            _tree.Bind(_index, _data, _forest.State.GetHp(_index, _data.MaxHp));
+            _active[_index] = _tree;
+            _onNearSetChanged.OnNext(_index);
+            _budget--;
+        }
+    }
+
+    /// <summary>이 번호의 나무가 지금 근처 오브젝트로 서 있으면 true.</summary>
+    public bool IsNear(int _index)
+    {
+        return _active.ContainsKey(_index);
+    }
+
+    private void HandleTreeHit(ForestHit _hit)
+    {
+        if (!_active.TryGetValue(_hit.Index, out Trees _tree))
+        {
+            if (_hit.IsFelled)
+            {
+                PlayFarFall(_hit);
+            }
+
+            return;
+        }
+
+        if (!_hit.IsFelled)
+        {
+            _tree.PlayHit(_hit.Damage);
+            return;
+        }
+
+        // 쓰러진 나무는 근처 집합에서 빼고, 연출이 끝나면 풀로 돌려준다.
+        _active.Remove(_hit.Index);
+        _wanted.Remove(_hit.Index);
+        _onNearSetChanged.OnNext(_hit.Index);
+        FallThenReleaseAsync(_tree, destroyCancellationToken).Forget();
+    }
+
+    // 근처 밖이지만 보이는 거리 안에서 쓰러진 나무(번개·팀원): 풀에서 잠깐 꺼내 쓰러짐만 보여 주고 돌려준다.
+    private void PlayFarFall(ForestHit _hit)
+    {
+        if (_fallingFar >= _render.FallAnimationPoolMax)
+        {
+            return;
+        }
+
+        Vector3 _offset = _hit.Position - ViewerPosition();
+        _offset.y = 0f;
+        if (_offset.sqrMagnitude > _render.ViewDistance * _render.ViewDistance)
+        {
+            return;
+        }
+
+        TreePlacement _placement = _forest.PlacementOf(_hit.Index);
+        TreeData _data = _forest.DataFor(_placement);
+        if (_data == null || _data.Prefab == null)
+        {
+            return;
+        }
+
+        Trees _tree = _pool.Get(_data);
+        _tree.transform.SetPositionAndRotation(_placement.Position, Quaternion.Euler(0f, _placement.Yaw, 0f));
+        _tree.transform.localScale = Vector3.one * _placement.Scale;
+        _tree.SetFellEffect(_fellEffect);
+        _tree.Bind(_hit.Index, _data, 1);
+        _fallingFar++;
+        FallThenReleaseAsync(_tree, destroyCancellationToken, true).Forget();
+    }
+
+    private async UniTaskVoid FallThenReleaseAsync(Trees _tree, CancellationToken _token, bool _isFar = false)
+    {
+        try
+        {
+            await _tree.PlayFallAsync(_token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        finally
+        {
+            if (_isFar)
+            {
+                _fallingFar--;
+            }
+        }
+
+        if (_tree != null)
+        {
+            _pool.Release(_tree);
         }
     }
 }

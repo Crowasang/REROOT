@@ -1,0 +1,62 @@
+using NUnit.Framework;
+
+// 숲 상태: 쓰러진 나무는 비트 하나, 맞았지만 서 있는 나무만 남은 체력을 따로 든다.
+public class ForestStateTests
+{
+    [Test]
+    public void ApplyDamage_ReducesHp_ThenFells()
+    {
+        var _state = new ForestState(1_000);
+
+        Assert.IsFalse(_state.ApplyDamage(7, 4, 10));
+        Assert.AreEqual(6, _state.GetHp(7, 10));
+        Assert.AreEqual(6, _state.Damaged[7]);
+
+        Assert.IsTrue(_state.ApplyDamage(7, 6, 10));
+        Assert.IsTrue(_state.IsFelled(7));
+        Assert.AreEqual(1, _state.FelledCount);
+        Assert.AreEqual(0, _state.GetHp(7, 10));
+        Assert.IsFalse(_state.Damaged.ContainsKey(7));
+    }
+
+    [Test]
+    public void ApplyDamage_AlreadyFelled_Ignored()
+    {
+        var _state = new ForestState(100);
+        Assert.IsTrue(_state.ApplyDamage(3, 99, 10));
+
+        Assert.IsFalse(_state.ApplyDamage(3, 5, 10));
+        Assert.AreEqual(1, _state.FelledCount);
+        Assert.IsFalse(_state.Damaged.ContainsKey(3));
+    }
+
+    [Test]
+    public void FelledBits_RoundTrip_RecountsFelled()
+    {
+        var _state = new ForestState(100);
+        _state.ApplyDamage(0, 10, 10);
+        _state.ApplyDamage(63, 10, 10);
+        _state.ApplyDamage(99, 10, 10);
+
+        var _copy = new ForestState(100);
+        _copy.SetFelledBits(_state.GetFelledBits());
+
+        Assert.AreEqual(3, _copy.FelledCount);
+        Assert.IsTrue(_copy.IsFelled(63));
+        Assert.IsFalse(_copy.IsFelled(64));
+    }
+
+    [Test]
+    public void Clear_ResetsEverything()
+    {
+        var _state = new ForestState(100);
+        _state.ApplyDamage(1, 10, 10);
+        _state.ApplyDamage(2, 3, 10);
+
+        _state.Clear();
+
+        Assert.AreEqual(0, _state.FelledCount);
+        Assert.IsFalse(_state.IsFelled(1));
+        Assert.AreEqual(0, _state.Damaged.Count);
+    }
+}

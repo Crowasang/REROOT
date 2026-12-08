@@ -22,6 +22,7 @@ public class FirstPersonAttack : NetworkBehaviour
     [SerializeField, Range(0f, 1f)] private float _hitTiming = 0.5f;
 
     private readonly List<IDamageable> _targets = new();
+    private readonly List<int> _treeTargets = new();
     private readonly DamageableQuery _query = new();
     private readonly HitRateLimiter _rateLimiter = new();
     private readonly Subject<Unit> _onSwing = new();
@@ -34,6 +35,7 @@ public class FirstPersonAttack : NetworkBehaviour
     private CoopPlayer _player;
     private PlayerBackpack _backpack;
     private ServerHitDealer _hitDealer;
+    private IForest _forest;
     private IReadOnlyList<ISwingSkill> _skills;
     private IStatService _stats;
     private PlayerStatsData _data;
@@ -56,9 +58,10 @@ public class FirstPersonAttack : NetworkBehaviour
     }
 
     [Inject]
-    public void Construct(ServerHitDealer _hitDealer, IReadOnlyList<ISwingSkill> _skills, IStatService _stats, PlayerStatsData _data, CoopSettings _settings)
+    public void Construct(ServerHitDealer _hitDealer, IForest _forest, IReadOnlyList<ISwingSkill> _skills, IStatService _stats, PlayerStatsData _data, CoopSettings _settings)
     {
         this._hitDealer = _hitDealer;
+        this._forest = _forest;
         this._skills = _skills;
         this._stats = _stats;
         this._data = _data;
@@ -175,23 +178,41 @@ public class FirstPersonAttack : NetworkBehaviour
 
         // 길이를 1로 맞춰 방향 벡터로 사거리를 늘리지 못하게 한다.
         Vector3 _attackPoint = _eyePosition + _forward.normalized * _stats.Evaluate(StatType.AttackReach, _data.AttackReach);
-        _query.Collect(_attackPoint, _stats.Evaluate(StatType.AttackRadius, _data.AttackRadius), _targets);
+        float _attackRadius = _stats.Evaluate(StatType.AttackRadius, _data.AttackRadius);
+        _forest.QueryHittable(_attackPoint, _attackRadius, _treeTargets);
+        _query.Collect(_attackPoint, _attackRadius, _targets);
 
         int _baseDamage = Mathf.Max(1, Mathf.RoundToInt(_stats.Evaluate(StatType.AttackDamage, _data.Damage)));
         int _damage = PlayerCountScaling.ScaleDamage(_baseDamage, NetworkManager.ConnectedClientsIds.Count, _settings.HpPerExtraPlayer);
         float _critChance = Mathf.Clamp01(_stats.Evaluate(StatType.CritChance, _data.CritChance));
         float _critMultiplier = Mathf.Max(1f, _stats.Evaluate(StatType.CritMultiplier, _data.CritMultiplier));
 
-        // 맞은 나무가 쓰러지며 풀로 돌아가도 목록이 흔들리지 않게 미리 모아 둔 뒤 때린다.
         // 두 번 치기: 첫 타격 뒤에도 서 있으면 확률로 한 번 더 때린다.
         float _doubleStrikeChance = _stats.Evaluate(StatType.DoubleStrikeChance, 0f);
         _felledPositions.Clear();
+        foreach (int _index in _treeTargets)
+        {
+            DamageHit _hit = _hitDealer.DealTree(OwnerClientId, _index, _damage, _critChance, _critMultiplier);
+            if (!_hit.IsFelled && _forest.IsStanding(_index) && ChanceRoll.Hit(_doubleStrikeChance, UnityEngine.Random.value))
+            {
+                _hit = _hitDealer.DealTree(OwnerClientId, _index, _damage, _critChance, _critMultiplier);
+            }
+
+            if (_hit.IsFelled)
+            {
+                _felledPositions.Add(_hit.Position);
+            }
+        }
+
+        _treeTargets.Clear();
+
+        // 나무가 아닌 대상(바위·상자 등): 맞아서 사라져도 목록이 흔들리지 않게 미리 모아 둔 뒤 때린다.
         foreach (IDamageable _target in _targets)
         {
-            DamageHit _hit = _hitDealer.Deal(OwnerClientId, _target, _damage, _critChance, _critMultiplier, _attackPoint);
+            DamageHit _hit = _hitDealer.Deal(_target, _damage, _critChance, _critMultiplier, _attackPoint);
             if (!_hit.IsFelled && _target.CanTakeDamage && ChanceRoll.Hit(_doubleStrikeChance, UnityEngine.Random.value))
             {
-                _hit = _hitDealer.Deal(OwnerClientId, _target, _damage, _critChance, _critMultiplier, _attackPoint);
+                _hit = _hitDealer.Deal(_target, _damage, _critChance, _critMultiplier, _attackPoint);
             }
 
             if (_hit.IsFelled)

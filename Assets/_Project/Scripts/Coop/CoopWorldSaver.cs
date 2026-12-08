@@ -3,7 +3,7 @@ using Cysharp.Threading.Tasks;
 using R3;
 using VContainer.Unity;
 
-// 호스트 세이브 시점(협동 씬, 호스트만). 불러오기는 서버가 스폰될 때 TeamUpgradeSync(돈·강화)와 CoopRunSync(판 기록)가 한다.
+// 호스트 세이브 시점(협동 씬, 호스트만). 불러오기는 서버가 스폰될 때 TeamUpgradeSync(돈·강화), CoopRunSync(판 기록), NetworkForest(숲)가 한다.
 // - 세션 중 최신 값을 ICoopWorldStore에 걸어 두어, 언제 저장하든(게임 종료 포함) 지금 값이 들어간다.
 // - CoopSettings.AutoSaveSeconds마다, 강화를 사거나 REROOT·다음 판 시작 직후(1초 모아서) 저장한다.
 // - 나가기 직전 저장은 LeavePresenter가 한다(끊으면 판 기록이 처음 값으로 돌아가므로 끊기 전에).
@@ -19,6 +19,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
     private readonly UpgradeService _upgrades;
     private readonly ICoopRun _run;
     private readonly CoopSettings _settings;
+    private readonly IForest _forest;
     private readonly CompositeDisposable _disposables = new();
 
     public CoopWorldSaver(
@@ -28,7 +29,8 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         Wallet _wallet,
         UpgradeService _upgrades,
         ICoopRun _run,
-        CoopSettings _settings)
+        CoopSettings _settings,
+        IForest _forest)
     {
         this._store = _store;
         this._save = _save;
@@ -37,6 +39,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         this._upgrades = _upgrades;
         this._run = _run;
         this._settings = _settings;
+        this._forest = _forest;
     }
 
     public void Start()
@@ -86,6 +89,9 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         SaveData _team = new();
         _wallet.Write(_team);
         _upgrades.Write(_team);
-        return CoopWorldData.From(_team, _run.PrestigeCount.CurrentValue, _run.TreesFelled.CurrentValue, _run.State.CurrentValue == CoopRunState.Rerooting);
+        CoopWorldData _world = CoopWorldData.From(_team, _run.PrestigeCount.CurrentValue, _run.TreesFelled.CurrentValue, _run.State.CurrentValue == CoopRunState.Rerooting);
+        // 숲을 아직 깔기 전이면 마지막 저장 숲을 그대로 둔다.
+        _world.Forest = _forest.Stage != null ? ForestSaveData.From(_forest, _settings.ForestLayoutVersion) : _store.Snapshot?.Forest;
+        return _world;
     }
 }

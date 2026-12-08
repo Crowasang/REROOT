@@ -70,4 +70,29 @@ public class CoopWorldDataTests
         Assert.AreEqual(0, _world.PrestigeCount);
         Assert.AreEqual(0, _world.TreesFelled);
     }
+
+    // 숲이 새로 깔리면(세이브에 숲 없음·배치 버전 다름) 벤 수도 0부터: 벤 수 = 쓰러진 나무 수
+    [Test]
+    public void RestoredTreesFelled_NoForest_Zero()
+    {
+        CoopWorldData _world = new() { TreesFelled = 50 };
+
+        Assert.AreEqual(0, _world.RestoredTreesFelled(1));
+    }
+
+    [Test]
+    public void RestoredTreesFelled_LayoutVersionDiffers_Zero()
+    {
+        CoopWorldData _world = new() { TreesFelled = 50, Forest = new ForestSaveData { LayoutVersion = 1, FelledBits = "AA==" } };
+
+        Assert.AreEqual(0, _world.RestoredTreesFelled(2));
+    }
+
+    [Test]
+    public void RestoredTreesFelled_SameLayout_Kept()
+    {
+        CoopWorldData _world = new() { TreesFelled = 50, Forest = new ForestSaveData { LayoutVersion = 1, FelledBits = "AA==" } };
+
+        Assert.AreEqual(50, _world.RestoredTreesFelled(1));
+    }
 }
