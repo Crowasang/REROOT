@@ -11,6 +11,9 @@ public interface ICoopHudView
     /// <summary>목재 순간이동(Q). 열렸을 때만 보인다. _secondsLeft가 0이면 "Q Warp", 아니면 남은 초.</summary>
     void SetWarp(bool _isVisible, int _secondsLeft);
 
+    /// <summary>가방이 가득 찬 채 휘둘렀을 때 화면 가운데에 잠깐 "나무를 벨 수 없다" 안내를 띄운다.</summary>
+    void ShowBagFullNotice();
+
     /// <summary>내 플레이어가 있을 때만 HUD를 보인다.</summary>
     void SetVisible(bool _isVisible);
 }

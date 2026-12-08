@@ -132,6 +132,22 @@ public class PlayerBackpack : NetworkBehaviour
         return _added;
     }
 
+    /// <summary>서버 전용. 용량을 넘어도 전부 담는다(쓰러뜨린 나무의 목재). 가득 찬 동안은 도끼를 휘두를 수 없다.</summary>
+    public int ServerAddAll(int _amount)
+    {
+        if (!IsServer || _backpack == null)
+        {
+            return 0;
+        }
+
+        int _added = _backpack.AddAll(_amount);
+        _count.Value = _backpack.Count;
+        return _added;
+    }
+
+    /// <summary>가방이 가득 찼는지(모든 화면). 가득 차면 도끼를 휘두를 수 없다.</summary>
+    public bool IsFull => _countView.CurrentValue >= _capacityView.CurrentValue;
+
     /// <summary>서버 전용. 전부 꺼내고 꺼낸 양을 돌려준다(분쇄기용). 비워진 만큼 발밑 조각을 다시 줍는다.</summary>
     public int ServerTakeAll()
     {

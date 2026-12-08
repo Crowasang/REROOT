@@ -55,6 +55,8 @@ public class CoopPlayer : NetworkBehaviour
     /// <summary>이 플레이어의 가방(HUD·분쇄기가 읽는다)</summary>
     public PlayerBackpack Backpack => _backpack;
 
+    public FirstPersonAttack Attack => _attack;
+
     /// <summary>이 플레이어의 목재 순간이동(HUD가 남은 초를 읽는다)</summary>
     public PlayerWarp Warp => _warp;
 

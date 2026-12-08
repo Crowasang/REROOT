@@ -20,6 +20,14 @@ public sealed class Backpack
         return _added;
     }
 
+    /// <summary>용량을 넘어도 전부 담고 담은 양을 돌려준다(나무를 쓰러뜨린 사람에게 주는 목재: 바닥에 떨구지 않는다). 음수는 무시한다.</summary>
+    public int AddAll(int _amount)
+    {
+        int _added = Mathf.Max(0, _amount);
+        Count += _added;
+        return _added;
+    }
+
     /// <summary>전부 꺼내고 꺼낸 양을 돌려준다(가방은 0이 된다).</summary>
     public int TakeAll()
     {
