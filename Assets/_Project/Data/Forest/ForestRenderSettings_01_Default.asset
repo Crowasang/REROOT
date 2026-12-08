@@ -18,4 +18,43 @@ MonoBehaviour:
   _viewDistance: 150
   _fogStart: 90
   _fogEnd: 150
+  _chunkBuildsPerFrame: 8
   _fallAnimationPoolMax: 64
+  _groundProps:
+  - _prefab: {fileID: 1833920636011771096, guid: 703907a2918322349a340eacfe5cf0ae, type: 3}
+    _chancePerSlot: 0.3
+    _inClearing: 1
+    _minScale: 0.7
+    _maxScale: 1.15
+    _maxTilt: 8
+    _minRootGap: 0.05
+    _maxRootGap: 0.9
+    _castShadows: 0
+  - _prefab: {fileID: 8400162827126686220, guid: d2d8abf2a3993d847aa19e682b5e55af, type: 3}
+    _chancePerSlot: 0.1
+    _inClearing: 0
+    _minScale: 0.6
+    _maxScale: 0.9
+    _maxTilt: 6
+    _minRootGap: 0
+    _maxRootGap: 0.5
+    _castShadows: 0
+  - _prefab: {fileID: 4608696392429247132, guid: fa7b18ad6ad7d23458a6e86b788c11e4, type: 3}
+    _chancePerSlot: 0.04
+    _inClearing: 0
+    _minScale: 0.5
+    _maxScale: 0.9
+    _maxTilt: 10
+    _minRootGap: 0.5
+    _maxRootGap: 0.9
+    _castShadows: 1
+  - _prefab: {fileID: 6381261585454288616, guid: 17b9de00f56692847b6257eabe0bdc52, type: 3}
+    _chancePerSlot: 0.015
+    _inClearing: 0
+    _minScale: 0.6
+    _maxScale: 0.85
+    _maxTilt: 3
+    _minRootGap: 0.8
+    _maxRootGap: 1
+    _castShadows: 1
+  _groundPropDistance: 70

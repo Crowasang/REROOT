@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 100만 그루 숲을 그리는 수치. 근처 나무는 오브젝트로, 그 너머 보이는 거리까지는 인스턴싱으로 그리고, 더 먼 곳은 안개가 가린다.
@@ -27,6 +28,12 @@ public class ForestRenderSettings : ScriptableObject
     [Tooltip("근처 밖(보이는 거리 안)에서 쓰러지는 나무에 잠깐 빌려 쓰는 오브젝트 수 상한")]
     [SerializeField, Min(0)] private int _fallAnimationPoolMax = 64;
 
+    [Header("땅 소품(풀·고사리·돌·그루터기)")]
+    [Tooltip("나무 자리마다 확률로 하나씩 밑동 둘레에 놓는다(GroundPropPlacement). 보이기 전용, 콜라이더 없음.")]
+    [SerializeField] private List<GroundPropKind> _groundProps = new();
+    [Tooltip("이 거리(m)까지 땅 소품을 그린다. 나무 보이는 거리보다 짧게 둔다.")]
+    [SerializeField, Min(5f)] private float _groundPropDistance = 70f;
+
     public float NearRadius => _nearRadius;
     public int NearSpawnPerFrame => _nearSpawnPerFrame;
     public float NearCheckSeconds => _nearCheckSeconds;
@@ -35,4 +42,6 @@ public class ForestRenderSettings : ScriptableObject
     public float FogEnd => _fogEnd;
     public int ChunkBuildsPerFrame => _chunkBuildsPerFrame;
     public int FallAnimationPoolMax => _fallAnimationPoolMax;
+    public IReadOnlyList<GroundPropKind> GroundProps => _groundProps;
+    public float GroundPropDistance => _groundPropDistance;
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using R3;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -7,6 +8,7 @@ using VContainer;
 // 근처(오브젝트) 너머의 숲을 GPU 인스턴싱으로 그린다. 보이는 거리 안이면서 카메라 시야에 든 칸(청크)만,
 // 나무 종류마다 한 번씩 Graphics.RenderMeshInstanced로 그린다. 그 너머는 그리지 않고 거리 안개가 가린다.
 // 칸 목록(ChunkInstanceCache)은 칸이 거리 안으로 들어올 때·그 칸에서 나무가 쓰러질 때·근처 집합이 바뀔 때만 다시 만든다.
+// 땅 소품(ForestRenderSettings.GroundProps)도 같은 칸 순회에서 소품 거리 안만 그린다(GroundPropPlacement·GroundPropCache, 칸마다 한 번 만듦).
 public class ForestInstanceRenderer : MonoBehaviour
 {
     private const int KIND_PRIMARY = 0;
@@ -34,6 +36,15 @@ public class ForestInstanceRenderer : MonoBehaviour
     private bool _hasSecondary;
     private float _maxScale = 1f;
 
+    // 땅 소품(풀·고사리·돌·그루터기). 칸마다 한 번 만들고 소품 거리 안에서만 그린다.
+    private GroundPropCache _propCache;
+    private Mesh[] _propMeshes;
+    private Material[] _propMaterials;
+    private Matrix4x4[] _propLocals;
+    private Action<int, List<Matrix4x4>[]> _buildProps;
+    private Func<int, bool> _isTooFarForProps;
+    private float _trunkRadius;
+
     [Inject]
     public void Construct(IForest _forest, ForestRenderSettings _render, CoopSettings _settings, TreeSpawner _treeSpawner, ILocalPlayer _localPlayer, LobbyCamera _lobbyCamera)
     {
@@ -49,6 +60,10 @@ public class ForestInstanceRenderer : MonoBehaviour
         _kindOf = KindOf;
         _isNear = _treeSpawner.IsNear;
         _isTooFar = IsTooFar;
+        _trunkRadius = _settings.TreeTrunkRadius;
+        _buildProps = BuildProps;
+        _isTooFarForProps = IsTooFarForProps;
+        BindProps();
 
         ApplyFog();
 
@@ -71,6 +86,7 @@ public class ForestInstanceRenderer : MonoBehaviour
     private void HandleForestSpawned()
     {
         _cache.ReleaseWhere(_ => true);
+        _propCache?.ReleaseWhere(_ => true);
         StageData _stage = _forest.Stage;
         _hasSecondary = _stage != null && _stage.SecondaryTree != null;
         BindKind(KIND_PRIMARY, _stage != null ? _stage.PrimaryTree : null);
@@ -149,6 +165,7 @@ public class ForestInstanceRenderer : MonoBehaviour
         float _chunkSize = _firstChunk.size.x;
 
         _cache.ReleaseWhere(_isTooFar);
+        _propCache?.ReleaseWhere(_isTooFarForProps);
 
         GeometryUtility.CalculateFrustumPlanes(_camera, _frustum);
         float _viewDistance = _render.ViewDistance;
@@ -162,7 +179,8 @@ public class ForestInstanceRenderer : MonoBehaviour
             {
                 int _chunk = _z * _grid.ChunksPerSide + _x;
                 Bounds _bounds = _grid.ChunkBounds(_chunk);
-                if (FlatDistance(_bounds, _viewer) > _viewDistance)
+                float _distance = FlatDistance(_bounds, _viewer);
+                if (_distance > _viewDistance)
                 {
                     continue;
                 }
@@ -178,6 +196,11 @@ public class ForestInstanceRenderer : MonoBehaviour
                 if (_cache.TryPrepare(_chunk, ref _builds, _grid, _forest.State, _placementOf, _kindOf, _isNear, _kindLocals))
                 {
                     DrawChunk(_chunk, _bounds);
+                }
+
+                if (_propCache != null && _distance <= _render.GroundPropDistance && _propCache.TryPrepare(_chunk, ref _builds, _buildProps))
+                {
+                    DrawProps(_chunk, _bounds);
                 }
             }
         }
@@ -206,6 +229,73 @@ public class ForestInstanceRenderer : MonoBehaviour
             };
             Graphics.RenderMeshInstanced(_params, _meshes[_kind], 0, _perKind[_kind]);
         }
+    }
+
+    // 땅 소품 종류마다 메시·재질·모델 기준 행렬을 프리팹에서 가져온다. 그릴 수 있는 종류가 하나도 없으면 소품을 그리지 않는다.
+    private void BindProps()
+    {
+        IReadOnlyList<GroundPropKind> _kinds = _render.GroundProps;
+        int _count = _kinds.Count;
+        _propMeshes = new Mesh[_count];
+        _propMaterials = new Material[_count];
+        _propLocals = new Matrix4x4[_count];
+        bool _any = false;
+        for (int _kind = 0; _kind < _count; _kind++)
+        {
+            _propLocals[_kind] = Matrix4x4.identity;
+            GameObject _prefab = _kinds[_kind].Prefab;
+            MeshFilter _filter = _prefab != null ? _prefab.GetComponentInChildren<MeshFilter>(true) : null;
+            MeshRenderer _renderer = _filter != null ? _filter.GetComponent<MeshRenderer>() : null;
+            if (_filter == null || _filter.sharedMesh == null || _renderer == null || _renderer.sharedMaterial == null)
+            {
+                continue;
+            }
+
+            _propLocals[_kind] = _prefab.transform.worldToLocalMatrix * _filter.transform.localToWorldMatrix;
+            _propMeshes[_kind] = _filter.sharedMesh;
+            _propMaterials[_kind] = _renderer.sharedMaterial;
+            _propMaterials[_kind].enableInstancing = true;
+            _any = true;
+        }
+
+        _propCache = _any ? new GroundPropCache(_count) : null;
+    }
+
+    private void BuildProps(int _chunk, List<Matrix4x4>[] _perKind)
+    {
+        GroundPropPlacement.Build(_chunk, _forest.Grid, _forest.Seed, _placementOf, _trunkRadius, _render.GroundProps, _propLocals, _perKind);
+    }
+
+    private void DrawProps(int _chunk, Bounds _bounds)
+    {
+        if (!_propCache.TryGet(_chunk, out List<Matrix4x4>[] _perKind))
+        {
+            return;
+        }
+
+        IReadOnlyList<GroundPropKind> _kinds = _render.GroundProps;
+        for (int _kind = 0; _kind < _perKind.Length; _kind++)
+        {
+            if (_propMeshes[_kind] == null || _perKind[_kind].Count == 0)
+            {
+                continue;
+            }
+
+            var _params = new RenderParams(_propMaterials[_kind])
+            {
+                worldBounds = _bounds,
+                shadowCastingMode = _kinds[_kind].CastShadows ? ShadowCastingMode.On : ShadowCastingMode.Off,
+                receiveShadows = true,
+                layer = gameObject.layer,
+            };
+            Graphics.RenderMeshInstanced(_params, _propMeshes[_kind], 0, _perKind[_kind]);
+        }
+    }
+
+    private bool IsTooFarForProps(int _chunk)
+    {
+        Bounds _bounds = _forest.Grid.ChunkBounds(_chunk);
+        return FlatDistance(_bounds, _viewer) > _render.GroundPropDistance + _bounds.size.x;
     }
 
     // 보는 위치에서 반지름 안에 걸칠 수 있는 칸 번호 범위(격자 밖은 자른다)
