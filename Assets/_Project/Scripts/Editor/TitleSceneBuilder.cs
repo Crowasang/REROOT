@@ -195,7 +195,7 @@ public static class TitleSceneBuilder
         TMP_InputField _code = CreateCodeInput(_card.transform, _bodyFont);
         EditorUiFactory.Place((RectTransform)_code.transform, new Vector2(0.5f, 0.5f), new Vector2(-110f, -10f), new Vector2(260f, 76f));
         Button _join = EditorUiFactory.CreateButton("JoinButton", _card.transform, "Join", _bodyFont, 34f, BUTTON_COLOR, TEXT_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_join.transform, new Vector2(0.5f, 0.5f), new Vector2(130f, -10f), new Vector2(200f, 76f));
+        EditorUiFactory.Place((RectTransform)_join.transform, new Vector2(0.5f, 0.5f), new Vector2(140f, -10f), new Vector2(200f, 76f));
 
         // 안내 문구는 ConnectPanel이 번역해 넣는다(LocalizedText를 붙이지 않는다).
         TMP_Text _message = EditorUiFactory.CreateText("MessageText", _card.transform, string.Empty, _bodyFont, 28f, GOLD_COLOR, false);
