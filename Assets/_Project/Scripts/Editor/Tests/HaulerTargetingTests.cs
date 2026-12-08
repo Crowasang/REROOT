@@ -45,4 +45,17 @@ public class HaulerTargetingTests
         Assert.AreEqual(0, HaulerTargeting.TakeAmount(10, 0f));
         Assert.AreEqual(1, HaulerTargeting.TakeAmount(1, 0.3f));
     }
+
+    // 플레이어가 움직여도 드론이 내려오다 다시 올라가며 놓치지 않게, 높이는 보지 않고 가로 거리만 본다.
+    [Test]
+    public void IsInPickupRange_HighAboveButHorizontallyClose_True()
+    {
+        Assert.IsTrue(HaulerTargeting.IsInPickupRange(new UnityEngine.Vector3(1f, 12f, 1f), new UnityEngine.Vector3(3f, 0f, 3f), 4f));
+    }
+
+    [Test]
+    public void IsInPickupRange_HorizontallyFar_False()
+    {
+        Assert.IsFalse(HaulerTargeting.IsInPickupRange(new UnityEngine.Vector3(0f, 2f, 0f), new UnityEngine.Vector3(5f, 0f, 0f), 4f));
+    }
 }

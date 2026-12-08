@@ -115,7 +115,9 @@ public class HaulerDrone : NetworkBehaviour
             }
         }
 
-        if (!MoveTowards(_target.transform.position + Vector3.up * _playerHoverHeight))
+        // 머리 위 가로 거리 안에 들어오면 높이와 상관없이 가져간다. 내려오다 플레이어가 움직이면 다시 높이 올라가 놓치던 문제를 막는다.
+        bool _isReached = MoveTowards(_target.transform.position + Vector3.up * _playerHoverHeight);
+        if (!_isReached && !HaulerTargeting.IsInPickupRange(transform.position, _target.transform.position, _settings.HaulerPickupRadius))
         {
             return;
         }
