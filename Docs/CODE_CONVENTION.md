@@ -125,8 +125,8 @@ Assets/_Project/
   private readonly ReactiveProperty<int> _wood = new(0);
   public ReadOnlyReactiveProperty<int> Wood => _wood;
 
-  private readonly Subject<Trees> _onTreeFelled = new();
-  public Observable<Trees> OnTreeFelled => _onTreeFelled;
+  private readonly Subject<ForestHit> _onTreeFelled = new();
+  public Observable<ForestHit> OnTreeFelled => _onTreeFelled;
   ```
 - 구독은 반드시 `.AddTo(this)`로 수명을 묶는다. 직접 만든 `ReactiveProperty`, `Subject`는 `OnDestroy`에서 `Dispose()` 한다.
 - 시스템끼리 직접 참조하는 대신 Observable로 연결한다. (예: 나무가 쓰러지면 재화, UI, 패시브가 각각 구독해서 반응)
