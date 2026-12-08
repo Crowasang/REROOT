@@ -43,4 +43,20 @@ public class UpgradeTreeWheelScrollTests
 
         Assert.AreNotEqual(0f, _contentRect.anchoredPosition.x);
     }
+
+    // 빌더가 만든 트리 칸: 휠을 내리면(아래로 굴림) 트리가 왼쪽으로 가서 오른쪽 갈래가 보인다.
+    [Test]
+    public void BuiltTreeArea_WheelDown_ShowsRightSide()
+    {
+        _window = new GameObject("Window", typeof(RectTransform));
+        ((RectTransform)_window.transform).sizeDelta = new Vector2(400f, 300f);
+        ScrollRect _scroll = CoopUpgradePanelBuilder.CreateTreeArea(_window.transform, 0f, 0f, 0f, 0f, out RectTransform _contentRect);
+        _scroll.movementType = ScrollRect.MovementType.Unrestricted;
+        _contentRect.sizeDelta = new Vector2(2000f, 300f);
+
+        var _event = new PointerEventData(null) { scrollDelta = new Vector2(0f, -1f) };
+        _window.GetComponent<UpgradeTreeWheelScroll>().OnScroll(_event);
+
+        Assert.Less(_contentRect.anchoredPosition.x, 0f);
+    }
 }

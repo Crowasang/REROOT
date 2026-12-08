@@ -245,7 +245,8 @@ public static class CoopUpgradePanelBuilder
         _scroll.content = _contentRect;
         _scroll.vertical = false;
         _scroll.movementType = ScrollRect.MovementType.Clamped;
-        _scroll.scrollSensitivity = 60f;
+        // 감도를 음수로 둔다: 휠을 내리면 트리가 왼쪽으로 가서 오른쪽(다음) 갈래가 보인다.
+        _scroll.scrollSensitivity = -60f;
         // 트리 밖(머리말·설명) 위에서 굴린 휠도 트리를 옆으로 움직이게 창에 연결한다.
         _window.gameObject.AddComponent<UpgradeTreeWheelScroll>().Bind(_scroll);
         return _scroll;
