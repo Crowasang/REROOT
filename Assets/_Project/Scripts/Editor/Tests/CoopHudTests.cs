@@ -24,6 +24,8 @@ public class CoopHudTests
     private CoopHud _hud;
     private TMP_Text _moneyText;
     private RectTransform _icon;
+    private TMP_Text _bagText;
+    private TMP_Text _noticeText;
 
     [SetUp]
     public void SetUp()
@@ -39,8 +41,9 @@ public class CoopHudTests
         _serialized.FindProperty("_moneyText").objectReferenceValue = _moneyText;
         _serialized.FindProperty("_moneyIcon").objectReferenceValue = _icon;
         _serialized.FindProperty("_moneyIconGap").floatValue = 10f;
-        _serialized.FindProperty("_bagText").objectReferenceValue = NewText("Bag");
+        _serialized.FindProperty("_bagText").objectReferenceValue = _bagText = NewText("Bag");
         _serialized.FindProperty("_promptText").objectReferenceValue = NewText("Prompt");
+        _serialized.FindProperty("_noticeText").objectReferenceValue = _noticeText = NewText("Notice");
         _serialized.ApplyModifiedPropertiesWithoutUndo();
         _hud.Construct(new EnglishLocalization());
     }
@@ -69,6 +72,29 @@ public class CoopHudTests
 
         Assert.Less(_icon.anchoredPosition.x, _shortX);
         Assert.AreEqual(-(_moneyText.preferredWidth + 10f), _icon.anchoredPosition.x, 0.01f);
+    }
+
+    [Test]
+    public void SetBackpack_Full_TurnsBagTextFullColor()
+    {
+        _hud.SetBackpack(5, 10);
+        Color _normal = _bagText.color;
+
+        _hud.SetBackpack(10, 10);
+
+        Assert.AreNotEqual(_normal, _bagText.color);
+        Assert.AreEqual(new SerializedObject(_hud).FindProperty("_bagFullColor").colorValue, _bagText.color);
+    }
+
+    [Test]
+    public void ShowBagFullNotice_ShowsCenterText()
+    {
+        _noticeText.gameObject.SetActive(false);
+
+        _hud.ShowBagFullNotice();
+
+        Assert.IsTrue(_noticeText.gameObject.activeSelf);
+        Assert.AreEqual(CoopHud.BAG_FULL_NOTICE, _noticeText.text);
     }
 
     private TMP_Text NewText(string _name)

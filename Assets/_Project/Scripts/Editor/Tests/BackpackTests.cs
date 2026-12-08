@@ -74,4 +74,24 @@ public class BackpackTests
         Assert.IsTrue(_b.IsFull);
         Assert.AreEqual(0, _b.TryAdd(1));
     }
+
+    [Test]
+    public void AddAll_OverCapacity_KeepsEverythingAndIsFull()
+    {
+        Backpack _b = new(10);
+        _b.TryAdd(8);
+
+        Assert.AreEqual(5, _b.AddAll(5));
+        Assert.AreEqual(13, _b.Count);
+        Assert.IsTrue(_b.IsFull);
+    }
+
+    [Test]
+    public void AddAll_Negative_Ignored()
+    {
+        Backpack _b = new(10);
+
+        Assert.AreEqual(0, _b.AddAll(-3));
+        Assert.AreEqual(0, _b.Count);
+    }
 }

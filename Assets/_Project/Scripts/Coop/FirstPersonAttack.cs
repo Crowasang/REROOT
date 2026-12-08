@@ -32,6 +32,7 @@ public class FirstPersonAttack : NetworkBehaviour
     private readonly List<Vector3> _felledPositions = new();
 
     private CoopPlayer _player;
+    private PlayerBackpack _backpack;
     private ServerHitDealer _hitDealer;
     private IReadOnlyList<ISwingSkill> _skills;
     private IStatService _stats;
@@ -45,6 +46,7 @@ public class FirstPersonAttack : NetworkBehaviour
     private void Awake()
     {
         _player = GetComponentInParent<CoopPlayer>();
+        _backpack = GetComponentInParent<PlayerBackpack>();
     }
 
     // 풀에서 다시 꺼내 쓰므로 스폰마다 서버의 타격 간격 기록을 지운다.
@@ -120,6 +122,12 @@ public class FirstPersonAttack : NetworkBehaviour
         }
     }
 
+    // 가방이 가득 차면 휘두르기는 하되 서버가 타격을 무시한다(대미지 없음). 화면 가운데 안내는 CoopHudPresenter가 띄운다.
+    private bool IsBagFull()
+    {
+        return _backpack != null && _backpack.IsFull;
+    }
+
     private async UniTask SwingAsync(CancellationToken _token)
     {
         // 한 번 휘두르는 시간을 호스트가 정해 준 공격 속도에서 구하고, 그 안에서 맞는 시점과 남은 시간을 나눈다(PlayerAttack과 같은 규칙).
@@ -141,7 +149,7 @@ public class FirstPersonAttack : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void HitServerRpc(Vector3 _eyePosition, Vector3 _forward, RpcParams _rpcParams = default)
     {
-        if (_rpcParams.Receive.SenderClientId != OwnerClientId)
+        if (_rpcParams.Receive.SenderClientId != OwnerClientId || IsBagFull())
         {
             return;
         }

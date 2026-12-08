@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_roomy_pack_2
   _displayName: Roomy Pack II
-  _description: Carry +20 wood
+  _description: Carry +60 wood
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 5
@@ -23,7 +23,7 @@ MonoBehaviour:
   _effects:
   - _stat: 19
     _modifierType: 0
-    _valuePerLevel: 20
+    _valuePerLevel: 60
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 7e2ce28822bd4056abc55d80ac4149a0, type: 2}

@@ -135,7 +135,7 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
         }
     }
 
-    // 마지막에 친 사람 가방에 담을 수 있는 만큼 넣고 담은 양을 돌려준다.
+    // 마지막에 친 사람 가방에 전부 넣고(용량을 넘어도) 담은 양을 돌려준다. 그 사람이 나갔으면 0(바닥에 떨군다).
     private int GiveToFeller(int _index, int _wood)
     {
         if (!_fellers.TryTake(_index, out ulong _clientId)
@@ -146,7 +146,7 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
             return 0;
         }
 
-        return _backpack.ServerAdd(_wood);
+        return _backpack.ServerAddAll(_wood);
     }
 
     // 밑동 둘레 작은 원 안에서 살짝 위에 만들고, 바깥쪽 + 위쪽으로 튀어나가게 한다.
