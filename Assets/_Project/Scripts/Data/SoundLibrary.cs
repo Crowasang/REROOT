@@ -40,6 +40,15 @@ public class SoundLibrary : ScriptableObject
     [SerializeField] private SfxEntry[] _sfx;
     [SerializeField] private MusicEntry[] _music;
 
+    [Header("위치에서 나는 소리(3D)")]
+    [Tooltip("이 거리(m)까지는 원래 크기로 들린다.")]
+    [SerializeField, Min(0.1f)] private float _spatialMinDistance = 4f;
+    [Tooltip("이 거리(m)에서 소리가 사라진다. 그 사이는 거리에 따라 줄어든다.")]
+    [SerializeField, Min(1f)] private float _spatialMaxDistance = 45f;
+
+    public float SpatialMinDistance => _spatialMinDistance;
+    public float SpatialMaxDistance => _spatialMaxDistance;
+
     public bool TryGetSfx(SoundId _id, out SfxEntry _entry)
     {
         foreach (SfxEntry _candidate in _sfx)

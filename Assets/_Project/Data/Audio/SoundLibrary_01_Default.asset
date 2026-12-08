@@ -64,7 +64,25 @@ MonoBehaviour:
     _volume: 0.5
     _pitchVariation: 0
     _minInterval: 0.5
+  - _id: 7
+    _clips:
+    - {fileID: 8300000, guid: 6fadaf34231026642b258c9590e39070, type: 3}
+    _volume: 0.5
+    _pitchVariation: 0
+    _minInterval: 0.2
+  - _id: 8
+    _clips:
+    - {fileID: 8300000, guid: 4914aa100e8a0fb4786b9e39836de611, type: 3}
+    - {fileID: 8300000, guid: ffb3f5926f1921e489a9858ff285f5cc, type: 3}
+    _volume: 0.45
+    _pitchVariation: 0.08
+    _minInterval: 0.12
   _music:
   - _id: 0
     _clip: {fileID: 8300000, guid: 0d922befb70810b4bb3da8855ff8c86e, type: 3}
     _volume: 0.25
+  - _id: 1
+    _clip: {fileID: 8300000, guid: 7bf2025c0415d3a458aef4a57c0e84dc, type: 3}
+    _volume: 0.3
+  _spatialMinDistance: 4
+  _spatialMaxDistance: 45

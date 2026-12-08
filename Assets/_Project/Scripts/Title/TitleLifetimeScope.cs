@@ -19,5 +19,6 @@ public class TitleLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<TitlePresenter>();
         _builder.RegisterEntryPoint<SettingsPresenter>();
         _builder.RegisterEntryPoint<ConnectPresenter>();
+        _builder.RegisterEntryPoint<TitleSoundPresenter>();
     }
 }

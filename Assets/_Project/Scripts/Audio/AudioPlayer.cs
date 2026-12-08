@@ -10,12 +10,16 @@ public class AudioPlayer : MonoBehaviour, IAudioService
 
     [Tooltip("동시에 낼 수 있는 효과음 수. 모자라면 가장 오래된 채널부터 끊고 쓴다.")]
     [SerializeField, Min(1)] private int _sfxVoices = 12;
+    [Tooltip("동시에 낼 수 있는 위치 소리(3D) 수.")]
+    [SerializeField, Min(1)] private int _spatialVoices = 16;
 
     private readonly Dictionary<SoundId, float> _lastPlayTime = new();
     private SoundLibrary _library;
     private AudioSource _musicSource;
     private AudioSource[] _sfxSources;
     private int _nextSfxIndex;
+    private AudioSource[] _spatialSources;
+    private int _nextSpatialIndex;
     private MusicId? _currentMusic;
     private float _currentMusicBaseVolume = 1f;
     private float _sfxVolume = 1f;
@@ -32,6 +36,17 @@ public class AudioPlayer : MonoBehaviour, IAudioService
         {
             _sfxSources[_i] = CreateSource($"Sfx_{_i:00}");
         }
+
+        // 위치 소리는 채널이 그 자리로 옮겨 가서 난다. 거리에 따라 곧게 줄어 멀리 있는 팀원 소리가 묻힌다.
+        _spatialSources = new AudioSource[_spatialVoices];
+        for (int _i = 0; _i < _spatialVoices; _i++)
+        {
+            AudioSource _source = CreateSource($"Spatial_{_i:00}");
+            _source.spatialBlend = 1f;
+            _source.rolloffMode = AudioRolloffMode.Linear;
+            _source.dopplerLevel = 0f;
+            _spatialSources[_i] = _source;
+        }
     }
 
     [Inject]
@@ -42,23 +57,53 @@ public class AudioPlayer : MonoBehaviour, IAudioService
 
     public void PlaySfx(SoundId _id)
     {
-        if (_library == null || !_library.TryGetSfx(_id, out SoundLibrary.SfxEntry _entry) || _entry.Clips.Count == 0)
+        if (!TryTake(_id, out SoundLibrary.SfxEntry _entry))
         {
             return;
+        }
+
+        AudioSource _source = _sfxSources[_nextSfxIndex];
+        _nextSfxIndex = (_nextSfxIndex + 1) % _sfxSources.Length;
+        Play(_source, _entry);
+    }
+
+    public void PlaySfxAt(SoundId _id, Vector3 _position)
+    {
+        if (!TryTake(_id, out SoundLibrary.SfxEntry _entry))
+        {
+            return;
+        }
+
+        AudioSource _source = _spatialSources[_nextSpatialIndex];
+        _nextSpatialIndex = (_nextSpatialIndex + 1) % _spatialSources.Length;
+        _source.transform.position = _position;
+        _source.minDistance = _library.SpatialMinDistance;
+        _source.maxDistance = Mathf.Max(_library.SpatialMinDistance + 0.1f, _library.SpatialMaxDistance);
+        Play(_source, _entry);
+    }
+
+    // 소리가 연결돼 있고 너무 잦지 않을 때만 튼다.
+    private bool TryTake(SoundId _id, out SoundLibrary.SfxEntry _entry)
+    {
+        if (_library == null || !_library.TryGetSfx(_id, out _entry) || _entry.Clips.Count == 0)
+        {
+            _entry = null;
+            return false;
         }
 
         // 일시정지 중에도 UI 소리는 나야 하므로 게임 시간이 아닌 실제 시간으로 잰다.
         float _now = Time.unscaledTime;
         if (_lastPlayTime.TryGetValue(_id, out float _last) && _now - _last < _entry.MinInterval)
         {
-            return;
+            return false;
         }
 
         _lastPlayTime[_id] = _now;
+        return true;
+    }
 
-        AudioSource _source = _sfxSources[_nextSfxIndex];
-        _nextSfxIndex = (_nextSfxIndex + 1) % _sfxSources.Length;
-
+    private void Play(AudioSource _source, SoundLibrary.SfxEntry _entry)
+    {
         _source.pitch = 1f + Random.Range(-_entry.PitchVariation, _entry.PitchVariation);
         _source.PlayOneShot(_entry.Clips[Random.Range(0, _entry.Clips.Count)], _entry.Volume * _sfxVolume);
     }
