@@ -38,17 +38,9 @@ public class CoopSettings : ScriptableObject
     [Tooltip("분쇄기에 넣을 수 있는 거리")]
     [SerializeField, Min(0f)] private float _grindRange = 3f;
 
-    [Header("운반 드론")]
-    [Tooltip("드론 기본 속도(초당 거리). 강화(HaulerSpeed)가 더한다.")]
-    [SerializeField, Min(0.1f)] private float _haulerSpeed = 3f;
-    [Tooltip("드론이 가방에서 한 번에 가져가는 비율(0~1). 강화(HaulerTakeRatio)가 더한다.")]
-    [SerializeField, Range(0f, 1f)] private float _haulerTakeRatio = 0.3f;
-    [Tooltip("드론이 나는 높이(나무 위)")]
-    [SerializeField, Min(1f)] private float _haulerFlyHeight = 12f;
-    [Tooltip("이 거리 안에 오면 가방에서 가져가거나 분쇄기에 내려놓는다")]
-    [SerializeField, Min(0.1f)] private float _haulerReachDistance = 2f;
-    [Tooltip("드론이 플레이어 머리 위 이 가로 거리 안에 들어오면 높이와 상관없이 가방에서 가져간다(움직이는 플레이어도 놓치지 않게)")]
-    [SerializeField, Min(0.1f)] private float _haulerPickupRadius = 5f;
+    [Header("목재 회수")]
+    [Tooltip("회수 기본 간격(초). 강화(RecallInterval)가 줄인다. 회수는 강화(RecallRatio)로 열린다.")]
+    [SerializeField, Min(1f)] private float _recallIntervalSeconds = 30f;
 
     [Header("목재 순간이동(Q)")]
     [Tooltip("기본 대기 시간(초). 강화(WarpCooldown)가 줄인다.")]
@@ -118,11 +110,7 @@ public class CoopSettings : ScriptableObject
     public float FeedFlightSeconds => _feedFlightSeconds;
     public int MoneyPerWood => _moneyPerWood;
     public float GrindRange => _grindRange;
-    public float HaulerSpeed => _haulerSpeed;
-    public float HaulerTakeRatio => _haulerTakeRatio;
-    public float HaulerFlyHeight => _haulerFlyHeight;
-    public float HaulerReachDistance => _haulerReachDistance;
-    public float HaulerPickupRadius => _haulerPickupRadius;
+    public float RecallIntervalSeconds => _recallIntervalSeconds;
     public float WarpCooldownSeconds => _warpCooldownSeconds;
     public float MaxEyeDistance => _maxEyeDistance;
     public float HitRateTolerance => _hitRateTolerance;

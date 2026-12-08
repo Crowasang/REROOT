@@ -10,21 +10,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
-  m_Name: CoopUpgrade_46_HaulerDrone3
+  m_Name: CoopUpgrade_44_WoodRecall1
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
-  _id: coop_hauler_drone_3
-  _displayName: Hauler Drone III
-  _description: Adds another hauler drone
+  _id: coop_wood_recall_1
+  _displayName: Wood Recall I
+  _description: Every 30s, half of every teammate's backpack goes to the grinder
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 1
-  _baseCost: 10000
+  _baseCost: 800
   _costGrowth: 1
   _effects:
-  - _stat: 24
+  - _stat: 30
     _modifierType: 0
-    _valuePerLevel: 1
+    _valuePerLevel: 0.5
     _startLevel: 0
-  _prerequisites:
-  - {fileID: 11400000, guid: 0193fe1d508c6f6438c239575ceef932, type: 2}
+  _prerequisites: []
   _requiredPrestiges: 0

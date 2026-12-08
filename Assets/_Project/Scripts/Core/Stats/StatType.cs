@@ -43,14 +43,18 @@ public enum StatType
     FeedSpeed,
     // 쓰지 않음(분쇄기 투입구 제한을 없앴다). 값이 번호로 저장되므로 지우지 않는다.
     HopperCapacity,
-    // 협동: 운반 드론 대수(소수점은 버린다, 0 = 없음). Hauler Drone.
+    // 쓰지 않음(운반 드론을 목재 회수로 바꿨다). 값이 번호로 저장되므로 지우지 않는다.
     HaulerCount,
-    // 협동: 운반 드론이 나는 속도(m/s). 기본값은 CoopSettings.HaulerSpeed.
+    // 쓰지 않음(운반 드론). 지우지 않는다.
     HaulerSpeed,
-    // 협동: 운반 드론이 가방에서 한 번에 가져가는 비율(0~1). 기본값은 CoopSettings.HaulerTakeRatio.
+    // 쓰지 않음(운반 드론). 지우지 않는다.
     HaulerTakeRatio,
     // 협동: 목재 순간이동(Q) 해금(1 이상이면 쓸 수 있다). 씨앗 강화 Wood Warp.
     WarpUnlock,
     // 협동: 목재 순간이동 쿨타임(초). 기본값은 CoopSettings.WarpCooldownSeconds. Warp Charge.
     WarpCooldown,
+    // 협동: 목재 회수 간격(초). 기본값은 CoopSettings.RecallIntervalSeconds. Wood Recall.
+    RecallInterval,
+    // 협동: 목재 회수 때 가방에서 가져가는 비율(0~1, 0 = 회수 없음). Wood Recall.
+    RecallRatio,
 }

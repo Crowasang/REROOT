@@ -26,11 +26,7 @@ MonoBehaviour:
   _feedFlightSeconds: 0.6
   _moneyPerWood: 1
   _grindRange: 7
-  _haulerSpeed: 3
-  _haulerTakeRatio: 0.3
-  _haulerFlyHeight: 12
-  _haulerReachDistance: 2
-  _haulerPickupRadius: 5
+  _recallIntervalSeconds: 30
   _warpCooldownSeconds: 60
   _maxEyeDistance: 3
   _hitRateTolerance: 0.8
