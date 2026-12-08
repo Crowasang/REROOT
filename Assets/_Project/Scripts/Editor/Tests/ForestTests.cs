@@ -118,4 +118,24 @@ public class ForestTests
         Assert.AreEqual(7, _target.State.GetHp(_near[1], 10));
         Assert.AreEqual(1, _target.FelledCount);
     }
+
+    // 가운데서 먼 나무일수록 체력·보상이 크고, 그 체력으로 쓰러진다.
+    [Test]
+    public void FartherTree_TougherAndRicher()
+    {
+        Forest _forest = TestForests.Create(10, _created, out _, 77, 1f);
+        int _near = TestForests.StandingNear(_forest, 20f)[0];
+        int _far = TestForests.StandingNear(_forest, 50f)[0];
+        TreePlacement _nearPlacement = _forest.PlacementOf(_near);
+        TreePlacement _farPlacement = _forest.PlacementOf(_far);
+
+        Assert.Greater(_forest.MaxHpFor(_nearPlacement), 10);
+        Assert.Greater(_forest.MaxHpFor(_farPlacement), _forest.MaxHpFor(_nearPlacement));
+        Assert.Greater(_forest.RewardFor(_farPlacement), _forest.RewardFor(_nearPlacement));
+
+        int _hp = _forest.MaxHpFor(_farPlacement);
+        Assert.IsFalse(_forest.Hit(_far, _hp - 1, false).IsFelled);
+        Assert.IsTrue(_forest.Hit(_far, 1, false).IsFelled);
+        _forest.Dispose();
+    }
 }

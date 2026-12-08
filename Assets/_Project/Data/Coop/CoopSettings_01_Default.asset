@@ -45,5 +45,7 @@ MonoBehaviour:
   _treeBaseScale: 2.5
   _treeScaleVariation: 0.2
   _treeTrunkRadius: 0.3
+  _treeHardnessDistance: 100
+  _treeHardnessPerDistance: 0.5
   _forestLayoutVersion: 1
   _autoSaveSeconds: 30
