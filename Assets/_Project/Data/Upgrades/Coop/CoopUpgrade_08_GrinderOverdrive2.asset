@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_grinder_overdrive_2
   _displayName: Grinder Overdrive II
-  _description: Grinds +1 wood per second
+  _description: Grind speed +1/s
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 5

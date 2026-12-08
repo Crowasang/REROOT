@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_heartwood_1
   _displayName: Heartwood I
-  _description: +1 damage per swing
+  _description: +1 damage
   _icon: {fileID: 0}
   _currency: 1
   _maxLevel: 1

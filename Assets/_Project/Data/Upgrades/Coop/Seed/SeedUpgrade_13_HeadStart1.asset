@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_head_start_1
   _displayName: Head Start I
-  _description: Start each run with +200 money
+  _description: Starting money +200
   _icon: {fileID: 0}
   _currency: 1
   _maxLevel: 1
