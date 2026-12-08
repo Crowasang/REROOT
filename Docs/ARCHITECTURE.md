@@ -77,7 +77,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | 서버 주기 처리 | `NetworkManager.NetworkTickSystem.Tick` 이벤트(`GrinderMachine`). 드론 이동은 서버에서만 R3 `Observable.EveryUpdate`(`HaulerDrone`). `Update`·`ITickable`은 쓰지 않는다 |
 | 팀 환생(REROOT) | 호스트만 요청한다(`ICoopRun`, 서버가 보낸 사람을 다시 검사). 돈을 내고 이번 판에 벤 나무 수로 씨앗을 받은 뒤(`CoopRunLedger`, 수치는 `RerootSettings`) 돈·돈 강화·바닥 목재·가방·분쇄기·숲을 초기화한다. 씨앗·씨앗 강화·환생 횟수는 남는다. 판 상태(`CoopRunState`: Playing / Rerooting)와 환생 횟수는 `NetworkVariable`로 모두 본다. Rerooting이면 모두에게 REROOT 화면이 열리고, 호스트가 Start를 누르면 Head Start 돈(`StartingWood`)을 주고 모두 시작 자리로 돌아간다 |
 | 스킬 | 서버가 휘두르기마다 `FirstPersonAttack`에서 `SwingContext`를 만들어 등록된 `ISwingSkill`(파편·번개·도끼 던지기)에 넘긴다. 확률은 `ChanceRoll`, 모든 타격은 `ServerHitDealer` 한 길로 간다. 연출은 `SkillEffects`가 RPC로 모든 화면에 그린다 |
-| 운반 | 드론(`HaulerFleet`·`HaulerDrone`)은 서버가 움직이고 서버 권한 `NetworkTransform`으로 보인다. 순간이동(`PlayerWarp`, Q)은 서버가 판정하고 대기 끝 시각(서버 시간)을 `NetworkVariable`로 나눈다. 둘 다 분쇄기 투입구에 `ServerAdd`로 넣는다 |
+| 운반 | 드론(`HaulerFleet`·`HaulerDrone`)은 서버가 움직이고 서버 권한 `NetworkTransform`으로 보인다. 대상 머리 위 가로 거리 `CoopSettings.HaulerPickupRadius` 안에 들어오면 높이와 상관없이 가방에서 가져간다(움직이는 플레이어도 놓치지 않게). 순간이동(`PlayerWarp`, Q)은 서버가 판정하고 대기 끝 시각(서버 시간)을 `NetworkVariable`로 나눈다. 둘 다 분쇄기 투입구에 `ServerAdd`로 넣는다 |
 | 숲 동기화 | 호스트가 seed를 `NetworkVariable`로 나눈다. 모두 `TreeSpawner.Spawn(StageData, seed)`로 같은 숲을 깔고 나무를 번호로 주고받는다. 서버가 타격(번호·피해)만 보내고, 중간 참가자는 깐 뒤 서버에 체력표를 받아 맞춘다 |
 | 팀 지갑·팀 강화 | `CoopLifetimeScope`가 `Wallet`·`UpgradeService`·`StatService`를 등록한다(카탈로그는 `UpgradeCatalog_02_Coop`). `ISaveable`로 등록하지 않는다. 호스트 세이브는 `CoopWorldSaver`가 지갑·강화 값을 모아 Root의 `ICoopWorldStore`에 넣고, 호스트를 열면 `TeamUpgradeSync`가 거기서 불러온다 |
 | 팀 돈 | 서버가 팀 지갑(`IWallet.Wood`)을 `NetworkVariable`에 써서 모두 같은 값을 본다(`TeamMoneySync`) |
@@ -105,6 +105,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `CoopCursorLock` | `ICoopCursor` | 커서 잠금과 ESC 메뉴 상태(`IsLocked`, `IsMenuOpen`). ESC로 메뉴를 열고 닫고(메뉴의 계속하기는 `CloseMenu`), 화면(버튼 밖)을 클릭하면 다시 잠근다. 창은 `OpenWindow`(메뉴 없이 커서만 풂)·`CloseWindow(relock)`으로 알린다. 스스로 닫을 수 없는 창(REROOT 화면)은 `OpenFixedWindow`로 열어 그 위에서도 ESC 메뉴(나가기·설정)가 열리고, 메뉴를 닫으면 창으로 돌아간다. 창이 열려 있거나 같은 프레임에 닫힌 ESC는 무시한다. 내 플레이어가 없으면 늘 풀려 있다. 계산은 `CoopCursorState`(순수) |
 | `CoopUpgradePresenter` | — | Tab 강화창(`CoopUpgradePanel`, `ICoopUpgradeView`). 어디서든 Tab으로 열고 닫는다(게임은 멈추지 않음). 열면 `OpenWindow`로 커서를 풀고, Tab·닫기 버튼·ESC로 닫으면 다시 잠근다(ESC 메뉴는 열리지 않음). 노드를 누르면 `ITeamUpgrades.RequestPurchase` |
 | `CoopHudPresenter` | — | HUD(`CoopHud`, `ICoopHudView`): 팀 돈(숫자 앞에 동전 아이콘, 숫자 길이에 맞춰 붙음), 내 가방(가득 차면 빨강), 가득 찬 채 휘두르면 가운데 안내(`ShowBagFullNotice`), 갈기 안내, 순간이동(열렸을 때만 "Q Warp" / 남은 초)(참가 코드는 ESC 화면에만). 내 플레이어가 없으면 숨긴다 |
+| `ForestCountPresenter` | — | HUD 나무 수(`ITreeCountView`, `CoopHud`, 돈 아래, 앞에 나무 아이콘): 이번 판에 벤 나무(`ICoopRun.TreesFelled`, 호스트 세이브라 다시 켜도 이어진다) / 최종 목표(`CoopSettings.TreeGoal`, 100만, `1M`처럼 줄여 쓴다) |
 | `CoopRunSync` | `ICoopRun` | 판 흐름(REROOT, 다음 판 시작). 규칙은 `CoopRunLedger`(순수), 수치는 `RerootSettings`(`Data/Coop/RerootSettings_01_Default`). Tab 강화창 왼쪽 위 REROOT 카드는 비용·받을 씨앗을 모두에게, 버튼은 호스트에게만 보인다 |
 | `RerootPresenter` | — | REROOT 화면(`RerootPanel`, `IRerootView`). 판 상태가 Rerooting이고 내 플레이어가 있으면 모두에게 연다(커서 풂). 씨앗 강화는 누구나 사고, Start는 호스트에게만(참가자는 "Waiting for host...") |
 | `UpgradeTreeView` | — | 강화 트리 그리기(Tab 강화창·REROOT 화면 공용, `Scripts/UI/`): 노드 모으기, 선행 연결선, 툴팁. 트리는 가로 스크롤 칸(`TreeViewport`) 안에 있고, 빌더가 `UpgradeTreeFit`(순수)으로 높이를 맞추고 너비는 0.7배까지만 줄인다 |
@@ -143,7 +144,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 - `StageData` (`Data/Stages/Stage_##_*`): 숲 하나의 나무 2종(`PrimaryTree`, `SecondaryTree`), 바깥 구역 넓이 비율(`SecondaryRatio`), 경계 굴곡(`BorderWobble`). 협동 숲은 `CoopSettings.TreeLayoutStage`를 쓴다.
 - `Trees` (`IDamageable`): 나무 로직(체력, 판정, 쓰러짐 알림). 겉모습 연출은 `TreeView`. 일반 나무는 모두 `StandardTree`(`Trees`를 상속, 추가 동작 없음)이고 나무마다 다른 것은 모델과 `TreeData`뿐이다. 체력·보상은 꺼낼 때 받은 `TreeData`를 쓴다(`Data`).
 - 타격 공통: 범위 안 대상 찾기는 `DamageableQuery`, 대상 하나 때리기(치명타 굴림 `CriticalHit`·피해·`DamageHit`)는 `PlayerHit.Deal`(`DamageHit.IsFelled` = 이 타격으로 쓰러졌는지).
-- `AudioPlayer` (`IAudioService`): 배경음 1채널과 효과음 여러 채널. 소리 파일과 볼륨은 `SoundLibrary`(`Data/Audio/`). 아직 어느 씬에도 등록하지 않았다(협동 씬에 소리를 붙일 때 등록한다).
+- `AudioPlayer` (`IAudioService`, Root, `AudioSettingsBinder`가 설정 볼륨을 넣는다): 배경음 1채널, 화면 전체 효과음(`PlaySfx`), 위치 효과음(`PlaySfxAt`, 3D, 거리에 따라 곧게 줄어든다) 채널. 소리 파일·볼륨·3D 거리는 `SoundLibrary`(`Data/Audio/`). 협동 씬에서 무엇을 언제 틀지는 `CoopSoundPresenter`가 정한다: 숲 배경음(내 플레이어가 생긴 뒤부터, ESC 메뉴에서 작게), 나무 찍기·쓰러짐(`IForest.OnTreeHit`, 나무 위치), 분쇄기 투입(`IGrindZone.StoredView` 증가, 투입구 위치), 내 휘두르기, 강화 구매 성공(팀 돈 증가는 분쇄 중 계속 울려 소리를 내지 않는다). 메인 화면 배경음은 `TitleSoundPresenter`(`MusicId.Title`).
 - 언어: 고정 글자(버튼·제목)는 `LocalizedText`(영어 원문을 들고 있음)를 붙이고, 그 화면 뷰가 `[Inject] Construct(ILocalizationService)`에서 `LocalizedText.BindAll(this, ...)`로 묶는다. 코드가 쓰는 글자(비용, 강화 이름·설명, 안내 문구)는 뷰가 `ILocalizationService.Text`/`Format`으로 직접 바꾼다. 한글은 `Art/Varco/Fonts/NotoSansKR/`의 Noto Sans KR(OFL, 동적 TMP 글꼴)을 Cinzel·Nunito의 대체 글꼴로 걸어 나온다(외부 글꼴이라 깃 제외, 따로 공유).
 - UI 스타일: 어두운 카드 + 상태별 색 테두리 + 금색 강조. 스프라이트는 `Art/UI/`(직접 그린 것이라 깃에 올린다), 글꼴은 제목 Cinzel·본문 Nunito(Google Fonts, OFL)로 `Art/Varco/Fonts/`에 둔다(외부 에셋이라 깃 제외, 따로 공유). 강화 노드는 `UpgradeNodeView`가 테두리 색·레벨 점·비용을 그리고, 선행 강화를 산 연결선은 금색으로 칠한다. 에디터 메뉴가 만드는 UI는 `EditorUiFactory`로 같은 모양을 맞춘다.
 
@@ -156,7 +157,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 - **새 씬:** `SceneId`에 값을 추가하고 `SceneLoader`의 이름 표에 씬 이름을 넣은 뒤 Build Settings에 씬을 등록한다(지금: `TitleScene`(맨 앞), `CoopScene`. `ProjectSettings` 변경이라 따로 커밋). 씬마다 자기 LifetimeScope를 하나 두면 Root가 자동으로 부모가 된다.
 - **새 공격 대상(바위 등):** `IDamageable`을 구현한다. 협동에서는 서버가 판정하므로 `NetworkForest`처럼 번호로 주고받는 동기화도 붙인다.
 - **새 나무 종류:** 기존 나무 프리팹(`Prefabs/Trees/Tree_##_*`)을 복제해 `Visual` 아래 모델만 바꾸고, 그 나무가 들어갈 `TreeData`의 `Prefab`을 새 프리팹으로 바꾼다. 모델은 Blender에서 높이 1, 바닥 중앙 피벗, 7,000 삼각형, 1024 텍스처로 맞추고, 스케일을 메시에 굽게(`FBX_SCALE_ALL`) FBX로 내보낸다(아니면 유니티에서 100배 작게 들어온다). 체력·보상은 `TreeData`에만 있다. 특별한 반응이 필요할 때만 `Trees`를 상속해 `OnDamaged`/`FallAsync`를 재정의한다.
-- **사운드:** `SoundId` 맨 뒤에 값을 추가하고(중간에 넣으면 `SoundLibrary`에 저장된 번호가 밀린다) `SoundLibrary` 에셋(`Data/Audio/`)에 파일을 연결한 뒤 `IAudioService.PlaySfx`를 부른다.
+- **사운드:** `SoundId` 맨 뒤에 값을 추가하고(중간에 넣으면 `SoundLibrary`에 저장된 번호가 밀린다) `SoundLibrary` 에셋(`Data/Audio/`)에 파일을 연결한 뒤 `CoopSoundPresenter`에서 `IAudioService.PlaySfx`(화면 전체) 또는 `PlaySfxAt`(그 위치, 3D)을 부른다.
 - **새 화면:** `UI/Views/`에 뷰 인터페이스를 만들고, 뷰는 표시와 클릭 알림만 한다. 프레젠터가 서비스와 잇고 씬 LifetimeScope에 `RegisterEntryPoint`로 등록한다.
 
 ## 등록 규칙
