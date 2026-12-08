@@ -26,6 +26,8 @@ public class CoopHudTests
     private RectTransform _icon;
     private TMP_Text _bagText;
     private TMP_Text _noticeText;
+    private TMP_Text _treesText;
+    private RectTransform _treesIcon;
 
     [SetUp]
     public void SetUp()
@@ -44,6 +46,10 @@ public class CoopHudTests
         _serialized.FindProperty("_bagText").objectReferenceValue = _bagText = NewText("Bag");
         _serialized.FindProperty("_promptText").objectReferenceValue = NewText("Prompt");
         _serialized.FindProperty("_noticeText").objectReferenceValue = _noticeText = NewText("Notice");
+        _serialized.FindProperty("_treesText").objectReferenceValue = _treesText = NewText("Trees");
+        _treesIcon = new GameObject("TreesIcon", typeof(RectTransform)).GetComponent<RectTransform>();
+        _treesIcon.SetParent(_treesText.transform, false);
+        _serialized.FindProperty("_treesIcon").objectReferenceValue = _treesIcon;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
         _hud.Construct(new EnglishLocalization());
     }
@@ -95,6 +101,15 @@ public class CoopHudTests
 
         Assert.IsTrue(_noticeText.gameObject.activeSelf);
         Assert.AreEqual(CoopHud.BAG_FULL_NOTICE, _noticeText.text);
+    }
+
+    [Test]
+    public void SetTrees_ShowsFelledOverGoal_Shortened_WithIconBeforeNumber()
+    {
+        _hud.SetTrees(1234, 1000000);
+
+        Assert.AreEqual("1,234 / 1M", _treesText.text);
+        Assert.AreEqual(-(_treesText.preferredWidth + 10f), _treesIcon.anchoredPosition.x, 0.01f);
     }
 
     private TMP_Text NewText(string _name)

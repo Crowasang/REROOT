@@ -140,7 +140,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterBuildCallback(_container => _container.Resolve<TreeFellEffectPlayer>());
 
         // 뷰
-        _builder.RegisterComponent(_coopHud).As<ICoopHudView>();
+        _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();
         _builder.RegisterComponent(_leavePanel).As<ILeaveView>();
         _builder.RegisterComponent(_upgradePanel).As<ICoopUpgradeView>();
         _builder.RegisterComponent(_rerootPanel).As<IRerootView>();
@@ -148,9 +148,11 @@ public class CoopLifetimeScope : LifetimeScope
 
         // 흐름
         _builder.RegisterEntryPoint<CoopHudPresenter>();
+        _builder.RegisterEntryPoint<ForestCountPresenter>();
         _builder.RegisterEntryPoint<CoopCursorLock>().As<ICoopCursor>();
         _builder.RegisterEntryPoint<LeavePresenter>();
         _builder.RegisterEntryPoint<SettingsPresenter>();
+        _builder.RegisterEntryPoint<CoopSoundPresenter>();
         _builder.RegisterEntryPoint<CoopUpgradePresenter>();
         _builder.RegisterEntryPoint<RerootPresenter>();
 
