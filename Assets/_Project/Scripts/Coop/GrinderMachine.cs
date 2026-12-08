@@ -5,11 +5,11 @@ using UnityEngine;
 using VContainer;
 
 // 가운데 분쇄기(씬 NetworkBehaviour). 넣기와 갈기가 나뉜다.
-// 넣기: 범위 안에서 E를 누르고 있는 사람의 가방 목재를 서버가 투입구(GrinderHopper)에 옮긴다(FeedSpeed, 꽉 차면 가방에 남는다).
+// 넣기: 범위 안에서 E를 누르고 있는 사람의 가방 목재를 서버가 투입구(GrinderHopper)에 옮긴다(FeedSpeed, 투입구에 제한 없음).
 // 갈기: 분쇄기가 투입구의 목재를 혼자 조금씩 갈아 팀 돈(협동 팀 지갑 IWallet.Wood)으로 바꾼다(GrindSpeed·MoneyPerWood).
-// 투입구 용량은 HopperCapacity 강화를 따른다. 드론·순간이동은 ServerAdd로, REROOT는 ServerClear로 쓴다.
+// 드론·순간이동은 ServerAdd로, REROOT는 ServerClear로 쓴다.
 // 범위는 SphereCollider 트리거다. 서버는 들어온 플레이어를 모으고, 내 화면은 내 플레이어가 들어 있는지만 HUD 안내용으로 알린다.
-// 안에 든 양(_stored)·용량(_capacity)·갈리는 중(_isGrinding)·넣는 중(_isFeeding)은 모든 화면이 본다(앞면 숫자·더미·연출).
+// 안에 든 양(_stored)·갈리는 중(_isGrinding)·넣는 중(_isFeeding)은 모든 화면이 본다(앞면 숫자·더미·연출).
 [RequireComponent(typeof(SphereCollider))]
 public class GrinderMachine : NetworkBehaviour, IGrindZone
 {
@@ -25,11 +25,9 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     private readonly NetworkVariable<bool> _isGrinding = new();
     private readonly NetworkVariable<bool> _isFeeding = new();
     private readonly NetworkVariable<int> _stored = new();
-    private readonly NetworkVariable<int> _capacity = new();
     private readonly ReactiveProperty<bool> _isGrindingView = new(false);
     private readonly ReactiveProperty<bool> _isFeedingView = new(false);
     private readonly ReactiveProperty<int> _storedView = new(0);
-    private readonly ReactiveProperty<int> _capacityView = new(0);
     private readonly ReactiveProperty<bool> _isLocalPlayerInRange = new(false);
     private readonly List<CoopPlayer> _playersInRange = new();
     private readonly Dictionary<CoopPlayer, Grinder> _feeders = new();
@@ -52,9 +50,9 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
 
     public ReadOnlyReactiveProperty<bool> IsLocalPlayerInRange => _isLocalPlayerInRange;
     public ReadOnlyReactiveProperty<int> StoredView => _storedView;
-    public ReadOnlyReactiveProperty<int> CapacityView => _capacityView;
     public Vector3 DropPoint => _dropPoint != null ? _dropPoint.position : transform.position;
-    public int ServerFreeSpace => _hopper == null ? 0 : Mathf.Max(0, _hopper.FreeSpace - _feedQueue.Pending);
+    // 투입구에 제한이 없으므로 서버가 돌고 있으면 늘 받을 수 있다.
+    public int ServerFreeSpace => _hopper == null ? 0 : int.MaxValue;
 
     [Inject]
     public void Construct(CoopSettings _settings, IWallet _wallet, IStatService _stats, ILocalPlayer _localPlayer)
@@ -73,14 +71,12 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         _isGrinding.OnValueChanged += HandleGrindingChanged;
         _isFeeding.OnValueChanged += HandleFeedingChanged;
         _stored.OnValueChanged += HandleStoredChanged;
-        _capacity.OnValueChanged += HandleCapacityChanged;
 
         if (IsServer)
         {
-            _hopper = new GrinderHopper(EvaluateCapacity());
+            _hopper = new GrinderHopper();
             _feedQueue = new GrinderFeedQueue();
             _machineGrinder = new Grinder(EvaluateGrindSpeed());
-            _capacity.Value = _hopper.Capacity;
             _stored.Value = 0;
             _tickSystem = NetworkManager.NetworkTickSystem;
             _tickSystem.Tick += HandleTick;
@@ -89,7 +85,6 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         _isGrindingView.Value = _isGrinding.Value;
         _isFeedingView.Value = _isFeeding.Value;
         _storedView.Value = _stored.Value;
-        _capacityView.Value = _capacity.Value;
     }
 
     public override void OnNetworkDespawn()
@@ -97,7 +92,6 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         _isGrinding.OnValueChanged -= HandleGrindingChanged;
         _isFeeding.OnValueChanged -= HandleFeedingChanged;
         _stored.OnValueChanged -= HandleStoredChanged;
-        _capacity.OnValueChanged -= HandleCapacityChanged;
         if (_tickSystem != null)
         {
             _tickSystem.Tick -= HandleTick;
@@ -121,7 +115,6 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         _isGrindingView.Dispose();
         _isFeedingView.Dispose();
         _storedView.Dispose();
-        _capacityView.Dispose();
         _isLocalPlayerInRange.Dispose();
         base.OnDestroy();
     }
@@ -133,8 +126,8 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
             return 0;
         }
 
-        // 날아가는 중인 목재 자리를 빼고 받는다(도착했을 때 넘치지 않게).
-        int _accepted = _hopper.Add(Mathf.Min(_amount, ServerFreeSpace));
+        // 제한 없이 다 받는다.
+        int _accepted = _hopper.Add(_amount);
         _stored.Value = _hopper.Stored;
         return _accepted;
     }
@@ -190,13 +183,11 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         }
     }
 
-    // 서버 틱마다: 용량 갱신 → 날아가던 목재 도착 → E를 누르는 사람의 가방에서 던져 넣기 → 투입구에서 갈아 팀 돈에 더하기.
+    // 서버 틱마다: 날아가던 목재 도착 → E를 누르는 사람의 가방에서 던져 넣기 → 투입구에서 갈아 팀 돈에 더하기.
     private void HandleTick()
     {
         float _delta = 1f / _tickSystem.TickRate;
         double _now = NetworkManager.ServerTime.Time;
-        _hopper.SetCapacity(EvaluateCapacity());
-        _capacity.Value = _hopper.Capacity;
         _hopper.Add(_feedQueue.TakeLanded(_now));
 
         _isFeeding.Value = FeedFromBackpacks(_delta, _now);
@@ -276,11 +267,6 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         return _hasWood;
     }
 
-    private int EvaluateCapacity()
-    {
-        return Mathf.Max(1, Mathf.RoundToInt(_stats.Evaluate(StatType.HopperCapacity, _settings.HopperCapacity)));
-    }
-
     private float EvaluateGrindSpeed()
     {
         return _stats.Evaluate(StatType.GrindSpeed, _settings.GrindWoodPerSecond);
@@ -324,10 +310,5 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     private void HandleStoredChanged(int _previous, int _current)
     {
         _storedView.Value = _current;
-    }
-
-    private void HandleCapacityChanged(int _previous, int _current)
-    {
-        _capacityView.Value = _current;
     }
 }

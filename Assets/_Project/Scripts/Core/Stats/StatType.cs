@@ -41,7 +41,7 @@ public enum StatType
     MoneyPerWood,
     // 협동: 한 사람이 E로 분쇄기에 1초에 넣는 목재 양. 기본값은 CoopSettings.FeedWoodPerSecond. Quick Feed.
     FeedSpeed,
-    // 협동: 분쇄기에 한 번에 담기는 목재 양. 기본값은 CoopSettings.HopperCapacity. Big Hopper.
+    // 쓰지 않음(분쇄기 투입구 제한을 없앴다). 값이 번호로 저장되므로 지우지 않는다.
     HopperCapacity,
     // 협동: 운반 드론 대수(소수점은 버린다, 0 = 없음). Hauler Drone.
     HaulerCount,

@@ -33,8 +33,6 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(0f)] private float _grindWoodPerSecond = 1f;
     [Tooltip("넣은 목재 하나가 플레이어 손에서 투입구까지 날아가는 시간(초). 날아가는 동안은 투입구에 들어가지 않는다.")]
     [SerializeField, Min(0.05f)] private float _feedFlightSeconds = 0.6f;
-    [Tooltip("분쇄기에 한 번에 담기는 목재 양. 꽉 차면 E·드론·순간이동으로 더 못 넣고 가방에 남는다.")]
-    [SerializeField, Min(1)] private int _hopperCapacity = 100;
     [Tooltip("목재 1을 갈았을 때 받는 돈")]
     [SerializeField, Min(0)] private int _moneyPerWood = 1;
     [Tooltip("분쇄기에 넣을 수 있는 거리")]
@@ -98,7 +96,6 @@ public class CoopSettings : ScriptableObject
     public float FeedWoodPerSecond => _feedWoodPerSecond;
     public float GrindWoodPerSecond => _grindWoodPerSecond;
     public float FeedFlightSeconds => _feedFlightSeconds;
-    public int HopperCapacity => _hopperCapacity;
     public int MoneyPerWood => _moneyPerWood;
     public float GrindRange => _grindRange;
     public float HaulerSpeed => _haulerSpeed;

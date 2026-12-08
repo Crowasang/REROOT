@@ -37,7 +37,8 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
 
         _view.OnToggleRequested.Subscribe(_ => Toggle()).AddTo(_disposables);
         _view.OnCloseRequested.Subscribe(_ => Close(true)).AddTo(_disposables);
-        _view.OnCancelRequested.Subscribe(_ => Close(false)).AddTo(_disposables);
+        // ESC로 닫으면 Tab으로 닫을 때처럼 커서를 다시 잠근다(안 그러면 커서가 창 밖으로 나간다).
+        _view.OnCancelRequested.Subscribe(_ => Close(true)).AddTo(_disposables);
         _view.OnNodeClicked.Subscribe(_teamUpgrades.RequestPurchase).AddTo(_disposables);
 
         _teamUpgrades.OnPurchaseResult.Subscribe(HandlePurchaseResult).AddTo(_disposables);

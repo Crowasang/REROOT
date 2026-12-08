@@ -252,7 +252,7 @@ public class CoopUpgradePresenterTests
     }
 
     [Test]
-    public void Cancel_ClosesButLeavesCursorFree()
+    public void Cancel_ClosesAndRelocksCursor()
     {
         _registry.Set(_player);
         _view.Toggle.OnNext(Unit.Default);
@@ -260,7 +260,7 @@ public class CoopUpgradePresenterTests
         _view.Cancel.OnNext(Unit.Default);
 
         Assert.IsFalse(_view.IsVisible);
-        Assert.IsFalse(_cursor.Locked.Value);
+        Assert.IsTrue(_cursor.Locked.Value);
     }
 
     [Test]
