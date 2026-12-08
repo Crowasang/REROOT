@@ -86,6 +86,27 @@ public sealed class Forest : IForest, IDisposable
         return _placement.IsSecondary && _stage.SecondaryTree != null ? _stage.SecondaryTree : _stage.PrimaryTree;
     }
 
+    /// <summary>이 자리 나무의 최대 체력(나무 체력 × 거리 배율).</summary>
+    public int MaxHpFor(TreePlacement _placement)
+    {
+        TreeData _data = DataFor(_placement);
+        return _data != null ? TreeHardness.Scale(_data.MaxHp, HardnessOf(_placement)) : 1;
+    }
+
+    /// <summary>이 자리 나무를 쓰러뜨렸을 때 기본 보상(나무 보상 × 거리 배율). 강화·인원 보정은 쓰는 쪽이 곱한다.</summary>
+    public int RewardFor(TreePlacement _placement)
+    {
+        TreeData _data = DataFor(_placement);
+        return _data != null ? TreeHardness.Scale(_data.Reward, HardnessOf(_placement)) : 0;
+    }
+
+    private float HardnessOf(TreePlacement _placement)
+    {
+        Vector3 _position = _placement.Position;
+        float _distance = new Vector2(_position.x, _position.z).magnitude;
+        return TreeHardness.Multiplier(_distance, _settings.TreeHardnessDistance, _settings.TreeHardnessPerDistance);
+    }
+
     /// <summary>중심에서 반지름 안의 서 있는 나무 번호를 모은다. 결과는 먼저 비운다.</summary>
     public void QueryStanding(Vector3 _center, float _radius, List<int> _results)
     {
@@ -143,8 +164,7 @@ public sealed class Forest : IForest, IDisposable
         }
 
         TreePlacement _placement = PlacementOf(_index);
-        TreeData _data = DataFor(_placement);
-        int _maxHp = _data != null ? _data.MaxHp : 1;
+        int _maxHp = MaxHpFor(_placement);
         bool _isFelled = State.ApplyDamage(_index, _damage, _maxHp);
 
         var _hit = new ForestHit(_index, _placement.Position, _damage, _isCritical, _isFelled);

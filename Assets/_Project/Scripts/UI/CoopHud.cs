@@ -11,7 +11,7 @@ using VContainer;
 public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
 {
     public const string BAG_FORMAT = "Bag {0}/{1}";
-    public const string GRIND_PROMPT = "Hold E to feed";
+    public const string GRIND_PROMPT = "Press E to feed";
     public const string WARP_READY = "Q Warp";
     public const string WARP_COOLDOWN_FORMAT = "Q {0}s";
     public const string BAG_FULL_NOTICE = "Bag full - can't chop trees";

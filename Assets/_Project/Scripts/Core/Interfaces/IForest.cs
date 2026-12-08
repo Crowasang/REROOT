@@ -38,6 +38,10 @@ public interface IForest
     TreeData DataOf(int _index);
     TreeData DataFor(TreePlacement _placement);
 
+    // 숲 가운데서 멀수록 큰 체력·보상(TreeHardness). 모든 컴퓨터가 배치로 같은 값을 계산한다.
+    int MaxHpFor(TreePlacement _placement);
+    int RewardFor(TreePlacement _placement);
+
     // 줄기 반지름(m). 크기에 따라 다르다.
     float TrunkRadiusOf(int _index);
 

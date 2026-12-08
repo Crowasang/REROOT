@@ -69,6 +69,17 @@ public class TreeBindTests
         Assert.AreEqual(0, _tree.CurrentHp);
     }
 
+    // 먼 나무는 나무 체력보다 큰 최대 체력(거리 배율)을 받는다.
+    [Test]
+    public void Bind_WithMaxHp_UsesGivenMax()
+    {
+        _tree.Bind(1, _data, 25, 30);
+        Assert.AreEqual(25, _tree.CurrentHp);
+
+        _tree.Bind(1, _data, 999, 30);
+        Assert.AreEqual(30, _tree.CurrentHp);
+    }
+
     [Test]
     public void PlayHit_ReducesShownHp()
     {

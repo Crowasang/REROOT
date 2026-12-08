@@ -126,7 +126,8 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
         // 인원 보정은 보상량에만 곱한다. 나무 체력은 건드리지 않는다.
         int _players = Mathf.Max(1, _networkManager.ConnectedClientsIds.Count);
         float _scale = PlayerCountScaling.Multiplier(_players, _settings.RewardPerExtraPlayer);
-        int _wood = Mathf.RoundToInt(_stats.Evaluate(StatType.WoodGain, _data.Reward) * _scale);
+        // 먼 나무일수록 보상이 크다(IForest.RewardFor = 나무 보상 × 거리 배율).
+        int _wood = Mathf.RoundToInt(_stats.Evaluate(StatType.WoodGain, _forest.RewardFor(_placement)) * _scale);
         // 행운 수확: 확률로 목재 두 배
         _wood = ChanceRoll.DoubleIf(_wood, _stats.Evaluate(StatType.DoubleWoodChance, 0f), UnityEngine.Random.value);
         _wood -= GiveToFeller(_index, _wood);

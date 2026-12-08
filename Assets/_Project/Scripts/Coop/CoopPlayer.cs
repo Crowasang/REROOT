@@ -63,8 +63,8 @@ public class CoopPlayer : NetworkBehaviour
     // 내 플레이어의 시점 카메라(인스턴싱 숲의 시야 판정에 쓴다)
     public Camera Camera => _camera;
 
-    /// <summary>서버 전용. 이 플레이어가 E를 누르고 있는지(갈기 요청). 서버가 RPC로 받아 둔다.</summary>
-    public bool ServerWantsGrind { get; private set; }
+    /// <summary>서버 전용. 분쇄기 넣기 요청(E로 켠다). 서버가 RPC로 받아 둔다.</summary>
+    public FeedRequest ServerFeed { get; } = new();
 
     private void Awake()
     {
@@ -83,7 +83,7 @@ public class CoopPlayer : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        ServerWantsGrind = false;
+        ServerFeed.Cancel();
         // 서버가 먼저 값을 정한다(참가자는 스폰 전에 이미 받아 둔다). 강화가 바뀌면 다시 정한다.
         if (IsServer)
         {
@@ -122,7 +122,6 @@ public class CoopPlayer : NetworkBehaviour
         _attack.Bind(_input.Player.Attack);
         _warp.Bind(_input.Player.Warp);
         _input.Player.Interact.performed += HandleInteractPressed;
-        _input.Player.Interact.canceled += HandleInteractReleased;
         _input.Player.Enable();
         _registry.Set(this);
     }
@@ -158,11 +157,10 @@ public class CoopPlayer : NetworkBehaviour
     {
         _statsSubscription?.Dispose();
         _statsSubscription = null;
-        ServerWantsGrind = false;
+        ServerFeed.Cancel();
         if (_input != null)
         {
             _input.Player.Interact.performed -= HandleInteractPressed;
-            _input.Player.Interact.canceled -= HandleInteractReleased;
         }
 
         _input?.Player.Disable();
@@ -189,29 +187,24 @@ public class CoopPlayer : NetworkBehaviour
         _moveSpeed.Value = _stats.Evaluate(StatType.MoveSpeed, _statsData.MoveSpeed);
     }
 
-    // E를 누르는 동안 분쇄기에 갈아 달라고 서버에 알린다. 커서가 풀린 채(메뉴)는 누름을 무시하고, 뗌은 항상 보낸다.
+    // E를 누르면 분쇄기에 넣기를 켠다(가방이 비거나 범위를 나가면 서버가 끈다). 커서가 풀린 채(메뉴)는 누름을 무시한다.
     private void HandleInteractPressed(InputAction.CallbackContext _context)
     {
         if (Cursor.lockState == CursorLockMode.Locked)
         {
-            SetGrindingServerRpc(true);
+            FeedServerRpc();
         }
-    }
-
-    private void HandleInteractReleased(InputAction.CallbackContext _context)
-    {
-        SetGrindingServerRpc(false);
     }
 
     // 서버에서 실행된다. 주인이 보낸 것만 받는다.
     [Rpc(SendTo.Server)]
-    private void SetGrindingServerRpc(bool _isGrinding, RpcParams _rpcParams = default)
+    private void FeedServerRpc(RpcParams _rpcParams = default)
     {
         if (_rpcParams.Receive.SenderClientId != OwnerClientId)
         {
             return;
         }
 
-        ServerWantsGrind = _isGrinding;
+        ServerFeed.Press();
     }
 }

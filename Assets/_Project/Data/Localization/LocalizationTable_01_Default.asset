@@ -70,8 +70,8 @@ MonoBehaviour:
     _korean: "\uBCF5\uC0AC"
   - _english: Copied
     _korean: "\uBCF5\uC0AC\uB428"
-  - _english: Hold E to feed
-    _korean: "E\uB97C \uAFB9 \uB20C\uB7EC \uB123\uAE30"
+  - _english: Press E to feed
+    _korean: "E를 눌러 넣기"
   - _english: Bag {0}/{1}
     _korean: "\uAC00\uBC29 {0}/{1}"
   - _english: Bag full - can't chop trees
@@ -229,14 +229,14 @@ MonoBehaviour:
     _korean: "목재 회수 IV"
   - _english: Wood Recall V
     _korean: "목재 회수 V"
-  - _english: Every 30s, 5% of every teammate's backpack goes to the grinder
-    _korean: "30초마다 팀원 모두의 가방에서 5%가 분쇄기로 가요"
-  - _english: Recall every 10s sooner
-    _korean: "회수가 10초 더 빨라져요"
+  - _english: Every 30s, 5% more of every teammate's backpack goes to the grinder
+    _korean: "30초마다 팀원 모두의 가방에서 5%씩 더 분쇄기로 가요"
+  - _english: Recall comes 3s sooner
+    _korean: "회수가 3초 빨라져요"
   - _english: Recall takes 10% more of each backpack
     _korean: "회수 때 가방에서 10% 더 가져가요"
-  - _english: Recall takes 15% more of each backpack
-    _korean: "회수 때 가방에서 15% 더 가져가요"
+  - _english: Recall takes the whole backpack every 10s
+    _korean: "10초마다 가방을 통째로 회수해요"
   - _english: Warp Charge I
     _korean: "\uC21C\uAC04\uC774\uB3D9 \uCDA9\uC804 I"
   - _english: Warp Charge II

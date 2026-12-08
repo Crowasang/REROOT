@@ -15,6 +15,7 @@ public abstract class Trees : MonoBehaviour
     [SerializeField, ReadOnly] private int _index = -1;
     [SerializeField, ReadOnly] private TreeData _data;
     [SerializeField, ReadOnly] private int _currentHp;
+    [SerializeField, ReadOnly] private int _maxHp = 1;
 
     private TreeFellEffect _fellEffect;
 
@@ -22,12 +23,16 @@ public abstract class Trees : MonoBehaviour
     public TreeData Data => _data;
     public int CurrentHp => _currentHp;
 
-    /// <summary>풀에서 꺼낼 때마다 부른다. 숲의 번호·종류·남은 체력으로 맞추고 처음 모습으로 되돌린다.</summary>
-    public virtual void Bind(int _index, TreeData _data, int _hp)
+    /// <summary>
+    /// 풀에서 꺼낼 때마다 부른다. 숲의 번호·종류·남은 체력으로 맞추고 처음 모습으로 되돌린다.
+    /// maxHp는 거리 배율을 곱한 최대 체력(IForest.MaxHpFor), 0 이하면 나무 체력 그대로.
+    /// </summary>
+    public virtual void Bind(int _index, TreeData _data, int _hp, int _maxHp = 0)
     {
         this._index = _index;
         this._data = _data;
-        _currentHp = Mathf.Clamp(_hp, 0, _data.MaxHp);
+        this._maxHp = _maxHp > 0 ? _maxHp : Mathf.Max(1, _data.MaxHp);
+        _currentHp = Mathf.Clamp(_hp, 0, this._maxHp);
         _collider.enabled = true;
         _view.ResetView();
     }
@@ -56,7 +61,7 @@ public abstract class Trees : MonoBehaviour
     // 맞았지만 아직 서 있을 때의 반응
     protected virtual void OnDamaged()
     {
-        _view.PlayHit((float)_currentHp / _data.MaxHp);
+        _view.PlayHit((float)_currentHp / _maxHp);
     }
 
     // 쓰러지는 연출. 애니메이션이나 특수 효과가 필요한 나무는 재정의한다.

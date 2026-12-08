@@ -108,7 +108,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `ForestCountPresenter` | — | HUD 나무 수(`ITreeCountView`, `CoopHud`, 돈 아래, 앞에 나무 아이콘): 이번 판에 벤 나무(`ICoopRun.TreesFelled`, 호스트 세이브라 다시 켜도 이어진다) / 최종 목표(`CoopSettings.TreeGoal`, 100만, `1M`처럼 줄여 쓴다) |
 | `CoopRunSync` | `ICoopRun` | 판 흐름(REROOT, 다음 판 시작). 규칙은 `CoopRunLedger`(순수), 수치는 `RerootSettings`(`Data/Coop/RerootSettings_01_Default`). Tab 강화창 왼쪽 위 REROOT 카드는 비용·받을 씨앗을 모두에게, 버튼은 호스트에게만 보인다 |
 | `RerootPresenter` | — | REROOT 화면(`RerootPanel`, `IRerootView`). 판 상태가 Rerooting이고 내 플레이어가 있으면 모두에게 연다(커서 풂). 씨앗 강화는 누구나 사고, Start는 호스트에게만(참가자는 "Waiting for host...") |
-| `UpgradeTreeView` | — | 강화 트리 그리기(Tab 강화창·REROOT 화면 공용, `Scripts/UI/`): 노드 모으기, 선행 연결선, 툴팁. 트리는 가로 스크롤 칸(`TreeViewport`) 안에 있고, 빌더가 `UpgradeTreeFit`(순수)으로 높이를 맞추고 너비는 0.7배까지만 줄인다 |
+| `UpgradeTreeView` | — | 강화 트리 그리기(Tab 강화창·REROOT 화면 공용, `Scripts/UI/`): 노드 모으기, 선행 연결선, 툴팁. 트리는 가로 스크롤 칸(`TreeViewport`) 안에 있고, 빌더가 `UpgradeTreeFit`(순수)으로 높이를 맞추고 너비는 0.7배까지만 줄인다. 창 어디서 휠을 굴려도 트리가 옆으로 움직인다(`UpgradeTreeWheelScroll`) |
 | `ServerHitDealer` | — | 서버 전용 타격 한 길: 나무는 번호로 `DealTree`(치명타 굴림 `PlayerHit.RollDamage` → `IForest.Hit` → `NetworkForest`로 모든 화면에 알림), 나무가 아닌 대상은 `Deal`(`PlayerHit.Deal`). 기본 베기와 스킬이 같이 쓴다. 친 사람(클라이언트 id)을 `TreeFellerLedger`(나무 번호별 마지막에 친 사람, 순수 계산)에 적는다 |
 | `SplinterSkill`, `LightningSkill`, `AxeThrowSkill` | `ISwingSkill` | 서버 스킬. 파편(쓰러진 나무 둘레에 기본 피해 × `SplinterDamage`, `Splinter`), 번개(확률로 플레이어 둘레의 대상들을 치고 `LightningChains`번 튐, `LightningTargets`), 도끼 던지기(확률로 앞으로 날아갔다 돌아오며 길 위를 때림, 한 사람 한 자루, `ThrownAxePath`) (계산은 모두 순수) |
 | `SkillEffects` | — | 스킬 연출(씬 NetworkObject). 서버가 부르면 RPC로 모든 화면에 그린다: 번개(`LightningBoltView`), 날린 도끼(`ThrownAxeView`), 순간이동 불꽃(파티클) |
@@ -128,7 +128,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `WoodChunkSpawner` | `IWoodChunkSpawner`, `IStartable` | 서버 전용. 나무가 쓰러지면 목재를 마지막에 친 사람의 가방에 용량을 넘어도 전부 넣고(`TreeFellerLedger`, `PlayerBackpack.ServerAddAll`), 친 사람이 나갔을 때만 밑동에서 목재 조각으로 튀어나오게 한다. 바닥 한도(`FloorWoodLedger`)를 넘으면 오래된 조각부터 치운다. 보상량은 `IStatService`와 `PlayerCountScaling` |
 | `WoodChunk` | — | 바닥 목재 하나. 서버가 물리를 계산하고 줍기를 판정한다. 양은 스폰 도중(`OnNetworkSpawn`)에 `IWoodChunkSpawner.ServerTakePendingAmount`로 정해 스폰 메시지에 실린다. 레이어 2(Ignore Raycast): 베기 판정은 `IDamageable`이 없어 건너뛰고, 레이어는 다시 줍기 검색과 줍기 트리거의 excludeLayers에 쓴다 |
 | `PlayerBackpack` | — | 개인 가방(기본 용량 40 + 팀 강화 `BackpackCapacity`, `Backpack` 순수 계산). 서버만 담고 꺼낸다. 용량이 늘면 발밑 조각을 다시 줍는다. 디스폰되면 들고 있던 목재를 그 자리에 떨군다 |
-| `GrinderMachine` | `IGrindZone` | 분쇄기. 넣기와 갈기가 나뉜다: 범위 안에서 E를 누른 사람의 가방 목재를 던져 넣고(`FeedSpeed`, 날아가는 동안 `GrinderFeedQueue`에 있다가 도착하면 투입구 `GrinderHopper`로, 제한 없음), 서버 틱마다 투입구 목재를 혼자 갈아(`Grinder`) 팀 돈에 더한다(`GrindSpeed`, `MoneyPerWood`). 회수·순간이동은 `ServerAdd`, REROOT는 `ServerClear`. 연출은 `GrinderEffectView`(롤러 회전만)·`GrinderFeedView`(`PlayFeedRpc`), 숫자는 `GrinderCountView` |
+| `GrinderMachine` | `IGrindZone` | 분쇄기. 넣기와 갈기가 나뉜다: 범위 안에서 E를 누른 사람의 가방 목재를 비거나 범위를 나갈 때까지 던져 넣고(`FeedRequest`)(`FeedSpeed`, 날아가는 동안 `GrinderFeedQueue`에 있다가 도착하면 투입구 `GrinderHopper`로, 제한 없음), 서버 틱마다 투입구 목재를 혼자 갈아(`Grinder`) 팀 돈에 더한다(`GrindSpeed`, `MoneyPerWood`). 회수·순간이동은 `ServerAdd`, REROOT는 `ServerClear`. 연출은 `GrinderEffectView`(롤러 회전만)·`GrinderFeedView`(`PlayFeedRpc`), 숫자는 `GrinderCountView` |
 | `TeamMoneySync` | `ITeamMoney` | 팀 돈 동기화 |
 | `TeamUpgradeSync` | `ITeamUpgrades` | 팀 강화 동기화. 호스트를 열면 팀 지갑·강화를 호스트 세이브에서 불러오고, 레벨 목록을 나누고, 구매 요청을 받아 결과를 요청한 사람에게 보낸다(`UpgradePurchaseResult`) |
 
@@ -144,6 +144,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
   |---|---|
   | `ForestGrid` | 자리 격자(간격 `TreeSpacing` 2.5m, 가운데 `TreeClearRadius` 14m 비움). 한 변 N(홀수)칸, 자리 번호 = 칸(청크, `TreeChunkCells` 20×20) 번호 × 칸당 자리 + 칸 안 순서. 넘치는 자리는 바깥 고리에서 뺀다. `QuerySlots`로 범위 질의 |
   | `ForestPlacement` | seed와 번호로 위치·방향·크기·종류(`TreePlacement`)를 계산(정수 해시, 저장·전송 없음). 종류 경계는 `StageTreePicker`(격자 전체 경계 `ForestGrid.Area`) |
+  | `TreeHardness` | 숲 가운데서 멀수록 체력·보상 배율(1 + 거리 / `TreeHardnessDistance` × `TreeHardnessPerDistance`, 순수). `Forest.MaxHpFor`·`RewardFor`가 쓰고 모든 컴퓨터가 배치로 같은 값을 낸다 |
   | `ForestState` | 쓰러짐 비트(100만 = 125KB) + 맞은 나무 남은 체력(`Damaged`) |
   | `ForestBitCodec` | 쓰러짐 비트 런 길이 압축(저장·스냅샷) |
   | `Forest` | `Spawn`/`Restore`(연출 없이), `Hit`(서버·참가자 같은 길, `OnTreeHit`/`OnTreeFelled`는 쓰러지는 순간), `QueryStanding`, `QueryHittable`(줄기 반지름 `TreeTrunkRadius` × 크기) |

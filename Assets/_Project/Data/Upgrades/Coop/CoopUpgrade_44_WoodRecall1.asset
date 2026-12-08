@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_wood_recall_1
   _displayName: Wood Recall I
-  _description: Every 30s, 5% of every teammate's backpack goes to the grinder
+  _description: Every 30s, 5% more of every teammate's backpack goes to the grinder
   _icon: {fileID: 0}
   _currency: 0
-  _maxLevel: 1
+  _maxLevel: 3
   _baseCost: 800
-  _costGrowth: 1
+  _costGrowth: 1.5
   _effects:
   - _stat: 30
     _modifierType: 0

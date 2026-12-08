@@ -17,9 +17,9 @@ MonoBehaviour:
   _description: Recall takes 10% more of each backpack
   _icon: {fileID: 0}
   _currency: 0
-  _maxLevel: 1
+  _maxLevel: 3
   _baseCost: 10000
-  _costGrowth: 1
+  _costGrowth: 1.5
   _effects:
   - _stat: 30
     _modifierType: 0

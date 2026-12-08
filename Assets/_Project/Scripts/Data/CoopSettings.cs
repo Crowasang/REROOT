@@ -89,6 +89,10 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Range(0f, 0.9f)] private float _treeScaleVariation = 0.2f;
     [Tooltip("나무 줄기 반지름(크기 1 기준, m). 나무 크기를 곱해 공격이 줄기에 닿는지 잰다. 나무 프리팹 콜라이더 반지름과 맞춘다.")]
     [SerializeField, Min(0.01f)] private float _treeTrunkRadius = 0.3f;
+    [Tooltip("나무 단단함 기준 거리(m). 숲 가운데서 이 거리만큼 멀어질 때마다 체력·보상 배율이 아래 값만큼 오른다.")]
+    [SerializeField, Min(1f)] private float _treeHardnessDistance = 100f;
+    [Tooltip("기준 거리마다 늘어나는 체력·보상 배율(0.5 = 100m마다 +50%, 0 = 어디서나 같음)")]
+    [SerializeField, Min(0f)] private float _treeHardnessPerDistance = 0.5f;
     [Tooltip("배치 규칙 버전. 배치 값이나 계산을 바꾸면 올린다. 세이브의 버전과 다르면 숲만 새로 깐다(돈·강화는 그대로).")]
     [SerializeField, Min(1)] private int _forestLayoutVersion = 1;
 
@@ -129,6 +133,8 @@ public class CoopSettings : ScriptableObject
     public float TreeBaseScale => _treeBaseScale;
     public float TreeScaleVariation => _treeScaleVariation;
     public float TreeTrunkRadius => _treeTrunkRadius;
+    public float TreeHardnessDistance => _treeHardnessDistance;
+    public float TreeHardnessPerDistance => _treeHardnessPerDistance;
     public int ForestLayoutVersion => _forestLayoutVersion;
     public float AutoSaveSeconds => _autoSaveSeconds;
 }
