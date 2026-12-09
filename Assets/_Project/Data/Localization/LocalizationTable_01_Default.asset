@@ -156,6 +156,20 @@ MonoBehaviour:
     _korean: "\uC528\uC557 +{0}"
   - _english: Only the host can reroot
     _korean: "REROOT\uB294 \uD638\uC2A4\uD2B8\uB9CC \uD560 \uC218 \uC788\uC5B4\uC694"
+  - _english: 'Final forest: fell all 1,000,000 trees'
+    _korean: '\uB9C8\uC9C0\uB9C9 \uC232: 100\uB9CC \uADF8\uB8E8\uB97C \uBAA8\uB450 \uBCA0\uC138\uC694'
+  - _english: The forest is gone
+    _korean: \uC232\uC774 \uC0AC\uB77C\uC84C\uC5B4\uC694
+  - _english: You felled all 1,000,000 trees together!
+    _korean: \uB2E4 \uD568\uAED8 100\uB9CC \uADF8\uB8E8\uB97C \uBAA8\uB450 \uBCA0\uC5C8\uC5B4\uC694!
+  - _english: Play time {0}
+    _korean: \uD50C\uB808\uC774 \uC2DC\uAC04 {0}
+  - _english: REROOTs {0}
+    _korean: REROOT {0}\uBC88
+  - _english: Keep playing
+    _korean: \uACC4\uC18D \uB180\uAE30
+  - _english: Title
+    _korean: \uD0C0\uC774\uD2C0\uB85C
   - _english: Reroot the forest? Money and upgrades reset.
     _korean: "\uC232\uC744 \uB418\uC0B4\uB9B4\uAE4C\uC694? \uB3C8\uACFC \uAC15\uD654\uAC00
       \uCC98\uC74C\uC73C\uB85C \uB3CC\uC544\uAC00\uC694."
@@ -325,3 +339,43 @@ MonoBehaviour:
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +25%"
   - _english: Press Q to warp wood to the grinder
     _korean: "Q로 가방 목재를 분쇄기로 순간이동"
+  - _english: Shockwave I
+    _korean: 충격파 I
+  - _english: Shockwave II
+    _korean: 충격파 II
+  - _english: Swings hit a wider area +0.5m
+    _korean: 휘두르기 범위 +0.5m
+  - _english: Swings hit a wider area +1m
+    _korean: 휘두르기 범위 +1m
+  - _english: Titan Edge I
+    _korean: 거인의 날 I
+  - _english: Titan Edge II
+    _korean: 거인의 날 II
+  - _english: Axe damage +50%
+    _korean: 도끼 피해 +50%
+  - _english: Axe damage +100%
+    _korean: 도끼 피해 +100%
+  - _english: Splinter Reach
+    _korean: 파편 사거리
+  - _english: Splinter radius +1m
+    _korean: 파편 반지름 +1m
+  - _english: Pack Mule
+    _korean: 짐꾼
+  - _english: Backpack +5000
+    _korean: 가방 +5000
+  - _english: Wood Recall VI
+    _korean: 목재 회수 VI
+  - _english: Wood recall comes 30% sooner
+    _korean: 목재 회수 간격 -30%
+  - _english: Chain Reaction I
+    _korean: 연쇄 반응 I
+  - _english: Chain Reaction II
+    _korean: 연쇄 반응 II
+  - _english: Trees felled by splinters burst again, splinter +50%
+    _korean: 파편으로 쓰러진 나무도 다시 터짐, 파편 피해 +50%
+  - _english: Splinter chain +2 bursts, splinter +100%
+    _korean: 파편 연쇄 +2번, 파편 피해 +100%
+  - _english: Storm Front
+    _korean: 폭풍 전선
+  - _english: Lightning strikes +10 trees, chance +20%
+    _korean: 번개 대상 +10그루, 확률 +20%

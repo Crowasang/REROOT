@@ -47,7 +47,8 @@ public sealed class LightningSkill : ISwingSkill
             _positions.Add(_forest.PlacementOf(_index).Position);
         }
 
-        LightningTargets.Pick(_positions, _origin, _data.LightningRadius, _data.LightningMaxTargets, _picked);
+        int _maxTargets = Mathf.Max(1, Mathf.FloorToInt(_stats.Evaluate(StatType.LightningTargets, _data.LightningMaxTargets)));
+        LightningTargets.Pick(_positions, _origin, _data.LightningRadius, _maxTargets, _picked);
         if (_picked.Count == 0)
         {
             _found.Clear();

@@ -41,6 +41,8 @@ public class PlayerStatsData : ScriptableObject
     [SerializeField, Min(0.5f)] private float _lightningChainRadius = 3f;
     [Tooltip("파편: 쓰러진 나무 둘레 반지름")]
     [SerializeField, Min(0.5f)] private float _splinterRadius = 1.5f;
+    [Tooltip("파편: 휘두르기 한 번의 연쇄가 칠 수 있는 최대 나무 수(서버 한 프레임 일의 상한)")]
+    [SerializeField, Min(1)] private int _splinterMaxHits = 200;
 
     public float MoveSpeed => _moveSpeed;
     public int Damage => _damage;
@@ -58,4 +60,5 @@ public class PlayerStatsData : ScriptableObject
     public float LightningDamageMultiplier => _lightningDamageMultiplier;
     public float LightningChainRadius => _lightningChainRadius;
     public float SplinterRadius => _splinterRadius;
+    public int SplinterMaxHits => _splinterMaxHits;
 }

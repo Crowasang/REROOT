@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: SeedUpgrade_24_StormFront
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: seed_storm_front
+  _displayName: Storm Front
+  _description: Lightning strikes +10 trees, chance +20%
+  _icon: {fileID: 0}
+  _currency: 1
+  _maxLevel: 1
+  _baseCost: 6
+  _costGrowth: 1
+  _effects:
+  - _stat: 33
+    _modifierType: 0
+    _valuePerLevel: 10
+    _startLevel: 0
+  - _stat: 10
+    _modifierType: 0
+    _valuePerLevel: 0.2
+    _startLevel: 0
+  _prerequisites:
+  - {fileID: 11400000, guid: 3a6e365dfc6586244935e73db2735047, type: 2}
+  _requiredPrestiges: 2
