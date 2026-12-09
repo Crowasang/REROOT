@@ -139,6 +139,10 @@ public static class CoopUpgradePanelBuilder
         EditorUiFactory.Place((RectTransform)_rerootButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(220f, 56f));
         TMP_Text _hostOnly = EditorUiFactory.CreateText("HostOnlyNotice", _card.transform, "Only the host can reroot", _bodyFont, 20f, DIM_TEXT_COLOR, true);
         EditorUiFactory.Place(_hostOnly.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(260f, 56f));
+        // 마지막 숲(환생 스킬을 다 삼): 비용·버튼 대신 이 안내만 보인다.
+        TMP_Text _finalNotice = EditorUiFactory.CreateText("FinalForestNotice", _card.transform, "Final forest: fell all 1,000,000 trees", _bodyFont, 24f, GOLD_COLOR, true);
+        EditorUiFactory.Place(_finalNotice.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(250f, 120f));
+        _finalNotice.gameObject.SetActive(false);
 
         // 확인 창: 화면 가운데, 트리 위에 그리도록 툴팁 앞에 둔다.
         GameObject _confirm = EditorUiFactory.CreateChild("RerootConfirm", _window.transform);
@@ -166,6 +170,14 @@ public static class CoopUpgradePanelBuilder
         _serialized.FindProperty("_rerootSeedsText").objectReferenceValue = _seedsText;
         _serialized.FindProperty("_rerootButton").objectReferenceValue = _rerootButton;
         _serialized.FindProperty("_hostOnlyNotice").objectReferenceValue = _hostOnly.gameObject;
+        _serialized.FindProperty("_finalForestNotice").objectReferenceValue = _finalNotice.gameObject;
+        SerializedProperty _details = _serialized.FindProperty("_rerootDetails");
+        GameObject[] _detailObjects = { _costLabel.gameObject, _costText.gameObject, _seedsText.gameObject };
+        _details.arraySize = _detailObjects.Length;
+        for (int i = 0; i < _detailObjects.Length; i++)
+        {
+            _details.GetArrayElementAtIndex(i).objectReferenceValue = _detailObjects[i];
+        }
         _serialized.FindProperty("_confirmDialog").objectReferenceValue = _confirm;
         _serialized.FindProperty("_confirmButton").objectReferenceValue = _confirmButton;
         _serialized.FindProperty("_confirmCancelButton").objectReferenceValue = _confirmCancel;

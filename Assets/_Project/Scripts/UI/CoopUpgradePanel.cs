@@ -29,6 +29,10 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
     [SerializeField] private Button _rerootButton;
     [Tooltip("참가자 화면에서 버튼 자리에 보이는 글자")]
     [SerializeField] private GameObject _hostOnlyNotice;
+    [Tooltip("마지막 숲(환생 스킬을 다 삼)일 때 비용·버튼 대신 보이는 안내")]
+    [SerializeField] private GameObject _finalForestNotice;
+    [Tooltip("마지막 숲이면 숨기는 비용·씨앗 글자")]
+    [SerializeField] private GameObject[] _rerootDetails;
     [SerializeField] private GameObject _confirmDialog;
     [SerializeField] private Button _confirmButton;
     [SerializeField] private Button _confirmCancelButton;
@@ -139,14 +143,30 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
         _tree.PlayRejected(_upgrade);
     }
 
-    public void SetReroot(int _cost, int _seeds, bool _canAfford, bool _isHost)
+    public void SetReroot(int _cost, int _seeds, bool _canAfford, bool _isHost, bool _isFinalForest)
     {
         _rerootSeeds = _seeds;
         _rerootCostText.text = ShortNumber.Format(_cost);
         RefreshSeedsText();
-        _rerootButton.gameObject.SetActive(_isHost);
+        _rerootButton.gameObject.SetActive(_isHost && !_isFinalForest);
         _rerootButton.interactable = _canAfford;
-        _hostOnlyNotice.SetActive(!_isHost);
+        _hostOnlyNotice.SetActive(!_isHost && !_isFinalForest);
+        if (_finalForestNotice != null)
+        {
+            _finalForestNotice.SetActive(_isFinalForest);
+        }
+
+        if (_rerootDetails != null)
+        {
+            foreach (GameObject _detail in _rerootDetails)
+            {
+                if (_detail != null)
+                {
+                    _detail.SetActive(!_isFinalForest);
+                }
+            }
+        }
+
         if (!_isHost || !_canAfford)
         {
             _confirmDialog.SetActive(false);

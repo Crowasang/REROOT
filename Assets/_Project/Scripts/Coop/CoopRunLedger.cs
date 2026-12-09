@@ -19,6 +19,15 @@ public sealed class CoopRunLedger
     public int PrestigeCount { get; private set; }
     public int TreesFelled { get; private set; }
 
+    /// <summary>환생 스킬(씨앗 강화)을 다 사서 REROOT가 막힌 마지막 숲인지</summary>
+    public bool IsFinalForest { get; private set; }
+
+    /// <summary>마지막 숲 여부를 정한다(씨앗 강화 단계가 바뀔 때마다 판 동기화가 다시 계산해 넣는다).</summary>
+    public void SetFinalForest(bool _isFinal)
+    {
+        IsFinalForest = _isFinal;
+    }
+
     /// <summary>다음 REROOT 비용 = round(기본 × 배율^환생 횟수). int 범위를 넘으면 int.MaxValue.</summary>
     public int RerootCost
     {
@@ -46,7 +55,7 @@ public sealed class CoopRunLedger
     {
         _cost = RerootCost;
         _seeds = SeedsPreview;
-        if (State != CoopRunState.Playing || _money < _cost)
+        if (State != CoopRunState.Playing || IsFinalForest || _money < _cost)
         {
             return false;
         }
@@ -54,6 +63,18 @@ public sealed class CoopRunLedger
         State = CoopRunState.Rerooting;
         PrestigeCount++;
         TreesFelled = 0;
+        return true;
+    }
+
+    /// <summary>베는 중에 숲의 쓰러진 나무 수가 목표에 닿으면 엔딩(Ended)으로 바꾼다. 처음 바뀐 순간에만 true.</summary>
+    public bool TryEnd(int _felled, int _goal)
+    {
+        if (State != CoopRunState.Playing || _goal <= 0 || _felled < _goal)
+        {
+            return false;
+        }
+
+        State = CoopRunState.Ended;
         return true;
     }
 

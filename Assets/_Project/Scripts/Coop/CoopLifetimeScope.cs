@@ -60,6 +60,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private CoopUpgradePanel _upgradePanel;
     [Tooltip("판이 끝나면 모두에게 보이는 REROOT 화면(씨앗 강화창)")]
     [SerializeField] private RerootPanel _rerootPanel;
+    [Tooltip("100만 그루를 다 베면 모두에게 보이는 엔딩 창(메뉴 REROOT/Coop/Build Ending Panel)")]
+    [SerializeField] private EndingPanel _endingPanel;
     [Tooltip("ESC 메뉴의 Settings로 여는 설정 창(메인 화면과 같은 SettingsPanel 프리팹)")]
     [SerializeField] private SettingsPanel _settingsPanel;
 
@@ -84,6 +86,13 @@ public class CoopLifetimeScope : LifetimeScope
             throw new System.InvalidOperationException(
                 "[CoopLifetimeScope] REROOT 연결이 비어 있다(_coopRunSync, _rerootSettings, _rerootPanel). " +
                 "CoopScene의 CoopRunSync 오브젝트, Data/Coop/RerootSettings_01_Default, 메뉴 REROOT/Coop/Build Reroot Panel로 만든 RerootPanel을 넣는다.");
+        }
+
+        if (_endingPanel == null)
+        {
+            throw new System.InvalidOperationException(
+                "[CoopLifetimeScope] 엔딩 창 연결이 비어 있다(_endingPanel). " +
+                "CoopScene을 연 채로 메뉴 REROOT/Coop/Build Ending Panel을 실행하고 씬을 저장한다.");
         }
 
         if (_skillEffects == null)
@@ -152,6 +161,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_leavePanel).As<ILeaveView>();
         _builder.RegisterComponent(_upgradePanel).As<ICoopUpgradeView>();
         _builder.RegisterComponent(_rerootPanel).As<IRerootView>();
+        _builder.RegisterComponent(_endingPanel).As<IEndingView>();
         _builder.RegisterComponent(_settingsPanel).As<ISettingsView>();
 
         // 흐름
@@ -163,6 +173,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<CoopSoundPresenter>();
         _builder.RegisterEntryPoint<CoopUpgradePresenter>();
         _builder.RegisterEntryPoint<RerootPresenter>();
+        _builder.RegisterEntryPoint<EndingPresenter>();
 
         // 호스트 세이브(호스트만: 자동 저장 시점, 저장 값은 Root의 ICoopWorldStore)
         _builder.RegisterEntryPoint<CoopWorldSaver>();

@@ -35,11 +35,11 @@ public class CoopUpgradePresenterTests
         public void PlayRejected(UpgradeData _upgrade) => Effects.Add("rejected " + _upgrade.Id);
 
         public readonly Subject<Unit> RerootConfirm = new();
-        public (int cost, int seeds, bool canAfford, bool isHost)? Reroot;
+        public (int cost, int seeds, bool canAfford, bool isHost, bool isFinal)? Reroot;
 
         public Observable<Unit> OnRerootConfirmed => RerootConfirm;
 
-        public void SetReroot(int _cost, int _seeds, bool _canAfford, bool _isHost) => Reroot = (_cost, _seeds, _canAfford, _isHost);
+        public void SetReroot(int _cost, int _seeds, bool _canAfford, bool _isHost, bool _isFinalForest) => Reroot = (_cost, _seeds, _canAfford, _isHost, _isFinalForest);
     }
 
     private sealed class FakeTeamUpgrades : ITeamUpgrades
@@ -164,7 +164,7 @@ public class CoopUpgradePresenterTests
 
         Open();
 
-        Assert.AreEqual((500, 3, true, true), _view.Reroot);
+        Assert.AreEqual((500, 3, true, true, false), _view.Reroot);
     }
 
     [Test]
@@ -176,7 +176,7 @@ public class CoopUpgradePresenterTests
 
         Open();
 
-        Assert.AreEqual((500, 0, false, false), _view.Reroot);
+        Assert.AreEqual((500, 0, false, false, false), _view.Reroot);
     }
 
     [Test]
@@ -199,6 +199,28 @@ public class CoopUpgradePresenterTests
 
         Assert.AreEqual(900, _view.Reroot.Value.cost);
         Assert.AreEqual(4, _view.Reroot.Value.seeds);
+    }
+
+    [Test]
+    public void Refresh_FinalForest_CannotRerootAndShowsFinal()
+    {
+        _run.CostValue.Value = 500;
+        _run.FinalForestValue.Value = true;
+        _money.Value.Value = 600;
+
+        Open();
+
+        Assert.AreEqual((500, 0, false, true, true), _view.Reroot);
+    }
+
+    [Test]
+    public void FinalForestChange_RefreshesWhenOpen()
+    {
+        Open();
+
+        _run.FinalForestValue.Value = true;
+
+        Assert.IsTrue(_view.Reroot.Value.isFinal);
     }
 
     [Test]

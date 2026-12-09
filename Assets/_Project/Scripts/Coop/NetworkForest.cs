@@ -19,6 +19,9 @@ public class NetworkForest : NetworkBehaviour
     private readonly HashSet<ulong> _snapshotSentTo = new();
     // 참가자 전용. 조각으로 오는 스냅샷을 모으고, 모이는 동안 온 타격을 보관한다.
     private readonly ForestSnapshotAssembler _assembler = new();
+    // 서버 전용. 한 네트워크 틱 동안 준 타격을 모아 틱마다 덩어리로 보낸다(연쇄로 수백 그루가 맞아도 RPC가 폭증하지 않게).
+    private ForestHitBatch _hitBatch;
+    private bool _isTickSubscribed;
 
     private IForest _forest;
     private CoopSettings _settings;
@@ -35,6 +38,7 @@ public class NetworkForest : NetworkBehaviour
         this._forest = _forest;
         this._settings = _settings;
         this._worldStore = _worldStore;
+        _hitBatch = new ForestHitBatch(_settings.HitBatchSize);
     }
 
     public override void OnNetworkSpawn()
@@ -49,6 +53,9 @@ public class NetworkForest : NetworkBehaviour
             NetworkManager.OnClientDisconnectCallback += HandleClientDisconnected;
             _felledSubscription?.Dispose();
             _felledSubscription = _forest.OnTreeFelled.Subscribe(_hit => HandleTreeFelledOnServer(_hit.Index));
+            _hitBatch.Clear();
+            NetworkManager.NetworkTickSystem.Tick += FlushHits;
+            _isTickSubscribed = true;
 
             ForestSaveData _saved = _worldStore?.Snapshot?.Forest;
             _isRestored = _saved != null && _saved.TryRestore(_forest, _settings.TreeLayoutStage, _settings.ForestLayoutVersion);
@@ -82,12 +89,14 @@ public class NetworkForest : NetworkBehaviour
         _seed.OnValueChanged -= HandleSeedChanged;
         _felledSubscription?.Dispose();
         _felledSubscription = null;
+        UnsubscribeTick();
         UnsubscribeDisconnect();
     }
 
     public override void OnDestroy()
     {
         _felledSubscription?.Dispose();
+        UnsubscribeTick();
         UnsubscribeDisconnect();
         _onTreeFelledOnServer.Dispose();
         base.OnDestroy();
@@ -108,12 +117,17 @@ public class NetworkForest : NetworkBehaviour
         }
 
         // 먼저 깔아야 seed 변경 알림(서버에서도 온다)이 같은 숲을 두 번 깔지 않는다.
+        // 아직 안 보낸 옛 숲 타격은 버린다(새 숲 같은 번호 나무에 잘못 들어가지 않게).
+        _hitBatch.Clear();
         _snapshotSentTo.Clear();
         SpawnForest(_newSeed);
         _seed.Value = _newSeed;
     }
 
-    /// <summary>서버 전용. 서버에서 준 피해를 참가자에게 알린다(호스트 나무는 이미 맞았으므로 다시 때리지 않는다).</summary>
+    /// <summary>
+    /// 서버 전용. 서버에서 준 피해를 참가자에게 알린다(호스트 나무는 이미 맞았으므로 다시 때리지 않는다).
+    /// 바로 보내지 않고 묶음에 넣었다가 다음 네트워크 틱에 덩어리로 보낸다.
+    /// </summary>
     public void BroadcastHit(int _index, int _damage, bool _isCritical)
     {
         if (!IsServer)
@@ -121,7 +135,26 @@ public class NetworkForest : NetworkBehaviour
             return;
         }
 
-        TreeHitClientRpc(_index, _damage, _isCritical);
+        _hitBatch.Add(_index, _damage, _isCritical);
+    }
+
+    // 서버 전용. 모인 타격을 덩어리마다 RPC 하나로 보낸다.
+    private void FlushHits()
+    {
+        while (_hitBatch.TryDrainChunk(out int[] _indices, out int[] _packed))
+        {
+            TreeHitsClientRpc(_indices, _packed);
+        }
+    }
+
+    private void UnsubscribeTick()
+    {
+        if (_isTickSubscribed && NetworkManager != null && NetworkManager.NetworkTickSystem != null)
+        {
+            NetworkManager.NetworkTickSystem.Tick -= FlushHits;
+        }
+
+        _isTickSubscribed = false;
     }
 
     private void UnsubscribeDisconnect()
@@ -159,16 +192,27 @@ public class NetworkForest : NetworkBehaviour
     // 서버가 아닌 컴퓨터만 받는다. 서버와 같은 Hit 길로 반영해 체력·쓰러짐과 근처 나무 연출이 함께 맞는다.
     // 스냅샷 조각을 모으는 중이면 보관했다가, 스냅샷을 적용한 뒤 순서대로 적용한다.
     // (첫 조각보다 먼저 온 타격은 서버가 스냅샷을 만들기 전 것이라 스냅샷에 이미 들어 있다. 지금 숲에 적용해도 스냅샷이 덮는다.)
+    // 한 틱 동안 모인 타격을 받은 순서대로 적용한다(피해·치명타는 ForestHitBatch.Pack으로 묶여 온다).
     [Rpc(SendTo.NotServer)]
-    private void TreeHitClientRpc(int _index, int _damage, bool _isCritical)
+    private void TreeHitsClientRpc(int[] _indices, int[] _packed)
     {
-        if (_assembler.IsAssembling)
+        if (_indices == null || _packed == null)
         {
-            _assembler.QueueHit(_index, _damage, _isCritical);
             return;
         }
 
-        _forest.Hit(_index, _damage, _isCritical);
+        int _count = Math.Min(_indices.Length, _packed.Length);
+        for (int i = 0; i < _count; i++)
+        {
+            ForestHitBatch.Unpack(_packed[i], out int _damage, out bool _isCritical);
+            if (_assembler.IsAssembling)
+            {
+                _assembler.QueueHit(_indices[i], _damage, _isCritical);
+                continue;
+            }
+
+            _forest.Hit(_indices[i], _damage, _isCritical);
+        }
     }
 
     // 참가자가 숲을 깐 직후 보낸다. 서버는 그 사람에게만 지금 숲 상태를 조각으로 나눠 보낸다.
@@ -181,6 +225,9 @@ public class NetworkForest : NetworkBehaviour
         {
             return;
         }
+
+        // 아직 안 보낸 타격은 이미 서버 숲에 들어가 스냅샷에 담기므로, 먼저 보내 스냅샷보다 앞서 도착하게 한다(묶기 전과 같은 순서).
+        FlushHits();
 
         byte[] _blob = ForestSnapshotAssembler.Pack(ForestBitCodec.Encode(_forest.State.GetFelledBits()), _forest.State.Damaged);
         List<byte[]> _parts = ForestSnapshotAssembler.Split(_blob, SNAPSHOT_PART_BYTES);

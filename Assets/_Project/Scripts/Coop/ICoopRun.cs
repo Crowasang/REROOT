@@ -19,6 +19,12 @@ public interface ICoopRun
     /// <summary>마지막 REROOT로 받은 씨앗(REROOT 화면 표시용)</summary>
     ReadOnlyReactiveProperty<int> LastSeedsGained { get; }
 
+    /// <summary>환생 스킬(씨앗 강화)을 모두 사서 REROOT가 막힌 마지막 숲인지</summary>
+    ReadOnlyReactiveProperty<bool> IsFinalForest { get; }
+    /// <summary>엔딩까지 걸린 플레이 시간(초). 엔딩 전에는 0</summary>
+    ReadOnlyReactiveProperty<double> EndingPlaySeconds { get; }
+    /// <summary>호스트만 정확하다: 지금까지 플레이 시간(초, 세이브에 쌓는 값)</summary>
+    double CurrentPlaySeconds { get; }
     /// <summary>내가 방을 연 호스트인지(REROOT·Start 버튼은 호스트에게만 보인다)</summary>
     bool IsHost { get; }
 

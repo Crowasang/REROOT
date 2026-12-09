@@ -9,6 +9,7 @@ public sealed class FakeCoopRun : ICoopRun
     public readonly ReactiveProperty<int> CostValue = new(0);
     public readonly ReactiveProperty<int> SeedsPreviewValue = new(0);
     public readonly ReactiveProperty<int> LastSeedsValue = new(0);
+    public readonly ReactiveProperty<bool> FinalForestValue = new(false);
     public bool IsHostValue = true;
     public int RerootRequests;
     public int StartRequests;
@@ -19,6 +20,11 @@ public sealed class FakeCoopRun : ICoopRun
     public ReadOnlyReactiveProperty<int> RerootCost => CostValue;
     public ReadOnlyReactiveProperty<int> SeedsPreview => SeedsPreviewValue;
     public ReadOnlyReactiveProperty<int> LastSeedsGained => LastSeedsValue;
+    public ReadOnlyReactiveProperty<bool> IsFinalForest => FinalForestValue;
+    public readonly ReactiveProperty<double> EndingPlaySecondsValue = new(0d);
+    public double CurrentPlaySecondsValue;
+    public ReadOnlyReactiveProperty<double> EndingPlaySeconds => EndingPlaySecondsValue;
+    public double CurrentPlaySeconds => CurrentPlaySecondsValue;
     public bool IsHost => IsHostValue;
 
     public void RequestReroot() => RerootRequests++;

@@ -28,3 +28,4 @@ MonoBehaviour:
   _lightningDamageMultiplier: 2
   _lightningChainRadius: 6
   _splinterRadius: 3
+  _splinterMaxHits: 200

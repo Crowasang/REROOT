@@ -57,4 +57,10 @@ public enum StatType
     RecallInterval,
     // 협동: 목재 회수 때 가방에서 가져가는 비율(0~1, 0 = 회수 없음). Wood Recall.
     RecallRatio,
+    // 협동: 파편 연쇄 파도 수(파편으로 쓰러진 나무가 다시 터지는 횟수). 씨앗 강화 Splinter Chain.
+    SplinterChain,
+    // 협동: 파편 반지름(m). 기본값은 PlayerStatsData.SplinterRadius. 쓸기 강화.
+    SplinterRadius,
+    // 협동: 번개 한 번에 맞는 나무 수. 기본값은 PlayerStatsData.LightningMaxTargets.
+    LightningTargets,
 }
