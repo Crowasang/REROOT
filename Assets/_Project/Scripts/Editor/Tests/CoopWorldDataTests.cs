@@ -61,6 +61,17 @@ public class CoopWorldDataTests
     }
 
     [Test]
+    public void Clone_CopiesPlaySecondsAndEnding()
+    {
+        CoopWorldData _world = new() { PlaySeconds = 4321.5, HasSeenEnding = true };
+
+        CoopWorldData _copy = _world.Clone();
+
+        Assert.AreEqual(4321.5, _copy.PlaySeconds, 1e-9);
+        Assert.IsTrue(_copy.HasSeenEnding);
+    }
+
+    [Test]
     public void From_NegativeValues_ClampedToZero()
     {
         CoopWorldData _world = CoopWorldData.From(new SaveData { Wood = -5, Seeds = -1 }, -2, -3, false);

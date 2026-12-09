@@ -6,6 +6,7 @@ using VContainer;
 
 // 협동 판 흐름(씬 NetworkBehaviour). 규칙은 CoopRunLedger(순수)가 정하고, 서버가 그 값을 NetworkVariable로 모두에게 나눈다.
 // REROOT(호스트만): 돈을 내고 씨앗을 받은 뒤 판을 초기화한다(돈 강화·돈·바닥 목재·가방·분쇄기·숲). 씨앗·씨앗 강화·환생 횟수는 남는다.
+// 환생 스킬(씨앗 강화)을 모두 사면 마지막 숲이 되어 REROOT가 막힌다.
 // 다음 판 시작(호스트만): Head Start 돈을 주고 모두 시작 자리로 돌려보낸다.
 // 참가자가 보낸 요청은 보낸 사람이 호스트가 아니면 버린다.
 public class CoopRunSync : NetworkBehaviour, ICoopRun
@@ -20,6 +21,9 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     private readonly ReactiveProperty<int> _rerootCostView = new(0);
     private readonly ReactiveProperty<int> _seedsPreviewView = new(0);
     private readonly ReactiveProperty<int> _lastSeedsView = new(0);
+    private readonly ReactiveProperty<bool> _finalForestView = new(false);
+    private readonly NetworkVariable<double> _endingPlaySeconds = new();
+    private readonly ReactiveProperty<double> _endingPlaySecondsView = new(0d);
 
     private RerootSettings _settings;
     private CoopSettings _coopSettings;
@@ -33,6 +37,10 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     private ICoopWorldStore _worldStore;
     private CoopRunLedger _ledger;
     private IDisposable _felledSubscription;
+    private IDisposable _levelSubscription;
+    private UpgradeCatalog _catalog;
+    private IForest _forest;
+    private PlayClock _clock;
 
     public ReadOnlyReactiveProperty<CoopRunState> State => _stateView;
     public ReadOnlyReactiveProperty<int> PrestigeCount => _prestigeView;
@@ -40,6 +48,9 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     public ReadOnlyReactiveProperty<int> RerootCost => _rerootCostView;
     public ReadOnlyReactiveProperty<int> SeedsPreview => _seedsPreviewView;
     public ReadOnlyReactiveProperty<int> LastSeedsGained => _lastSeedsView;
+    public ReadOnlyReactiveProperty<bool> IsFinalForest => _finalForestView;
+    public ReadOnlyReactiveProperty<double> EndingPlaySeconds => _endingPlaySecondsView;
+    public double CurrentPlaySeconds => _clock != null ? _clock.Total(Time.realtimeSinceStartupAsDouble) : _endingPlaySecondsView.Value;
     // NetworkBehaviour.IsHost와 이름이 겹치므로 인터페이스로만 드러낸다(프레젠터는 ICoopRun으로 읽는다).
     bool ICoopRun.IsHost => _connection != null && _connection.IsHost;
 
@@ -54,8 +65,12 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         IGrindZone _grindZone,
         IConnectionService _connection,
         ICoopWorldStore _worldStore,
-        CoopSettings _coopSettings)
+        CoopSettings _coopSettings,
+        UpgradeCatalog _catalog,
+        IForest _forest)
     {
+        this._catalog = _catalog;
+        this._forest = _forest;
         this._settings = _settings;
         this._networkForest = _networkForest;
         this._wallet = _wallet;
@@ -76,6 +91,10 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         _prestigeCount.OnValueChanged += HandleIntChanged;
         _treesFelled.OnValueChanged += HandleIntChanged;
         _lastSeedsGained.OnValueChanged += HandleIntChanged;
+        _endingPlaySeconds.OnValueChanged += HandleDoubleChanged;
+        // 씨앗 강화 단계는 모든 컴퓨터에 나눠지므로 마지막 숲 여부는 각자 계산한다(REROOT를 막는 건 서버 값).
+        _levelSubscription?.Dispose();
+        _levelSubscription = _upgrades.OnLevelChanged.Subscribe(_ => UpdateFinalForest());
 
         if (IsServer)
         {
@@ -83,13 +102,17 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
             // 저장된 숲을 이어 깔 수 없으면(NetworkForest가 새 숲을 깐다) 벤 수도 0부터.
             _ledger = CreateLedger();
             CoopWorldData _world = _worldStore.Snapshot;
-            _ledger.Restore(_world.IsRerooting ? CoopRunState.Rerooting : CoopRunState.Playing, _world.PrestigeCount, _world.RestoredTreesFelled(_coopSettings.ForestLayoutVersion));
+            _ledger.Restore(RestoredState(_world), _world.PrestigeCount, _world.RestoredTreesFelled(_coopSettings.ForestLayoutVersion));
             _lastSeedsGained.Value = 0;
+            // 플레이 시간은 호스트가 방을 연 동안 센다(REROOT 화면 포함).
+            _clock = new PlayClock(_world.PlaySeconds, Time.realtimeSinceStartupAsDouble);
+            _endingPlaySeconds.Value = _world.HasSeenEnding ? _world.PlaySeconds : 0d;
             WriteLedger();
             _felledSubscription?.Dispose();
             _felledSubscription = _networkForest.OnTreeFelledOnServer.Subscribe(_ => HandleTreeFelled());
         }
 
+        UpdateFinalForest();
         SyncFromNetwork();
     }
 
@@ -99,18 +122,27 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         _prestigeCount.OnValueChanged -= HandleIntChanged;
         _treesFelled.OnValueChanged -= HandleIntChanged;
         _lastSeedsGained.OnValueChanged -= HandleIntChanged;
+        _endingPlaySeconds.OnValueChanged -= HandleDoubleChanged;
+        _clock = null;
+        _endingPlaySecondsView.Value = 0d;
         _felledSubscription?.Dispose();
         _felledSubscription = null;
+        _levelSubscription?.Dispose();
+        _levelSubscription = null;
 
         // 나간 뒤 로비 화면에 지난 판의 REROOT 화면이 남지 않게 처음 값으로 돌린다.
         _ledger = CreateLedger();
         _lastSeedsView.Value = 0;
+        _finalForestView.Value = false;
         RefreshViews();
     }
 
     public override void OnDestroy()
     {
         _felledSubscription?.Dispose();
+        _levelSubscription?.Dispose();
+        _finalForestView.Dispose();
+        _endingPlaySecondsView.Dispose();
         _stateView.Dispose();
         _prestigeView.Dispose();
         _treesFelledView.Dispose();
@@ -215,6 +247,23 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     {
         _ledger.CountFelled();
         _treesFelled.Value = _ledger.TreesFelled;
+        // 마지막 한 그루까지 쓰러지면 엔딩. 걸린 시간을 먼저 넣어야 엔딩 창이 열릴 때 값이 있다.
+        if (_forest != null && _ledger.TryEnd(_forest.FelledCount, _coopSettings.TreeGoal))
+        {
+            _endingPlaySeconds.Value = CurrentPlaySeconds;
+            WriteLedger();
+        }
+    }
+
+    // 세이브 → 판 상태: 엔딩을 봤으면 엔딩 뒤, REROOT 화면 중이었으면 그 화면, 아니면 베는 중.
+    private static CoopRunState RestoredState(CoopWorldData _world)
+    {
+        if (_world.HasSeenEnding)
+        {
+            return CoopRunState.Ended;
+        }
+
+        return _world.IsRerooting ? CoopRunState.Rerooting : CoopRunState.Playing;
     }
 
     private CoopRunLedger CreateLedger()
@@ -249,7 +298,21 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         }
 
         _lastSeedsView.Value = _lastSeedsGained.Value;
+        _endingPlaySecondsView.Value = _endingPlaySeconds.Value;
         RefreshViews();
+    }
+
+    private void HandleDoubleChanged(double _previous, double _current)
+    {
+        SyncFromNetwork();
+    }
+
+    // 씨앗 강화를 다 샀으면 REROOT를 막는다(SeedUpgradeProgress).
+    private void UpdateFinalForest()
+    {
+        bool _isFinal = _catalog != null && SeedUpgradeProgress.AllOwned(_catalog.Upgrades, _upgrades.GetLevel);
+        _ledger.SetFinalForest(_isFinal);
+        _finalForestView.Value = _isFinal;
     }
 
     private void RefreshViews()

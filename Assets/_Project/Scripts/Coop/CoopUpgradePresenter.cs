@@ -49,6 +49,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         _view.OnRerootConfirmed.Subscribe(_ => _run.RequestReroot()).AddTo(_disposables);
         _run.RerootCost.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
         _run.SeedsPreview.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
+        _run.IsFinalForest.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
         // REROOT 화면이 열리면 Tab 창은 숨기기만 한다. 커서 창 상태는 REROOT 화면이 이어받는다
         // (여기서 CloseWindow를 부르면 먼저 열린 REROOT 화면의 창 상태를 지울 수 있다).
         _run.State.Where(_state => _state == CoopRunState.Rerooting).Subscribe(_ => HideForReroot()).AddTo(_disposables);
@@ -131,8 +132,9 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         }
 
         int _cost = _run.RerootCost.CurrentValue;
-        bool _canAfford = _run.State.CurrentValue == CoopRunState.Playing && _money >= _cost;
-        _view.SetReroot(_cost, _run.SeedsPreview.CurrentValue, _canAfford, _run.IsHost);
+        bool _isFinal = _run.IsFinalForest.CurrentValue;
+        bool _canAfford = !_isFinal && _run.State.CurrentValue == CoopRunState.Playing && _money >= _cost;
+        _view.SetReroot(_cost, _run.SeedsPreview.CurrentValue, _canAfford, _run.IsHost, _isFinal);
     }
 
     private void HandlePurchaseResult(UpgradePurchaseResult _result)

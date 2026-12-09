@@ -30,6 +30,9 @@ public interface ICoopUpgradeView
     // REROOT 카드의 확인 창에서 Reroot를 눌렀을 때(확인 창은 뷰가 연다)
     Observable<Unit> OnRerootConfirmed { get; }
 
-    /// <summary>REROOT 카드: 비용·받을 씨앗은 모두에게 보이고, 버튼은 호스트 화면에만 있다(참가자는 안내 글자).</summary>
-    void SetReroot(int _cost, int _seeds, bool _canAfford, bool _isHost);
+    /// <summary>
+    /// REROOT 카드: 비용·받을 씨앗은 모두에게 보이고, 버튼은 호스트 화면에만 있다(참가자는 안내 글자).
+    /// 마지막 숲(환생 스킬을 다 삼)이면 버튼·비용 대신 "100만 그루를 모두 베세요" 안내만 보인다.
+    /// </summary>
+    void SetReroot(int _cost, int _seeds, bool _canAfford, bool _isHost, bool _isFinalForest);
 }

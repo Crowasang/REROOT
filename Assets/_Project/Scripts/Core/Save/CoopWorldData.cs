@@ -21,6 +21,12 @@ public sealed class CoopWorldData
     // REROOT 화면 중에 저장됐으면 다시 열었을 때도 REROOT 화면부터
     public bool IsRerooting { get; set; }
 
+    // 이 세계에서 놀았던 시간(초, 호스트가 방을 연 동안)
+    public double PlaySeconds { get; set; }
+
+    // 100만 그루를 다 베어 엔딩을 봤는지(다시 열면 엔딩 창 없이 엔딩 뒤 상태로 이어간다)
+    public bool HasSeenEnding { get; set; }
+
     // 숲 상태(없으면 다시 열 때 새 숲)
     public ForestSaveData Forest { get; set; }
 
@@ -69,6 +75,8 @@ public sealed class CoopWorldData
             PrestigeCount = PrestigeCount,
             TreesFelled = TreesFelled,
             IsRerooting = IsRerooting,
+            PlaySeconds = PlaySeconds,
+            HasSeenEnding = HasSeenEnding,
             Forest = Forest?.Clone(),
         };
     }
