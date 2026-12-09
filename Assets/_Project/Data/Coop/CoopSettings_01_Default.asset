@@ -48,4 +48,5 @@ MonoBehaviour:
   _treeHardnessDistance: 100
   _treeHardnessPerDistance: 0.5
   _forestLayoutVersion: 1
+  _hitBatchSize: 480
   _autoSaveSeconds: 30

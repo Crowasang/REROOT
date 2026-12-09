@@ -95,6 +95,8 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(0f)] private float _treeHardnessPerDistance = 0.5f;
     [Tooltip("배치 규칙 버전. 배치 값이나 계산을 바꾸면 올린다. 세이브의 버전과 다르면 숲만 새로 깐다(돈·강화는 그대로).")]
     [SerializeField, Min(1)] private int _forestLayoutVersion = 1;
+    [Tooltip("나무 타격을 네트워크 틱마다 묶어 보낼 때 RPC 하나에 담는 최대 타격 수. 타격 하나는 8바이트라 480이면 약 3.8KB(Transport 기본 최대 6KB 아래).")]
+    [SerializeField, Min(1)] private int _hitBatchSize = 480;
 
     [Header("호스트 세이브")]
     [Tooltip("호스트가 협동 세계를 자동 저장하는 간격(초). 강화 구매·REROOT·나가기·게임 종료 때도 저장한다.")]
@@ -137,4 +139,5 @@ public class CoopSettings : ScriptableObject
     public float TreeHardnessPerDistance => _treeHardnessPerDistance;
     public int ForestLayoutVersion => _forestLayoutVersion;
     public float AutoSaveSeconds => _autoSaveSeconds;
+    public int HitBatchSize => _hitBatchSize;
 }
