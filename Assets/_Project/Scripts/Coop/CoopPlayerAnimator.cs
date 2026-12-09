@@ -19,8 +19,8 @@ public class CoopPlayerAnimator : NetworkBehaviour
     [SerializeField] private Animator _armsAnimator;
     [Tooltip("베기 상태에 쓴 클립. 길이를 읽어 공격 속도에 맞게 재생 속도를 정한다.")]
     [SerializeField] private AnimationClip _chopClip;
-    [Tooltip("달리기 ↔ 대기 전환을 부드럽게 하는 시간(초)")]
-    [SerializeField] private float _speedDampTime = 0.08f;
+    [Tooltip("빠르기를 부드럽게 따라가는 시간(초). 다른 사람 위치가 네트워크로 몰려 와도 대기·달리기가 깜빡이지 않게 한다.")]
+    [SerializeField] private float _speedSmoothTime = 0.15f;
     [Tooltip("휘두를 때 베기로 넘어가는 시간(초). 길면 타격 순간이 늦게 보인다.")]
     [SerializeField] private float _chopFadeTime = 0.05f;
 
@@ -31,6 +31,7 @@ public class CoopPlayerAnimator : NetworkBehaviour
     private readonly NetworkVariable<int> _swingCount = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     private readonly CompositeDisposable _spawnDisposables = new();
     private Vector3 _lastPosition;
+    private float _smoothedSpeed;
 
     private void Awake()
     {
@@ -41,6 +42,7 @@ public class CoopPlayerAnimator : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         _lastPosition = transform.position;
+        _smoothedSpeed = 0f;
         _bodyAnimator.SetFloat(SPEED_ID, 0f);
         _armsAnimator.SetFloat(SPEED_ID, 0f);
 
@@ -85,9 +87,9 @@ public class CoopPlayerAnimator : NetworkBehaviour
     private void UpdateSpeed()
     {
         Vector3 _position = transform.position;
-        float _speed = PlayerAnimationMath.NormalizedSpeed(_position - _lastPosition, Time.deltaTime, _player.MoveSpeed);
+        _smoothedSpeed = PlayerAnimationMath.SmoothedSpeed(_smoothedSpeed, _position - _lastPosition, Time.deltaTime, _speedSmoothTime);
         _lastPosition = _position;
-        _bodyAnimator.SetFloat(SPEED_ID, _speed, _speedDampTime, Time.deltaTime);
+        _bodyAnimator.SetFloat(SPEED_ID, PlayerAnimationMath.SpeedRatio(_smoothedSpeed, _player.MoveSpeed));
     }
 
     private void PlayChop(Animator _animator)
