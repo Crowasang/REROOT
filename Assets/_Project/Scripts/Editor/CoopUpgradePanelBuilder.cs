@@ -94,6 +94,7 @@ public static class CoopUpgradePanelBuilder
     private const float LEFT_COLUMN_X = 240f;
     private const float LEFT_COLUMN_WIDTH = 400f;
     private const float CARD_AREA_LEFT = 480f;
+    private const string COIN_ICON_PATH = "Assets/_Project/Art/UI/Icon_01_Coin.png";
     private static readonly Vector2 CARD_SIZE = new(680f, 150f);
     private static readonly Color BADGE_COLOR = new(0.45f, 0.85f, 0.4f);
 
@@ -119,10 +120,22 @@ public static class CoopUpgradePanelBuilder
         TMP_Text _forest = EditorUiFactory.CreateText("ForestProgress", _window.transform, "Felled 0%", _bodyFont, 24f, DIM_TEXT_COLOR, false);
         EditorUiFactory.Place(_forest.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -105f), new Vector2(900f, 44f));
 
-        TMP_Text _moneyLabel = EditorUiFactory.CreateText("MoneyLabel", _window.transform, "Money", _bodyFont, 22f, DIM_TEXT_COLOR, true);
-        EditorUiFactory.Place(_moneyLabel.rectTransform, new Vector2(0f, 1f), new Vector2(LEFT_COLUMN_X, -45f), new Vector2(LEFT_COLUMN_WIDTH, 30f));
-        TMP_Text _money = EditorUiFactory.CreateText("MoneyText", _window.transform, "0", _bodyFont, 40f, TEXT_COLOR, false);
-        EditorUiFactory.Place(_money.rectTransform, new Vector2(0f, 1f), new Vector2(LEFT_COLUMN_X, -88f), new Vector2(LEFT_COLUMN_WIDTH, 50f));
+        // 왼쪽 위 돈 상자: 동전 아이콘 + 큰 금색 숫자(카드 비용과 같은 색), 밑에 팀 씨앗.
+        GameObject _moneyBox = EditorUiFactory.CreateChild("MoneyBox", _window.transform);
+        EditorUiFactory.Place((RectTransform)_moneyBox.transform, new Vector2(0f, 1f), new Vector2(LEFT_COLUMN_X, -88f), new Vector2(LEFT_COLUMN_WIDTH, 136f));
+        _moneyBox.AddComponent<Image>().color = CARD_COLOR;
+        GameObject _coinObject = EditorUiFactory.CreateChild("CoinIcon", _moneyBox.transform);
+        EditorUiFactory.Place((RectTransform)_coinObject.transform, new Vector2(0f, 1f), new Vector2(62f, -52f), new Vector2(68f, 68f));
+        Image _coin = _coinObject.AddComponent<Image>();
+        _coin.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(COIN_ICON_PATH);
+        _coin.preserveAspect = true;
+        _coin.raycastTarget = false;
+        TMP_Text _money = CreateCardText("MoneyText", _moneyBox.transform, _bodyFont, 50f, GOLD_COLOR, new Vector2(0f, 1f), new Vector2(255f, -52f), new Vector2(270f, 70f), TextAlignmentOptions.Left);
+        _money.text = "0";
+        _money.fontStyle = FontStyles.Bold;
+        FitOneLine(_money, 28f);
+        TMP_Text _teamSeeds = CreateCardText("TeamSeedsText", _moneyBox.transform, _bodyFont, 24f, BADGE_COLOR, new Vector2(0f, 0f), new Vector2(200f, 26f), new Vector2(340f, 38f), TextAlignmentOptions.Center);
+        _teamSeeds.text = "Seeds 0";
 
         TMP_Text _hint = EditorUiFactory.CreateText("Hint", _window.transform, "Tab to close", _bodyFont, 22f, DIM_TEXT_COLOR, true);
         EditorUiFactory.Place(_hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(600f, 34f));
@@ -179,13 +192,16 @@ public static class CoopUpgradePanelBuilder
         _detailIcon.preserveAspect = true;
         _detailIcon.raycastTarget = false;
         TMP_Text _detailName = EditorUiFactory.CreateText("Name", _detail.transform, "Name", _bodyFont, 30f, GOLD_COLOR, false);
-        EditorUiFactory.Place(_detailName.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(370f, 44f));
+        EditorUiFactory.Place(_detailName.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(370f, 52f));
+        FitOneLine(_detailName, 20f);
         TMP_Text _detailLevel = EditorUiFactory.CreateText("Level", _detail.transform, "Lv 0/3", _bodyFont, 22f, DIM_TEXT_COLOR, false);
-        EditorUiFactory.Place(_detailLevel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -243f), new Vector2(370f, 30f));
+        EditorUiFactory.Place(_detailLevel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -245f), new Vector2(370f, 36f));
         TMP_Text _detailDescription = EditorUiFactory.CreateText("Description", _detail.transform, "Description", _bodyFont, 24f, TEXT_COLOR, false);
         EditorUiFactory.Place(_detailDescription.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -320f), new Vector2(360f, 110f));
         Button _buyButton = EditorUiFactory.CreateButton("BuyButton", _detail.transform, "Buy", _bodyFont, 28f, GOLD_COLOR, CARD_COLOR, false);
         EditorUiFactory.Place((RectTransform)_buyButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, 55f), new Vector2(340f, 66f));
+        // 긴 "○○ 구매 시 공개"가 두 줄로 넘치지 않게 한 줄에 줄여 넣는다.
+        FitOneLine(_buyButton.GetComponentInChildren<TMP_Text>(), 16f);
 
         _gridSerialized.FindProperty("_detail").objectReferenceValue = _detail;
         _gridSerialized.FindProperty("_detailIcon").objectReferenceValue = _detailIcon;
@@ -201,7 +217,7 @@ public static class CoopUpgradePanelBuilder
         EditorUiFactory.Place((RectTransform)_card.transform, new Vector2(0f, 0f), new Vector2(LEFT_COLUMN_X, 210f), new Vector2(LEFT_COLUMN_WIDTH, 250f));
         _card.AddComponent<Image>().color = CARD_COLOR;
         TMP_Text _cardTitle = EditorUiFactory.CreateText("Title", _card.transform, "REBIRTH", _titleFont, 34f, GOLD_COLOR, true);
-        EditorUiFactory.Place(_cardTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -32f), new Vector2(360f, 44f));
+        EditorUiFactory.Place(_cardTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -32f), new Vector2(360f, 52f));
         TMP_Text _costLabel = EditorUiFactory.CreateText("CostLabel", _card.transform, "Cost", _bodyFont, 20f, DIM_TEXT_COLOR, true);
         EditorUiFactory.Place(_costLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(360f, 28f));
         TMP_Text _costText = EditorUiFactory.CreateText("CostText", _card.transform, "0", _bodyFont, 30f, TEXT_COLOR, false);
@@ -214,7 +230,8 @@ public static class CoopUpgradePanelBuilder
         EditorUiFactory.Place(_hostOnly.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(360f, 56f));
         // 마지막 숲(환생 스킬을 다 삼): 비용·버튼 대신 이 안내만 보인다.
         TMP_Text _finalNotice = EditorUiFactory.CreateText("FinalForestNotice", _card.transform, "Final forest: fell all 1,000,000 trees", _bodyFont, 24f, GOLD_COLOR, true);
-        EditorUiFactory.Place(_finalNotice.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(340f, 120f));
+        EditorUiFactory.Place(_finalNotice.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(370f, 50f));
+        FitOneLine(_finalNotice, 16f);
         _finalNotice.gameObject.SetActive(false);
 
         // 확인 창: 화면 가운데, 맨 위에 그리도록 마지막에 둔다.
@@ -235,6 +252,7 @@ public static class CoopUpgradePanelBuilder
         _serialized.FindProperty("_window").objectReferenceValue = _window;
         _serialized.FindProperty("_canvasGroup").objectReferenceValue = _canvasGroup;
         _serialized.FindProperty("_moneyText").objectReferenceValue = _money;
+        _serialized.FindProperty("_teamSeedsText").objectReferenceValue = _teamSeeds;
         _serialized.FindProperty("_closeButton").objectReferenceValue = _closeButton;
         _serialized.FindProperty("_cards").objectReferenceValue = _grid;
         _serialized.FindProperty("_forestProgressText").objectReferenceValue = _forest;
@@ -356,6 +374,16 @@ public static class CoopUpgradePanelBuilder
         _text.textWrappingMode = TextWrappingModes.NoWrap;
         _text.overflowMode = TextOverflowModes.Ellipsis;
         return _text;
+    }
+
+    // 한 줄로만 쓰고, 길면 글자를 minSize까지 줄인다. 그래도 넘치면 말줄임.
+    private static void FitOneLine(TMP_Text _text, float _minSize)
+    {
+        _text.textWrappingMode = TextWrappingModes.NoWrap;
+        _text.overflowMode = TextOverflowModes.Ellipsis;
+        _text.enableAutoSizing = true;
+        _text.fontSizeMax = _text.fontSize;
+        _text.fontSizeMin = _minSize;
     }
 
     /// <summary>트리 뷰를 _content에 붙이고 툴팁(창의 마지막 자식, 맨 위에 그림)을 만든다. REROOT 화면 빌더도 쓴다.</summary>

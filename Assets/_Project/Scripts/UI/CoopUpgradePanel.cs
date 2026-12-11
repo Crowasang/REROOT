@@ -13,6 +13,7 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
 {
     public const string SEEDS_FORMAT = "+{0} seeds";
     public const string FOREST_FORMAT = "Felled {0}%  ({1} / {2})";
+    public const string TEAM_SEEDS_FORMAT = "Seeds {0}";
 
     [Header("창")]
     [Tooltip("열고 닫는 창. 이 오브젝트(입력을 받음)의 자식이다.")]
@@ -20,6 +21,11 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
     [SerializeField] private CanvasGroup _canvasGroup;
     [SerializeField] private float _fadeDuration = 0.15f;
     [SerializeField] private TMP_Text _moneyText;
+    [Tooltip("돈 밑에 보이는 팀 씨앗")]
+    [SerializeField] private TMP_Text _teamSeedsText;
+    [Tooltip("돈이 줄면(샀으면) 돈 숫자가 이만큼 튄다")]
+    [SerializeField] private float _moneyPunchScale = 0.15f;
+    [SerializeField] private float _moneyPunchDuration = 0.25f;
     [SerializeField] private Button _closeButton;
     [SerializeField] private UpgradeCardGrid _cards;
     [Tooltip("숲 전체 중 벤 나무 %")]
@@ -49,6 +55,8 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
     private readonly Subject<Unit> _onRerootConfirmed = new();
     private ILocalizationService _localization;
     private int _rerootSeeds;
+    private int _teamSeeds;
+    private long _shownMoney = -1;
     private long _felled;
     private long _treeTotal;
 
@@ -79,6 +87,7 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
         _localization.Language.Subscribe(_ =>
         {
             RefreshSeedsText();
+            RefreshTeamSeedsText();
             RefreshForestText();
         }).AddTo(this);
     }
@@ -98,6 +107,7 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
         _toggleAction.Disable();
         _cancelAction.Disable();
         _canvasGroup.DOKill();
+        _moneyText.transform.DOKill(true);
     }
 
     private void OnDestroy()
@@ -131,7 +141,32 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
 
     public void SetMoney(long _money)
     {
+        // 창이 열려 있을 때 돈이 줄면(샀으면) 숫자를 튀겨 쓴 게 보이게 한다. 갈아서 느는 건 조용히.
+        if (_money < _shownMoney && _window.activeInHierarchy)
+        {
+            _moneyText.transform.DOKill(true);
+            _moneyText.transform.DOPunchScale(Vector3.one * _moneyPunchScale, _moneyPunchDuration);
+        }
+
+        _shownMoney = _money;
         _moneyText.text = ShortNumber.Format(_money);
+    }
+
+    public void SetSeeds(int _seeds)
+    {
+        _teamSeeds = _seeds;
+        RefreshTeamSeedsText();
+    }
+
+    private void RefreshTeamSeedsText()
+    {
+        if (_teamSeedsText == null)
+        {
+            return;
+        }
+
+        string _seeds = ShortNumber.Format(_teamSeeds);
+        _teamSeedsText.text = _localization != null ? _localization.Format(TEAM_SEEDS_FORMAT, _seeds) : string.Format(TEAM_SEEDS_FORMAT, _seeds);
     }
 
     public void SetForestProgress(long _felled, long _total)

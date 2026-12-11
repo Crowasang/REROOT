@@ -16,6 +16,7 @@ public class CoopUpgradePresenterTests
         public readonly List<string> Effects = new();
         public bool IsVisible;
         public long Money = -1;
+        public int Seeds = -1;
 
         public Observable<Unit> OnToggleRequested => Toggle;
         public Observable<Unit> OnCloseRequested => Close;
@@ -27,6 +28,7 @@ public class CoopUpgradePresenterTests
         public void Hide() => IsVisible = false;
 
         public void SetMoney(long _money) => Money = _money;
+        public void SetSeeds(int _seeds) => Seeds = _seeds;
 
         public (long felled, long goal)? Progress;
 
@@ -182,6 +184,16 @@ public class CoopUpgradePresenterTests
         Open();
 
         Assert.IsFalse(_view.Nodes[_bag].canAfford);
+    }
+
+    [Test]
+    public void Open_ShowsTeamSeeds()
+    {
+        _money.SeedValue.Value = 7;
+
+        Open();
+
+        Assert.AreEqual(7, _view.Seeds);
     }
 
     [Test]
