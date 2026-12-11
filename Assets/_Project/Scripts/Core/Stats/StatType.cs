@@ -63,4 +63,8 @@ public enum StatType
     SplinterRadius,
     // 협동: 번개 한 번에 맞는 나무 수. 기본값은 PlayerStatsData.LightningMaxTargets.
     LightningTargets,
+    // 협동: 한 번 휘두를 때 파편으로 넘어가는 나무 한도. 기본값은 PlayerStatsData.SplinterMaxHits. 마지막 강화가 올린다.
+    SplinterMaxHits,
+    // 협동: 1 이상이면 쓰러진 나무의 목재가 가방 대신 분쇄기로 바로 간다(가방이 차도 휘두르기를 막지 않음). 마지막 강화.
+    WoodToGrinder,
 }

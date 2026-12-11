@@ -7,6 +7,7 @@ using VContainer.Unity;
 
 // 서버 전용 목재 조각 스포너. 나무가 쓰러지면(모든 연출이 끝난 뒤) 목재를 마지막에 친 사람의 가방에 바로 넣고,
 // 가방이 차서 못 담은 만큼만 밑동에서 통나무 조각으로 튀어나오게 한다(친 사람이 나갔으면 전부 조각으로).
+// 마지막 강화(WoodToGrinder 스탯)를 사면 가방 대신 분쇄기(IGrindZone.ServerAdd)로 바로 보낸다.
 // 바닥 조각 수가 한도를 넘으면 가장 오래된 조각부터 치운다. 참가자(비서버) 컴퓨터에서는 아무것도 하지 않는다.
 public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposable
 {
@@ -18,6 +19,7 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
     private readonly NetworkObject _chunkPrefab;
     private readonly FloorWoodLedger _ledger;
     private readonly TreeFellerLedger _fellers;
+    private readonly IGrindZone _grinder;
     private readonly List<int> _amounts = new();
     private readonly List<ulong> _clearBuffer = new();
     private int _pendingAmount;
@@ -30,9 +32,11 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
         IStatService _stats,
         CoopSettings _settings,
         NetworkObject _chunkPrefab,
-        TreeFellerLedger _fellers)
+        TreeFellerLedger _fellers,
+        IGrindZone _grinder)
     {
         this._fellers = _fellers;
+        this._grinder = _grinder;
         this._networkManager = _networkManager;
         this._networkForest = _networkForest;
         this._forest = _forest;
@@ -130,7 +134,17 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
         int _wood = Mathf.RoundToInt(_stats.Evaluate(StatType.WoodGain, _forest.RewardFor(_placement)) * _scale);
         // 행운 수확: 확률로 목재 두 배
         _wood = ChanceRoll.DoubleIf(_wood, _stats.Evaluate(StatType.DoubleWoodChance, 0f), UnityEngine.Random.value);
-        _wood -= GiveToFeller(_index, _wood);
+        // 마지막 강화를 샀으면 가방을 거치지 않고 분쇄기로 바로 보낸다(친 사람 장부만 비운다).
+        if (FinalSweep.SendsWoodToGrinder(_stats.Evaluate(StatType.WoodToGrinder, 0f)))
+        {
+            _fellers.TryTake(_index, out _);
+            _wood -= _grinder.ServerAdd(_wood);
+        }
+        else
+        {
+            _wood -= GiveToFeller(_index, _wood);
+        }
+
         if (_wood > 0)
         {
             ServerSpawnWood(_wood, _placement.Position);
