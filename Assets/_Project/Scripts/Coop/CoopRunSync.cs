@@ -7,7 +7,7 @@ using VContainer;
 // 협동 판 흐름(씬 NetworkBehaviour). 규칙은 CoopRunLedger(순수)가 정하고, 서버가 그 값을 NetworkVariable로 모두에게 나눈다.
 // REROOT(호스트만): 돈을 내고 씨앗을 받은 뒤 판을 초기화한다(돈 강화·돈·바닥 목재·가방·분쇄기·숲). 씨앗·씨앗 강화·환생 횟수는 남는다.
 // 환생 스킬(씨앗 강화)을 모두 사면 마지막 숲이 되어 REROOT가 막힌다.
-// 다음 판 시작(호스트만): Head Start 돈을 주고 모두 시작 자리로 돌려보낸다.
+// 다음 판 시작(호스트만): 출발 자금(Starting Funds) 돈을 주고 모두 시작 자리로 돌려보낸다.
 // 참가자가 보낸 요청은 보낸 사람이 호스트가 아니면 버린다.
 public class CoopRunSync : NetworkBehaviour, ICoopRun
 {

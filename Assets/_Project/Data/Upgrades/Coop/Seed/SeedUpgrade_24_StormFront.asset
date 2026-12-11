@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: SeedUpgrade_24_StormFront
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_storm_front
-  _displayName: Storm Front
+  _displayName: Great Storm
   _description: Lightning strikes +10 trees, chance +20%
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 424e16295422cd24d9cac26144de03df, type: 3}
+  _category: 0
   _currency: 1
   _maxLevel: 1
   _baseCost: 6

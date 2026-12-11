@@ -73,13 +73,13 @@ public static class RerootPanelBuilder
         _window.AddComponent<Image>().color = BACKGROUND_COLOR;
         CanvasGroup _canvasGroup = _window.AddComponent<CanvasGroup>();
 
-        TMP_Text _title = EditorUiFactory.CreateText("Title", _window.transform, "REROOT", _titleFont, 64f, GOLD_COLOR, true);
+        TMP_Text _title = EditorUiFactory.CreateText("Title", _window.transform, "REBIRTH", _titleFont, 64f, GOLD_COLOR, true);
         EditorUiFactory.Place(_title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(900f, 90f));
         TMP_Text _gained = EditorUiFactory.CreateText("SeedsGainedText", _window.transform, "+0 seeds", _bodyFont, 34f, GOLD_COLOR, false);
         EditorUiFactory.Place(_gained.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -135f), new Vector2(600f, 44f));
         TMP_Text _seeds = EditorUiFactory.CreateText("SeedsText", _window.transform, "Seeds 0", _bodyFont, 28f, TEXT_COLOR, false);
         EditorUiFactory.Place(_seeds.rectTransform, new Vector2(0.5f, 1f), new Vector2(-170f, -180f), new Vector2(320f, 38f));
-        TMP_Text _prestige = EditorUiFactory.CreateText("PrestigeText", _window.transform, "Rerooted 0 times", _bodyFont, 28f, DIM_TEXT_COLOR, false);
+        TMP_Text _prestige = EditorUiFactory.CreateText("PrestigeText", _window.transform, "Rebirths 0", _bodyFont, 28f, DIM_TEXT_COLOR, false);
         EditorUiFactory.Place(_prestige.rectTransform, new Vector2(0.5f, 1f), new Vector2(170f, -180f), new Vector2(320f, 38f));
 
         Button _start = EditorUiFactory.CreateButton("StartButton", _window.transform, "Start", _bodyFont, 30f, GOLD_COLOR, CARD_COLOR, true);

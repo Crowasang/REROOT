@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_shockwave_2
   _displayName: Shockwave II
-  _description: Swings hit a wider area +1m
-  _icon: {fileID: 0}
+  _description: Attack range +1m
+  _icon: {fileID: 21300000, guid: 1b2230466f825ee47aa27371087b1562, type: 3}
+  _category: 1
   _currency: 0
   _maxLevel: 3
   _baseCost: 2058000

@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_13_TrailBoots1
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_trail_boots_1
-  _displayName: Trail Boots I
+  _displayName: Sprint Boots I
   _description: +0.3 move speed
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: bb8da930bb2001d44b53ade9bb1da8d2, type: 3}
+  _category: 3
   _currency: 0
   _maxLevel: 5
   _baseCost: 123

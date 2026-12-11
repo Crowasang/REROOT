@@ -15,7 +15,8 @@ MonoBehaviour:
   _id: seed_wood_warp
   _displayName: Wood Warp
   _description: Press Q to warp wood to the grinder
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 33571dc55e11d964dadf59ee1dcdd556, type: 3}
+  _category: 0
   _currency: 1
   _maxLevel: 1
   _baseCost: 2

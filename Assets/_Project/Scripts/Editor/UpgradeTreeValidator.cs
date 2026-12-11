@@ -29,6 +29,14 @@ public static class UpgradeTreeValidator
             }
         }
 
+        foreach (UpgradeData _upgrade in _inCatalog)
+        {
+            if (_upgrade.Currency == UpgradeCurrency.Wood && _upgrade.Category == UpgradeCategory.None)
+            {
+                _warnings.Add($"{Label(_upgrade)}: 분류 없음(Tab 강화창 탭에 안 보임)");
+            }
+        }
+
         HashSet<UpgradeData> _placed = new();
         foreach (UpgradeData _node in _nodes)
         {

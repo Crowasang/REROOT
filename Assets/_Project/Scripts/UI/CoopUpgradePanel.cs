@@ -6,12 +6,13 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using VContainer;
 
-// 협동 강화창 뷰(Tab). 돈 강화 트리(UpgradeTreeView), 팀 돈, REROOT 카드(비용·받을 씨앗·확인 창)를 그린다.
+// 협동 강화창 뷰(Tab). 돈 강화 탭·카드(UpgradeCardGrid), 팀 돈, 벤 나무 %, REROOT 카드(비용·받을 씨앗·확인 창)를 그린다.
 // REROOT 버튼은 호스트 화면에만 있고, 참가자 화면에는 그 자리에 안내 글자가 보인다(값은 모두에게 보인다).
 // 이 오브젝트는 늘 켜 두고(Tab을 받아야 하므로) 창(_window)만 켜고 끈다. 구매·REROOT 판단은 CoopUpgradePresenter가 한다.
 public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
 {
     public const string SEEDS_FORMAT = "+{0} seeds";
+    public const string FOREST_FORMAT = "Felled {0}%  ({1} / {2})";
 
     [Header("창")]
     [Tooltip("열고 닫는 창. 이 오브젝트(입력을 받음)의 자식이다.")]
@@ -20,7 +21,9 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
     [SerializeField] private float _fadeDuration = 0.15f;
     [SerializeField] private TMP_Text _moneyText;
     [SerializeField] private Button _closeButton;
-    [SerializeField] private UpgradeTreeView _tree;
+    [SerializeField] private UpgradeCardGrid _cards;
+    [Tooltip("숲 전체 중 벤 나무 %")]
+    [SerializeField] private TMP_Text _forestProgressText;
 
     [Header("REROOT 카드")]
     [SerializeField] private TMP_Text _rerootCostText;
@@ -46,11 +49,13 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
     private readonly Subject<Unit> _onRerootConfirmed = new();
     private ILocalizationService _localization;
     private int _rerootSeeds;
+    private long _felled;
+    private long _treeTotal;
 
     public Observable<Unit> OnToggleRequested => _onToggleRequested;
     public Observable<Unit> OnCloseRequested => _closeButton.OnClickAsObservable();
     public Observable<Unit> OnCancelRequested => _onCancelRequested;
-    public Observable<UpgradeData> OnNodeClicked => _tree.OnNodeClicked;
+    public Observable<UpgradeData> OnNodeClicked => _cards.OnBuyRequested;
     public Observable<Unit> OnRerootConfirmed => _onRerootConfirmed;
 
     private void Awake()
@@ -70,8 +75,12 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
     {
         this._localization = _localization;
         LocalizedText.BindAll(this, _localization);
-        _tree.SetLocalization(_localization);
-        _localization.Language.Subscribe(_ => RefreshSeedsText()).AddTo(this);
+        _cards.SetLocalization(_localization);
+        _localization.Language.Subscribe(_ =>
+        {
+            RefreshSeedsText();
+            RefreshForestText();
+        }).AddTo(this);
     }
 
     private void OnEnable()
@@ -102,7 +111,6 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
     {
         _window.SetActive(true);
         _confirmDialog.SetActive(false);
-        _tree.HideTooltip();
         _canvasGroup.DOKill();
         _canvasGroup.alpha = 0f;
         _canvasGroup.DOFade(1f, _fadeDuration);
@@ -116,7 +124,6 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
             return;
         }
 
-        _tree.HideTooltip();
         _confirmDialog.SetActive(false);
         _canvasGroup.DOKill();
         _window.SetActive(false);
@@ -124,23 +131,29 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
 
     public void SetMoney(long _money)
     {
-        _tree.SetBalance(_money);
         _moneyText.text = ShortNumber.Format(_money);
     }
 
-    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost)
+    public void SetForestProgress(long _felled, long _total)
     {
-        _tree.SetNode(_upgrade, _state, _level, _nextCost);
+        this._felled = _felled;
+        _treeTotal = _total;
+        RefreshForestText();
+    }
+
+    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost, bool _canAfford)
+    {
+        _cards.SetNode(_upgrade, _state, _level, _nextCost, _canAfford);
     }
 
     public void PlayPurchased(UpgradeData _upgrade)
     {
-        _tree.PlayPurchased(_upgrade);
+        _cards.PlayPurchased(_upgrade);
     }
 
     public void PlayRejected(UpgradeData _upgrade)
     {
-        _tree.PlayRejected(_upgrade);
+        _cards.PlayRejected(_upgrade);
     }
 
     public void SetReroot(long _cost, int _seeds, bool _canAfford, bool _isHost, bool _isFinalForest)
@@ -177,6 +190,16 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
     {
         string _seeds = ShortNumber.Format(_rerootSeeds);
         _rerootSeedsText.text = _localization != null ? _localization.Format(SEEDS_FORMAT, _seeds) : string.Format(SEEDS_FORMAT, _seeds);
+    }
+
+    private void RefreshForestText()
+    {
+        int _percent = ForestProgress.Percent(_felled, _treeTotal);
+        string _felledText = _felled.ToString("N0");
+        string _totalText = _treeTotal.ToString("N0");
+        _forestProgressText.text = _localization != null
+            ? _localization.Format(FOREST_FORMAT, _percent, _felledText, _totalText)
+            : string.Format(FOREST_FORMAT, _percent, _felledText, _totalText);
     }
 
     private void HandleToggle(InputAction.CallbackContext _context)

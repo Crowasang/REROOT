@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: SeedUpgrade_16_FleetRoots2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_fleet_roots_2
-  _displayName: Fleet Roots II
+  _displayName: Forest Stride II
   _description: +0.5 move speed
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 0e9c54d3414b9534cba2d788593cd75a, type: 3}
+  _category: 0
   _currency: 1
   _maxLevel: 1
   _baseCost: 3

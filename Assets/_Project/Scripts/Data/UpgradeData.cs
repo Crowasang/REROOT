@@ -11,6 +11,8 @@ public class UpgradeData : ScriptableObject
     [SerializeField] private string _displayName;
     [SerializeField, TextArea] private string _description;
     [SerializeField] private Sprite _icon;
+    [Tooltip("Tab 강화창의 탭(목재 강화만). 씨앗 강화는 None.")]
+    [SerializeField] private UpgradeCategory _category;
 
     [Header("단계와 비용")]
     [Tooltip("사는 재화. Wood는 환생하면 초기화되는 일반 강화, Seed는 남는 영구 강화.")]
@@ -34,6 +36,7 @@ public class UpgradeData : ScriptableObject
     public string DisplayName => _displayName;
     public string Description => _description;
     public Sprite Icon => _icon;
+    public UpgradeCategory Category => _category;
     public UpgradeCurrency Currency => _currency;
     public int MaxLevel => _maxLevel;
     public IReadOnlyList<UpgradeEffect> Effects => _effects;

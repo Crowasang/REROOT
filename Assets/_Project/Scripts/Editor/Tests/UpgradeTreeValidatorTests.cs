@@ -78,6 +78,27 @@ public class UpgradeTreeValidatorTests
         AssertWarns(UpgradeTreeValidator.Validate(_catalog, new[] { _ending }), "ending", "최대 레벨");
     }
 
+    [Test]
+    public void WoodUpgradeWithoutCategory_Warns()
+    {
+        UpgradeData _root = UpgradeTestUtil.CreateUpgrade("root");
+        UpgradeTestUtil.SetCategory(_root, UpgradeCategory.None);
+        UpgradeCatalog _catalog = UpgradeTestUtil.CreateCatalog(null, _root);
+
+        AssertWarns(UpgradeTreeValidator.Validate(_catalog, new[] { _root }), "root", "분류 없음");
+    }
+
+    [Test]
+    public void SeedUpgradeWithoutCategory_NoWarnings()
+    {
+        UpgradeData _seed = UpgradeTestUtil.CreateUpgrade("seed");
+        UpgradeTestUtil.SetCurrency(_seed, UpgradeCurrency.Seed);
+        UpgradeTestUtil.SetCategory(_seed, UpgradeCategory.None);
+        UpgradeCatalog _catalog = UpgradeTestUtil.CreateCatalog(null, _seed);
+
+        CollectionAssert.IsEmpty(UpgradeTreeValidator.Validate(_catalog, new[] { _seed }));
+    }
+
     private static void AssertWarns(IReadOnlyList<string> _warnings, string _id, string _keyword)
     {
         Assert.IsTrue(

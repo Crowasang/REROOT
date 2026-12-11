@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_06_RoomyPack3
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_roomy_pack_3
-  _displayName: Roomy Pack III
+  _displayName: Large Pack III
   _description: Backpack +300
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 25dd57b72aaa3e9408620f84c7895f43, type: 3}
+  _category: 3
   _currency: 0
   _maxLevel: 5
   _baseCost: 9800

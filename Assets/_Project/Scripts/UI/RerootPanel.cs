@@ -11,7 +11,7 @@ public class RerootPanel : MonoBehaviour, IRerootView
 {
     public const string SEEDS_GAINED_FORMAT = "+{0} seeds";
     public const string SEEDS_FORMAT = "Seeds {0}";
-    public const string PRESTIGE_FORMAT = "Rerooted {0} times";
+    public const string PRESTIGE_FORMAT = "Rebirths {0}";
 
     [SerializeField] private GameObject _window;
     [SerializeField] private CanvasGroup _canvasGroup;

@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_28_DoubleStrike2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_double_strike_2
-  _displayName: Double Strike II
+  _displayName: Double Chop II
   _description: +8% chance to strike twice
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 6f6d532ee0099aa4dba15630b12f803f, type: 3}
+  _category: 1
   _currency: 0
   _maxLevel: 3
   _baseCost: 11760

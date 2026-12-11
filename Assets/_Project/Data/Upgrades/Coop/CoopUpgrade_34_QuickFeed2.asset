@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_34_QuickFeed2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_quick_feed_2
-  _displayName: Quick Feed II
+  _displayName: Rapid Feed II
   _description: Feed speed +30%
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 0f612d37190e0c24f9da5c31607ce4a9, type: 3}
+  _category: 3
   _currency: 0
   _maxLevel: 5
   _baseCost: 1176

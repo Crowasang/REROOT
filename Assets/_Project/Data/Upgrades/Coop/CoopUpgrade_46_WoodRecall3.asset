@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_46_WoodRecall3
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_wood_recall_3
-  _displayName: Wood Recall III
+  _displayName: Thick Roots
   _description: Recall amount +10%
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 14cb7a5dbc04d274bb88979b39ffc850, type: 3}
+  _category: 3
   _currency: 0
   _maxLevel: 3
   _baseCost: 49000
@@ -26,5 +27,5 @@ MonoBehaviour:
     _valuePerLevel: 0.1
     _startLevel: 0
   _prerequisites:
-  - {fileID: 11400000, guid: 0193fe1d508c6f6438c239575ceef932, type: 2}
+  - {fileID: 11400000, guid: d29158f2170f3f74790f3f08ec3d7c06, type: 2}
   _requiredPrestiges: 0

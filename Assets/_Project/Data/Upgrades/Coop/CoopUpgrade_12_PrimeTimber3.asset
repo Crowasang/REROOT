@@ -15,7 +15,8 @@ MonoBehaviour:
   _id: coop_prime_timber_3
   _displayName: Prime Timber III
   _description: +4 money per wood
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 5e1d4301cf36b4844a3d042cdc2bd5d1, type: 3}
+  _category: 4
   _currency: 0
   _maxLevel: 3
   _baseCost: 588000000

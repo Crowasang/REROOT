@@ -9420,6 +9420,13 @@ MonoBehaviour:
   _jumpPower: 1.2
   _stagger: 0.08
   _maxPerFeed: 4
+  _backHeight: 1.3
+  _backOffset: 0.45
+  _shoulderOffset: 0.3
+  _startScale: 0.3
+  _growPortion: 0.35
+  _prewarmCount: 16
+  _maxActive: 24
 --- !u!1 &1505695379
 GameObject:
   m_ObjectHideFlags: 0

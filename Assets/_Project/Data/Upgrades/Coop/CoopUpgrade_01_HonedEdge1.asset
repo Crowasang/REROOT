@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_01_HonedEdge1
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_honed_edge_1
-  _displayName: Honed Edge I
+  _displayName: Steel Edge I
   _description: +1 damage
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: adf05e937bc1069469f71c3a2a5067fd, type: 3}
+  _category: 1
   _currency: 0
   _maxLevel: 3
   _baseCost: 196

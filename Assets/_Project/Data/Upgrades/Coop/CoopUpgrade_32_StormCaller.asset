@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_32_StormCaller
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_storm_caller
-  _displayName: Storm Caller
+  _displayName: Storm Call
   _description: +4% chance for lightning to strike
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 953c6cebb77f6744fafcc643c79f2deb, type: 3}
+  _category: 2
   _currency: 0
   _maxLevel: 3
   _baseCost: 7350

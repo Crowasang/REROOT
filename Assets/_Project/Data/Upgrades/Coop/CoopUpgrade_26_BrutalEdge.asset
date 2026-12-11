@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_26_BrutalEdge
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_brutal_edge
-  _displayName: Brutal Edge
+  _displayName: Lethal Blow
   _description: +0.5x critical damage
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 3b0bada6ace7bdf48ab8d290d88c1bbd, type: 3}
+  _category: 1
   _currency: 0
   _maxLevel: 2
   _baseCost: 9800

@@ -15,7 +15,8 @@ MonoBehaviour:
   _id: seed_rich_soil_2
   _displayName: Rich Soil II
   _description: +1 money per wood
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 58cc356b19dec9340a5d3072514966c3, type: 3}
+  _category: 0
   _currency: 1
   _maxLevel: 1
   _baseCost: 3

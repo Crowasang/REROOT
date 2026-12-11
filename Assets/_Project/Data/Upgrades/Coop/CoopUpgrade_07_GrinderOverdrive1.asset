@@ -15,7 +15,8 @@ MonoBehaviour:
   _id: coop_grinder_overdrive_1
   _displayName: Grinder Overdrive I
   _description: Grind speed +100%
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 6fc1f66246bccf74db60993c9d3ec9f5, type: 3}
+  _category: 4
   _currency: 0
   _maxLevel: 5
   _baseCost: 147

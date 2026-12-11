@@ -12,7 +12,7 @@ public class CoopUpgradePresenterTests
         public readonly Subject<Unit> Close = new();
         public readonly Subject<Unit> Cancel = new();
         public readonly Subject<UpgradeData> Click = new();
-        public readonly Dictionary<UpgradeData, (UpgradeNodeState state, int level, long cost)> Nodes = new();
+        public readonly Dictionary<UpgradeData, (UpgradeNodeState state, int level, long cost, bool canAfford)> Nodes = new();
         public readonly List<string> Effects = new();
         public bool IsVisible;
         public long Money = -1;
@@ -28,7 +28,11 @@ public class CoopUpgradePresenterTests
 
         public void SetMoney(long _money) => Money = _money;
 
-        public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost) => Nodes[_upgrade] = (_state, _level, _nextCost);
+        public (long felled, long goal)? Progress;
+
+        public void SetForestProgress(long _felled, long _goal) => Progress = (_felled, _goal);
+
+        public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost, bool _canAfford) => Nodes[_upgrade] = (_state, _level, _nextCost, _canAfford);
 
         public void PlayPurchased(UpgradeData _upgrade) => Effects.Add("bought " + _upgrade.Id);
 
@@ -102,6 +106,7 @@ public class CoopUpgradePresenterTests
     private CoopPlayer _player;
     private CoopUpgradePresenter _presenter;
     private FakeCoopRun _run;
+    private FakeForest _forest;
     private UpgradeData _seedUpgrade;
 
     [SetUp]
@@ -113,6 +118,7 @@ public class CoopUpgradePresenterTests
         UpgradeTestUtil.SetCurrency(_seedUpgrade, UpgradeCurrency.Seed);
         _catalog = UpgradeTestUtil.CreateCatalog(null, _bag, _bag2, _seedUpgrade);
         _run = new FakeCoopRun();
+        _forest = new FakeForest();
         _wallet = new Wallet();
         _upgrades = new UpgradeService(_catalog, _wallet);
         _view = new FakeView();
@@ -122,7 +128,7 @@ public class CoopUpgradePresenterTests
         _registry = new LocalPlayerRegistry();
         _playerObject = new GameObject("Player");
         _player = _playerObject.AddComponent<CoopPlayer>();
-        _presenter = new CoopUpgradePresenter(_view, _upgrades, _catalog, _money, _team, _registry, _cursor, _run);
+        _presenter = new CoopUpgradePresenter(_view, _upgrades, _catalog, _money, _team, _registry, _cursor, _run, _forest);
         _presenter.Start();
     }
 
@@ -145,13 +151,48 @@ public class CoopUpgradePresenterTests
         _view.Toggle.OnNext(Unit.Default);
     }
 
+    // 씨앗 강화도 Tab 창 씨앗 탭에 보여 준다(살 수 있는지는 팀 씨앗으로 본다).
     [Test]
-    public void Refresh_SkipsSeedUpgrades()
+    public void Refresh_ShowsSeedUpgradesAgainstTeamSeeds()
     {
+        _money.SeedValue.Value = 1;
+
         Open();
 
-        Assert.IsTrue(_view.Nodes.ContainsKey(_bag));
-        Assert.IsFalse(_view.Nodes.ContainsKey(_seedUpgrade));
+        Assert.AreEqual(UpgradeNodeState.Affordable, _view.Nodes[_seedUpgrade].state);
+        Assert.IsTrue(_view.Nodes[_seedUpgrade].canAfford);
+    }
+
+    [Test]
+    public void SeedsChange_RefreshesOpenWindow()
+    {
+        Open();
+        Assert.AreEqual(UpgradeNodeState.TooExpensive, _view.Nodes[_seedUpgrade].state);
+
+        _money.SeedValue.Value = 1;
+
+        Assert.AreEqual(UpgradeNodeState.Affordable, _view.Nodes[_seedUpgrade].state);
+    }
+
+    [Test]
+    public void Refresh_WoodCanAffordUsesTeamMoney()
+    {
+        _money.SeedValue.Value = 100;
+
+        Open();
+
+        Assert.IsFalse(_view.Nodes[_bag].canAfford);
+    }
+
+    [Test]
+    public void Open_SetsForestProgress()
+    {
+        _forest.TreeCountValue = 1000;
+        _forest.FelledCountValue = 250;
+
+        Open();
+
+        Assert.AreEqual((250L, 1000L), _view.Progress);
     }
 
     [Test]

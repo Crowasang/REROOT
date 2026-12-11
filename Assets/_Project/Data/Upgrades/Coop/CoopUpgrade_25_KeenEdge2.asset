@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_25_KeenEdge2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_keen_edge_2
-  _displayName: Keen Edge II
+  _displayName: Weak Spot II
   _description: +5% critical chance
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: b89e04d6e98f6b242a036779745310a8, type: 3}
+  _category: 1
   _currency: 0
   _maxLevel: 3
   _baseCost: 4704

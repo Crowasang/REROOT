@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_54_TitanEdge2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_titan_edge_2
-  _displayName: Titan Edge II
+  _displayName: Giant's Axe II
   _description: Axe damage +100%
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 23d101745521e88479e54f386f11a930, type: 3}
+  _category: 1
   _currency: 0
   _maxLevel: 3
   _baseCost: 2744000

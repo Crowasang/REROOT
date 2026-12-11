@@ -19,7 +19,7 @@ public enum StatType
     LightningChance,
     // 번개를 맞은 나무마다 옆 나무로 튀는 횟수(소수점은 버린다). 환생 영구 강화 Lightning 2단계.
     LightningChains,
-    // 환생 스킬창에서 Continue를 누를 때 받는 목재. 환생 영구 강화 Head Start.
+    // 환생 스킬창에서 Continue를 누를 때 받는 목재. 환생 영구 강화 Starting Funds(출발 자금).
     StartingWood,
     // 치명타일 때 피해 배율(기본 2). Brutal Edge.
     CritMultiplier,
@@ -39,7 +39,7 @@ public enum StatType
     GrindSpeed,
     // 협동: 목재 1을 갈았을 때 받는 돈. 기본값은 CoopSettings.MoneyPerWood.
     MoneyPerWood,
-    // 협동: 한 사람이 E로 분쇄기에 1초에 넣는 목재 양. 기본값은 CoopSettings.FeedWoodPerSecond. Quick Feed.
+    // 협동: 한 사람이 E로 분쇄기에 1초에 넣는 목재 양. 기본값은 CoopSettings.FeedWoodPerSecond. Rapid Feed(신속 투입).
     FeedSpeed,
     // 쓰지 않음(분쇄기 투입구 제한을 없앴다). 값이 번호로 저장되므로 지우지 않는다.
     HopperCapacity,
@@ -53,9 +53,9 @@ public enum StatType
     WarpUnlock,
     // 협동: 목재 순간이동 쿨타임(초). 기본값은 CoopSettings.WarpCooldownSeconds. Warp Charge.
     WarpCooldown,
-    // 협동: 목재 회수 간격(초). 기본값은 CoopSettings.RecallIntervalSeconds. Wood Recall.
+    // 협동: 목재 회수 간격(초). 기본값은 CoopSettings.RecallIntervalSeconds. Root Recall(뿌리 회수).
     RecallInterval,
-    // 협동: 목재 회수 때 가방에서 가져가는 비율(0~1, 0 = 회수 없음). Wood Recall.
+    // 협동: 목재 회수 때 가방에서 가져가는 비율(0~1, 0 = 회수 없음). Root Recall(뿌리 회수).
     RecallRatio,
     // 협동: 파편 연쇄 파도 수(파편으로 쓰러진 나무가 다시 터지는 횟수). 씨앗 강화 Splinter Chain.
     SplinterChain,

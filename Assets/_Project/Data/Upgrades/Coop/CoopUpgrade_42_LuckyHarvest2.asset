@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_42_LuckyHarvest2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_lucky_harvest_2
-  _displayName: Lucky Harvest II
+  _displayName: Lucky Lumberjack II
   _description: +6% chance for double wood
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 8d84ba4faced12b448ea70df20394275, type: 3}
+  _category: 4
   _currency: 0
   _maxLevel: 3
   _baseCost: 2352000
