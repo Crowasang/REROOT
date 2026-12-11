@@ -27,8 +27,10 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(0f)] private float _chunkLaunchUp = 3f;
 
     [Header("분쇄기")]
-    [Tooltip("한 사람이 E를 누르고 있을 때 분쇄기에 1초에 넣는 목재 양")]
+    [Tooltip("넣기 속도의 최소값(1초에 넣는 목재 양). 가방이 아주 작을 때만 쓰인다.")]
     [SerializeField, Min(0f)] private float _feedWoodPerSecond = 4f;
+    [Tooltip("가득 찬 가방을 분쇄기에 다 넣는 데 걸리는 시간(초). 가방이 커져도 이 시간 안에 비운다(넣기 강화는 배율로 더 빠르게).")]
+    [SerializeField, Min(0.05f)] private float _feedEmptySeconds = 2f;
     [Tooltip("분쇄기가 안에 든 목재를 1초에 갈아 돈으로 바꾸는 양")]
     [SerializeField, Min(0f)] private float _grindWoodPerSecond = 1f;
     [Tooltip("넣은 목재 하나가 플레이어 손에서 투입구까지 날아가는 시간(초). 날아가는 동안은 투입구에 들어가지 않는다.")]
@@ -112,6 +114,7 @@ public class CoopSettings : ScriptableObject
     public float ChunkLaunchOutward => _chunkLaunchOutward;
     public float ChunkLaunchUp => _chunkLaunchUp;
     public float FeedWoodPerSecond => _feedWoodPerSecond;
+    public float FeedEmptySeconds => _feedEmptySeconds;
     public float GrindWoodPerSecond => _grindWoodPerSecond;
     public float FeedFlightSeconds => _feedFlightSeconds;
     public int MoneyPerWood => _moneyPerWood;

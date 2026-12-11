@@ -13,9 +13,8 @@ using VContainer;
 [RequireComponent(typeof(SphereCollider))]
 public class GrinderMachine : NetworkBehaviour, IGrindZone
 {
-    // 던지는 통나무가 나오는 자리(플레이어 발밑 기준, 연출용)
-    private const float FEED_HAND_HEIGHT = 1.2f;
-    private const float FEED_HAND_FORWARD = 0.4f;
+    // 넣기 연출 RPC를 한 사람당 이 간격(초)보다 자주 보내지 않는다(그 사이 넣은 양은 모아서 보낸다).
+    private const double FEED_FX_INTERVAL = 0.12;
 
     [Tooltip("드론이 목재를 내려놓는 위치(투입구 위). 비우면 분쇄기 위치를 쓴다.")]
     [SerializeField] private Transform _dropPoint;
@@ -31,6 +30,8 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     private readonly ReactiveProperty<bool> _isLocalPlayerInRange = new(false);
     private readonly List<CoopPlayer> _playersInRange = new();
     private readonly Dictionary<CoopPlayer, Grinder> _feeders = new();
+    // 사람마다 아직 연출로 보내지 않은 넣은 양과 마지막으로 보낸 시각(서버 시간)
+    private readonly Dictionary<CoopPlayer, (int pending, double sentAt)> _feedFx = new();
     private readonly List<CoopPlayer> _staleBuffer = new();
 
     private CoopSettings _settings;
@@ -100,6 +101,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
 
         _playersInRange.Clear();
         _feeders.Clear();
+        _feedFx.Clear();
         _hopper = null;
         _feedQueue = null;
         _machineGrinder = null;
@@ -200,7 +202,8 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     private bool FeedFromBackpacks(float _delta, double _now)
     {
         bool _anyFeeding = false;
-        float _feedPerSecond = _stats.Evaluate(StatType.FeedSpeed, _settings.FeedWoodPerSecond);
+        // 넣기 강화는 배율(기본 1)이다. 속도는 사람마다 가방 크기로 정한다(FeedRate).
+        float _speedMultiplier = _stats.Evaluate(StatType.FeedSpeed, 1f);
 
         // 나간·풀로 돌아간 플레이어는 트리거 나가기가 안 올 수 있어 여기서 정리한다.
         _staleBuffer.Clear();
@@ -219,6 +222,9 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
 
         foreach (CoopPlayer _player in _playersInRange)
         {
+            PlayerBackpack _backpack = _player.Backpack;
+            float _feedPerSecond = FeedRate.PerSecond(_backpack.Capacity.Value, _backpack.Count.Value,
+                _settings.FeedEmptySeconds, _speedMultiplier, _settings.FeedWoodPerSecond);
             if (!_feeders.TryGetValue(_player, out Grinder _feeder))
             {
                 _feeder = new Grinder(_feedPerSecond);
@@ -247,11 +253,25 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
             if (_taken > 0)
             {
                 _feedQueue.Enqueue(_taken, _now + _settings.FeedFlightSeconds);
-                PlayFeedRpc(new NetworkObjectReference(_player.NetworkObject), _taken);
+                SendFeedFx(_player, _taken, _now);
             }
         }
 
         return _anyFeeding;
+    }
+
+    // 넣을 때마다(틱마다) 보내면 통나무가 너무 많이 날아가 프레임이 떨어지므로, 한 사람당 FEED_FX_INTERVAL마다 모아서 보낸다.
+    private void SendFeedFx(CoopPlayer _player, int _amount, double _now)
+    {
+        _feedFx.TryGetValue(_player, out (int pending, double sentAt) _fx);
+        _fx.pending += _amount;
+        if (_now - _fx.sentAt >= FEED_FX_INTERVAL)
+        {
+            PlayFeedRpc(new NetworkObjectReference(_player.NetworkObject), _fx.pending);
+            _fx = (0, _now);
+        }
+
+        _feedFx[_player] = _fx;
     }
 
     private bool GrindStored(float _delta)
@@ -289,9 +309,10 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         }
 
         _feeders.Remove(_player);
+        _feedFx.Remove(_player);
     }
 
-    // 모든 화면: 넣은 사람의 손 앞에서 투입구로 통나무를 던지는 연출.
+    // 모든 화면: 넣은 사람의 등(가방)에서 투입구로 통나무가 날아가는 연출.
     [Rpc(SendTo.Everyone)]
     private void PlayFeedRpc(NetworkObjectReference _playerReference, int _amount)
     {
@@ -300,9 +321,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
             return;
         }
 
-        Transform _body = _player.transform;
-        Vector3 _from = _body.position + Vector3.up * FEED_HAND_HEIGHT + _body.forward * FEED_HAND_FORWARD;
-        _feedView.Play(_from, _amount, _settings.FeedFlightSeconds);
+        _feedView.Play(_player.transform, _amount, _settings.FeedFlightSeconds);
     }
 
     private void HandleGrindingChanged(bool _previous, bool _current)

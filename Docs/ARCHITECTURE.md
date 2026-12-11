@@ -116,7 +116,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `GrinderHopper`, `GrinderCountView` | — | 분쇄기 투입구(순수 계산, 제한 없음)와 분쇄기 앞판에 붙은 숫자(모든 화면, 양이 바뀔 때만 바꿈) |
 | `WoodChunk` | — | 바닥 통나무(서버 물리). 몸통은 Ignore Raycast 레이어, 플레이어 Rigidbody는 이 레이어를 `excludeLayers`로 빼서 차지 않는다. 줍기 트리거는 Default 레이어 자식 `PickupTrigger` |
 | `WoodRecaller` | — | 서버 전용 엔트리 포인트. Netcode 틱에서 `WoodRecall.Timer`로 회수 때를 세고, 모든 사람 가방에서 `WoodRecall.TakeAmount`만큼 분쇄기에 넣는다 |
-| `GrinderFeedQueue`, `GrinderFeedView` | — | 던져 넣어 날아가는 중인 목재(순수 계산, 도착 시각 = 서버 시간 + `CoopSettings.FeedFlightSeconds`)와 넣기 연출(모든 화면: 손에서 투입구로 포물선, 풀 사용. 갈리는 연출은 없다) |
+| `GrinderFeedQueue`, `GrinderFeedView` | — | 던져 넣어 날아가는 중인 목재(순수 계산, 도착 시각 = 서버 시간 + `CoopSettings.FeedFlightSeconds`)와 넣기 연출(모든 화면: 넣은 사람의 등(가방)에서 좌우 어깨를 번갈아 투입구로 포물선, 작게 시작해 커진다. 풀을 미리 만들어 두고 동시에 날아가는 개수 제한, 그림자 없음. 갈리는 연출은 없다) |
 | `PlayerWarp` | — | 목재 순간이동(Q, 플레이어 프리팹). 씨앗 강화 `WarpUnlock`으로 열리면 가방 목재를 투입구가 받을 수 있는 만큼 바로 넣는다. 대기 시간은 `CoopSettings.WarpCooldownSeconds` + `WarpCooldown` 강화(`Cooldown`, 순수) |
 | `LobbyCamera` | — | 내 플레이어가 생기기 전 화면을 비추는 카메라. 내 플레이어가 생기면 꺼진다 |
 | `LocalPlayerRegistry` | `ILocalPlayer` | 내 플레이어(`CoopPlayer`) 기록 |
@@ -129,7 +129,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `WoodChunkSpawner` | `IWoodChunkSpawner`, `IStartable` | 서버 전용. 나무가 쓰러지면 목재를 마지막에 친 사람의 가방에 용량을 넘어도 전부 넣고(`TreeFellerLedger`, `PlayerBackpack.ServerAddAll`), 친 사람이 나갔을 때만 밑동에서 목재 조각으로 튀어나오게 한다. 바닥 한도(`FloorWoodLedger`)를 넘으면 오래된 조각부터 치운다. 보상량은 `IStatService`와 `PlayerCountScaling` |
 | `WoodChunk` | — | 바닥 목재 하나. 서버가 물리를 계산하고 줍기를 판정한다. 양은 스폰 도중(`OnNetworkSpawn`)에 `IWoodChunkSpawner.ServerTakePendingAmount`로 정해 스폰 메시지에 실린다. 레이어 2(Ignore Raycast): 베기 판정은 `IDamageable`이 없어 건너뛰고, 레이어는 다시 줍기 검색과 줍기 트리거의 excludeLayers에 쓴다 |
 | `PlayerBackpack` | — | 개인 가방(기본 용량 40 + 팀 강화 `BackpackCapacity`, `Backpack` 순수 계산). 서버만 담고 꺼낸다. 용량이 늘면 발밑 조각을 다시 줍는다. 디스폰되면 들고 있던 목재를 그 자리에 떨군다 |
-| `GrinderMachine` | `IGrindZone` | 분쇄기. 넣기와 갈기가 나뉜다: 범위 안에서 E를 누른 사람의 가방 목재를 비거나 범위를 나갈 때까지 던져 넣고(`FeedRequest`)(`FeedSpeed`, 날아가는 동안 `GrinderFeedQueue`에 있다가 도착하면 투입구 `GrinderHopper`로, 제한 없음), 서버 틱마다 투입구 목재를 혼자 갈아(`Grinder`) 팀 돈에 더한다(`GrindSpeed`, `MoneyPerWood`). 회수·순간이동은 `ServerAdd`, REROOT는 `ServerClear`. 연출은 `GrinderEffectView`(롤러 회전만)·`GrinderFeedView`(`PlayFeedRpc`), 숫자는 `GrinderCountView` |
+| `GrinderMachine` | `IGrindZone` | 분쇄기. 넣기와 갈기가 나뉜다: 범위 안에서 E를 누른 사람의 가방 목재를 비거나 범위를 나갈 때까지 던져 넣고(`FeedRequest`)(속도는 `FeedRate`: 가득 찬 가방을 `CoopSettings.FeedEmptySeconds`초 안에 비우는 속도 × `FeedSpeed` 배율, 날아가는 동안 `GrinderFeedQueue`에 있다가 도착하면 투입구 `GrinderHopper`로, 제한 없음), 서버 틱마다 투입구 목재를 혼자 갈아(`Grinder`) 팀 돈에 더한다(`GrindSpeed`, `MoneyPerWood`). 회수·순간이동은 `ServerAdd`, REROOT는 `ServerClear`. 연출은 `GrinderEffectView`(롤러 회전만)·`GrinderFeedView`(`PlayFeedRpc`, 한 사람당 0.12초마다 모아서 보낸다), 숫자는 `GrinderCountView` |
 | `TeamMoneySync` | `ITeamMoney` | 팀 돈 동기화 |
 | `TeamUpgradeSync` | `ITeamUpgrades` | 팀 강화 동기화. 호스트를 열면 팀 지갑·강화를 호스트 세이브에서 불러오고, 레벨 목록을 나누고, 구매 요청을 받아 결과를 요청한 사람에게 보낸다(`UpgradePurchaseResult`) |
 

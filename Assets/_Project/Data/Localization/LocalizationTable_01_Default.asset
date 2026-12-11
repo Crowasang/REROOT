@@ -313,12 +313,12 @@ MonoBehaviour:
     _korean: "\uB3C4\uB07C\uB97C \uB358\uC9C8 \uD655\uB960 +5%"
   - _english: +4% chance for lightning to strike
     _korean: "\uBC88\uAC1C\uAC00 \uCE60 \uD655\uB960 +4%"
-  - _english: Feed speed +2/s
-    _korean: "넣기 속도 +2/초"
-  - _english: Feed speed +4/s
-    _korean: "넣기 속도 +4/초"
-  - _english: Feed speed +8/s
-    _korean: "넣기 속도 +8/초"
+  - _english: Feed speed +20%
+    _korean: "넣기 속도 +20%"
+  - _english: Feed speed +30%
+    _korean: "넣기 속도 +30%"
+  - _english: Feed speed +40%
+    _korean: "넣기 속도 +40%"
   - _english: +20% wood
     _korean: "목재 획득 +20%"
   - _english: +6% chance for double wood
