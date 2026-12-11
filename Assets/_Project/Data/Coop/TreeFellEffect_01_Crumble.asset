@@ -20,6 +20,7 @@ MonoBehaviour:
   _leafPrefab: {fileID: 8055739547625621220, guid: 4fa32db5b689cdd42a6dbc3df12235ed, type: 3}
   _dustPrefab: {fileID: 3795065253681815862, guid: a1cee865032531a4eae0a75e69f4f311, type: 3}
   _debrisPrefab: {fileID: 8411414188444816668, guid: 3876e62a60e83e244a85e229afad771f, type: 3}
+  _critSparkPrefab: {fileID: 4353446396900389607, guid: 1a8b8f8c2817182489088444e47eb156, type: 3}
   _leafHeightRatio: 0.6
   _particleLifetime: 2
   _poolDefaultCapacity: 16

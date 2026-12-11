@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.Pool;
 using VContainer;
 
-// 나무가 쓰러지는 타격을 받으면 그 자리에 잎·먼지·부스러기 파티클을 재생한다.
+// 나무가 쓰러지는 타격을 받으면 그 자리에 잎·먼지·부스러기 파티클을, 치명타면 금빛 불꽃을 재생한다.
 // IForest.OnTreeHit은 호스트·참가자 모두에게 오므로 모든 화면에서 재생된다. 연출 없는 스냅샷은 이벤트가 없어 재생되지 않는다.
 // 파티클은 종류별 ObjectPool로 재사용한다.
 public class TreeFellEffectPlayer : MonoBehaviour
@@ -19,6 +19,10 @@ public class TreeFellEffectPlayer : MonoBehaviour
     private ObjectPool<ParticleSystem> _leafPool;
     private ObjectPool<ParticleSystem> _dustPool;
     private ObjectPool<ParticleSystem> _debrisPool;
+    private ObjectPool<ParticleSystem> _critPool;
+
+    // 치명타 불꽃을 띄우는 높이(밑동에서, 도끼가 닿는 몸통 높이)
+    private const float CRIT_HEIGHT = 1.2f;
 
     [Inject]
     public void Construct(IForest _forest)
@@ -33,11 +37,27 @@ public class TreeFellEffectPlayer : MonoBehaviour
         _leafPool = CreatePool(_effect.LeafPrefab);
         _dustPool = CreatePool(_effect.DustPrefab);
         _debrisPool = CreatePool(_effect.DebrisPrefab);
+        _critPool = CreatePool(_effect.CritSparkPrefab);
 
         _forest.OnTreeHit
             .Where(_hit => _hit.IsFelled)
             .Subscribe(Play)
             .AddTo(this);
+        _forest.OnTreeHit
+            .Where(_hit => _hit.IsCritical)
+            .Subscribe(PlayCrit)
+            .AddTo(this);
+    }
+
+    // 치명타는 쓰러지지 않아도 맞은 자리(몸통 높이)에 금빛 불꽃을 튀긴다. 한 번에 수백 그루를 치는 후반에는 풀 최대 크기만큼만 띄운다.
+    private void PlayCrit(ForestHit _hit)
+    {
+        if (_critPool == null || _critPool.CountActive >= _effect.PoolMaxSize)
+        {
+            return;
+        }
+
+        Emit(_critPool, _hit.Position + Vector3.up * CRIT_HEIGHT, 1f);
     }
 
     private ObjectPool<ParticleSystem> CreatePool(ParticleSystem _prefab)
