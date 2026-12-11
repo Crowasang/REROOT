@@ -194,7 +194,7 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
 
     private void RefreshForestText()
     {
-        int _percent = ForestProgress.Percent(_felled, _treeTotal);
+        string _percent = ForestProgress.PercentText(_felled, _treeTotal);
         string _felledText = _felled.ToString("N0");
         string _totalText = _treeTotal.ToString("N0");
         _forestProgressText.text = _localization != null

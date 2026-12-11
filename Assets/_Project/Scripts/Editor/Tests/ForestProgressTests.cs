@@ -1,24 +1,31 @@
 using NUnit.Framework;
 
-// 강화창 위쪽 "벤 나무 %": 내림으로 보여서 다 베기 전에는 100%가 뜨지 않는다.
+// 강화창 위쪽 "벤 나무 %": 소수점 4자리(100만 그루면 한 그루 = 0.0001%), 내림이라 다 베기 전에는 100%가 뜨지 않는다.
 public class ForestProgressTests
 {
     [Test]
-    public void Percent_RoundsDown()
+    public void PercentText_ShowsFourDecimals()
     {
-        Assert.AreEqual(34, ForestProgress.Percent(340_000, 1_000_000));
-        Assert.AreEqual(99, ForestProgress.Percent(999_999, 1_000_000));
+        Assert.AreEqual("34.0000", ForestProgress.PercentText(340_000, 1_000_000));
+        Assert.AreEqual("0.0001", ForestProgress.PercentText(1, 1_000_000));
     }
 
     [Test]
-    public void Percent_AllFelled_Is100()
+    public void PercentText_RoundsDown()
     {
-        Assert.AreEqual(100, ForestProgress.Percent(1_000_000, 1_000_000));
+        Assert.AreEqual("99.9999", ForestProgress.PercentText(999_999, 1_000_000));
+        Assert.AreEqual("0.0000", ForestProgress.PercentText(1, 2_000_000));
     }
 
     [Test]
-    public void Percent_NoTrees_IsZero()
+    public void PercentText_AllFelled_Is100()
     {
-        Assert.AreEqual(0, ForestProgress.Percent(0, 0));
+        Assert.AreEqual("100.0000", ForestProgress.PercentText(1_000_000, 1_000_000));
+    }
+
+    [Test]
+    public void PercentText_NoTrees_IsZero()
+    {
+        Assert.AreEqual("0.0000", ForestProgress.PercentText(0, 0));
     }
 }
