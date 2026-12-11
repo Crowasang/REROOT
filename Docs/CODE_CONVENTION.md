@@ -37,7 +37,7 @@ Assets/_Project/
 │  ├─ Coop/       협동 모드(CoopScene): 접속, 1인칭 플레이어, 가방, 분쇄기, 목재 조각, 숲 동기화 (새 협동 스크립트는 여기에)
 │  ├─ Tree/       나무, 나무 스폰
 │  ├─ Upgrade/    강화 레벨·구매·열림 (UpgradeService), 노드 상태 (UpgradeNodeState, UpgradeNodeStateResolver)
-│  ├─ UI/         협동 HUD·강화창·REROOT 화면·강화 트리(UpgradeTreeView)·나가기, 메인 화면·설정·접속 창, 강화 노드 (Views/에 뷰 인터페이스)
+│  ├─ UI/         협동 HUD·강화창(탭·카드 UpgradeCardGrid)·REROOT 화면·강화 트리(UpgradeTreeView)·나가기, 메인 화면·설정·접속 창, 강화 노드 (Views/에 뷰 인터페이스)
 │  ├─ Audio/      소리 재생 (AudioPlayer, SoundId, MusicId)
 │  ├─ Data/       ScriptableObject 정의 (UpgradeData, UpgradeCatalog 포함)
 │  └─ Editor/     에디터 전용 (강화 트리 검사기와 메뉴, 협동 강화창·REROOT 화면·메인 화면 씬 만들기 메뉴와 공용 UI 도우미 EditorUiFactory, Tests/에 EditMode 테스트)
