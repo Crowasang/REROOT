@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 // 메뉴 REROOT/Validate Upgrade Tree: 카탈로그와 트리 프리팹을 검사해 콘솔에 결과를 남긴다.
-// 협동 카탈로그와 Tab 강화창(CoopUpgradePanel)·REROOT 화면(RerootPanel)의 노드를 맞춰 본다.
+// 협동 카탈로그와 Tab 강화창(CoopUpgradePanel)의 카드·REROOT 화면(RerootPanel)의 노드를 맞춰 본다.
 // 강화를 추가하거나 노드를 옮긴 뒤 한 번 돌린다.
 public static class UpgradeTreeValidatorMenu
 {
@@ -29,8 +29,10 @@ public static class UpgradeTreeValidatorMenu
         }
 
         UpgradeData[] _nodes = _prefabs
-            .SelectMany(_prefab => _prefab.GetComponentsInChildren<UpgradeNodeView>(true))
-            .Select(_node => _node.Data)
+            .SelectMany(_prefab => _prefab.GetComponentsInChildren<UpgradeNodeView>(true).Select(_node => _node.Data)
+                .Concat(_prefab.GetComponentsInChildren<UpgradeCardView>(true).Select(_card => _card.Data)
+                    // Tab 창 씨앗 탭은 보기용 사본이다. 씨앗 강화는 REROOT 화면 노드로만 센다.
+                    .Where(_data => _data == null || _data.Currency == UpgradeCurrency.Wood)))
             .ToArray();
         var _warnings = UpgradeTreeValidator.Validate(_catalog, _nodes);
         if (_warnings.Count == 0)

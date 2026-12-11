@@ -12,6 +12,7 @@ internal static class UpgradeTestUtil
         _serialized.FindProperty("_maxLevel").intValue = _maxLevel;
         _serialized.FindProperty("_baseCost").intValue = _baseCost;
         _serialized.FindProperty("_costGrowth").floatValue = 1f;
+        _serialized.FindProperty("_category").enumValueIndex = (int)UpgradeCategory.Axe;
 
         _serialized.ApplyModifiedPropertiesWithoutUndo();
         SetPrerequisites(_upgrade, _prerequisites);
@@ -22,6 +23,13 @@ internal static class UpgradeTestUtil
     {
         SerializedObject _serialized = new(_upgrade);
         _serialized.FindProperty("_currency").enumValueIndex = (int)_currency;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    public static void SetCategory(UpgradeData _upgrade, UpgradeCategory _category)
+    {
+        SerializedObject _serialized = new(_upgrade);
+        _serialized.FindProperty("_category").enumValueIndex = (int)_category;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 

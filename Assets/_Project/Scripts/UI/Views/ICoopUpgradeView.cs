@@ -19,9 +19,11 @@ public interface ICoopUpgradeView
     void Hide();
 
     void SetMoney(long _money);
+    // 숲 전체 중 벤 나무(위쪽 % 표시)
+    void SetForestProgress(long _felled, long _total);
 
-    // nextCost: 다음 레벨 비용. 최대 레벨이면 -1.
-    void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost);
+    // nextCost: 다음 레벨 비용. 최대 레벨이면 -1. canAfford: 그 강화의 재화(돈·씨앗)로 다음 레벨을 살 수 있는지.
+    void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost, bool _canAfford);
 
     void PlayPurchased(UpgradeData _upgrade);
 

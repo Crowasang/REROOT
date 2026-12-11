@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 메뉴 REROOT/Coop/Build Upgrade Panel: 협동 강화 카탈로그로 Tab 강화창 프리팹(CoopUpgradePanel)을 만든다.
-// 노드 자리는 UpgradeTreeLayout(갈래마다 밑에서 위로 한 칸씩)으로 정한다. 다시 돌리면 프리팹을 새로 만든다(손으로 옮긴 자리는 사라진다).
+// 목재 강화를 분류(UpgradeData.Category)별 탭에 카드로 놓는다(카탈로그 순서). 다시 돌리면 프리팹을 새로 만든다. 트리 배치 함수(PlaceNodes 등)는 REROOT 화면 빌더가 쓴다.
 // 지금 열린 씬이 CoopScene이면 강화창·TeamUpgradeSync를 씬에 놓고 CoopLifetimeScope에 연결한다(이미 있으면 건너뛴다). 씬 저장은 직접 한다.
 public static class CoopUpgradePanelBuilder
 {
@@ -45,7 +45,7 @@ public static class CoopUpgradePanelBuilder
         }
 
         if (AssetDatabase.LoadAssetAtPath<GameObject>(PANEL_PREFAB_PATH) != null
-            && !EditorUtility.DisplayDialog("협동 강화창", "CoopUpgradePanel 프리팹을 새로 만듭니다. 손으로 옮긴 노드 자리는 사라집니다.", "만들기", "취소"))
+            && !EditorUtility.DisplayDialog("협동 강화창", "CoopUpgradePanel 프리팹을 새로 만듭니다. 손으로 고친 배치는 사라집니다.", "만들기", "취소"))
         {
             return;
         }
@@ -71,7 +71,7 @@ public static class CoopUpgradePanelBuilder
             return;
         }
 
-        GameObject _root = CreatePanel(_catalog, _nodePrefab, _linePrefab, _titleFont, _bodyFont);
+        GameObject _root = CreatePanel(_catalog, _titleFont, _bodyFont);
         PrefabUtility.SaveAsPrefabAsset(_root, PANEL_PREFAB_PATH);
         Object.DestroyImmediate(_root);
         Debug.Log($"[협동 강화창] 프리팹 저장: {PANEL_PREFAB_PATH}");
@@ -79,8 +79,25 @@ public static class CoopUpgradePanelBuilder
         InstallInOpenScene(_catalog);
     }
 
-    private static GameObject CreatePanel(UpgradeCatalog _catalog, GameObject _nodePrefab, GameObject _linePrefab,
-        TMP_FontAsset _titleFont, TMP_FontAsset _bodyFont)
+    // 탭 순서와 이름(영어, 번역 표에 한국어), 아이콘 대신 쓰는 탭 색.
+    private static readonly (UpgradeCategory category, string label, Color color)[] TABS =
+    {
+        (UpgradeCategory.Axe, "Axe", new Color(0.85f, 0.45f, 0.35f)),
+        (UpgradeCategory.Skill, "Skills", new Color(0.55f, 0.5f, 0.9f)),
+        (UpgradeCategory.Carry, "Carry", new Color(0.4f, 0.75f, 0.45f)),
+        (UpgradeCategory.Grinder, "Grinder", new Color(0.95f, 0.75f, 0.3f)),
+        // 씨앗 강화(분류 None)는 보기만 하는 씨앗 탭. 사는 곳은 REROOT 화면.
+        (UpgradeCategory.None, "Seeds", new Color(0.5f, 0.85f, 0.55f)),
+    };
+
+    // 화면 배치(기준 1920x1080): 왼쪽 칸(상세·REROOT 카드) 폭, 오른쪽 카드 칸이 시작하는 x, 카드 크기
+    private const float LEFT_COLUMN_X = 240f;
+    private const float LEFT_COLUMN_WIDTH = 400f;
+    private const float CARD_AREA_LEFT = 480f;
+    private static readonly Vector2 CARD_SIZE = new(680f, 150f);
+    private static readonly Color BADGE_COLOR = new(0.45f, 0.85f, 0.4f);
+
+    private static GameObject CreatePanel(UpgradeCatalog _catalog, TMP_FontAsset _titleFont, TMP_FontAsset _bodyFont)
     {
         // 루트: 늘 켜져 있어 Tab을 받는다. 다른 HUD 위에 그리도록 따로 정렬한다.
         GameObject _root = new("CoopUpgradePanel", typeof(RectTransform));
@@ -97,75 +114,130 @@ public static class CoopUpgradePanelBuilder
         _window.AddComponent<Image>().color = DIM_COLOR;
         CanvasGroup _canvasGroup = _window.AddComponent<CanvasGroup>();
 
-        TMP_Text _title = EditorUiFactory.CreateText("Title", _window.transform, "UPGRADES", _titleFont, 52f, GOLD_COLOR, true);
-        EditorUiFactory.Place(_title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(900f, 80f));
+        TMP_Text _title = EditorUiFactory.CreateText("Title", _window.transform, "UPGRADES", _titleFont, 48f, GOLD_COLOR, true);
+        EditorUiFactory.Place(_title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -55f), new Vector2(900f, 70f));
+        TMP_Text _forest = EditorUiFactory.CreateText("ForestProgress", _window.transform, "Felled 0%", _bodyFont, 24f, DIM_TEXT_COLOR, false);
+        EditorUiFactory.Place(_forest.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -105f), new Vector2(900f, 34f));
 
-        TMP_Text _moneyLabel = EditorUiFactory.CreateText("MoneyLabel", _window.transform, "Money", _bodyFont, 24f, DIM_TEXT_COLOR, true);
-        EditorUiFactory.Place(_moneyLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -125f), new Vector2(400f, 34f));
-        TMP_Text _money = EditorUiFactory.CreateText("MoneyText", _window.transform, "0", _bodyFont, 36f, TEXT_COLOR, false);
-        EditorUiFactory.Place(_money.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -165f), new Vector2(400f, 46f));
+        TMP_Text _moneyLabel = EditorUiFactory.CreateText("MoneyLabel", _window.transform, "Money", _bodyFont, 22f, DIM_TEXT_COLOR, true);
+        EditorUiFactory.Place(_moneyLabel.rectTransform, new Vector2(0f, 1f), new Vector2(LEFT_COLUMN_X, -45f), new Vector2(LEFT_COLUMN_WIDTH, 30f));
+        TMP_Text _money = EditorUiFactory.CreateText("MoneyText", _window.transform, "0", _bodyFont, 40f, TEXT_COLOR, false);
+        EditorUiFactory.Place(_money.rectTransform, new Vector2(0f, 1f), new Vector2(LEFT_COLUMN_X, -88f), new Vector2(LEFT_COLUMN_WIDTH, 50f));
 
         TMP_Text _hint = EditorUiFactory.CreateText("Hint", _window.transform, "Tab to close", _bodyFont, 22f, DIM_TEXT_COLOR, true);
-        EditorUiFactory.Place(_hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(600f, 34f));
+        EditorUiFactory.Place(_hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(600f, 34f));
 
         Button _closeButton = EditorUiFactory.CreateButton("CloseButton", _window.transform, "Close", _bodyFont, 26f, CARD_COLOR, TEXT_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_closeButton.transform, new Vector2(1f, 1f), new Vector2(-130f, -70f), new Vector2(180f, 60f));
+        EditorUiFactory.Place((RectTransform)_closeButton.transform, new Vector2(1f, 1f), new Vector2(-130f, -60f), new Vector2(180f, 60f));
 
-        // 트리: 스크롤 칸(REROOT 카드·돈 표시 아래, 힌트 위) 안에 선을 먼저(뒤에) 두고 노드를 그 위에 놓는다.
-        ScrollRect _scroll = CreateTreeArea(_window.transform, 40f, 40f, 300f, 90f, out RectTransform _contentRect);
-        GameObject _content = _contentRect.gameObject;
+        Sprite _circle = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+        UpgradeCardGrid _grid = _window.AddComponent<UpgradeCardGrid>();
+        List<UpgradeData> _woodUpgrades = Filter(_catalog, UpgradeCurrency.Wood);
+        SerializedObject _gridSerialized = new(_grid);
+        SerializedProperty _tabs = _gridSerialized.FindProperty("_tabs");
+        _tabs.arraySize = TABS.Length;
+        for (int i = 0; i < TABS.Length; i++)
+        {
+            (UpgradeCategory _category, string _label, Color _color) = TABS[i];
+            Button _tabButton = EditorUiFactory.CreateButton($"Tab_{_category}", _window.transform, _label, _bodyFont, 28f, CARD_COLOR, TEXT_COLOR, true);
+            EditorUiFactory.Place((RectTransform)_tabButton.transform, new Vector2(0f, 1f), new Vector2(CARD_AREA_LEFT + 125f + i * 266f, -175f), new Vector2(250f, 64f));
+            GameObject _badge = EditorUiFactory.CreateChild("Badge", _tabButton.transform);
+            EditorUiFactory.Place((RectTransform)_badge.transform, new Vector2(1f, 1f), new Vector2(-6f, -6f), new Vector2(38f, 38f));
+            Image _badgeImage = _badge.AddComponent<Image>();
+            _badgeImage.sprite = _circle;
+            _badgeImage.color = BADGE_COLOR;
+            _badgeImage.raycastTarget = false;
+            TMP_Text _badgeText = EditorUiFactory.CreateText("Count", _badge.transform, "0", _bodyFont, 20f, CARD_COLOR, false);
+            EditorUiFactory.Stretch(_badgeText.rectTransform);
 
-        GameObject _lineRoot = EditorUiFactory.CreateChild("Lines", _content.transform);
-        EditorUiFactory.Place((RectTransform)_lineRoot.transform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        GameObject _lineTemplate = (GameObject)PrefabUtility.InstantiatePrefab(_linePrefab, _lineRoot.transform);
-        _lineTemplate.name = "LineTemplate";
+            RectTransform _content = CreateCardArea(_window.transform, _category);
+            foreach (UpgradeData _upgrade in _category == UpgradeCategory.None ? Filter(_catalog, UpgradeCurrency.Seed) : _woodUpgrades)
+            {
+                if (_upgrade.Category == _category)
+                {
+                    CreateCard(_upgrade, _content, _color, _circle, _bodyFont);
+                }
+            }
 
-        Vector2 _treeSize = PlaceNodes(Filter(_catalog, UpgradeCurrency.Wood), _nodePrefab, _content.transform);
-        FitTree(_scroll, _contentRect, _treeSize);
+            SerializedProperty _tab = _tabs.GetArrayElementAtIndex(i);
+            _tab.FindPropertyRelative("Category").enumValueIndex = (int)_category;
+            _tab.FindPropertyRelative("Button").objectReferenceValue = _tabButton;
+            _tab.FindPropertyRelative("Background").objectReferenceValue = _tabButton.targetGraphic;
+            _tab.FindPropertyRelative("Content").objectReferenceValue = _content.parent.gameObject;
+            _tab.FindPropertyRelative("Badge").objectReferenceValue = _badge;
+            _tab.FindPropertyRelative("BadgeText").objectReferenceValue = _badgeText;
+        }
 
-        // REROOT 카드(왼쪽 위, 트리 칸 위): 값은 모두에게, 버튼은 호스트에게만.
+        // 왼쪽 위 상세 칸: 고른 카드의 큰 아이콘·이름·레벨·설명·구매 버튼
+        GameObject _detail = EditorUiFactory.CreateChild("Detail", _window.transform);
+        EditorUiFactory.Place((RectTransform)_detail.transform, new Vector2(0f, 1f), new Vector2(LEFT_COLUMN_X, -460f), new Vector2(LEFT_COLUMN_WIDTH, 500f));
+        _detail.AddComponent<Image>().color = CARD_COLOR;
+        GameObject _detailIconObject = EditorUiFactory.CreateChild("Icon", _detail.transform);
+        EditorUiFactory.Place((RectTransform)_detailIconObject.transform, new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(150f, 150f));
+        Image _detailIcon = _detailIconObject.AddComponent<Image>();
+        _detailIcon.sprite = _circle;
+        _detailIcon.preserveAspect = true;
+        _detailIcon.raycastTarget = false;
+        TMP_Text _detailName = EditorUiFactory.CreateText("Name", _detail.transform, "Name", _bodyFont, 30f, GOLD_COLOR, false);
+        EditorUiFactory.Place(_detailName.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(370f, 44f));
+        TMP_Text _detailLevel = EditorUiFactory.CreateText("Level", _detail.transform, "Lv 0/3", _bodyFont, 22f, DIM_TEXT_COLOR, false);
+        EditorUiFactory.Place(_detailLevel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -243f), new Vector2(370f, 30f));
+        TMP_Text _detailDescription = EditorUiFactory.CreateText("Description", _detail.transform, "Description", _bodyFont, 24f, TEXT_COLOR, false);
+        EditorUiFactory.Place(_detailDescription.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -320f), new Vector2(360f, 110f));
+        Button _buyButton = EditorUiFactory.CreateButton("BuyButton", _detail.transform, "Buy", _bodyFont, 28f, GOLD_COLOR, CARD_COLOR, false);
+        EditorUiFactory.Place((RectTransform)_buyButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, 55f), new Vector2(340f, 66f));
+
+        _gridSerialized.FindProperty("_detail").objectReferenceValue = _detail;
+        _gridSerialized.FindProperty("_detailIcon").objectReferenceValue = _detailIcon;
+        _gridSerialized.FindProperty("_detailName").objectReferenceValue = _detailName;
+        _gridSerialized.FindProperty("_detailDescription").objectReferenceValue = _detailDescription;
+        _gridSerialized.FindProperty("_detailLevel").objectReferenceValue = _detailLevel;
+        _gridSerialized.FindProperty("_buyButton").objectReferenceValue = _buyButton;
+        _gridSerialized.FindProperty("_buyText").objectReferenceValue = _buyButton.GetComponentInChildren<TMP_Text>();
+        _gridSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        // REROOT 카드(왼쪽 아래, 상세 칸 밑): 값은 모두에게, 버튼은 호스트에게만.
         GameObject _card = EditorUiFactory.CreateChild("RerootCard", _window.transform);
-        EditorUiFactory.Place((RectTransform)_card.transform, new Vector2(0f, 1f), new Vector2(180f, -160f), new Vector2(280f, 250f));
+        EditorUiFactory.Place((RectTransform)_card.transform, new Vector2(0f, 0f), new Vector2(LEFT_COLUMN_X, 210f), new Vector2(LEFT_COLUMN_WIDTH, 250f));
         _card.AddComponent<Image>().color = CARD_COLOR;
-        TMP_Text _cardTitle = EditorUiFactory.CreateText("Title", _card.transform, "REROOT", _titleFont, 34f, GOLD_COLOR, true);
-        EditorUiFactory.Place(_cardTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -32f), new Vector2(260f, 44f));
+        TMP_Text _cardTitle = EditorUiFactory.CreateText("Title", _card.transform, "REBIRTH", _titleFont, 34f, GOLD_COLOR, true);
+        EditorUiFactory.Place(_cardTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -32f), new Vector2(360f, 44f));
         TMP_Text _costLabel = EditorUiFactory.CreateText("CostLabel", _card.transform, "Cost", _bodyFont, 20f, DIM_TEXT_COLOR, true);
-        EditorUiFactory.Place(_costLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(260f, 28f));
+        EditorUiFactory.Place(_costLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(360f, 28f));
         TMP_Text _costText = EditorUiFactory.CreateText("CostText", _card.transform, "0", _bodyFont, 30f, TEXT_COLOR, false);
-        EditorUiFactory.Place(_costText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -102f), new Vector2(260f, 38f));
+        EditorUiFactory.Place(_costText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -102f), new Vector2(360f, 38f));
         TMP_Text _seedsText = EditorUiFactory.CreateText("SeedsText", _card.transform, "+0 seeds", _bodyFont, 24f, GOLD_COLOR, false);
-        EditorUiFactory.Place(_seedsText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(260f, 32f));
-        Button _rerootButton = EditorUiFactory.CreateButton("RerootButton", _card.transform, "Reroot", _bodyFont, 26f, GOLD_COLOR, CARD_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_rerootButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(220f, 56f));
-        TMP_Text _hostOnly = EditorUiFactory.CreateText("HostOnlyNotice", _card.transform, "Only the host can reroot", _bodyFont, 20f, DIM_TEXT_COLOR, true);
-        EditorUiFactory.Place(_hostOnly.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(260f, 56f));
+        EditorUiFactory.Place(_seedsText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(360f, 32f));
+        Button _rerootButton = EditorUiFactory.CreateButton("RerootButton", _card.transform, "Rebirth", _bodyFont, 26f, GOLD_COLOR, CARD_COLOR, true);
+        EditorUiFactory.Place((RectTransform)_rerootButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(240f, 56f));
+        TMP_Text _hostOnly = EditorUiFactory.CreateText("HostOnlyNotice", _card.transform, "Only the host can start a rebirth", _bodyFont, 20f, DIM_TEXT_COLOR, true);
+        EditorUiFactory.Place(_hostOnly.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(360f, 56f));
         // 마지막 숲(환생 스킬을 다 삼): 비용·버튼 대신 이 안내만 보인다.
         TMP_Text _finalNotice = EditorUiFactory.CreateText("FinalForestNotice", _card.transform, "Final forest: fell all 1,000,000 trees", _bodyFont, 24f, GOLD_COLOR, true);
-        EditorUiFactory.Place(_finalNotice.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(250f, 120f));
+        EditorUiFactory.Place(_finalNotice.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(340f, 120f));
         _finalNotice.gameObject.SetActive(false);
 
-        // 확인 창: 화면 가운데, 트리 위에 그리도록 툴팁 앞에 둔다.
+        // 확인 창: 화면 가운데, 맨 위에 그리도록 마지막에 둔다.
         GameObject _confirm = EditorUiFactory.CreateChild("RerootConfirm", _window.transform);
         EditorUiFactory.Stretch((RectTransform)_confirm.transform);
         _confirm.AddComponent<Image>().color = DIM_COLOR;
         GameObject _confirmBox = EditorUiFactory.CreateChild("Box", _confirm.transform);
         EditorUiFactory.Place((RectTransform)_confirmBox.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 260f));
         _confirmBox.AddComponent<Image>().color = CARD_COLOR;
-        TMP_Text _confirmText = EditorUiFactory.CreateText("Message", _confirmBox.transform, "Reroot the forest? Money and upgrades reset.", _bodyFont, 28f, TEXT_COLOR, true);
+        TMP_Text _confirmText = EditorUiFactory.CreateText("Message", _confirmBox.transform, "Start a rebirth? Money and upgrades reset.", _bodyFont, 28f, TEXT_COLOR, true);
         EditorUiFactory.Place(_confirmText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(560f, 110f));
-        Button _confirmButton = EditorUiFactory.CreateButton("ConfirmButton", _confirmBox.transform, "Reroot", _bodyFont, 26f, GOLD_COLOR, CARD_COLOR, true);
+        Button _confirmButton = EditorUiFactory.CreateButton("ConfirmButton", _confirmBox.transform, "Rebirth", _bodyFont, 26f, GOLD_COLOR, CARD_COLOR, true);
         EditorUiFactory.Place((RectTransform)_confirmButton.transform, new Vector2(0.5f, 0f), new Vector2(-130f, 55f), new Vector2(220f, 60f));
         Button _confirmCancel = EditorUiFactory.CreateButton("CancelButton", _confirmBox.transform, "Cancel", _bodyFont, 26f, DIM_COLOR, TEXT_COLOR, true);
         EditorUiFactory.Place((RectTransform)_confirmCancel.transform, new Vector2(0.5f, 0f), new Vector2(130f, 55f), new Vector2(220f, 60f));
-
-        UpgradeTreeView _tree = CreateTreeView(_content, _contentRect, _lineRoot, _lineTemplate, _window.transform, _bodyFont);
 
         SerializedObject _serialized = new(_panel);
         _serialized.FindProperty("_window").objectReferenceValue = _window;
         _serialized.FindProperty("_canvasGroup").objectReferenceValue = _canvasGroup;
         _serialized.FindProperty("_moneyText").objectReferenceValue = _money;
         _serialized.FindProperty("_closeButton").objectReferenceValue = _closeButton;
-        _serialized.FindProperty("_tree").objectReferenceValue = _tree;
+        _serialized.FindProperty("_cards").objectReferenceValue = _grid;
+        _serialized.FindProperty("_forestProgressText").objectReferenceValue = _forest;
         _serialized.FindProperty("_rerootCostText").objectReferenceValue = _costText;
         _serialized.FindProperty("_rerootSeedsText").objectReferenceValue = _seedsText;
         _serialized.FindProperty("_rerootButton").objectReferenceValue = _rerootButton;
@@ -185,6 +257,105 @@ public static class CoopUpgradePanelBuilder
 
         _window.SetActive(false);
         return _root;
+    }
+
+    // 탭 하나의 카드 칸: 세로 스크롤, 카드 2열 격자. 카드를 놓을 Content를 돌려준다(부모 Viewport를 탭이 켜고 끈다).
+    private static RectTransform CreateCardArea(Transform _window, UpgradeCategory _category)
+    {
+        GameObject _viewport = EditorUiFactory.CreateChild($"Cards_{_category}", _window);
+        RectTransform _viewportRect = (RectTransform)_viewport.transform;
+        _viewportRect.anchorMin = Vector2.zero;
+        _viewportRect.anchorMax = Vector2.one;
+        _viewportRect.offsetMin = new Vector2(CARD_AREA_LEFT, 80f);
+        _viewportRect.offsetMax = new Vector2(-40f, -220f);
+        // 빈 곳에서 휠을 굴려도 스크롤되도록 보이지 않는 이미지를 깐다.
+        _viewport.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
+        _viewport.AddComponent<RectMask2D>();
+
+        GameObject _content = EditorUiFactory.CreateChild("Content", _viewport.transform);
+        RectTransform _contentRect = (RectTransform)_content.transform;
+        _contentRect.anchorMin = new Vector2(0f, 1f);
+        _contentRect.anchorMax = new Vector2(1f, 1f);
+        _contentRect.pivot = new Vector2(0.5f, 1f);
+        _contentRect.offsetMin = _contentRect.offsetMax = Vector2.zero;
+        GridLayoutGroup _layout = _content.AddComponent<GridLayoutGroup>();
+        _layout.cellSize = CARD_SIZE;
+        _layout.spacing = new Vector2(24f, 20f);
+        _layout.padding = new RectOffset(8, 8, 8, 8);
+        _layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        _layout.constraintCount = 2;
+        _content.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        ScrollRect _scroll = _viewport.AddComponent<ScrollRect>();
+        _scroll.viewport = _viewportRect;
+        _scroll.content = _contentRect;
+        _scroll.horizontal = false;
+        _scroll.movementType = ScrollRect.MovementType.Clamped;
+        _scroll.scrollSensitivity = 40f;
+        return _contentRect;
+    }
+
+    // 카드 하나: 테두리(상태 색) 안에 바탕, 왼쪽 아이콘(없으면 탭 색 동그라미), 이름·레벨·효과·비용, 잠금 덮개.
+    private static void CreateCard(UpgradeData _upgrade, Transform _parent, Color _tabColor, Sprite _circle, TMP_FontAsset _bodyFont)
+    {
+        GameObject _card = EditorUiFactory.CreateChild($"Card_{_upgrade.Id}", _parent);
+        Image _border = _card.AddComponent<Image>();
+        _border.color = DIM_TEXT_COLOR;
+        GameObject _fill = EditorUiFactory.CreateChild("Fill", _card.transform);
+        RectTransform _fillRect = (RectTransform)_fill.transform;
+        EditorUiFactory.Stretch(_fillRect);
+        _fillRect.offsetMin = new Vector2(3f, 3f);
+        _fillRect.offsetMax = new Vector2(-3f, -3f);
+        Image _fillImage = _fill.AddComponent<Image>();
+        _fillImage.color = CARD_COLOR;
+        Button _button = _card.AddComponent<Button>();
+        _button.targetGraphic = _fillImage;
+
+        GameObject _iconObject = EditorUiFactory.CreateChild("Icon", _card.transform);
+        EditorUiFactory.Place((RectTransform)_iconObject.transform, new Vector2(0f, 0.5f), new Vector2(75f, 0f), new Vector2(96f, 96f));
+        Image _icon = _iconObject.AddComponent<Image>();
+        // 아이콘이 있으면 그 그림, 없으면 탭 색 동그라미
+        _icon.sprite = _upgrade.Icon != null ? _upgrade.Icon : _circle;
+        _icon.color = _upgrade.Icon != null ? Color.white : _tabColor;
+        _icon.preserveAspect = true;
+        _icon.raycastTarget = false;
+
+        // 잠금 덮개: 아이콘·바탕만 어둡게(글자는 그 위에 그린다).
+        GameObject _lock = EditorUiFactory.CreateChild("Lock", _card.transform);
+        EditorUiFactory.Stretch((RectTransform)_lock.transform);
+        Image _lockImage = _lock.AddComponent<Image>();
+        _lockImage.color = new Color(0.02f, 0.03f, 0.02f, 0.7f);
+        _lockImage.raycastTarget = false;
+
+        TMP_Text _name = CreateCardText("Name", _card.transform, _bodyFont, 28f, TEXT_COLOR, new Vector2(0f, 1f), new Vector2(390f, -35f), new Vector2(480f, 54f), TextAlignmentOptions.Left);
+        TMP_Text _level = CreateCardText("Level", _card.transform, _bodyFont, 24f, GOLD_COLOR, new Vector2(1f, 1f), new Vector2(-65f, -35f), new Vector2(100f, 36f), TextAlignmentOptions.Right);
+        TMP_Text _effect = CreateCardText("Effect", _card.transform, _bodyFont, 21f, DIM_TEXT_COLOR, new Vector2(0f, 0.5f), new Vector2(390f, -4f), new Vector2(480f, 44f), TextAlignmentOptions.Left);
+        TMP_Text _cost = CreateCardText("Cost", _card.transform, _bodyFont, 24f, TEXT_COLOR, new Vector2(1f, 0f), new Vector2(-105f, 30f), new Vector2(180f, 44f), TextAlignmentOptions.Right);
+
+        UpgradeCardView _view = _card.AddComponent<UpgradeCardView>();
+        SerializedObject _serialized = new(_view);
+        _serialized.FindProperty("_data").objectReferenceValue = _upgrade;
+        _serialized.FindProperty("_button").objectReferenceValue = _button;
+        _serialized.FindProperty("_border").objectReferenceValue = _border;
+        _serialized.FindProperty("_icon").objectReferenceValue = _icon;
+        _serialized.FindProperty("_nameText").objectReferenceValue = _name;
+        _serialized.FindProperty("_levelText").objectReferenceValue = _level;
+        _serialized.FindProperty("_effectText").objectReferenceValue = _effect;
+        _serialized.FindProperty("_costText").objectReferenceValue = _cost;
+        _serialized.FindProperty("_lock").objectReferenceValue = _lock;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // 카드 안 한 줄 글자: 줄바꿈 없이, 넘치면 말줄임(16번). 상자 높이가 한글 줄 높이보다 낮으면 줄 전체가 잘려 안 보이니 넉넉히 둔다.
+    private static TMP_Text CreateCardText(string _name, Transform _parent, TMP_FontAsset _font, float _size, Color _color,
+        Vector2 _anchor, Vector2 _position, Vector2 _boxSize, TextAlignmentOptions _alignment)
+    {
+        TMP_Text _text = EditorUiFactory.CreateText(_name, _parent, _name, _font, _size, _color, false);
+        EditorUiFactory.Place(_text.rectTransform, _anchor, _position, _boxSize);
+        _text.alignment = _alignment;
+        _text.textWrappingMode = TextWrappingModes.NoWrap;
+        _text.overflowMode = TextOverflowModes.Ellipsis;
+        return _text;
     }
 
     /// <summary>트리 뷰를 _content에 붙이고 툴팁(창의 마지막 자식, 맨 위에 그림)을 만든다. REROOT 화면 빌더도 쓴다.</summary>
