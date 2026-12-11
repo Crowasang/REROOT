@@ -22,6 +22,7 @@ MonoBehaviour:
   _chunkLaunchOutward: 2.5
   _chunkLaunchUp: 3
   _feedWoodPerSecond: 10
+  _feedEmptySeconds: 2
   _grindWoodPerSecond: 0.5
   _feedFlightSeconds: 0.6
   _moneyPerWood: 1
