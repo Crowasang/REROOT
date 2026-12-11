@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_cleansing_wave
   _displayName: Cleansing Wave
-  _description: Wood goes straight to the grinder, sweep 1000 trees per swing
+  _description: Fires a shockwave that sweeps the forest
   _icon: {fileID: 21300000, guid: 4f00d8c050c3f544e83fe19111cfc548, type: 3}
   _category: 2
   _currency: 0
