@@ -18,7 +18,7 @@ MonoBehaviour:
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 3
-  _baseCost: 200
+  _baseCost: 980
   _costGrowth: 1.5
   _effects:
   - _stat: 16

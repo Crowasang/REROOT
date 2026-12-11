@@ -291,7 +291,9 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
 
     private float EvaluateGrindSpeed()
     {
-        return _stats.Evaluate(StatType.GrindSpeed, _settings.GrindWoodPerSecond);
+        // 기본 속도는 1인당 값에 인원이 늘 때마다 몫만큼 더한다(협동할수록 분쇄기도 빨라진다). 분쇄 강화는 % 배율로 곱해진다.
+        int _players = NetworkManager == null ? 1 : NetworkManager.ConnectedClientsIds.Count;
+        return _stats.Evaluate(StatType.GrindSpeed, GrindRate.BasePerSecond(_settings.GrindWoodPerSecond, _players, _settings.GrindExtraPlayerShare));
     }
 
     private void RemovePlayer(CoopPlayer _player)

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_roaring_grinder_2
   _displayName: Roaring Grinder II
-  _description: Grinds 25% faster
+  _description: Grinds 200% faster
   _icon: {fileID: 0}
   _currency: 1
   _maxLevel: 1
@@ -23,7 +23,7 @@ MonoBehaviour:
   _effects:
   - _stat: 20
     _modifierType: 1
-    _valuePerLevel: 0.25
+    _valuePerLevel: 2
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 1c070a93fa1ca0b4fbefe794b76eab04, type: 2}
