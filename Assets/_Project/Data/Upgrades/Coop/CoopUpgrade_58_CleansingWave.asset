@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: CoopUpgrade_58_CleansingWave
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: coop_cleansing_wave
+  _displayName: Cleansing Wave
+  _description: Wood goes straight to the grinder, sweep 1000 trees per swing
+  _icon: {fileID: 21300000, guid: 4f00d8c050c3f544e83fe19111cfc548, type: 3}
+  _category: 2
+  _currency: 0
+  _maxLevel: 1
+  _baseCost: 1500000000
+  _costGrowth: 1
+  _effects:
+  - _stat: 34
+    _modifierType: 0
+    _valuePerLevel: 800
+    _startLevel: 0
+  - _stat: 3
+    _modifierType: 0
+    _valuePerLevel: 8
+    _startLevel: 0
+  - _stat: 32
+    _modifierType: 0
+    _valuePerLevel: 4
+    _startLevel: 0
+  - _stat: 35
+    _modifierType: 0
+    _valuePerLevel: 1
+    _startLevel: 0
+  _prerequisites:
+  - {fileID: 11400000, guid: a039f0adb3b6a3b4b926821a0a7f2bfe, type: 2}
+  - {fileID: 11400000, guid: 1c9bd0baefafac944944e3621065fd61, type: 2}
+  - {fileID: 11400000, guid: da0c0ebd97d6f5f40b9205faa205424a, type: 2}
+  - {fileID: 11400000, guid: a52a95cfae814049afc52ed27630a595, type: 2}
+  - {fileID: 11400000, guid: 77c0749efbeb4f84bad090bb449ee19f, type: 2}
+  - {fileID: 11400000, guid: fcdc1d20967846698dbf008db9555557, type: 2}
+  - {fileID: 11400000, guid: 0bb0f35e390f86e4995d95eed0660e24, type: 2}
+  - {fileID: 11400000, guid: 33ec5f9662ec8d34990ace0c6ae33627, type: 2}
+  - {fileID: 11400000, guid: dd301c7da59491344adfce91d976aaed, type: 2}
+  - {fileID: 11400000, guid: b6c3e91b87401a04aae93ee7c63b60d3, type: 2}
+  - {fileID: 11400000, guid: 3b95009fd4dc3b848a457c9a62955f49, type: 2}
+  - {fileID: 11400000, guid: b6ba90dbd2374a845ae9317939d8bc06, type: 2}
+  - {fileID: 11400000, guid: dbc16ed8124671f4aa6c29cc616626d7, type: 2}
+  - {fileID: 11400000, guid: 18d2338ec108cca4f95c18e98e90cd42, type: 2}
+  - {fileID: 11400000, guid: a0471129c60dc2848ae23ea9e0961408, type: 2}
+  - {fileID: 11400000, guid: d8cf3032f437ed841abe78d56c5d4bf5, type: 2}
+  - {fileID: 11400000, guid: f76b29433a299e743b82321c747d8bd9, type: 2}
+  _requiredPrestiges: 0

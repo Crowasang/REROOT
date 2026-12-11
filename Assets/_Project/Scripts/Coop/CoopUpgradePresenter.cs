@@ -131,6 +131,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         _view.SetForestProgress(_forest.FelledCount, _forest.TreeCount);
         int _prestigeCount = _run.PrestigeCount.CurrentValue;
         int _seeds = _teamMoney.Seeds.CurrentValue;
+        _view.SetSeeds(_seeds);
         foreach (UpgradeData _upgrade in _catalog.Upgrades)
         {
             if (_upgrade == null)

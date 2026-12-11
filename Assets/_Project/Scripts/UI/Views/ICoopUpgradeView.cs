@@ -19,6 +19,10 @@ public interface ICoopUpgradeView
     void Hide();
 
     void SetMoney(long _money);
+
+    // 팀 씨앗(돈 옆에 같이 보인다. 씨앗 탭 강화를 산다)
+    void SetSeeds(int _seeds);
+
     // 숲 전체 중 벤 나무(위쪽 % 표시)
     void SetForestProgress(long _felled, long _total);
 

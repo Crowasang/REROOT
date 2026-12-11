@@ -125,10 +125,10 @@ public class FirstPersonAttack : NetworkBehaviour
         }
     }
 
-    // 가방이 가득 차면 휘두르기는 하되 서버가 타격을 무시한다(대미지 없음). 화면 가운데 안내는 CoopHudPresenter가 띄운다.
+    // 가방이 가득 차면 휘두르기는 하되 서버가 타격을 무시한다(대미지 없음, 마지막 강화를 사면 안 막는다). 화면 가운데 안내는 CoopHudPresenter가 띄운다.
     private bool IsBagFull()
     {
-        return _backpack != null && _backpack.IsFull;
+        return FinalSweep.BlocksSwing(_backpack != null && _backpack.IsFull, _stats.Evaluate(StatType.WoodToGrinder, 0f));
     }
 
     private async UniTask SwingAsync(CancellationToken _token)

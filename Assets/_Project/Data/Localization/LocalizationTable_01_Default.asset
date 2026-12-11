@@ -404,3 +404,8 @@ MonoBehaviour:
     _korean: "\uD658\uC0DD"
   - _english: Rebirth {0}
     _korean: "\uD658\uC0DD {0}"
+  - _english: Cleansing Wave
+    _korean: "\uC815\uD654\uC758 \uBB3C\uACB0"
+  - _english: Wood goes straight to the grinder, sweep 1000 trees per swing
+    _korean: "\uBAA9\uC7AC\uAC00 \uBD84\uC1C4\uAE30\uB85C \uBC14\uB85C \uAC00\uACE0,
+      \uD55C \uBC88\uC5D0 1000\uADF8\uB8E8\uAE4C\uC9C0 \uC4F8\uC5B4 \uBCB0"
