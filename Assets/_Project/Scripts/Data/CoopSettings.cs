@@ -31,8 +31,10 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(0f)] private float _feedWoodPerSecond = 4f;
     [Tooltip("가득 찬 가방을 분쇄기에 다 넣는 데 걸리는 시간(초). 가방이 커져도 이 시간 안에 비운다(넣기 강화는 배율로 더 빠르게).")]
     [SerializeField, Min(0.05f)] private float _feedEmptySeconds = 2f;
-    [Tooltip("분쇄기가 안에 든 목재를 1초에 갈아 돈으로 바꾸는 양")]
+    [Tooltip("분쇄기가 안에 든 목재를 1초에 갈아 돈으로 바꾸는 양(혼자일 때). 한 사람이 늘 때마다 이 값 × 추가 인원 몫만큼 빨라진다")]
     [SerializeField, Min(0f)] private float _grindWoodPerSecond = 1f;
+    [Tooltip("한 사람이 늘 때마다 분쇄기 기본 속도에 더하는 몫(1 = 인원수만큼, 0.5 = 한 사람당 절반)")]
+    [SerializeField, Min(0f)] private float _grindExtraPlayerShare = 0.5f;
     [Tooltip("넣은 목재 하나가 플레이어 손에서 투입구까지 날아가는 시간(초). 날아가는 동안은 투입구에 들어가지 않는다.")]
     [SerializeField, Min(0.05f)] private float _feedFlightSeconds = 0.6f;
     [Tooltip("목재 1을 갈았을 때 받는 돈")]
@@ -116,6 +118,7 @@ public class CoopSettings : ScriptableObject
     public float FeedWoodPerSecond => _feedWoodPerSecond;
     public float FeedEmptySeconds => _feedEmptySeconds;
     public float GrindWoodPerSecond => _grindWoodPerSecond;
+    public float GrindExtraPlayerShare => _grindExtraPlayerShare;
     public float FeedFlightSeconds => _feedFlightSeconds;
     public int MoneyPerWood => _moneyPerWood;
     public float GrindRange => _grindRange;
