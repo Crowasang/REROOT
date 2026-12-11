@@ -116,8 +116,8 @@ MonoBehaviour:
     _korean: "분쇄 속도 +100%"
   - _english: Grind speed +250%
     _korean: "분쇄 속도 +250%"
-  - _english: Grind speed +1000%
-    _korean: "분쇄 속도 +1000%"
+  - _english: Grind speed +7000%
+    _korean: "분쇄 속도 +7000%"
   - _english: Prime Timber I
     _korean: "\uC0C1\uAE09 \uBAA9\uC7AC I"
   - _english: Prime Timber II
