@@ -72,7 +72,7 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
     public RectTransform Rect => _rect != null ? _rect : _rect = (RectTransform)transform;
     public UpgradeNodeState State { get; private set; } = UpgradeNodeState.Hidden;
     public int Level { get; private set; }
-    public int NextCost { get; private set; } = -1;
+    public long NextCost { get; private set; } = -1;
     // NeedsPreviousStage일 때 먼저 열어야 하는 스테이지 이름(영어)
     public string RequiredStage { get; private set; }
     public Observable<UpgradeData> OnClicked => _onClicked;
@@ -142,7 +142,7 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
     }
 
     /// <summary>상태를 그린다. canAfford: 다음 비용을 지금 낼 수 있는지(비용 글자 색). requiredStage: 먼저 열어야 하는 스테이지 이름(영어).</summary>
-    public void SetState(UpgradeNodeState _state, int _level, int _nextCost, bool _canAfford, string _requiredStage = null)
+    public void SetState(UpgradeNodeState _state, int _level, long _nextCost, bool _canAfford, string _requiredStage = null)
     {
         State = _state;
         Level = _level;

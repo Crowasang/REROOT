@@ -14,7 +14,7 @@ public interface IUpgradeService
     bool IsUnlocked(UpgradeData _upgrade);
 
     // 다음 단계 비용. 최대 단계면 -1.
-    int GetNextCost(UpgradeData _upgrade);
+    long GetNextCost(UpgradeData _upgrade);
 
     bool CanPurchase(UpgradeData _upgrade);
 

@@ -6,15 +6,15 @@ using VContainer;
 // 팀 돈·씨앗(씬 NetworkBehaviour). 서버가 협동 팀 지갑(협동 씬의 IWallet)의 Wood·Seeds를 NetworkVariable에 써서 모든 컴퓨터가 같은 값을 본다.
 public class TeamMoneySync : NetworkBehaviour, ITeamMoney
 {
-    private readonly NetworkVariable<int> _money = new();
+    private readonly NetworkVariable<long> _money = new();
     private readonly NetworkVariable<int> _seeds = new();
-    private readonly ReactiveProperty<int> _moneyView = new(0);
+    private readonly ReactiveProperty<long> _moneyView = new(0);
     private readonly ReactiveProperty<int> _seedsView = new(0);
     private readonly CompositeDisposable _walletSubscriptions = new();
 
     private IWallet _wallet;
 
-    public ReadOnlyReactiveProperty<int> Money => _moneyView;
+    public ReadOnlyReactiveProperty<long> Money => _moneyView;
     public ReadOnlyReactiveProperty<int> Seeds => _seedsView;
 
     [Inject]
@@ -54,7 +54,7 @@ public class TeamMoneySync : NetworkBehaviour, ITeamMoney
         base.OnDestroy();
     }
 
-    private void HandleMoneyChanged(int _previous, int _current)
+    private void HandleMoneyChanged(long _previous, long _current)
     {
         _moneyView.Value = _current;
     }

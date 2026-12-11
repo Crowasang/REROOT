@@ -45,14 +45,14 @@ public class WalletTests
     [Test]
     public void AddWood_ReportsEarnedAmount()
     {
-        List<int> _earned = new();
+        List<long> _earned = new();
         using var _ = _wallet.OnWoodEarned.Subscribe(_earned.Add);
 
         _wallet.AddWood(30);
         _wallet.TrySpendWood(10);
         _wallet.ClearWood();
 
-        CollectionAssert.AreEqual(new[] { 30 }, _earned);
+        CollectionAssert.AreEqual(new[] { 30L }, _earned);
     }
 
     [Test]
@@ -69,5 +69,16 @@ public class WalletTests
         Assert.AreEqual(70, _loaded.Wood.CurrentValue);
         Assert.AreEqual(3, _loaded.Seeds.CurrentValue);
         _loaded.Dispose();
+    }
+
+    [Test]
+    public void Wood_PastIntMax_KeepsExactTotal()
+    {
+        _wallet.AddWood(2_000_000_000L);
+        _wallet.AddWood(2_000_000_000L);
+
+        Assert.AreEqual(4_000_000_000L, _wallet.Wood.CurrentValue);
+        Assert.IsTrue(_wallet.TrySpendWood(3_500_000_000L));
+        Assert.AreEqual(500_000_000L, _wallet.Wood.CurrentValue);
     }
 }

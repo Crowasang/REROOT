@@ -18,7 +18,7 @@ public class CoopRunLedgerTests
 
     private static void RerootAndStart(CoopRunLedger _ledger)
     {
-        _ledger.TryReroot(int.MaxValue, out _, out _);
+        _ledger.TryReroot(long.MaxValue, out _, out _);
         _ledger.TryStart();
     }
 
@@ -69,7 +69,7 @@ public class CoopRunLedgerTests
         CoopRunLedger _ledger = CreateLedger();
         Fell(_ledger, 30);
 
-        Assert.IsTrue(_ledger.TryReroot(100, out int _cost, out int _seeds));
+        Assert.IsTrue(_ledger.TryReroot(100, out long _cost, out int _seeds));
         Assert.AreEqual(100, _cost);
         Assert.AreEqual(3, _seeds);
         Assert.AreEqual(CoopRunState.Rerooting, _ledger.State);
@@ -120,8 +120,8 @@ public class CoopRunLedgerTests
         }
 
         Assert.AreEqual(50, _ledger.PrestigeCount);
-        Assert.AreEqual(int.MaxValue, _ledger.RerootCost);
-        Assert.IsTrue(_ledger.TryReroot(int.MaxValue, out _, out _));
+        Assert.Greater(_ledger.RerootCost, (long)int.MaxValue);
+        Assert.IsTrue(_ledger.TryReroot(long.MaxValue, out _, out _));
     }
 
     [Test]
@@ -219,5 +219,14 @@ public class CoopRunLedgerTests
         _ledger.SetFinalForest(false);
 
         Assert.IsTrue(_ledger.TryReroot(int.MaxValue, out _, out _));
+    }
+
+    [Test]
+    public void TryReroot_MoneyPastIntMax_Succeeds()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+
+        Assert.IsTrue(_ledger.TryReroot(5_000_000_000L, out long _cost, out _));
+        Assert.AreEqual(100L, _cost);
     }
 }

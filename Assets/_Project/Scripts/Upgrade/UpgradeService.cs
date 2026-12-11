@@ -47,7 +47,7 @@ public sealed class UpgradeService : IUpgradeService, ISaveable, IDisposable
         return true;
     }
 
-    public int GetNextCost(UpgradeData _upgrade)
+    public long GetNextCost(UpgradeData _upgrade)
     {
         return IsMaxLevel(_upgrade) ? -1 : _upgrade.GetCost(GetLevel(_upgrade));
     }
@@ -80,14 +80,19 @@ public sealed class UpgradeService : IUpgradeService, ISaveable, IDisposable
         }
     }
 
-    private int Balance(UpgradeCurrency _currency)
+    private long Balance(UpgradeCurrency _currency)
     {
         return _currency == UpgradeCurrency.Seed ? _wallet.Seeds.CurrentValue : _wallet.Wood.CurrentValue;
     }
 
-    private bool Spend(UpgradeCurrency _currency, int _amount)
+    private bool Spend(UpgradeCurrency _currency, long _amount)
     {
-        return _currency == UpgradeCurrency.Seed ? _wallet.TrySpendSeeds(_amount) : _wallet.TrySpendWood(_amount);
+        if (_currency == UpgradeCurrency.Seed)
+        {
+            return _amount <= int.MaxValue && _wallet.TrySpendSeeds((int)_amount);
+        }
+
+        return _wallet.TrySpendWood(_amount);
     }
 
     public void Load(SaveData _data)

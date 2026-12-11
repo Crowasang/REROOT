@@ -30,7 +30,7 @@ public class UpgradeTreeView : MonoBehaviour
     private readonly Subject<UpgradeData> _onNodeClicked = new();
     private UpgradeNodeView _hoveredNode;
     private ILocalizationService _localization;
-    private int _balance;
+    private long _balance;
     private bool _isBuilt;
 
     public Observable<UpgradeData> OnNodeClicked => _onNodeClicked;
@@ -57,12 +57,12 @@ public class UpgradeTreeView : MonoBehaviour
     }
 
     /// <summary>노드의 "살 수 있음" 표시에 쓰는 잔액(돈 또는 씨앗). SetNode보다 먼저 부른다.</summary>
-    public void SetBalance(int _balance)
+    public void SetBalance(long _balance)
     {
         this._balance = _balance;
     }
 
-    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost)
+    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost)
     {
         Build();
         if (_upgrade == null || !_nodes.TryGetValue(_upgrade, out UpgradeNodeView _node))

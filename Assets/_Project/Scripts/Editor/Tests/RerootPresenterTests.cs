@@ -18,10 +18,10 @@ public class RerootPresenterTests
 
     private sealed class FakeTeamMoney : ITeamMoney
     {
-        public readonly ReactiveProperty<int> MoneyValue = new(0);
+        public readonly ReactiveProperty<long> MoneyValue = new(0);
         public readonly ReactiveProperty<int> SeedValue = new(0);
 
-        public ReadOnlyReactiveProperty<int> Money => MoneyValue;
+        public ReadOnlyReactiveProperty<long> Money => MoneyValue;
         public ReadOnlyReactiveProperty<int> Seeds => SeedValue;
     }
 

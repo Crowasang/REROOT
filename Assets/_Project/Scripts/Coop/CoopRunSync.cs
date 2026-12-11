@@ -18,7 +18,7 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     private readonly ReactiveProperty<CoopRunState> _stateView = new(CoopRunState.Playing);
     private readonly ReactiveProperty<int> _prestigeView = new(0);
     private readonly ReactiveProperty<int> _treesFelledView = new(0);
-    private readonly ReactiveProperty<int> _rerootCostView = new(0);
+    private readonly ReactiveProperty<long> _rerootCostView = new(0);
     private readonly ReactiveProperty<int> _seedsPreviewView = new(0);
     private readonly ReactiveProperty<int> _lastSeedsView = new(0);
     private readonly ReactiveProperty<bool> _finalForestView = new(false);
@@ -45,7 +45,7 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     public ReadOnlyReactiveProperty<CoopRunState> State => _stateView;
     public ReadOnlyReactiveProperty<int> PrestigeCount => _prestigeView;
     public ReadOnlyReactiveProperty<int> TreesFelled => _treesFelledView;
-    public ReadOnlyReactiveProperty<int> RerootCost => _rerootCostView;
+    public ReadOnlyReactiveProperty<long> RerootCost => _rerootCostView;
     public ReadOnlyReactiveProperty<int> SeedsPreview => _seedsPreviewView;
     public ReadOnlyReactiveProperty<int> LastSeedsGained => _lastSeedsView;
     public ReadOnlyReactiveProperty<bool> IsFinalForest => _finalForestView;
@@ -176,7 +176,7 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
             return;
         }
 
-        if (!_ledger.TryReroot(_wallet.Wood.CurrentValue, out int _cost, out int _seeds))
+        if (!_ledger.TryReroot(_wallet.Wood.CurrentValue, out long _cost, out int _seeds))
         {
             return;
         }

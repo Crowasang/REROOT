@@ -116,7 +116,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
 
     private void Refresh()
     {
-        int _money = _teamMoney.Money.CurrentValue;
+        long _money = _teamMoney.Money.CurrentValue;
         _view.SetMoney(_money);
         int _prestigeCount = _run.PrestigeCount.CurrentValue;
         foreach (UpgradeData _upgrade in _catalog.Upgrades)
@@ -131,7 +131,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
             _view.SetNode(_upgrade, _state, _upgrades.GetLevel(_upgrade), _upgrades.GetNextCost(_upgrade));
         }
 
-        int _cost = _run.RerootCost.CurrentValue;
+        long _cost = _run.RerootCost.CurrentValue;
         bool _isFinal = _run.IsFinalForest.CurrentValue;
         bool _canAfford = !_isFinal && _run.State.CurrentValue == CoopRunState.Playing && _money >= _cost;
         _view.SetReroot(_cost, _run.SeedsPreview.CurrentValue, _canAfford, _run.IsHost, _isFinal);

@@ -25,7 +25,7 @@ public interface IRerootView
     void SetHostControls(bool _isHost);
 
     // nextCost: 다음 레벨 비용. 최대 레벨이면 -1.
-    void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost);
+    void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost);
 
     void PlayPurchased(UpgradeData _upgrade);
 

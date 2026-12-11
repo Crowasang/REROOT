@@ -6,7 +6,7 @@ public sealed class FakeCoopRun : ICoopRun
     public readonly ReactiveProperty<CoopRunState> StateValue = new(CoopRunState.Playing);
     public readonly ReactiveProperty<int> PrestigeValue = new(0);
     public readonly ReactiveProperty<int> TreesFelledValue = new(0);
-    public readonly ReactiveProperty<int> CostValue = new(0);
+    public readonly ReactiveProperty<long> CostValue = new(0);
     public readonly ReactiveProperty<int> SeedsPreviewValue = new(0);
     public readonly ReactiveProperty<int> LastSeedsValue = new(0);
     public readonly ReactiveProperty<bool> FinalForestValue = new(false);
@@ -17,7 +17,7 @@ public sealed class FakeCoopRun : ICoopRun
     public ReadOnlyReactiveProperty<CoopRunState> State => StateValue;
     public ReadOnlyReactiveProperty<int> PrestigeCount => PrestigeValue;
     public ReadOnlyReactiveProperty<int> TreesFelled => TreesFelledValue;
-    public ReadOnlyReactiveProperty<int> RerootCost => CostValue;
+    public ReadOnlyReactiveProperty<long> RerootCost => CostValue;
     public ReadOnlyReactiveProperty<int> SeedsPreview => SeedsPreviewValue;
     public ReadOnlyReactiveProperty<int> LastSeedsGained => LastSeedsValue;
     public ReadOnlyReactiveProperty<bool> IsFinalForest => FinalForestValue;

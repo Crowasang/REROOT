@@ -6,7 +6,7 @@ using System.Collections.Generic;
 public sealed class CoopWorldData
 {
     // 팀 돈(협동 팀 지갑 Wood)
-    public int Money { get; set; }
+    public long Money { get; set; }
 
     public int Seeds { get; set; }
 
@@ -56,7 +56,7 @@ public sealed class CoopWorldData
     {
         return new CoopWorldData
         {
-            Money = Math.Max(0, _team.Wood),
+            Money = Math.Max(0L, _team.Wood),
             Seeds = Math.Max(0, _team.Seeds),
             UpgradeLevels = new Dictionary<string, int>(_team.UpgradeLevels ?? new Dictionary<string, int>()),
             PrestigeCount = Math.Max(0, _prestigeCount),

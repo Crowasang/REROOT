@@ -2,7 +2,7 @@
 public static class UpgradeNodeStateResolver
 {
     /// <summary>previousStageOpen: 스테이지 해금 노드면 바로 앞 스테이지가 열렸는지(아니면 true).</summary>
-    public static UpgradeNodeState Resolve(IUpgradeService _upgrades, UpgradeData _upgrade, int _balance, int _prestigeCount, bool _previousStageOpen = true)
+    public static UpgradeNodeState Resolve(IUpgradeService _upgrades, UpgradeData _upgrade, long _balance, int _prestigeCount, bool _previousStageOpen = true)
     {
         if (_upgrades.IsMaxLevel(_upgrade))
         {

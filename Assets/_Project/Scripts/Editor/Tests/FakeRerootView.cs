@@ -6,7 +6,7 @@ public sealed class FakeRerootView : IRerootView
 {
     public readonly Subject<UpgradeData> Click = new();
     public readonly Subject<Unit> StartClick = new();
-    public readonly Dictionary<UpgradeData, (UpgradeNodeState state, int level, int cost)> Nodes = new();
+    public readonly Dictionary<UpgradeData, (UpgradeNodeState state, int level, long cost)> Nodes = new();
     public readonly List<string> Effects = new();
     public bool IsVisible;
     public int ShowCount;
@@ -39,7 +39,7 @@ public sealed class FakeRerootView : IRerootView
 
     public void SetHostControls(bool _isHost) => IsHost = _isHost;
 
-    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost) => Nodes[_upgrade] = (_state, _level, _nextCost);
+    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost) => Nodes[_upgrade] = (_state, _level, _nextCost);
 
     public void PlayPurchased(UpgradeData _upgrade) => Effects.Add("bought " + _upgrade.Id);
 

@@ -18,10 +18,10 @@ public interface ICoopUpgradeView
 
     void Hide();
 
-    void SetMoney(int _money);
+    void SetMoney(long _money);
 
     // nextCost: 다음 레벨 비용. 최대 레벨이면 -1.
-    void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost);
+    void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost);
 
     void PlayPurchased(UpgradeData _upgrade);
 
@@ -34,5 +34,5 @@ public interface ICoopUpgradeView
     /// REROOT 카드: 비용·받을 씨앗은 모두에게 보이고, 버튼은 호스트 화면에만 있다(참가자는 안내 글자).
     /// 마지막 숲(환생 스킬을 다 삼)이면 버튼·비용 대신 "100만 그루를 모두 베세요" 안내만 보인다.
     /// </summary>
-    void SetReroot(int _cost, int _seeds, bool _canAfford, bool _isHost, bool _isFinalForest);
+    void SetReroot(long _cost, int _seeds, bool _canAfford, bool _isHost, bool _isFinalForest);
 }

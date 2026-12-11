@@ -4,15 +4,15 @@ using R3;
 // 플레이어가 가진 재화. Root 계층에 있어 씬이 바뀌어도 유지되고, ISaveable로 저장된다.
 public sealed class Wallet : IWallet, ISaveable, IDisposable
 {
-    private readonly ReactiveProperty<int> _wood = new(0);
+    private readonly ReactiveProperty<long> _wood = new(0);
     private readonly ReactiveProperty<int> _seeds = new(0);
-    private readonly Subject<int> _onWoodEarned = new();
+    private readonly Subject<long> _onWoodEarned = new();
 
-    public ReadOnlyReactiveProperty<int> Wood => _wood;
+    public ReadOnlyReactiveProperty<long> Wood => _wood;
     public ReadOnlyReactiveProperty<int> Seeds => _seeds;
-    public Observable<int> OnWoodEarned => _onWoodEarned;
+    public Observable<long> OnWoodEarned => _onWoodEarned;
 
-    public void AddWood(int _amount)
+    public void AddWood(long _amount)
     {
         if (_amount > 0)
         {
@@ -21,7 +21,7 @@ public sealed class Wallet : IWallet, ISaveable, IDisposable
         }
     }
 
-    public bool TrySpendWood(int _amount)
+    public bool TrySpendWood(long _amount)
     {
         if (_amount < 0 || _wood.Value < _amount)
         {
@@ -58,7 +58,7 @@ public sealed class Wallet : IWallet, ISaveable, IDisposable
 
     public void Load(SaveData _data)
     {
-        _wood.Value = Math.Max(0, _data.Wood);
+        _wood.Value = Math.Max(0L, _data.Wood);
         _seeds.Value = Math.Max(0, _data.Seeds);
     }
 

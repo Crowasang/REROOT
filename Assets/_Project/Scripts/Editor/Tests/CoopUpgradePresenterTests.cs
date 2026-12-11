@@ -12,10 +12,10 @@ public class CoopUpgradePresenterTests
         public readonly Subject<Unit> Close = new();
         public readonly Subject<Unit> Cancel = new();
         public readonly Subject<UpgradeData> Click = new();
-        public readonly Dictionary<UpgradeData, (UpgradeNodeState state, int level, int cost)> Nodes = new();
+        public readonly Dictionary<UpgradeData, (UpgradeNodeState state, int level, long cost)> Nodes = new();
         public readonly List<string> Effects = new();
         public bool IsVisible;
-        public int Money = -1;
+        public long Money = -1;
 
         public Observable<Unit> OnToggleRequested => Toggle;
         public Observable<Unit> OnCloseRequested => Close;
@@ -26,20 +26,20 @@ public class CoopUpgradePresenterTests
 
         public void Hide() => IsVisible = false;
 
-        public void SetMoney(int _money) => Money = _money;
+        public void SetMoney(long _money) => Money = _money;
 
-        public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost) => Nodes[_upgrade] = (_state, _level, _nextCost);
+        public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost) => Nodes[_upgrade] = (_state, _level, _nextCost);
 
         public void PlayPurchased(UpgradeData _upgrade) => Effects.Add("bought " + _upgrade.Id);
 
         public void PlayRejected(UpgradeData _upgrade) => Effects.Add("rejected " + _upgrade.Id);
 
         public readonly Subject<Unit> RerootConfirm = new();
-        public (int cost, int seeds, bool canAfford, bool isHost, bool isFinal)? Reroot;
+        public (long cost, int seeds, bool canAfford, bool isHost, bool isFinal)? Reroot;
 
         public Observable<Unit> OnRerootConfirmed => RerootConfirm;
 
-        public void SetReroot(int _cost, int _seeds, bool _canAfford, bool _isHost, bool _isFinalForest) => Reroot = (_cost, _seeds, _canAfford, _isHost, _isFinalForest);
+        public void SetReroot(long _cost, int _seeds, bool _canAfford, bool _isHost, bool _isFinalForest) => Reroot = (_cost, _seeds, _canAfford, _isHost, _isFinalForest);
     }
 
     private sealed class FakeTeamUpgrades : ITeamUpgrades
@@ -54,9 +54,9 @@ public class CoopUpgradePresenterTests
 
     private sealed class FakeTeamMoney : ITeamMoney
     {
-        public readonly ReactiveProperty<int> Value = new(0);
+        public readonly ReactiveProperty<long> Value = new(0);
 
-        public ReadOnlyReactiveProperty<int> Money => Value;
+        public ReadOnlyReactiveProperty<long> Money => Value;
 
         public readonly ReactiveProperty<int> SeedValue = new(0);
 
@@ -164,7 +164,7 @@ public class CoopUpgradePresenterTests
 
         Open();
 
-        Assert.AreEqual((500, 3, true, true, false), _view.Reroot);
+        Assert.AreEqual((500L, 3, true, true, false), _view.Reroot);
     }
 
     [Test]
@@ -176,7 +176,7 @@ public class CoopUpgradePresenterTests
 
         Open();
 
-        Assert.AreEqual((500, 0, false, false, false), _view.Reroot);
+        Assert.AreEqual((500L, 0, false, false, false), _view.Reroot);
     }
 
     [Test]
@@ -210,7 +210,7 @@ public class CoopUpgradePresenterTests
 
         Open();
 
-        Assert.AreEqual((500, 0, false, true, true), _view.Reroot);
+        Assert.AreEqual((500L, 0, false, true, true), _view.Reroot);
     }
 
     [Test]
