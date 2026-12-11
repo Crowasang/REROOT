@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_30_Splinter2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_splinter_2
-  _displayName: Splinter II
+  _displayName: Splinter Burst II
   _description: Felling splashes nearby trees +15%
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: a227bd482f183af4498e701e7fefe186, type: 3}
+  _category: 2
   _currency: 0
   _maxLevel: 2
   _baseCost: 19600

@@ -10,6 +10,9 @@ using UnityEngine.UI;
 // 어두운 카드 위에 상태별 색 테두리, 이름, 레벨 점, 목재 비용을 그린다.
 public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
+    // 환생 횟수가 모자란 노드에 비용 대신 보이는 글(필요한 환생 횟수)
+    private const string NEEDS_PRESTIGE_FORMAT = "Rebirth {0}";
+
     [SerializeField] private UpgradeData _data;
     [SerializeField] private Button _button;
     [Tooltip("카드 바탕")]
@@ -194,7 +197,7 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         // 비용 대신 필요한 환생 횟수를 보여준다.
         if (_state == UpgradeNodeState.NeedsPrestige)
         {
-            _infoText.text = $"REROOT {_data.RequiredPrestiges}";
+            _infoText.text = _localization != null ? _localization.Format(NEEDS_PRESTIGE_FORMAT, _data.RequiredPrestiges) : string.Format(NEEDS_PRESTIGE_FORMAT, _data.RequiredPrestiges);
             _infoText.color = _needsPrestigeColor;
             _costIcon.gameObject.SetActive(false);
             return;

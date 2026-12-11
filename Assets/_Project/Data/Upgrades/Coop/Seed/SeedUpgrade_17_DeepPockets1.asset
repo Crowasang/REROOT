@@ -15,7 +15,8 @@ MonoBehaviour:
   _id: seed_deep_pockets_1
   _displayName: Deep Pockets I
   _description: Backpack +50
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: b0a0e765ed0b1c14eb7a3ba4e609c266, type: 3}
+  _category: 0
   _currency: 1
   _maxLevel: 1
   _baseCost: 1

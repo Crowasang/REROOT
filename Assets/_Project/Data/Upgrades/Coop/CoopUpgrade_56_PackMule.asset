@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_56_PackMule
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_pack_mule
-  _displayName: Pack Mule
+  _displayName: Giant Pack
   _description: Backpack +5000
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: f40da5a0d5d373748a9bca0daf3c6db2, type: 3}
+  _category: 3
   _currency: 0
   _maxLevel: 5
   _baseCost: 514500

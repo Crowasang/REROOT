@@ -71,69 +71,70 @@ MonoBehaviour:
   - _english: Copied
     _korean: "\uBCF5\uC0AC\uB428"
   - _english: Press E to feed
-    _korean: "E를 눌러 넣기"
+    _korean: "E\uB97C \uB20C\uB7EC \uB123\uAE30"
   - _english: Bag {0}/{1}
     _korean: "\uAC00\uBC29 {0}/{1}"
   - _english: Bag full - can't chop trees
-    _korean: "\uAC00\uBC29\uC774 \uAC00\uB4DD \uCC28\uC11C \uB098\uBB34\uB97C \uBCA8 \uC218 \uC5C6\uC5B4\uC694"
+    _korean: "\uAC00\uBC29\uC774 \uAC00\uB4DD \uCC28\uC11C \uB098\uBB34\uB97C \uBCA8
+      \uC218 \uC5C6\uC5B4\uC694"
   - _english: Leave
     _korean: "\uB098\uAC00\uAE30"
   - _english: Continue
     _korean: "\uACC4\uC18D\uD558\uAE30"
   - _english: Menu
     _korean: "\uBA54\uB274"
-  - _english: Honed Edge I
-    _korean: "\uBCBC\uB9B0 \uB3C4\uB07C\uB0A0 I"
-  - _english: Honed Edge II
-    _korean: "\uBCBC\uB9B0 \uB3C4\uB07C\uB0A0 II"
-  - _english: Honed Edge III
-    _korean: "\uBCBC\uB9B0 \uB3C4\uB07C\uB0A0 III"
+  - _english: Steel Edge I
+    _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 I"
+  - _english: Steel Edge II
+    _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 II"
+  - _english: Steel Edge III
+    _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 III"
   - _english: +1 damage
-    _korean: "공격력 +1"
+    _korean: "\uACF5\uACA9\uB825 +1"
   - _english: +2 damage per swing
     _korean: "\uB3C4\uB07C\uC9C8 \uD55C \uBC88\uC5D0 \uD53C\uD574 +2"
   - _english: +4 damage per swing
     _korean: "\uB3C4\uB07C\uC9C8 \uD55C \uBC88\uC5D0 \uD53C\uD574 +4"
-  - _english: Roomy Pack I
-    _korean: "\uB109\uB109\uD55C \uBC30\uB0AD I"
-  - _english: Roomy Pack II
-    _korean: "\uB109\uB109\uD55C \uBC30\uB0AD II"
-  - _english: Roomy Pack III
-    _korean: "\uB109\uB109\uD55C \uBC30\uB0AD III"
+  - _english: Large Pack I
+    _korean: "\uB300\uD615 \uBC30\uB0AD I"
+  - _english: Large Pack II
+    _korean: "\uB300\uD615 \uBC30\uB0AD II"
+  - _english: Large Pack III
+    _korean: "\uB300\uD615 \uBC30\uB0AD III"
   - _english: Backpack +120
-    _korean: "가방 용량 +120"
+    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +120"
   - _english: Backpack +300
-    _korean: "가방 용량 +300"
+    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +300"
   - _english: Backpack +50
-    _korean: "가방 용량 +50"
+    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +50"
   - _english: Grinder Overdrive I
-    _korean: "\uBD84\uC1C4\uAE30 \uD480\uAC00\uB3D9 I"
+    _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 I"
   - _english: Grinder Overdrive II
-    _korean: "\uBD84\uC1C4\uAE30 \uD480\uAC00\uB3D9 II"
+    _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 II"
   - _english: Grinder Overdrive III
-    _korean: "\uBD84\uC1C4\uAE30 \uD480\uAC00\uB3D9 III"
+    _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 III"
   - _english: Grind speed +100%
-    _korean: "분쇄 속도 +100%"
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +100%"
   - _english: Grind speed +250%
-    _korean: "분쇄 속도 +250%"
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +250%"
   - _english: Grind speed +7000%
-    _korean: "분쇄 속도 +7000%"
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +7000%"
   - _english: Prime Timber I
-    _korean: "\uC0C1\uAE09 \uBAA9\uC7AC I"
+    _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC I"
   - _english: Prime Timber II
-    _korean: "\uC0C1\uAE09 \uBAA9\uC7AC II"
+    _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC II"
   - _english: Prime Timber III
-    _korean: "\uC0C1\uAE09 \uBAA9\uC7AC III"
+    _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC III"
   - _english: +1 money per wood
-    _korean: "목재당 돈 +1"
+    _korean: "\uBAA9\uC7AC\uB2F9 \uB3C8 +1"
   - _english: +2 money per wood
-    _korean: "목재당 돈 +2"
+    _korean: "\uBAA9\uC7AC\uB2F9 \uB3C8 +2"
   - _english: +4 money per wood
-    _korean: "목재당 돈 +4"
-  - _english: Trail Boots I
-    _korean: "\uC232\uAE38 \uC7A5\uD654 I"
-  - _english: Trail Boots II
-    _korean: "\uC232\uAE38 \uC7A5\uD654 II"
+    _korean: "\uBAA9\uC7AC\uB2F9 \uB3C8 +4"
+  - _english: Sprint Boots I
+    _korean: "\uC9C8\uC8FC \uC7A5\uD654 I"
+  - _english: Sprint Boots II
+    _korean: "\uC9C8\uC8FC \uC7A5\uD654 II"
   - _english: +0.3 move speed
     _korean: "\uC774\uB3D9 \uC18D\uB3C4 +0.3"
   - _english: +0.5 move speed
@@ -148,33 +149,32 @@ MonoBehaviour:
     _korean: REROOT
   - _english: Cost
     _korean: "\uBE44\uC6A9"
-  - _english: Reroot
-    _korean: "\uB418\uC0B4\uB9AC\uAE30"
+  - _english: Rebirth
+    _korean: "\uD658\uC0DD"
   - _english: +{0} seeds
     _korean: "\uC528\uC557 +{0}"
-  - _english: Only the host can reroot
-    _korean: "REROOT\uB294 \uD638\uC2A4\uD2B8\uB9CC \uD560 \uC218 \uC788\uC5B4\uC694"
+  - _english: Only the host can start a rebirth
+    _korean: "\uD658\uC0DD\uC740 \uD638\uC2A4\uD2B8\uB9CC \uD560 \uC218 \uC788\uC5B4\uC694"
   - _english: 'Final forest: fell all 1,000,000 trees'
-    _korean: '\uB9C8\uC9C0\uB9C9 \uC232: 100\uB9CC \uADF8\uB8E8\uB97C \uBAA8\uB450 \uBCA0\uC138\uC694'
+    _korean: '\uB9C8\uC9C0\uB9C9 \uC232: 100\uB9CC \uADF8\uB8E8\uB97C \uBAA8\uB450
+      \uBCA0\uC138\uC694'
   - _english: The forest is gone
     _korean: \uC232\uC774 \uC0AC\uB77C\uC84C\uC5B4\uC694
   - _english: You felled all 1,000,000 trees together!
     _korean: \uB2E4 \uD568\uAED8 100\uB9CC \uADF8\uB8E8\uB97C \uBAA8\uB450 \uBCA0\uC5C8\uC5B4\uC694!
   - _english: Play time {0}
     _korean: \uD50C\uB808\uC774 \uC2DC\uAC04 {0}
-  - _english: REROOTs {0}
-    _korean: REROOT {0}\uBC88
+  - _english: Rebirths {0}
+    _korean: "\uD658\uC0DD {0}\uBC88"
   - _english: Keep playing
     _korean: \uACC4\uC18D \uB180\uAE30
   - _english: Title
     _korean: \uD0C0\uC774\uD2C0\uB85C
-  - _english: Reroot the forest? Money and upgrades reset.
-    _korean: "\uC232\uC744 \uB418\uC0B4\uB9B4\uAE4C\uC694? \uB3C8\uACFC \uAC15\uD654\uAC00
-      \uCC98\uC74C\uC73C\uB85C \uB3CC\uC544\uAC00\uC694."
+  - _english: Start a rebirth? Money and upgrades reset.
+    _korean: "\uD658\uC0DD\uD560\uAE4C\uC694? \uB3C8\uACFC \uAC15\uD654\uAC00 \uCC98\uC74C\uC73C\uB85C
+      \uB3CC\uC544\uAC00\uC694."
   - _english: Seeds {0}
     _korean: "\uC528\uC557 {0}"
-  - _english: Rerooted {0} times
-    _korean: "\uD658\uC0DD {0}\uBC88"
   - _english: Start
     _korean: "\uC2DC\uC791"
   - _english: Waiting for host...
@@ -183,76 +183,76 @@ MonoBehaviour:
     _korean: "Q \uC21C\uAC04\uC774\uB3D9"
   - _english: Q {0}s
     _korean: "Q {0}\uCD08"
-  - _english: Honed Edge IV
-    _korean: "\uBCBC\uB9B0 \uB3C4\uB07C\uB0A0 IV"
-  - _english: Swift Swing I
-    _korean: "\uBE60\uB978 \uD718\uB450\uB974\uAE30 I"
-  - _english: Swift Swing II
-    _korean: "\uBE60\uB978 \uD718\uB450\uB974\uAE30 II"
-  - _english: Swift Swing III
-    _korean: "\uBE60\uB978 \uD718\uB450\uB974\uAE30 III"
-  - _english: Range Up I
-    _korean: "\uBC94\uC704 \uC99D\uAC00 I"
-  - _english: Range Up II
-    _korean: "\uBC94\uC704 \uC99D\uAC00 II"
-  - _english: Range Up III
-    _korean: "\uBC94\uC704 \uC99D\uAC00 III"
-  - _english: Keen Edge I
-    _korean: "\uC608\uB9AC\uD55C \uB0A0 I"
-  - _english: Keen Edge II
-    _korean: "\uC608\uB9AC\uD55C \uB0A0 II"
-  - _english: Brutal Edge
-    _korean: "\uC794\uD639\uD55C \uB0A0"
-  - _english: Double Strike I
-    _korean: "\uB450 \uBC88 \uCE58\uAE30 I"
-  - _english: Double Strike II
-    _korean: "\uB450 \uBC88 \uCE58\uAE30 II"
-  - _english: Splinter I
-    _korean: "\uD30C\uD3B8 I"
-  - _english: Splinter II
-    _korean: "\uD30C\uD3B8 II"
-  - _english: Boomerang
-    _korean: "\uBD80\uBA54\uB791"
-  - _english: Storm Caller
-    _korean: "\uD3ED\uD48D \uBD80\uB974\uAE30"
-  - _english: Quick Feed I
-    _korean: "\uBE60\uB978 \uB123\uAE30 I"
-  - _english: Quick Feed II
-    _korean: "\uBE60\uB978 \uB123\uAE30 II"
-  - _english: Quick Feed III
-    _korean: "\uBE60\uB978 \uB123\uAE30 III"
-  - _english: Bountiful Harvest I
-    _korean: "\uD48D\uC131\uD55C \uC218\uD655 I"
-  - _english: Bountiful Harvest II
-    _korean: "\uD48D\uC131\uD55C \uC218\uD655 II"
-  - _english: Lucky Harvest I
-    _korean: "\uD589\uC6B4 \uC218\uD655 I"
-  - _english: Lucky Harvest II
-    _korean: "\uD589\uC6B4 \uC218\uD655 II"
-  - _english: Trail Boots III
-    _korean: "\uC232\uAE38 \uC7A5\uD654 III"
-  - _english: Wood Recall I
-    _korean: "목재 회수 I"
-  - _english: Wood Recall II
-    _korean: "목재 회수 II"
-  - _english: Wood Recall III
-    _korean: "목재 회수 III"
-  - _english: Wood Recall IV
-    _korean: "목재 회수 IV"
-  - _english: Wood Recall V
-    _korean: "목재 회수 V"
+  - _english: Steel Edge IV
+    _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 IV"
+  - _english: Gale Swing I
+    _korean: "\uC9C8\uD48D \uBCA0\uAE30 I"
+  - _english: Gale Swing II
+    _korean: "\uC9C8\uD48D \uBCA0\uAE30 II"
+  - _english: Gale Swing III
+    _korean: "\uC9C8\uD48D \uBCA0\uAE30 III"
+  - _english: Long Handle I
+    _korean: "\uAE34 \uC790\uB8E8 I"
+  - _english: Long Handle II
+    _korean: "\uAE34 \uC790\uB8E8 II"
+  - _english: Long Handle III
+    _korean: "\uAE34 \uC790\uB8E8 III"
+  - _english: Weak Spot I
+    _korean: "\uC57D\uC810 \uD3EC\uCC29 I"
+  - _english: Weak Spot II
+    _korean: "\uC57D\uC810 \uD3EC\uCC29 II"
+  - _english: Lethal Blow
+    _korean: "\uCE58\uBA85\uC801\uC778 \uC77C\uACA9"
+  - _english: Double Chop I
+    _korean: "\uC5F0\uC18D \uBCA0\uAE30 I"
+  - _english: Double Chop II
+    _korean: "\uC5F0\uC18D \uBCA0\uAE30 II"
+  - _english: Splinter Burst I
+    _korean: "\uD30C\uD3B8 \uD3ED\uBC1C I"
+  - _english: Splinter Burst II
+    _korean: "\uD30C\uD3B8 \uD3ED\uBC1C II"
+  - _english: Boomerang Axe
+    _korean: "\uBD80\uBA54\uB791 \uB3C4\uB07C"
+  - _english: Storm Call
+    _korean: "\uB1CC\uC6B4 \uC18C\uD658"
+  - _english: Rapid Feed I
+    _korean: "\uC2E0\uC18D \uD22C\uC785 I"
+  - _english: Rapid Feed II
+    _korean: "\uC2E0\uC18D \uD22C\uC785 II"
+  - _english: Rapid Feed III
+    _korean: "\uC2E0\uC18D \uD22C\uC785 III"
+  - _english: Rich Harvest I
+    _korean: "\uD48D\uC791 I"
+  - _english: Rich Harvest II
+    _korean: "\uD48D\uC791 II"
+  - _english: Lucky Lumberjack I
+    _korean: "\uD589\uC6B4\uC758 \uB098\uBB34\uAFBC I"
+  - _english: Lucky Lumberjack II
+    _korean: "\uD589\uC6B4\uC758 \uB098\uBB34\uAFBC II"
+  - _english: Sprint Boots III
+    _korean: "\uC9C8\uC8FC \uC7A5\uD654 III"
+  - _english: Root Recall
+    _korean: "\uBFCC\uB9AC \uD68C\uC218"
+  - _english: Quick Roots I
+    _korean: "\uBE60\uB978 \uBFCC\uB9AC I"
+  - _english: Thick Roots
+    _korean: "\uAD75\uC740 \uBFCC\uB9AC"
+  - _english: Quick Roots II
+    _korean: "\uBE60\uB978 \uBFCC\uB9AC II"
+  - _english: Full Recall
+    _korean: "\uC644\uC804 \uD68C\uC218"
   - _english: Recall 5% of backpacks every 30s
-    _korean: "30초마다 가방 목재 5% 회수"
+    _korean: "30\uCD08\uB9C8\uB2E4 \uAC00\uBC29 \uBAA9\uC7AC 5% \uD68C\uC218"
   - _english: Recall interval -3s
-    _korean: "회수 간격 -3초"
+    _korean: "\uD68C\uC218 \uAC04\uACA9 -3\uCD08"
   - _english: Recall amount +10%
-    _korean: "회수량 +10%"
+    _korean: "\uD68C\uC218\uB7C9 +10%"
   - _english: Recall the whole backpack every 10s
-    _korean: "10초마다 가방 전부 회수"
-  - _english: Warp Charge I
-    _korean: "\uC21C\uAC04\uC774\uB3D9 \uCDA9\uC804 I"
-  - _english: Warp Charge II
-    _korean: "\uC21C\uAC04\uC774\uB3D9 \uCDA9\uC804 II"
+    _korean: "10\uCD08\uB9C8\uB2E4 \uAC00\uBC29 \uC804\uBD80 \uD68C\uC218"
+  - _english: Warp Boost I
+    _korean: "\uC6CC\uD504 \uAC00\uC18D I"
+  - _english: Warp Boost II
+    _korean: "\uC6CC\uD504 \uAC00\uC18D II"
   - _english: Axe Throw I
     _korean: "\uB3C4\uB07C \uB358\uC9C0\uAE30 I"
   - _english: Axe Throw II
@@ -261,30 +261,30 @@ MonoBehaviour:
     _korean: "\uBC88\uAC1C I"
   - _english: Lightning II
     _korean: "\uBC88\uAC1C II"
-  - _english: Heartwood I
-    _korean: "\uC2EC\uC7AC I"
-  - _english: Heartwood II
-    _korean: "\uC2EC\uC7AC II"
-  - _english: Swift Roots I
-    _korean: "\uB0A0\uB79C \uBFCC\uB9AC I"
-  - _english: Swift Roots II
-    _korean: "\uB0A0\uB79C \uBFCC\uB9AC II"
-  - _english: Wide Roots I
-    _korean: "\uB113\uC740 \uBFCC\uB9AC I"
-  - _english: Wide Roots II
-    _korean: "\uB113\uC740 \uBFCC\uB9AC II"
+  - _english: World Tree's Might I
+    _korean: "\uC138\uACC4\uC218\uC758 \uD798 I"
+  - _english: World Tree's Might II
+    _korean: "\uC138\uACC4\uC218\uC758 \uD798 II"
+  - _english: Practiced Hands I
+    _korean: "\uC219\uB828\uB41C \uC190 I"
+  - _english: Practiced Hands II
+    _korean: "\uC219\uB828\uB41C \uC190 II"
+  - _english: Wide Cut I
+    _korean: "\uB113\uC740 \uBCA0\uAE30 I"
+  - _english: Wide Cut II
+    _korean: "\uB113\uC740 \uBCA0\uAE30 II"
   - _english: Rich Soil I
     _korean: "\uAE30\uB984\uC9C4 \uD759 I"
   - _english: Rich Soil II
     _korean: "\uAE30\uB984\uC9C4 \uD759 II"
-  - _english: Head Start I
-    _korean: "\uC55E\uC120 \uCD9C\uBC1C I"
-  - _english: Head Start II
-    _korean: "\uC55E\uC120 \uCD9C\uBC1C II"
-  - _english: Fleet Roots I
-    _korean: "\uAC00\uBCBC\uC6B4 \uBFCC\uB9AC I"
-  - _english: Fleet Roots II
-    _korean: "\uAC00\uBCBC\uC6B4 \uBFCC\uB9AC II"
+  - _english: Starting Funds I
+    _korean: "\uCD9C\uBC1C \uC790\uAE08 I"
+  - _english: Starting Funds II
+    _korean: "\uCD9C\uBC1C \uC790\uAE08 II"
+  - _english: Forest Stride I
+    _korean: "\uC232\uC758 \uBC1C\uAC78\uC74C I"
+  - _english: Forest Stride II
+    _korean: "\uC232\uC758 \uBC1C\uAC78\uC74C II"
   - _english: Deep Pockets I
     _korean: "\uAE4A\uC740 \uC8FC\uBA38\uB2C8 I"
   - _english: Deep Pockets II
@@ -294,11 +294,11 @@ MonoBehaviour:
   - _english: Roaring Grinder II
     _korean: "\uC6B0\uB801\uCC2C \uBD84\uC1C4\uAE30 II"
   - _english: Wood Warp
-    _korean: "\uBAA9\uC7AC \uC21C\uAC04\uC774\uB3D9"
+    _korean: "\uBAA9\uC7AC \uC6CC\uD504"
   - _english: +8% swing speed
     _korean: "\uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +8%"
-  - _english: +15% swing width, +0.1 reach
-    _korean: "\uD718\uB450\uB974\uAE30 \uBC94\uC704 +15%, 닿는 거리 +0.1"
+  - _english: Attack range +15%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +15%"
   - _english: +5% critical chance
     _korean: "\uCE58\uBA85\uD0C0 \uD655\uB960 +5%"
   - _english: +0.5x critical damage
@@ -306,19 +306,19 @@ MonoBehaviour:
   - _english: +8% chance to strike twice
     _korean: "\uB450 \uBC88 \uCE60 \uD655\uB960 +8%"
   - _english: Felling splashes nearby trees +15%
-    _korean: "쓰러질 때 주변 나무 피해 +15%"
+    _korean: "\uC4F0\uB7EC\uC9C8 \uB54C \uC8FC\uBCC0 \uB098\uBB34 \uD53C\uD574 +15%"
   - _english: +5% chance to throw your axe
     _korean: "\uB3C4\uB07C\uB97C \uB358\uC9C8 \uD655\uB960 +5%"
   - _english: +4% chance for lightning to strike
     _korean: "\uBC88\uAC1C\uAC00 \uCE60 \uD655\uB960 +4%"
   - _english: Feed speed +20%
-    _korean: "넣기 속도 +20%"
+    _korean: "\uB123\uAE30 \uC18D\uB3C4 +20%"
   - _english: Feed speed +30%
-    _korean: "넣기 속도 +30%"
+    _korean: "\uB123\uAE30 \uC18D\uB3C4 +30%"
   - _english: Feed speed +40%
-    _korean: "넣기 속도 +40%"
+    _korean: "\uB123\uAE30 \uC18D\uB3C4 +40%"
   - _english: +20% wood
-    _korean: "목재 획득 +20%"
+    _korean: "\uBAA9\uC7AC \uD68D\uB4DD +20%"
   - _english: +6% chance for double wood
     _korean: "\uBAA9\uC7AC \uB450 \uBC30 \uD655\uB960 +6%"
   - _english: -20% warp cooldown
@@ -328,52 +328,79 @@ MonoBehaviour:
   - _english: +10% chance for lightning to strike
     _korean: "\uBC88\uAC1C\uAC00 \uCE60 \uD655\uB960 +10%"
   - _english: Lightning jumps to a nearby tree
-    _korean: "번개가 옆 나무로 튐"
+    _korean: "\uBC88\uAC1C\uAC00 \uC606 \uB098\uBB34\uB85C \uD290"
   - _english: +10% swing speed
     _korean: "\uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +10%"
   - _english: Starting money +200
-    _korean: "시작 돈 +200"
+    _korean: "\uC2DC\uC791 \uB3C8 +200"
   - _english: Grinds 200% faster
-    _korean: "분쇄 속도 +200%"
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +200%"
   - _english: Press Q to warp wood to the grinder
-    _korean: "Q로 가방 목재를 분쇄기로 순간이동"
+    _korean: "Q\uB85C \uAC00\uBC29 \uBAA9\uC7AC\uB97C \uBD84\uC1C4\uAE30\uB85C \uC21C\uAC04\uC774\uB3D9"
   - _english: Shockwave I
-    _korean: 충격파 I
+    _korean: "\uCDA9\uACA9\uD30C I"
   - _english: Shockwave II
-    _korean: 충격파 II
-  - _english: Swings hit a wider area +0.5m
-    _korean: 휘두르기 범위 +0.5m
-  - _english: Swings hit a wider area +1m
-    _korean: 휘두르기 범위 +1m
-  - _english: Titan Edge I
-    _korean: 거인의 날 I
-  - _english: Titan Edge II
-    _korean: 거인의 날 II
+    _korean: "\uCDA9\uACA9\uD30C II"
+  - _english: Attack range +0.5m
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +0.5m"
+  - _english: Attack range +1m
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +1m"
+  - _english: Giant's Axe I
+    _korean: "\uAC70\uC778\uC758 \uB3C4\uB07C I"
+  - _english: Giant's Axe II
+    _korean: "\uAC70\uC778\uC758 \uB3C4\uB07C II"
   - _english: Axe damage +50%
-    _korean: 도끼 피해 +50%
+    _korean: "\uB3C4\uB07C \uD53C\uD574 +50%"
   - _english: Axe damage +100%
-    _korean: 도끼 피해 +100%
-  - _english: Splinter Reach
-    _korean: 파편 사거리
+    _korean: "\uB3C4\uB07C \uD53C\uD574 +100%"
+  - _english: Splinter Spread
+    _korean: "\uD30C\uD3B8 \uD655\uC0B0"
   - _english: Splinter radius +1m
-    _korean: 파편 반지름 +1m
-  - _english: Pack Mule
-    _korean: 짐꾼
+    _korean: "\uD30C\uD3B8 \uBC18\uC9C0\uB984 +1m"
+  - _english: Giant Pack
+    _korean: "\uAC70\uB300 \uBC30\uB0AD"
   - _english: Backpack +5000
-    _korean: 가방 +5000
-  - _english: Wood Recall VI
-    _korean: 목재 회수 VI
+    _korean: "\uAC00\uBC29 +5000"
+  - _english: Quick Roots III
+    _korean: "\uBE60\uB978 \uBFCC\uB9AC III"
   - _english: Wood recall comes 30% sooner
-    _korean: 목재 회수 간격 -30%
-  - _english: Chain Reaction I
-    _korean: 연쇄 반응 I
-  - _english: Chain Reaction II
-    _korean: 연쇄 반응 II
+    _korean: "\uBAA9\uC7AC \uD68C\uC218 \uAC04\uACA9 -30%"
+  - _english: Chain Collapse I
+    _korean: "\uC5F0\uC1C4 \uBD95\uAD34 I"
+  - _english: Chain Collapse II
+    _korean: "\uC5F0\uC1C4 \uBD95\uAD34 II"
   - _english: Trees felled by splinters burst again, splinter +50%
-    _korean: 파편으로 쓰러진 나무도 다시 터짐, 파편 피해 +50%
+    _korean: "\uD30C\uD3B8\uC73C\uB85C \uC4F0\uB7EC\uC9C4 \uB098\uBB34\uB3C4 \uB2E4\uC2DC
+      \uD130\uC9D0, \uD30C\uD3B8 \uD53C\uD574 +50%"
   - _english: Splinter chain +2 bursts, splinter +100%
-    _korean: 파편 연쇄 +2번, 파편 피해 +100%
-  - _english: Storm Front
-    _korean: 폭풍 전선
+    _korean: "\uD30C\uD3B8 \uC5F0\uC1C4 +2\uBC88, \uD30C\uD3B8 \uD53C\uD574 +100%"
+  - _english: Great Storm
+    _korean: "\uB300\uD3ED\uD48D"
   - _english: Lightning strikes +10 trees, chance +20%
-    _korean: 번개 대상 +10그루, 확률 +20%
+    _korean: "\uBC88\uAC1C \uB300\uC0C1 +10\uADF8\uB8E8, \uD655\uB960 +20%"
+  - _english: Axe
+    _korean: "\uB3C4\uB07C"
+  - _english: Skills
+    _korean: "\uC2A4\uD0AC"
+  - _english: Carry
+    _korean: "\uC6B4\uBC18"
+  - _english: Grinder
+    _korean: "\uBD84\uC1C4\xB7\uB3C8"
+  - _english: Requires {0}
+    _korean: "{0} \uAD6C\uB9E4 \uC2DC \uACF5\uAC1C"
+  - _english: Locked
+    _korean: "\uC7A0\uAE40"
+  - _english: Buy  {0}
+    _korean: "\uAD6C\uB9E4  {0}"
+  - _english: Felled {0}%  ({1} / {2})
+    _korean: "\uBCA4 \uB098\uBB34 {0}%  ({1} / {2})"
+  - _english: Seeds
+    _korean: "\uC528\uC557"
+  - _english: Requires {0} (seed)
+    _korean: "{0}(\uC528\uC557) \uAD6C\uB9E4 \uC2DC \uACF5\uAC1C"
+  - _english: Buy  {0} seeds
+    _korean: "\uAD6C\uB9E4  \uC528\uC557 {0}\uAC1C"
+  - _english: REBIRTH
+    _korean: "\uD658\uC0DD"
+  - _english: Rebirth {0}
+    _korean: "\uD658\uC0DD {0}"

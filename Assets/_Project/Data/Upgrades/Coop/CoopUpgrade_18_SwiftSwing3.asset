@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CoopUpgrade_18_SwiftSwing3
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_swift_swing_3
-  _displayName: Swift Swing III
+  _displayName: Gale Swing III
   _description: +8% swing speed
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 21537fb1f0797c6459e2cde50dd8d515, type: 3}
+  _category: 1
   _currency: 0
   _maxLevel: 3
   _baseCost: 18816

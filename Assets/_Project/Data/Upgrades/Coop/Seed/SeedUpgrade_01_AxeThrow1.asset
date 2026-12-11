@@ -15,7 +15,8 @@ MonoBehaviour:
   _id: seed_axe_throw_1
   _displayName: Axe Throw I
   _description: +10% chance to throw your axe
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 745065320ab752849a2a8b404798c8d8, type: 3}
+  _category: 0
   _currency: 1
   _maxLevel: 1
   _baseCost: 1

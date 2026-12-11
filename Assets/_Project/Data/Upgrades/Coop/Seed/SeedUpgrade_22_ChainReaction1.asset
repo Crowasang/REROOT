@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: SeedUpgrade_22_ChainReaction1
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_chain_reaction_1
-  _displayName: Chain Reaction I
+  _displayName: Chain Collapse I
   _description: Trees felled by splinters burst again, splinter +50%
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: eacd8113c216205469e2fb430241a851, type: 3}
+  _category: 0
   _currency: 1
   _maxLevel: 1
   _baseCost: 4

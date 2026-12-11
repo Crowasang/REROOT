@@ -10,7 +10,7 @@ using VContainer;
 public class EndingPanel : MonoBehaviour, IEndingView
 {
     private const string TIME_FORMAT = "Play time {0}";
-    private const string REROOT_FORMAT = "REROOTs {0}";
+    private const string REROOT_FORMAT = "Rebirths {0}";
 
     [SerializeField] private GameObject _window;
     [SerializeField] private CanvasGroup _canvasGroup;

@@ -59,7 +59,7 @@ public static class EndingPanelBuilder
         EditorUiFactory.Place(_message.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 100f), new Vector2(1200f, 50f));
         TMP_Text _time = EditorUiFactory.CreateText("TimeText", _window.transform, "Play time 0m 00s", _bodyFont, 32f, GOLD_COLOR, false);
         EditorUiFactory.Place(_time.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(800f, 46f));
-        TMP_Text _reroots = EditorUiFactory.CreateText("RerootText", _window.transform, "REROOTs 0", _bodyFont, 32f, GOLD_COLOR, false);
+        TMP_Text _reroots = EditorUiFactory.CreateText("RerootText", _window.transform, "Rebirths 0", _bodyFont, 32f, GOLD_COLOR, false);
         EditorUiFactory.Place(_reroots.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -45f), new Vector2(800f, 46f));
 
         Button _continue = EditorUiFactory.CreateButton("ContinueButton", _window.transform, "Keep playing", _bodyFont, 28f, DIM_COLOR, TEXT_COLOR, true);
