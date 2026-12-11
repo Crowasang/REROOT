@@ -117,7 +117,7 @@ public static class CoopUpgradePanelBuilder
         TMP_Text _title = EditorUiFactory.CreateText("Title", _window.transform, "UPGRADES", _titleFont, 48f, GOLD_COLOR, true);
         EditorUiFactory.Place(_title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -55f), new Vector2(900f, 70f));
         TMP_Text _forest = EditorUiFactory.CreateText("ForestProgress", _window.transform, "Felled 0%", _bodyFont, 24f, DIM_TEXT_COLOR, false);
-        EditorUiFactory.Place(_forest.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -105f), new Vector2(900f, 34f));
+        EditorUiFactory.Place(_forest.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -105f), new Vector2(900f, 44f));
 
         TMP_Text _moneyLabel = EditorUiFactory.CreateText("MoneyLabel", _window.transform, "Money", _bodyFont, 22f, DIM_TEXT_COLOR, true);
         EditorUiFactory.Place(_moneyLabel.rectTransform, new Vector2(0f, 1f), new Vector2(LEFT_COLUMN_X, -45f), new Vector2(LEFT_COLUMN_WIDTH, 30f));
