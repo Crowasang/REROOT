@@ -113,7 +113,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `UpgradeTreeView` | — | 강화 트리 그리기(REROOT 화면, `Scripts/UI/`): 노드 모으기, 선행 연결선, 툴팁. 트리는 가로 스크롤 칸(`TreeViewport`) 안에 있고, 빌더가 `UpgradeTreeFit`(순수)으로 높이를 맞추고 너비는 0.7배까지만 줄인다. 창 어디서 휠을 굴려도 트리가 옆으로 움직인다(`UpgradeTreeWheelScroll`) |
 | `ServerHitDealer` | — | 서버 전용 타격 한 길: 나무는 번호로 `DealTree`(치명타 굴림 `PlayerHit.RollDamage` → `IForest.Hit` → `NetworkForest`로 모든 화면에 알림), 나무가 아닌 대상은 `Deal`(`PlayerHit.Deal`). 기본 베기와 스킬이 같이 쓴다. 친 사람(클라이언트 id)을 `TreeFellerLedger`(나무 번호별 마지막에 친 사람, 순수 계산)에 적는다 |
 | `SplinterSkill`, `LightningSkill`, `AxeThrowSkill` | `ISwingSkill` | 서버 스킬. 파편(쓰러진 나무 둘레 `SplinterRadius`에 기본 피해 × `SplinterDamage`, `Splinter`. 파편으로 쓰러진 나무도 `SplinterChain` 파도만큼 다시 터지고 휘두르기 한 번에 `PlayerStatsData.SplinterMaxHits`그루까지, `SplinterChain`), 번개(확률로 플레이어 둘레의 나무 `LightningTargets` 스탯 그루를 치고 `LightningChains`번 튐, 대상 고르기는 `LightningTargets` 클래스), 도끼 던지기(확률로 앞으로 날아갔다 돌아오며 길 위를 때림, 한 사람 한 자루, `ThrownAxePath`) (계산은 모두 순수) |
-| `SkillEffects` | — | 스킬 연출(씬 NetworkObject). 서버가 부르면 RPC로 모든 화면에 그린다: 번개(`LightningBoltView`), 날린 도끼(`ThrownAxeView`), 순간이동 불꽃(파티클) |
+| `SkillEffects` | — | 스킬 연출(씬 NetworkObject). 서버가 부르면 RPC로 모든 화면에 그린다: 번개(`LightningBoltView`, HDR 색이라 블룸으로 빛남), 날린 도끼(`ThrownAxeView`, 금빛 꼬리 `TrailRenderer`), 순간이동 불꽃(파티클) |
 | `GrinderHopper`, `GrinderCountView` | — | 분쇄기 투입구(순수 계산, 제한 없음)와 분쇄기 앞판에 붙은 숫자(모든 화면, 양이 바뀔 때만 바꿈) |
 | `WoodChunk` | — | 바닥 통나무(서버 물리). 몸통은 Ignore Raycast 레이어, 플레이어 Rigidbody는 이 레이어를 `excludeLayers`로 빼서 차지 않는다. 줍기 트리거는 Default 레이어 자식 `PickupTrigger` |
 | `WoodRecaller` | — | 서버 전용 엔트리 포인트. Netcode 틱에서 `WoodRecall.Timer`로 회수 때를 세고, 모든 사람 가방에서 `WoodRecall.TakeAmount`만큼 분쇄기에 넣는다 |
@@ -126,7 +126,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `FirstPersonLook`, `FirstPersonMovement`, `FirstPersonAttack` | — | 시점, 이동, 베기(서버에 타격을 보내고 서버가 판정, 가방이 가득 차면 휘두르기는 하되 서버가 타격을 무시하고 HUD 가운데에 안내가 뜸, 휘두르기 시작을 `OnSwing`으로 알림). 계산은 `LookAngles`, `LookDeltaFilter`(한 프레임에 누적되어 오는 마우스 값에서 늘어난 만큼만), `FirstPersonMove`, `HitRateLimiter`(서버 타격 간격 검사)(모두 순수) |
 | `CoopSpawnPoint` | `ICoopSpawnPoint` | 플레이어가 서는 자리(`SpawnOffset`) |
 | `NetworkForest` | — | 숲 seed·타격·스냅샷 동기화, 쓰러짐을 서버에서 한 번만 알림(`ForestState.ApplyDamage`가 쓰러뜨리는 타격에서만 알린다). 호스트는 스폰될 때 호스트 세이브의 숲으로 `Restore`한다. 스냅샷은 참가자 한 명에게 세션당 한 번만 보낸다. 타격은 바로 보내지 않고 `ForestHitBatch`(순수)에 모았다가 서버 네트워크 틱마다 RPC 하나에 `CoopSettings.HitBatchSize`개씩 보낸다(스냅샷을 보내기 전과 REROOT 때도 먼저 비운다) |
-| `TreeFellEffectPlayer` | — | 나무가 무너질 때 파티클(모든 화면). 풀 크기는 `TreeFellEffect`에서 읽는다 |
+| `TreeFellEffectPlayer` | — | 나무가 무너질 때 파티클, 치명타 타격이면 금빛 불꽃(`TreeFellEffect.CritSparkPrefab`, 동시에 풀 최대 크기까지만)(모든 화면). 풀 크기는 `TreeFellEffect`에서 읽는다 |
 | `WoodChunkSpawner` | `IWoodChunkSpawner`, `IStartable` | 서버 전용. 나무가 쓰러지면 목재를 마지막에 친 사람의 가방에 용량을 넘어도 전부 넣고(`TreeFellerLedger`, `PlayerBackpack.ServerAddAll`), 친 사람이 나갔을 때만 밑동에서 목재 조각으로 튀어나오게 한다. 바닥 한도(`FloorWoodLedger`)를 넘으면 오래된 조각부터 치운다. 보상량은 `IStatService`와 `PlayerCountScaling` |
 | `WoodChunk` | — | 바닥 목재 하나. 서버가 물리를 계산하고 줍기를 판정한다. 양은 스폰 도중(`OnNetworkSpawn`)에 `IWoodChunkSpawner.ServerTakePendingAmount`로 정해 스폰 메시지에 실린다. 레이어 2(Ignore Raycast): 베기 판정은 `IDamageable`이 없어 건너뛰고, 레이어는 다시 줍기 검색과 줍기 트리거의 excludeLayers에 쓴다 |
 | `PlayerBackpack` | — | 개인 가방(기본 용량 40 + 팀 강화 `BackpackCapacity`, `Backpack` 순수 계산). 서버만 담고 꺼낸다. 용량이 늘면 발밑 조각을 다시 줍는다. 디스폰되면 들고 있던 목재를 그 자리에 떨군다 |
@@ -157,7 +157,8 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
   | `Trees` | 보이기 전용(`IDamageable` 아님): `Bind(번호, TreeData, 체력)`, `PlayHit`, `PlayFallAsync`. 콜라이더는 길 막기용. `_fellEffect`(`TreeFellEffect` SO)를 넣으면 제자리에서 무너진다(`TreeView.PlayCrumbleAsync`, 곡선은 `CrumbleCurve`) |
   | `ForestSaveData` | 호스트 세이브의 숲(`CoopWorldData.Forest`). `CoopWorldSaver`가 채우고 `NetworkForest`가 스폰될 때 `TryRestore` |
   | `ForestSnapshotAssembler` | 중간 참가 스냅샷을 묶고(`Pack`) 4KB로 나누고(`Split`) 다시 모은다. 옛 seed 조각은 버리고, 모이는 동안 온 타격은 보관 |
-- 협동 씬 바닥(`Floor`)은 숲보다 조금 넓고(약 2.55km), 숲 바깥 네 변에 보이지 않는 벽(`ForestBoundary`)이 있다. 재질은 `Art/Varco/Ground/M_Ground_01_ForestFloor`(풀·흙 그림 질감을 8m마다 반복, 약 150m 주기 큰 얼룩을 디테일 맵으로 곱해 반복이 덜 보이게).
+- 협동 씬 바닥(`Floor`)은 숲보다 조금 넓고(약 2.55km), 숲 바깥 네 변에 보이지 않는 벽(`ForestBoundary`)이 있다. 재질은 `Art/Varco/Ground/M_Ground_01_ForestFloor`(풀·흙 그림 질감을 8m마다 반복, 약 82m 주기 큰 얼룩(디테일 맵 타일 31, 세기 1.6)을 곱해 반복이 덜 보이게).
+- 화면(협동 씬): 하늘은 `Art/Materials/M_Sky_01_Forest`(Skybox/Procedural), 안개색은 그 하늘의 지평선 색(거리는 `ForestInstanceRenderer`가 `ForestRenderSettings.FogStart`/`FogEnd`로 맞춤). 후처리는 씬의 `GlobalVolume` + `Data/Rendering/VolumeProfile_01_Coop`(톤매핑 Neutral, 블룸, 색 보정, 비네트), 로비 카메라와 플레이어 카메라(`CoopPlayer`의 `Eye`)에 후처리를 켰다. 빛나는 연출(번개·도끼 꼬리·치명타 불꽃)은 `Particles/Unlit` 더하기 재질에 1보다 큰(HDR) 색을 줘서 블룸으로 빛나게 한다
 - `StageData` (`Data/Stages/Stage_##_*`): 숲 하나의 나무 2종(`PrimaryTree`, `SecondaryTree`), 바깥 구역 넓이 비율(`SecondaryRatio`), 경계 굴곡(`BorderWobble`). 협동 숲은 `CoopSettings.TreeLayoutStage`를 쓴다.
 - `Trees` (`IDamageable`): 나무 로직(체력, 판정, 쓰러짐 알림). 겉모습 연출은 `TreeView`. 일반 나무는 모두 `StandardTree`(`Trees`를 상속, 추가 동작 없음)이고 나무마다 다른 것은 모델과 `TreeData`뿐이다. 체력·보상은 꺼낼 때 받은 `TreeData`를 쓴다(`Data`).
 - 타격 공통: 범위 안 대상 찾기는 `DamageableQuery`, 대상 하나 때리기(치명타 굴림 `CriticalHit`·피해·`DamageHit`)는 `PlayerHit.Deal`(`DamageHit.IsFelled` = 이 타격으로 쓰러졌는지).

@@ -11,6 +11,13 @@ public class ThrownAxeView : MonoBehaviour
     [Tooltip("돌아올 자리: 주인 발밑에서 이만큼 위(손 높이)")]
     [SerializeField] private float _returnHeight = 1.2f;
 
+    [Header("꼬리 빛(멀리서도 보이게)")]
+    [Tooltip("꼬리 머티리얼(정점 색을 쓰는 unlit, 색을 1보다 크게 하면 블룸으로 빛난다)")]
+    [SerializeField] private Material _trailMaterial;
+    [SerializeField] private Color _trailColor = new(1f, 0.85f, 0.5f, 0.9f);
+    [SerializeField, Min(0.01f)] private float _trailTime = 0.25f;
+    [SerializeField, Min(0.01f)] private float _trailWidth = 0.5f;
+
     private ObjectPool<Transform> _pool;
 
     private void Awake()
@@ -40,6 +47,11 @@ public class ThrownAxeView : MonoBehaviour
 
         Quaternion _baseRotation = Quaternion.LookRotation(_far - _start, Vector3.up);
         _axe.SetPositionAndRotation(_start, _baseRotation);
+        // 풀에서 꺼낸 도끼가 지난번 자리에서 이어진 꼬리를 그리지 않게 비운다.
+        if (_axe.TryGetComponent(out TrailRenderer _trail))
+        {
+            _trail.Clear();
+        }
 
         DOVirtual.Float(0f, 1f, _duration, _t =>
             {
@@ -60,6 +72,21 @@ public class ThrownAxeView : MonoBehaviour
         foreach (Collider _collider in _axe.GetComponentsInChildren<Collider>())
         {
             _collider.enabled = false;
+        }
+
+        if (_trailMaterial != null)
+        {
+            var _trail = _axe.AddComponent<TrailRenderer>();
+            _trail.sharedMaterial = _trailMaterial;
+            _trail.time = _trailTime;
+            _trail.widthMultiplier = _trailWidth;
+            _trail.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+            Color _end = _trailColor;
+            _end.a = 0f;
+            _trail.startColor = _trailColor;
+            _trail.endColor = _end;
+            _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _trail.receiveShadows = false;
         }
 
         return _axe.transform;
