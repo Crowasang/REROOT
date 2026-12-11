@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_grinder_overdrive_3
   _displayName: Grinder Overdrive III
-  _description: Grind speed +1000%
+  _description: Grind speed +7000%
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 5
@@ -23,7 +23,7 @@ MonoBehaviour:
   _effects:
   - _stat: 20
     _modifierType: 1
-    _valuePerLevel: 10
+    _valuePerLevel: 7000
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 2def869d4c044a00960bb3d1f3889a1d, type: 2}

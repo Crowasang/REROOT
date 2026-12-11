@@ -125,4 +125,26 @@ public class UpgradeServiceTests
     {
         return new UpgradeService(UpgradeTestUtil.CreateCatalog(null, _upgrades), _wallet);
     }
+
+    [Test]
+    public void GetCost_PastIntMax_DoesNotOverflow()
+    {
+        UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("big", 3, 2_000_000_000);
+        UnityEditor.SerializedObject _serialized = new(_upgrade);
+        _serialized.FindProperty("_costGrowth").floatValue = 1.5f;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+
+        Assert.AreEqual(3_000_000_000L, _upgrade.GetCost(1));
+    }
+
+    [Test]
+    public void TryPurchase_BalancePastIntMax_Buys()
+    {
+        UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("big", 3, 2_000_000_000);
+        _wallet.AddWood(3_000_000_000L);
+        UpgradeService _service = CreateService(_upgrade);
+
+        Assert.IsTrue(_service.TryPurchase(_upgrade));
+        Assert.AreEqual(1_000_001_000L, _wallet.Wood.CurrentValue);
+    }
 }

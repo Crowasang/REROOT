@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -40,8 +41,8 @@ public class UpgradeData : ScriptableObject
     public int RequiredPrestiges => _requiredPrestiges;
 
     // currentLevel에서 다음 단계로 올리는 비용
-    public int GetCost(int _currentLevel)
+    public long GetCost(int _currentLevel)
     {
-        return Mathf.RoundToInt(_baseCost * Mathf.Pow(_costGrowth, _currentLevel));
+        return (long)Math.Round(_baseCost * Math.Pow(_costGrowth, _currentLevel));
     }
 }

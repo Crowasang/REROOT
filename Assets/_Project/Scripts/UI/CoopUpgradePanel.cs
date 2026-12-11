@@ -122,13 +122,13 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
         _window.SetActive(false);
     }
 
-    public void SetMoney(int _money)
+    public void SetMoney(long _money)
     {
         _tree.SetBalance(_money);
         _moneyText.text = ShortNumber.Format(_money);
     }
 
-    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost)
+    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost)
     {
         _tree.SetNode(_upgrade, _state, _level, _nextCost);
     }
@@ -143,7 +143,7 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
         _tree.PlayRejected(_upgrade);
     }
 
-    public void SetReroot(int _cost, int _seeds, bool _canAfford, bool _isHost, bool _isFinalForest)
+    public void SetReroot(long _cost, int _seeds, bool _canAfford, bool _isHost, bool _isFinalForest)
     {
         _rerootSeeds = _seeds;
         _rerootCostText.text = ShortNumber.Format(_cost);

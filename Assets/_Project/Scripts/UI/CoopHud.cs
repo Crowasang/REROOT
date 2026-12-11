@@ -40,7 +40,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
 
     private ILocalizationService _localization;
     private IDisposable _languageSubscription;
-    private int _money;
+    private long _money;
     private int _bagCount;
     private int _bagCapacity;
     private Color _bagNormalColor;
@@ -65,7 +65,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         Refresh();
     }
 
-    public void SetMoney(int _money)
+    public void SetMoney(long _money)
     {
         this._money = _money;
         Refresh();

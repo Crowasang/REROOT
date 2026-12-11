@@ -9,7 +9,7 @@ public sealed class SaveData
     public const int CURRENT_VERSION = 4;
 
     public int Version { get; set; } = CURRENT_VERSION;
-    public int Wood { get; set; }
+    public long Wood { get; set; }
 
     // 세계수의 씨앗(환생 재화). 환생해도 남는다.
     public int Seeds { get; set; }

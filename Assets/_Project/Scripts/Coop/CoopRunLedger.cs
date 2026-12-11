@@ -28,13 +28,13 @@ public sealed class CoopRunLedger
         IsFinalForest = _isFinal;
     }
 
-    /// <summary>다음 REROOT 비용 = round(기본 × 배율^환생 횟수). int 범위를 넘으면 int.MaxValue.</summary>
-    public int RerootCost
+    /// <summary>다음 REROOT 비용 = round(기본 × 배율^환생 횟수). long 범위를 넘으면 long.MaxValue.</summary>
+    public long RerootCost
     {
         get
         {
             double _cost = Math.Round(_baseCost * Math.Pow(_costGrowth, PrestigeCount));
-            return _cost >= int.MaxValue ? int.MaxValue : (int)Math.Max(0d, _cost);
+            return _cost >= long.MaxValue ? long.MaxValue : (long)Math.Max(0d, _cost);
         }
     }
 
@@ -51,7 +51,7 @@ public sealed class CoopRunLedger
     }
 
     /// <summary>돈이 비용 이상이고 베는 중이면 환생한다. _cost·_seeds는 환생 전 값(써야 할 돈, 받을 씨앗).</summary>
-    public bool TryReroot(int _money, out int _cost, out int _seeds)
+    public bool TryReroot(long _money, out long _cost, out int _seeds)
     {
         _cost = RerootCost;
         _seeds = SeedsPreview;

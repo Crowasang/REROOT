@@ -93,7 +93,7 @@ public class RerootPanel : MonoBehaviour, IRerootView
         _waitingNotice.SetActive(!_isHost);
     }
 
-    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, int _nextCost)
+    public void SetNode(UpgradeData _upgrade, UpgradeNodeState _state, int _level, long _nextCost)
     {
         _tree.SetNode(_upgrade, _state, _level, _nextCost);
     }

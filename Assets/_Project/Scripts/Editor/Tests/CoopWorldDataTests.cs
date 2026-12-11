@@ -106,4 +106,16 @@ public class CoopWorldDataTests
 
         Assert.AreEqual(50, _world.RestoredTreesFelled(1));
     }
+
+    [Test]
+    public void ToSaveData_MoneyPastIntMax_LoadsIntoWallet()
+    {
+        CoopWorldData _world = new() { Money = 3_000_000_000L };
+        Wallet _wallet = new();
+
+        _wallet.Load(_world.ToSaveData());
+
+        Assert.AreEqual(3_000_000_000L, _wallet.Wood.CurrentValue);
+        _wallet.Dispose();
+    }
 }

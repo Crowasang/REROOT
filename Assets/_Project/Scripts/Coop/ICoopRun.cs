@@ -11,7 +11,7 @@ public interface ICoopRun
     ReadOnlyReactiveProperty<int> TreesFelled { get; }
 
     /// <summary>다음 REROOT 비용(돈)</summary>
-    ReadOnlyReactiveProperty<int> RerootCost { get; }
+    ReadOnlyReactiveProperty<long> RerootCost { get; }
 
     /// <summary>지금 REROOT하면 받을 씨앗(이번 판에 벤 나무 수 / 나무당 씨앗)</summary>
     ReadOnlyReactiveProperty<int> SeedsPreview { get; }

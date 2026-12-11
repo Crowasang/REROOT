@@ -1,7 +1,7 @@
 // 협동 화면 HUD. 팀 돈, 내 가방, 분쇄기 넣기 안내를 띄운다(참가 코드는 ESC 화면에만). 무엇을 보일지는 CoopHudPresenter가 정한다.
 public interface ICoopHudView
 {
-    void SetMoney(int _money);
+    void SetMoney(long _money);
 
     void SetBackpack(int _count, int _capacity);
 
