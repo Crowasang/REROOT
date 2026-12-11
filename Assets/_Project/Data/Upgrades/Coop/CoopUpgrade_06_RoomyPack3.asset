@@ -14,16 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_roomy_pack_3
   _displayName: Roomy Pack III
-  _description: Backpack +150
+  _description: Backpack +300
   _icon: {fileID: 0}
   _currency: 0
   _maxLevel: 5
-  _baseCost: 2000
+  _baseCost: 9800
   _costGrowth: 1.5
   _effects:
   - _stat: 19
     _modifierType: 0
-    _valuePerLevel: 150
+    _valuePerLevel: 300
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 0fe18dbf59a1474d9f6b7677e842a4b6, type: 2}

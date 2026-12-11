@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18278253ecd6abb4d9579f705d8a872c, type: 3}
   m_Name: RerootSettings_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::RerootSettings
-  _baseCost: 600
-  _costGrowth: 2.2
+  _baseCost: 200000
+  _costGrowth: 1.7
   _treesPerSeed: 60
