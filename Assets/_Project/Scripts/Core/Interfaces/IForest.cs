@@ -8,7 +8,7 @@ public interface IForest
 {
     int Seed { get; }
 
-    // 이번 숲의 전체 나무 수(쓰러진 것 포함) = CoopSettings.TreeGoal
+    // 이번 숲의 전체 나무 수(쓰러진 것 포함) = CoopSettings.ForestTreeCount(목표 - 세계수 1그루)
     int TreeCount { get; }
 
     // 이번 숲에서 쓰러진 나무 수

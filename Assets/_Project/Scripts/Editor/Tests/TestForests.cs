@@ -22,7 +22,8 @@ public static class TestForests
 
         CoopSettings _settings = ScriptableObject.CreateInstance<CoopSettings>();
         var _settingsSerialized = new SerializedObject(_settings);
-        _settingsSerialized.FindProperty("_treeGoal").intValue = TREE_COUNT;
+        // 목표에는 세계수 1그루가 들어가므로 숲은 TREE_COUNT그루
+        _settingsSerialized.FindProperty("_treeGoal").intValue = TREE_COUNT + 1;
         // 기본은 거리 배율 없음(체력 = 나무 체력 그대로). 단단함을 보는 테스트만 켠다.
         _settingsSerialized.FindProperty("_treeHardnessPerDistance").floatValue = _hardnessPerDistance;
         _settingsSerialized.ApplyModifiedPropertiesWithoutUndo();

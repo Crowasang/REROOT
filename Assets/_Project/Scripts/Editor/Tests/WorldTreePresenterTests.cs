@@ -123,6 +123,14 @@ public class WorldTreePresenterTests
     }
 
     [Test]
+    public void Cleared_HidesMist()
+    {
+        _run.StateValue.Value = CoopRunState.Cleared;
+
+        Assert.IsFalse(_mistRenderer.enabled);
+    }
+
+    [Test]
     public void Ended_HidesMist()
     {
         Assert.IsTrue(_mistRenderer.enabled);

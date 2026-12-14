@@ -131,6 +131,9 @@ public class CoopSettings : ScriptableObject
     public float RewardPerExtraPlayer => _rewardPerExtraPlayer;
     public StageData TreeLayoutStage => _treeLayoutStage;
     public int TreeGoal => _treeGoal;
+
+    /// <summary>숲에 까는 나무 수. 세계수가 100만 번째 나무라 목표보다 1그루 적다.</summary>
+    public int ForestTreeCount => Mathf.Max(1, _treeGoal - 1);
     public float TreeSpacing => _treeSpacing;
     public int TreeChunkCells => _treeChunkCells;
     public float TreeClearRadius => _treeClearRadius;

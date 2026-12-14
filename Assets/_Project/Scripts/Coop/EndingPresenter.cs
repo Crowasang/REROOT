@@ -30,7 +30,7 @@ public sealed class EndingPresenter : IStartable, IDisposable
         _view.Hide();
         _run.State
             .Pairwise()
-            .Where(_pair => _pair.Previous == CoopRunState.Playing && _pair.Current == CoopRunState.Ended)
+            .Where(_pair => _pair.Previous == CoopRunState.Cleared && _pair.Current == CoopRunState.Ended)
             .Subscribe(_ => Show())
             .AddTo(_disposables);
         _run.EndingPlaySeconds.Subscribe(_ => RefreshIfShown()).AddTo(_disposables);

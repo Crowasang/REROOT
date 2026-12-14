@@ -41,7 +41,7 @@ public sealed class WorldTreePresenter : IStartable, IDisposable
         PaintMist();
         Place();
         _forest.OnSpawned.Subscribe(_ => Place()).AddTo(_disposables);
-        _run.State.Subscribe(_state => _view.SetMistVisible(_state != CoopRunState.Ended)).AddTo(_disposables);
+        _run.State.Subscribe(_state => _view.SetMistVisible(_state == CoopRunState.Playing || _state == CoopRunState.Rerooting)).AddTo(_disposables);
     }
 
     public void Dispose()

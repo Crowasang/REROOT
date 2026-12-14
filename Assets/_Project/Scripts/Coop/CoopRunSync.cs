@@ -247,20 +247,36 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     {
         _ledger.CountFelled();
         _treesFelled.Value = _ledger.TreesFelled;
-        // 마지막 한 그루까지 쓰러지면 엔딩. 걸린 시간을 먼저 넣어야 엔딩 창이 열릴 때 값이 있다.
-        if (_forest != null && _ledger.TryEnd(_forest.FelledCount, _coopSettings.TreeGoal))
+        // 숲 나무를 마지막 한 그루까지 베면 "다 벴음": 안개가 걷히고 세계수를 기다린다.
+        if (_forest != null && _ledger.TryClear(_forest.FelledCount, _coopSettings.ForestTreeCount))
         {
-            _endingPlaySeconds.Value = CurrentPlaySeconds;
             WriteLedger();
         }
     }
 
-    // 세이브 → 판 상태: 엔딩을 봤으면 엔딩 뒤, REROOT 화면 중이었으면 그 화면, 아니면 베는 중.
+    /// <summary>서버 전용. 세계수가 쓰러지면 엔딩. 걸린 시간을 먼저 넣어야 엔딩 창이 열릴 때 값이 있다.</summary>
+    public void ServerEnd()
+    {
+        if (!IsServer || !_ledger.TryEnd())
+        {
+            return;
+        }
+
+        _endingPlaySeconds.Value = CurrentPlaySeconds;
+        WriteLedger();
+    }
+
+    // 세이브 → 판 상태: 엔딩을 봤으면 엔딩 뒤, 숲을 다 벴으면 세계수를 기다림, REROOT 화면 중이었으면 그 화면, 아니면 베는 중.
     private static CoopRunState RestoredState(CoopWorldData _world)
     {
         if (_world.HasSeenEnding)
         {
             return CoopRunState.Ended;
+        }
+
+        if (_world.IsCleared)
+        {
+            return CoopRunState.Cleared;
         }
 
         return _world.IsRerooting ? CoopRunState.Rerooting : CoopRunState.Playing;
