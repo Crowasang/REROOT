@@ -12,6 +12,9 @@ public class CoopPlayerAnimator : NetworkBehaviour
     private static readonly int CHOP_STATE_ID = Animator.StringToHash("Chop");
     private static readonly int ATTACK_SPEED_ID = Animator.StringToHash("AttackSpeed");
     private const string ACTION_LAYER = "Action";
+    private static readonly int PLANT_STATE_ID = Animator.StringToHash("Plant");
+    private const string LOCOMOTION_LAYER = "Locomotion";
+    private const float PLANT_FADE_SECONDS = 0.2f;
 
     [Tooltip("다른 사람에게 보이는 몸의 애니메이터(휴머노이드)")]
     [SerializeField] private Animator _bodyAnimator;
@@ -90,6 +93,17 @@ public class CoopPlayerAnimator : NetworkBehaviour
         _smoothedSpeed = PlayerAnimationMath.SmoothedSpeed(_smoothedSpeed, _position - _lastPosition, Time.deltaTime, _speedSmoothTime);
         _lastPosition = _position;
         _bodyAnimator.SetFloat(SPEED_ID, PlayerAnimationMath.SpeedRatio(_smoothedSpeed, _player.MoveSpeed));
+    }
+
+    /// <summary>엔딩 연출: 몸이 쪼그려 앉아 씨앗을 심는다(Clip_Plant, 몸 전체 레이어). 모든 컴퓨터가 연출 시간표에 맞춰 각자 부른다.</summary>
+    public void PlayPlantOnBody()
+    {
+        if (!_bodyAnimator.isActiveAndEnabled)
+        {
+            return;
+        }
+
+        _bodyAnimator.CrossFadeInFixedTime(PLANT_STATE_ID, PLANT_FADE_SECONDS, _bodyAnimator.GetLayerIndex(LOCOMOTION_LAYER), 0f);
     }
 
     private void PlayChop(Animator _animator)
