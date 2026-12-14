@@ -8,16 +8,18 @@ public sealed class WorldTreeGatePresenter : IStartable, IDisposable
 {
     private readonly ILocalPlayer _localPlayer;
     private readonly IForest _forest;
+    private readonly ICoopRun _run;
     private readonly WorldTreeSettings _settings;
     private readonly WorldTreeView _view;
     private readonly ICoopHudView _hud;
     private readonly WorldTreeGate _gate;
     private readonly CompositeDisposable _disposables = new();
 
-    public WorldTreeGatePresenter(ILocalPlayer _localPlayer, IForest _forest, WorldTreeSettings _settings, WorldTreeView _view, ICoopHudView _hud)
+    public WorldTreeGatePresenter(ILocalPlayer _localPlayer, IForest _forest, ICoopRun _run, WorldTreeSettings _settings, WorldTreeView _view, ICoopHudView _hud)
     {
         this._localPlayer = _localPlayer;
         this._forest = _forest;
+        this._run = _run;
         this._settings = _settings;
         this._view = _view;
         this._hud = _hud;
@@ -50,7 +52,8 @@ public sealed class WorldTreeGatePresenter : IStartable, IDisposable
         }
 
         int _remaining = _forest.TreeCount - _forest.FelledCount;
-        if (_gate.Check(_player.transform.position, _view.Position, _remaining))
+        bool _isPlaying = _run.State.CurrentValue == CoopRunState.Playing;
+        if (_gate.Check(_player.transform.position, _view.Position, _remaining, _isPlaying))
         {
             _hud.ShowGateNotice(_remaining);
         }

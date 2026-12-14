@@ -16,25 +16,29 @@ public class WorldTreeGateTests
     [Test]
     public void Check_TrueOnEnter()
     {
-        Assert.IsFalse(_gate.Check(FAR, TREE, 10));
-        Assert.IsTrue(_gate.Check(NEAR, TREE, 10));
+        Assert.IsFalse(_gate.Check(FAR, TREE, 10, true));
+        Assert.IsTrue(_gate.Check(NEAR, TREE, 10, true));
     }
 
     [Test]
     public void Check_FalseWhileStaying()
     {
-        Assert.IsTrue(_gate.Check(NEAR, TREE, 10));
-        Assert.IsFalse(_gate.Check(NEAR, TREE, 10));
+        Assert.IsTrue(_gate.Check(NEAR, TREE, 10, true));
+        Assert.IsFalse(_gate.Check(NEAR, TREE, 10, true));
     }
 
     [Test]
     public void Check_TrueAgainAfterLeaving()
     {
-        Assert.IsTrue(_gate.Check(NEAR, TREE, 10));
-        Assert.IsFalse(_gate.Check(FAR, TREE, 10));
-        Assert.IsTrue(_gate.Check(NEAR, TREE, 10));
+        Assert.IsTrue(_gate.Check(NEAR, TREE, 10, true));
+        Assert.IsFalse(_gate.Check(FAR, TREE, 10, true));
+        Assert.IsTrue(_gate.Check(NEAR, TREE, 10, true));
     }
 
     [Test]
-    public void Check_FalseWhenNoTreesLeft() => Assert.IsFalse(_gate.Check(NEAR, TREE, 0));
+    public void Check_FalseWhenNoTreesLeft() => Assert.IsFalse(_gate.Check(NEAR, TREE, 0, true));
+
+    // 엔딩 뒤(또는 환생 중)에는 숲이 새로 깔려 남은 나무가 있어도 띄우지 않는다.
+    [Test]
+    public void Check_FalseWhenNotPlaying() => Assert.IsFalse(_gate.Check(NEAR, TREE, 10, false));
 }
