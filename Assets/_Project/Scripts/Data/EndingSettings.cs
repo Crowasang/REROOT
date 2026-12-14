@@ -28,7 +28,7 @@ public class EndingSettings : ScriptableObject
     [Tooltip("심는 자리: 분쇄기 정면 방향으로 이만큼")]
     [SerializeField] private float _plantForward = 4f;
     [Tooltip("심는 자리: 분쇄기 오른쪽으로 이만큼")]
-    [SerializeField] private float _plantSide = 5f;
+    [SerializeField] private float _plantSide = 7f;
     [Tooltip("심는 사람이 걸어오는 거리")]
     [SerializeField, Min(0.5f)] private float _walkDistance = 4f;
     [Tooltip("심는 사람이 멈춰 서는 곳과 심는 자리 사이")]
@@ -46,11 +46,11 @@ public class EndingSettings : ScriptableObject
     [Tooltip("처음 카메라가 보는 높이(심는 자리 위)")]
     [SerializeField] private float _cameraLookHeight = 0.8f;
     [Tooltip("끝 카메라: 심는 자리 앞으로 이만큼")]
-    [SerializeField] private float _cameraEndBack = 80f;
+    [SerializeField] private float _cameraEndBack = 25f;
     [Tooltip("끝 카메라 높이")]
-    [SerializeField] private float _cameraEndHeight = 110f;
+    [SerializeField] private float _cameraEndHeight = 30f;
     [Tooltip("끝 카메라가 보는 곳: 심는 자리에서 세계수 쪽(정면 반대)으로 이만큼")]
-    [SerializeField] private float _cameraEndLookAhead = 500f;
+    [SerializeField] private float _cameraEndLookAhead = 120f;
 
     public float FadeOutSeconds => _fadeOutSeconds;
     public float BlackSeconds => _blackSeconds;

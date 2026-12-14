@@ -30,6 +30,14 @@ public static class EndingCinematicMath
         return 1f + (SPROUT_OVERSHOOT + 1f) * _t * _t * _t + SPROUT_OVERSHOOT * _t * _t;
     }
 
+    /// <summary>초록 물결 반지름(m). 처음엔 천천히 퍼져 화면에 보이는 가까운 숲(150m 안)을 지나는 모습이 보이고,
+    /// 뒤로 갈수록 빨라져 숲 끝·세계수까지 닿는다.</summary>
+    public static float RingRadius(float _progress, float _endRadius)
+    {
+        float _t = Mathf.Clamp01(_progress);
+        return _t * _t * _endRadius;
+    }
+
     /// <summary>지켜보는 사람 자리 번호: 심는 사람을 뺀 플레이어 번호(클라이언트 id) 순서에서 내 순위. 없으면 0.
     /// 모든 컴퓨터가 같은 목록으로 같은 번호를 얻는다.</summary>
     public static int WatcherIndex(ulong _me, ulong _planter, IReadOnlyList<ulong> _players)

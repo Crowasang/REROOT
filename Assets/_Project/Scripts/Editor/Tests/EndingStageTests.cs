@@ -96,11 +96,16 @@ public class EndingStageTests
     }
 
     [Test]
-    public void CameraEnd_HighAbove()
+    public void CameraEnd_AboveCanopyInsideDrawRange()
     {
         Vector3 _plant = EndingStage.PlantPoint(GRINDER, GRINDER_FRONT, _settings);
+        Vector3 _end = EndingStage.CameraEnd(_plant, GRINDER_FRONT, _settings);
+        Vector3 _look = EndingStage.CameraEndLook(_plant, GRINDER_FRONT, _settings);
 
-        Assert.Greater(EndingStage.CameraEnd(_plant, GRINDER_FRONT, _settings).y, 50f);
+        // 숲은 150m까지만 그리고 안개도 90~150m라, 그 안에서 나무 위로 올라 숲을 내려다본다.
+        Assert.Greater(_end.y, 20f);
+        Assert.Less(_end.y, 60f);
+        Assert.Less(Vector3.Distance(new Vector3(_look.x, 0f, _look.z), new Vector3(_end.x, 0f, _end.z)), 150f);
     }
 
     [Test]

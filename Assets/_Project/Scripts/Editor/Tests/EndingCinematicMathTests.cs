@@ -60,6 +60,15 @@ public class EndingCinematicMathTests
     }
 
     [Test]
+    public void RingRadius_StartsSlowReachesEnd()
+    {
+        Assert.AreEqual(0f, EndingCinematicMath.RingRadius(0f, 1000f), 1e-3f);
+        Assert.AreEqual(1000f, EndingCinematicMath.RingRadius(1f, 1000f), 1e-3f);
+        // 처음엔 천천히(가까운 숲을 지나는 모습이 보이게)
+        Assert.Less(EndingCinematicMath.RingRadius(0.3f, 1000f), 150f);
+    }
+
+    [Test]
     public void WatcherIndex_RankAmongOthersSkippingPlanter()
     {
         ulong[] _players = { 5, 0, 3, 1 };

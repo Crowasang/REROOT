@@ -22,7 +22,7 @@ MonoBehaviour:
   _ringSeconds: 9
   _holdSeconds: 1.5
   _plantForward: 4
-  _plantSide: 5
+  _plantSide: 7
   _walkDistance: 4
   _planterStandOff: 0.6
   _watcherRadius: 3
@@ -34,6 +34,6 @@ MonoBehaviour:
   _cameraStartBack: 9
   _cameraStartHeight: 2.5
   _cameraLookHeight: 0.8
-  _cameraEndBack: 80
-  _cameraEndHeight: 110
-  _cameraEndLookAhead: 500
+  _cameraEndBack: 25
+  _cameraEndHeight: 30
+  _cameraEndLookAhead: 120

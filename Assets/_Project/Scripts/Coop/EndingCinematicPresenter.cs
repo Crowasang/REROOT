@@ -296,6 +296,6 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         Bounds _area = _forest.Grid.Area;
         float _end = EndingStage.RingEndRadius(_area, _area.center, _worldTree.Position, _worldTreeSettings.MistRadius);
         float _t = _phase == EndingPhase.Ring ? _progress : 1f;
-        _purifier.SetRing(Mathf.SmoothStep(0f, 1f, _t) * _end, _t);
+        _purifier.SetRing(EndingCinematicMath.RingRadius(_t, _end), _t);
     }
 }
