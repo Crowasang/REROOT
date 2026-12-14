@@ -158,6 +158,14 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
   | `ForestSaveData` | 호스트 세이브의 숲(`CoopWorldData.Forest`). `CoopWorldSaver`가 채우고 `NetworkForest`가 스폰될 때 `TryRestore` |
   | `ForestSnapshotAssembler` | 중간 참가 스냅샷을 묶고(`Pack`) 4KB로 나누고(`Split`) 다시 모은다. 옛 seed 조각은 버리고, 모이는 동안 온 타격은 보관 |
 - 협동 씬 바닥(`Floor`)은 숲보다 조금 넓고(약 2.55km), 숲 바깥 네 변에 보이지 않는 벽(`ForestBoundary`)이 있다. 재질은 `Art/Varco/Ground/M_Ground_01_ForestFloor`(풀·흙 그림 질감을 8m마다 반복, 약 82m 주기 큰 얼룩(디테일 맵 타일 31, 세기 1.6)을 곱해 반복이 덜 보이게).
+- 숲 정화(협동 씬): 숲이 보라로 오염돼 있다가 벤 비율만큼 연두로 돌아온다. 숲 나무(가까운 `TreePool` 오브젝트·먼 인스턴싱)·땅 소품·바닥(`Floor`)은 셰이더 `REROOT/Purify`(`Art/Shaders/Shader_01_Purify`, URP Lit 복사본, 앞쪽 패스만 `PurifyForwardPass.hlsl`이 albedo를 물들임)로 그린다.
+
+  | 이름 | 하는 일 |
+  |---|---|
+  | `PurifySettings` (`Data/Coop/PurifySettings_01_Default`) | 오염 색, 가운데 오염 정도(`NearCorruption`), 가장 짙어지는 거리(`FarDistance`), 다 베었을 때 정화 정도(`MaxPurity`), 엔딩 초록 원 가장자리(`RingEdge`), 오염된 안개색 |
+  | `PurifyMath` | 순수 계산(셰이더와 같은 식): `Purity`(벤 비율 × 최대), `DistanceCorruption`, `RingFactor`, `Corruption`, 엔딩 뒤 원 반지름 `FULL_RING` |
+  | `PurifyMaterials` | 원본 재질(Art/Varco, 깃 밖)은 두고 실행 중 정화 복제본을 원본마다 하나씩 만든다(`Get`, `Apply`). URP Lit 재질만 바꾼다. `TreeSpawner` 풀·`ForestInstanceRenderer`·`ForestPurifier`가 같은 복제본을 쓴다 |
+  | `ForestPurifier` | 엔트리 포인트: 숲 새로 깔림·나무 쓰러짐·판 상태마다 전역 셰이더 값(`_PurifyCenter`, `_PurifyPurity`, `_PurifyRingRadius` 등)과 안개색(오염 안개 → 씬 안개색, 다 베어도 절반만)을 갱신. 판이 `Ended`면 완전히 정화. 엔딩 물결은 `SetRingRadius` |
 - 화면(협동 씬): 하늘은 `Art/Materials/M_Sky_01_Forest`(Skybox/Procedural), 안개색은 그 하늘의 지평선 색(거리는 `ForestInstanceRenderer`가 `ForestRenderSettings.FogStart`/`FogEnd`로 맞춤). 후처리는 씬의 `GlobalVolume` + `Data/Rendering/VolumeProfile_01_Coop`(톤매핑 Neutral, 블룸, 색 보정, 비네트), 로비 카메라와 플레이어 카메라(`CoopPlayer`의 `Eye`)에 후처리를 켰다. 빛나는 연출(번개·도끼 꼬리·치명타 불꽃)은 `Particles/Unlit` 더하기 재질에 1보다 큰(HDR) 색을 줘서 블룸으로 빛나게 한다
 - `StageData` (`Data/Stages/Stage_##_*`): 숲 하나의 나무 2종(`PrimaryTree`, `SecondaryTree`), 바깥 구역 넓이 비율(`SecondaryRatio`), 경계 굴곡(`BorderWobble`). 협동 숲은 `CoopSettings.TreeLayoutStage`를 쓴다.
 - `Trees` (`IDamageable`): 나무 로직(체력, 판정, 쓰러짐 알림). 겉모습 연출은 `TreeView`. 일반 나무는 모두 `StandardTree`(`Trees`를 상속, 추가 동작 없음)이고 나무마다 다른 것은 모델과 `TreeData`뿐이다. 체력·보상은 꺼낼 때 받은 `TreeData`를 쓴다(`Data`).
