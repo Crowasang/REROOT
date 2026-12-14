@@ -64,7 +64,7 @@ public sealed class WorldTreePresenter : IStartable, IDisposable
     // 숲을 다 베기 전에는 짙은 보라 안개와 그 속 보이지 않는 벽이 막는다. 다 베면(Cleared) 둘 다 걷힌다.
     private void ApplyState(CoopRunState _state)
     {
-        bool _isCleared = _state == CoopRunState.Cleared || _state == CoopRunState.Ended;
+        bool _isCleared = CoopRunStates.IsForestCleared(_state);
         _view.SetMistVisible(!_isCleared);
         _view.SetPassable(_isCleared);
         _view.SetMarkVisible(_state == CoopRunState.Cleared);

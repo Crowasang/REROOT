@@ -92,7 +92,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         CoopWorldData _world = CoopWorldData.From(_team, _run.PrestigeCount.CurrentValue, _run.TreesFelled.CurrentValue, _run.State.CurrentValue == CoopRunState.Rerooting);
         _world.PlaySeconds = _run.CurrentPlaySeconds;
         _world.HasSeenEnding = _run.State.CurrentValue == CoopRunState.Ended;
-        _world.IsCleared = _run.State.CurrentValue == CoopRunState.Cleared;
+        _world.IsCleared = CoopRunStates.SavesAsCleared(_run.State.CurrentValue);
         // 숲을 아직 깔기 전이면 마지막 저장 숲을 그대로 둔다.
         _world.Forest = _forest.Stage != null ? ForestSaveData.From(_forest, _settings.ForestLayoutVersion) : _store.Snapshot?.Forest;
         return _world;

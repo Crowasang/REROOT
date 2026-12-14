@@ -24,6 +24,11 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     private readonly ReactiveProperty<bool> _finalForestView = new(false);
     private readonly NetworkVariable<double> _endingPlaySeconds = new();
     private readonly ReactiveProperty<double> _endingPlaySecondsView = new(0d);
+    // 심기 연출: 심는 사람(마지막에 세계수를 친 사람)과 시작 서버 시각(초). 모든 컴퓨터가 이 시각 기준으로 같은 장면을 재생한다.
+    private readonly NetworkVariable<ulong> _planterClientId = new();
+    private readonly NetworkVariable<double> _plantStartTime = new();
+    private readonly ReactiveProperty<ulong> _planterView = new(0);
+    private readonly ReactiveProperty<double> _plantStartView = new(0d);
 
     private RerootSettings _settings;
     private CoopSettings _coopSettings;
@@ -50,6 +55,8 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     public ReadOnlyReactiveProperty<int> LastSeedsGained => _lastSeedsView;
     public ReadOnlyReactiveProperty<bool> IsFinalForest => _finalForestView;
     public ReadOnlyReactiveProperty<double> EndingPlaySeconds => _endingPlaySecondsView;
+    public ReadOnlyReactiveProperty<ulong> PlanterClientId => _planterView;
+    public ReadOnlyReactiveProperty<double> PlantStartTime => _plantStartView;
     public double CurrentPlaySeconds => _clock != null ? _clock.Total(Time.realtimeSinceStartupAsDouble) : _endingPlaySecondsView.Value;
     // NetworkBehaviour.IsHost와 이름이 겹치므로 인터페이스로만 드러낸다(프레젠터는 ICoopRun으로 읽는다).
     bool ICoopRun.IsHost => _connection != null && _connection.IsHost;
@@ -92,6 +99,8 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         _treesFelled.OnValueChanged += HandleIntChanged;
         _lastSeedsGained.OnValueChanged += HandleIntChanged;
         _endingPlaySeconds.OnValueChanged += HandleDoubleChanged;
+        _planterClientId.OnValueChanged += HandlePlanterChanged;
+        _plantStartTime.OnValueChanged += HandleDoubleChanged;
         // 씨앗 강화 단계는 모든 컴퓨터에 나눠지므로 마지막 숲 여부는 각자 계산한다(REROOT를 막는 건 서버 값).
         _levelSubscription?.Dispose();
         _levelSubscription = _upgrades.OnLevelChanged.Subscribe(_ => UpdateFinalForest());
@@ -123,6 +132,8 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         _treesFelled.OnValueChanged -= HandleIntChanged;
         _lastSeedsGained.OnValueChanged -= HandleIntChanged;
         _endingPlaySeconds.OnValueChanged -= HandleDoubleChanged;
+        _planterClientId.OnValueChanged -= HandlePlanterChanged;
+        _plantStartTime.OnValueChanged -= HandleDoubleChanged;
         _clock = null;
         _endingPlaySecondsView.Value = 0d;
         _felledSubscription?.Dispose();
@@ -143,6 +154,8 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         _levelSubscription?.Dispose();
         _finalForestView.Dispose();
         _endingPlaySecondsView.Dispose();
+        _planterView.Dispose();
+        _plantStartView.Dispose();
         _stateView.Dispose();
         _prestigeView.Dispose();
         _treesFelledView.Dispose();
@@ -254,7 +267,20 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         }
     }
 
-    /// <summary>서버 전용. 세계수가 쓰러지면 엔딩. 걸린 시간을 먼저 넣어야 엔딩 창이 열릴 때 값이 있다.</summary>
+    /// <summary>서버 전용. 세계수가 쓰러지면 씨앗 심기 연출. 심는 사람·시작 시각을 먼저 넣어야 연출이 시작될 때 값이 있다.</summary>
+    public void ServerPlant(ulong _planter)
+    {
+        if (!IsServer || !_ledger.TryPlant())
+        {
+            return;
+        }
+
+        _planterClientId.Value = _planter;
+        _plantStartTime.Value = NetworkManager.ServerTime.Time;
+        WriteLedger();
+    }
+
+    /// <summary>서버 전용. 심기 연출이 끝나면 엔딩. 걸린 시간을 먼저 넣어야 엔딩 창이 열릴 때 값이 있다.</summary>
     public void ServerEnd()
     {
         if (!IsServer || !_ledger.TryEnd())
@@ -285,9 +311,9 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     [ContextMenu("Dev/Back To Playing")]
     private void DevBackToPlaying()
     {
-        if (!IsServer || (_ledger.State != CoopRunState.Cleared && _ledger.State != CoopRunState.Ended))
+        if (!IsServer || !CoopRunStates.IsForestCleared(_ledger.State))
         {
-            Debug.LogWarning($"[CoopRunSync] 플레이 중 호스트에서, 다 벴음·엔딩 상태일 때만 쓸 수 있다(지금 {_ledger.State}).");
+            Debug.LogWarning($"[CoopRunSync] 플레이 중 호스트에서, 다 벴음·심기 연출·엔딩 상태일 때만 쓸 수 있다(지금 {_ledger.State}).");
             return;
         }
 
@@ -346,10 +372,17 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
 
         _lastSeedsView.Value = _lastSeedsGained.Value;
         _endingPlaySecondsView.Value = _endingPlaySeconds.Value;
+        _planterView.Value = _planterClientId.Value;
+        _plantStartView.Value = _plantStartTime.Value;
         RefreshViews();
     }
 
     private void HandleDoubleChanged(double _previous, double _current)
+    {
+        SyncFromNetwork();
+    }
+
+    private void HandlePlanterChanged(ulong _previous, ulong _current)
     {
         SyncFromNetwork();
     }

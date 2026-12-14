@@ -24,6 +24,10 @@ public sealed class FakeCoopRun : ICoopRun
     public readonly ReactiveProperty<double> EndingPlaySecondsValue = new(0d);
     public double CurrentPlaySecondsValue;
     public ReadOnlyReactiveProperty<double> EndingPlaySeconds => EndingPlaySecondsValue;
+    public readonly ReactiveProperty<ulong> PlanterValue = new(0);
+    public readonly ReactiveProperty<double> PlantStartValue = new(0d);
+    public ReadOnlyReactiveProperty<ulong> PlanterClientId => PlanterValue;
+    public ReadOnlyReactiveProperty<double> PlantStartTime => PlantStartValue;
     public double CurrentPlaySeconds => CurrentPlaySecondsValue;
     public bool IsHost => IsHostValue;
 

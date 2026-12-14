@@ -4,7 +4,7 @@ using UnityEngine;
 using VContainer;
 
 // 세계수 베기(씬 NetworkObject, CoopScene의 WorldTree). 숲을 다 벤 뒤(Cleared) 세계수 구역 안에서 휘두른 도끼가 정면 몸통의 빛나는 표시에 닿으면
-// 서버가 세고((접속 인원 × 사람당 횟수)번이면 쓰러짐 → 엔딩), 맞을 때마다 모든 화면에서 세계수가 흔들리고 소리가 난다.
+// 서버가 세고((접속 인원 × 사람당 횟수)번이면 쓰러짐 → 씨앗 심기 연출 → 엔딩), 맞을 때마다 모든 화면에서 세계수가 흔들리고 소리가 난다.
 public class WorldTreeSync : NetworkBehaviour
 {
     private readonly WorldTreeHitLedger _ledger = new();
@@ -30,6 +30,12 @@ public class WorldTreeSync : NetworkBehaviour
             return;
         }
 
+        // 쓰러졌는데 다시 "다 벴음"이면(개발 메뉴로 되돌림) 처음부터 센다.
+        if (_ledger.IsFelled)
+        {
+            _ledger.Reset();
+        }
+
         Vector3 _mark = _view.MarkPosition;
         if (!WorldTreeZone.HitsMark(_attackPoint, _mark, _settings.MarkRadius + _attackRadius))
         {
@@ -40,7 +46,7 @@ public class WorldTreeSync : NetworkBehaviour
         HitRpc(_mark, _isFelled);
         if (_isFelled)
         {
-            _run.ServerEnd();
+            _run.ServerPlant(_ledger.LastHitter);
         }
     }
 

@@ -78,10 +78,22 @@ public sealed class CoopRunLedger
         return true;
     }
 
-    /// <summary>다 벤 뒤 세계수가 쓰러지면 엔딩(Ended). 세계수도 한 그루로 센다(HUD 1,000,000 / 1,000,000). 처음 바뀐 순간에만 true.</summary>
-    public bool TryEnd()
+    /// <summary>다 벤 뒤 세계수가 쓰러지면 씨앗 심기 연출(Planting). 처음 바뀐 순간에만 true.</summary>
+    public bool TryPlant()
     {
         if (State != CoopRunState.Cleared)
+        {
+            return false;
+        }
+
+        State = CoopRunState.Planting;
+        return true;
+    }
+
+    /// <summary>심기 연출이 끝나면 엔딩(Ended). 세계수도 한 그루로 센다(HUD 1,000,000 / 1,000,000). 처음 바뀐 순간에만 true.</summary>
+    public bool TryEnd()
+    {
+        if (State != CoopRunState.Planting)
         {
             return false;
         }
