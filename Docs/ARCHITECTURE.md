@@ -117,7 +117,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `GrinderHopper`, `GrinderCountView` | — | 분쇄기 투입구(순수 계산, 제한 없음)와 분쇄기 앞판에 붙은 숫자(모든 화면, 양이 바뀔 때만 바꿈) |
 | `WoodChunk` | — | 바닥 통나무(서버 물리). 몸통은 Ignore Raycast 레이어, 플레이어 Rigidbody는 이 레이어를 `excludeLayers`로 빼서 차지 않는다. 줍기 트리거는 Default 레이어 자식 `PickupTrigger` |
 | `WoodRecaller` | — | 서버 전용 엔트리 포인트. Netcode 틱에서 `WoodRecall.Timer`로 회수 때를 세고, 모든 사람 가방에서 `WoodRecall.TakeAmount`만큼 분쇄기에 넣는다 |
-| `GrinderFeedQueue`, `GrinderFeedView` | — | 던져 넣어 날아가는 중인 목재(순수 계산, 도착 시각 = 서버 시간 + `CoopSettings.FeedFlightSeconds`)와 넣기 연출(모든 화면: 넣은 사람의 등(가방)에서 좌우 어깨를 번갈아 투입구로 포물선, 작게 시작해 커진다. 풀을 미리 만들어 두고 동시에 날아가는 개수 제한, 그림자 없음. 갈리는 연출은 없다) |
+| `GrinderFeedQueue`, `GrinderFeedView` | — | 던져 넣어 날아가는 중인 목재(순수 계산, 도착 시각 = 서버 시간 + `CoopSettings.FeedFlightSeconds`)와 넣기 연출(다른 사람 화면만, 넣은 본인 화면에는 그리지 않음: 넣은 사람의 등(가방)에서 좌우 어깨를 번갈아 투입구로 포물선, 작게 시작해 커진다. 풀을 미리 만들어 두고 동시에 날아가는 개수 제한, 그림자 없음. 갈리는 연출은 없다) |
 | `PlayerWarp` | — | 목재 순간이동(Q, 플레이어 프리팹). 씨앗 강화 `WarpUnlock`으로 열리면 가방 목재를 투입구가 받을 수 있는 만큼 바로 넣는다. 대기 시간은 `CoopSettings.WarpCooldownSeconds` + `WarpCooldown` 강화(`Cooldown`, 순수) |
 | `LobbyCamera` | — | 내 플레이어가 생기기 전 화면을 비추는 카메라. 내 플레이어가 생기면 꺼진다 |
 | `LocalPlayerRegistry` | `ILocalPlayer` | 내 플레이어(`CoopPlayer`) 기록 |
