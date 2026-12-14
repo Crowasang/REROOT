@@ -9,4 +9,11 @@ public static class WorldTreeZone
         float _dz = _player.z - _tree.z;
         return _dx * _dx + _dz * _dz < _mistRadius * _mistRadius;
     }
+
+    /// <summary>강화 없는 구역인지: 숲을 다 벤 뒤(Cleared·Ended)에만. 원이 북쪽 벽 앞 숲 쪽으로 조금 들어오므로 베는 중에는 켜지 않는다.</summary>
+    public static bool IsPlain(Vector3 _player, Vector3 _tree, float _mistRadius, CoopRunState _state)
+    {
+        bool _isCleared = _state == CoopRunState.Cleared || _state == CoopRunState.Ended;
+        return _isCleared && IsInside(_player, _tree, _mistRadius);
+    }
 }

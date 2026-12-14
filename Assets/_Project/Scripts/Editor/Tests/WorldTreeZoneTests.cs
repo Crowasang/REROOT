@@ -30,4 +30,29 @@ public class WorldTreeZoneTests
     {
         Assert.IsFalse(WorldTreeZone.IsInside(new Vector3(155f, 0f, 1270f), TREE, RADIUS));
     }
+
+    [Test]
+    public void IsPlain_PlayingNearWall_False()
+    {
+        // 숲 북쪽 끝 너머 벽 앞(원 안이지만 아직 베는 중)
+        Assert.IsFalse(WorldTreeZone.IsPlain(new Vector3(0f, 0f, 1255f), TREE, RADIUS, CoopRunState.Playing));
+    }
+
+    [Test]
+    public void IsPlain_ClearedInside_True()
+    {
+        Assert.IsTrue(WorldTreeZone.IsPlain(new Vector3(0f, 0f, 1300f), TREE, RADIUS, CoopRunState.Cleared));
+    }
+
+    [Test]
+    public void IsPlain_EndedInside_True()
+    {
+        Assert.IsTrue(WorldTreeZone.IsPlain(new Vector3(0f, 0f, 1300f), TREE, RADIUS, CoopRunState.Ended));
+    }
+
+    [Test]
+    public void IsPlain_ClearedOutside_False()
+    {
+        Assert.IsFalse(WorldTreeZone.IsPlain(new Vector3(0f, 0f, 1200f), TREE, RADIUS, CoopRunState.Cleared));
+    }
 }
