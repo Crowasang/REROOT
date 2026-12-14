@@ -276,6 +276,7 @@ MonoBehaviour:
   _upgradeCatalog: {fileID: 11400000, guid: 73ab28ebdab242b0a2463b77733f2cd9, type: 2}
   _rerootSettings: {fileID: 11400000, guid: 1b732f25983f1e54297814a9cd752b84, type: 2}
   _forestRenderSettings: {fileID: 11400000, guid: 162661145d0cd4640863885d0ea30a24, type: 2}
+  _purifySettings: {fileID: 11400000, guid: 1dc6dd85a3a36fd40972a6eccaf94570, type: 2}
   _playerPrefab: {fileID: 8834720480570924532, guid: 92a76c6c7176199408d59ce994f07c3b, type: 3}
   _injectedPrefabs:
   - {fileID: 8834720480570924532, guid: 92a76c6c7176199408d59ce994f07c3b, type: 3}
@@ -285,6 +286,7 @@ MonoBehaviour:
   _networkForest: {fileID: 1315566668}
   _treeSpawner: {fileID: 1551294573}
   _forestInstanceRenderer: {fileID: 489293097}
+  _floorRenderer: {fileID: 1505695380}
   _spawnPoint: {fileID: 1159552430}
   _treeFellEffectPlayer: {fileID: 865784618}
   _lobbyCamera: {fileID: 494811913}

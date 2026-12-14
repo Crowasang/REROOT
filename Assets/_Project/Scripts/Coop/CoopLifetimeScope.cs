@@ -19,6 +19,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private RerootSettings _rerootSettings;
     [Tooltip("100만 그루 숲 그리기 수치(근처 나무 반지름·보이는 거리·안개)")]
     [SerializeField] private ForestRenderSettings _forestRenderSettings;
+    [Tooltip("숲 정화 수치(보라 오염 색·거리·정화 정도)")]
+    [SerializeField] private PurifySettings _purifySettings;
 
     [Header("네트워크")]
     [Tooltip("협동 플레이어 프리팹. 서버가 씬을 연 뒤 만든다(CoopPlayerSpawner). _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
@@ -34,6 +36,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private TreeSpawner _treeSpawner;
     [Tooltip("근처 너머 숲을 GPU 인스턴싱으로 그린다")]
     [SerializeField] private ForestInstanceRenderer _forestInstanceRenderer;
+    [Tooltip("숲 바닥. 정화 셰이더로 숲과 같이 물든다(ForestPurifier).")]
+    [SerializeField] private Renderer _floorRenderer;
     [SerializeField] private CoopSpawnPoint _spawnPoint;
     [Tooltip("나무가 무너질 때 파티클을 재생한다")]
     [SerializeField] private TreeFellEffectPlayer _treeFellEffectPlayer;
@@ -106,6 +110,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterInstance(_playerStatsData);
         _builder.RegisterInstance(_rerootSettings);
         _builder.RegisterInstance(_forestRenderSettings);
+        _builder.RegisterInstance(_purifySettings);
         _builder.RegisterInstance(_upgradeCatalog);
 
         // 팀 지갑·팀 강화·스탯(협동 씬 전용 인스턴스. ISaveable로 등록하지 않고, 호스트 세이브는 CoopWorldSaver가 모아 ICoopWorldStore에 넣는다)
@@ -147,6 +152,8 @@ public class CoopLifetimeScope : LifetimeScope
         // 씬 오브젝트
         // 숲은 번호로 도는 데이터(Forest), 근처 나무 오브젝트는 TreeSpawner가 꺼낸다.
         _builder.Register<Forest>(Lifetime.Singleton).As<IForest>().AsSelf();
+        // 숲 재질의 정화 복제본. 가까운 나무·먼 나무·바닥이 같은 복제본을 쓴다.
+        _builder.Register<PurifyMaterials>(Lifetime.Singleton);
         _builder.RegisterComponent(_treeSpawner);
         _builder.RegisterComponent(_forestInstanceRenderer);
         _builder.RegisterComponent(_spawnPoint).AsImplementedInterfaces();
@@ -155,6 +162,8 @@ public class CoopLifetimeScope : LifetimeScope
         // 아무도 가져다 쓰지 않으므로 컨테이너가 만들어지면 바로 꺼내 [Inject]가 실행되게 한다.
         _builder.RegisterBuildCallback(_container => _container.Resolve<TreeFellEffectPlayer>());
         _builder.RegisterBuildCallback(_container => _container.Resolve<ForestInstanceRenderer>());
+        // 벤 비율·판 상태로 숲·바닥·안개 정화 값을 갱신한다.
+        _builder.RegisterEntryPoint<ForestPurifier>().WithParameter(_floorRenderer).AsSelf();
 
         // 뷰
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();
