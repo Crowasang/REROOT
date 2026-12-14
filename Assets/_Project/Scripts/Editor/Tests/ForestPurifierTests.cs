@@ -93,6 +93,47 @@ public class ForestPurifierTests
     }
 
     [Test]
+    public void Ring_SetsRadiusAndClearsFogWithIt()
+    {
+        _run.StateValue.Value = CoopRunState.Planting;
+        _purifier.SetRing(300f, 0.5f);
+
+        Assert.AreEqual(300f, Global("_PurifyRingRadius"), 1e-3f);
+        // 지금 안개(4분의 1 걷힘)에서 맑은 안개까지 물결 진행만큼 더 걷힌다
+        Color _expected = Color.Lerp(_settings.CorruptFogColor, CLEAN_FOG, Mathf.Lerp(0.25f, 1f, 0.5f));
+        Assert.Less(Vector4.Distance(_expected, RenderSettings.fogColor), 1e-4f);
+    }
+
+    [Test]
+    public void Ring_Full_FogClean()
+    {
+        _purifier.SetRing(1000f, 1f);
+
+        Assert.Less(Vector4.Distance(CLEAN_FOG, RenderSettings.fogColor), 1e-4f);
+    }
+
+    [Test]
+    public void Ring_Reset_BackToPlaying()
+    {
+        _purifier.SetRing(300f, 0.5f);
+        _purifier.SetRing(0f, 0f);
+
+        Assert.AreEqual(0f, Global("_PurifyRingRadius"), 1e-5f);
+        Color _expected = Color.Lerp(_settings.CorruptFogColor, CLEAN_FOG, 0.25f);
+        Assert.Less(Vector4.Distance(_expected, RenderSettings.fogColor), 1e-4f);
+    }
+
+    [Test]
+    public void Ring_BeforeStart_KeepsCleanFogForStart()
+    {
+        Color _before = RenderSettings.fogColor;
+        ForestPurifier _late = new(_forest, _run, _settings, _materials, null);
+        _late.SetRing(500f, 1f);
+        Assert.Less(Vector4.Distance(_before, RenderSettings.fogColor), 1e-4f, "시작 전에는 안개를 건드리지 않는다");
+        _late.Dispose();
+    }
+
+    [Test]
     public void Start_FloorGetsFloorStrength()
     {
         GameObject _floor = GameObject.CreatePrimitive(PrimitiveType.Plane);

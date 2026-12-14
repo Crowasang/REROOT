@@ -72,6 +72,12 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private RerootPanel _rerootPanel;
     [Tooltip("100만 그루를 다 베면 모두에게 보이는 엔딩 창(메뉴 REROOT/Coop/Build Ending Panel)")]
     [SerializeField] private EndingPanel _endingPanel;
+    [Tooltip("엔딩 심기 연출 숫자(시간표, 서는 자리, 카메라)")]
+    [SerializeField] private EndingSettings _endingSettings;
+    [Tooltip("엔딩 심기 연출 물체(연출 카메라, 씨앗, 싹, 분쇄기 기준)")]
+    [SerializeField] private EndingCinematicView _endingCinematicView;
+    [Tooltip("HUD 캔버스 맨 위의 검은 판(엔딩 암전)")]
+    [SerializeField] private ScreenFadeView _screenFade;
     [Tooltip("ESC 메뉴의 Settings로 여는 설정 창(메인 화면과 같은 SettingsPanel 프리팹)")]
     [SerializeField] private SettingsPanel _settingsPanel;
 
@@ -178,6 +184,8 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<WorldTreeZoneWatcher>().WithParameter(_worldTreeView);
         _builder.RegisterComponent(_worldTreeSync);
         _builder.RegisterInstance(_worldTreeView);
+        _builder.RegisterInstance(_endingSettings);
+        _builder.RegisterInstance(_endingCinematicView);
 
         // 뷰
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();
@@ -185,6 +193,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_upgradePanel).As<ICoopUpgradeView>();
         _builder.RegisterComponent(_rerootPanel).As<IRerootView>();
         _builder.RegisterComponent(_endingPanel).As<IEndingView>();
+        _builder.RegisterComponent(_screenFade).As<IScreenFadeView>();
         _builder.RegisterComponent(_settingsPanel).As<ISettingsView>();
 
         // 흐름
@@ -197,6 +206,8 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<CoopUpgradePresenter>();
         _builder.RegisterEntryPoint<RerootPresenter>();
         _builder.RegisterEntryPoint<EndingPresenter>();
+        // 세계수가 쓰러지면 씨앗 심기 연출(끝나면 호스트가 판을 끝내 엔딩 창이 열린다)
+        _builder.RegisterEntryPoint<EndingCinematicPresenter>();
 
         // 호스트 세이브(호스트만: 자동 저장 시점, 저장 값은 Root의 ICoopWorldStore)
         _builder.RegisterEntryPoint<CoopWorldSaver>();

@@ -1,0 +1,301 @@
+using System;
+using System.Collections.Generic;
+using R3;
+using Unity.Netcode;
+using UnityEngine;
+using VContainer.Unity;
+
+// 엔딩 씨앗 심기 연출(모든 컴퓨터). 판이 Planting이 되면 서버 시각(PlantStartTime부터 지난 초)으로 같은 장면을 재생한다:
+// 암전 → 자리 잡기(심는 사람은 조금 떨어진 곳, 나머지는 심는 자리 앞 반원) → 걷기 → 쪼그려 심기 → 싹 → 초록 물결 → 머묾.
+// 끝나면 호스트가 판을 끝내고(Ended) 엔딩 창이 열린다. 늦게 들어온 사람은 지금 단계부터 본다.
+// 각자 자기 플레이어만 옮긴다(소유자 권한 NetworkTransform). 심는 동작은 모든 화면이 그 사람 몸에 각자 튼다.
+public sealed class EndingCinematicPresenter : IStartable, IDisposable
+{
+    // 씨앗을 땅에 놓을 때 살짝 띄운다(바닥에 묻히지 않게).
+    private const float SEED_GROUND_HEIGHT = 0.05f;
+
+    private readonly ICoopRun _run;
+    private readonly CoopRunSync _runSync;
+    private readonly NetworkManager _networkManager;
+    private readonly ILocalPlayer _localPlayer;
+    private readonly IForest _forest;
+    private readonly ForestPurifier _purifier;
+    private readonly EndingSettings _settings;
+    private readonly WorldTreeSettings _worldTreeSettings;
+    private readonly WorldTreeView _worldTree;
+    private readonly EndingCinematicView _view;
+    private readonly IScreenFadeView _fade;
+    private readonly EndingTimeline _timeline;
+    private readonly CompositeDisposable _disposables = new();
+    private readonly List<ulong> _playerIds = new();
+
+    private IDisposable _frame;
+    private bool _isPlaying;
+    private bool _isPlaced;
+    private bool _hasPlayedPlant;
+    private bool _hasRequestedEnd;
+    private CoopPlayer _placedPlayer;
+    private CoopPlayer _planter;
+
+    public EndingCinematicPresenter(ICoopRun _run, CoopRunSync _runSync, NetworkManager _networkManager, ILocalPlayer _localPlayer,
+        IForest _forest, ForestPurifier _purifier, EndingSettings _settings, WorldTreeSettings _worldTreeSettings,
+        WorldTreeView _worldTree, EndingCinematicView _view, IScreenFadeView _fade)
+    {
+        this._run = _run;
+        this._runSync = _runSync;
+        this._networkManager = _networkManager;
+        this._localPlayer = _localPlayer;
+        this._forest = _forest;
+        this._purifier = _purifier;
+        this._settings = _settings;
+        this._worldTreeSettings = _worldTreeSettings;
+        this._worldTree = _worldTree;
+        this._view = _view;
+        this._fade = _fade;
+        _timeline = new EndingTimeline(_settings);
+    }
+
+    private Vector3 Grinder => _view.GrinderPosition;
+    private Vector3 Front => _view.GrinderFront;
+    private Vector3 PlantPoint => EndingStage.PlantPoint(Grinder, Front, _settings);
+
+    public void Start()
+    {
+        _fade.SetAlpha(0f);
+        _run.State.Subscribe(HandleState).AddTo(_disposables);
+    }
+
+    public void Dispose()
+    {
+        Stop();
+        _disposables.Dispose();
+    }
+
+    private void HandleState(CoopRunState _state)
+    {
+        switch (_state)
+        {
+            case CoopRunState.Planting:
+                Begin();
+                break;
+            case CoopRunState.Ended:
+                // 연출을 보던 중이면 마무리하고, 엔딩을 본 세이브를 다시 열었으면 싹만 다 자란 채 둔다.
+                Stop();
+                _view.ShowSprout(PlantPoint, 1f);
+                break;
+            default:
+                // 개발 메뉴 Back To Playing 등으로 심기가 풀리면 원래대로.
+                Stop();
+                _view.HideSprout();
+                _purifier.SetRing(0f, 0f);
+                break;
+        }
+    }
+
+    private void Begin()
+    {
+        if (_isPlaying)
+        {
+            return;
+        }
+
+        _isPlaying = true;
+        _isPlaced = false;
+        _hasPlayedPlant = false;
+        _hasRequestedEnd = false;
+        _planter = null;
+        _purifier.SetRing(0f, 0f);
+        _frame = Observable.EveryUpdate().Subscribe(_ => Tick());
+    }
+
+    private void Stop()
+    {
+        _frame?.Dispose();
+        _frame = null;
+        if (!_isPlaying)
+        {
+            return;
+        }
+
+        _isPlaying = false;
+        _fade.SetAlpha(0f);
+        _view.SetCameraActive(false);
+        _view.HideSeed();
+        if (_placedPlayer != null)
+        {
+            _placedPlayer.ExitCinematic();
+            _placedPlayer = null;
+        }
+    }
+
+    private void Tick()
+    {
+        if (_networkManager == null || !_networkManager.IsListening)
+        {
+            return;
+        }
+
+        double _elapsed = _networkManager.ServerTime.Time - _run.PlantStartTime.CurrentValue;
+        EndingPhase _phase = _timeline.PhaseAt(_elapsed);
+        float _progress = _timeline.ProgressAt(_elapsed);
+
+        // 늦게 들어온 사람은 까만 동안이 지났으면 암전 없이 바로 본다.
+        _fade.SetAlpha(_isPlaced || _phase < EndingPhase.Black ? EndingCinematicMath.FadeAlpha(_phase, _progress) : 0f);
+        if (_phase < EndingPhase.Black)
+        {
+            return;
+        }
+
+        if (!_isPlaced)
+        {
+            Place(_phase);
+        }
+
+        if (_planter != null && !_planter.IsSpawned)
+        {
+            // 심는 사람이 나갔다: 연출은 이어지고 씨앗은 심는 자리에 나타난다.
+            _planter = null;
+        }
+
+        UpdatePlanter(_phase, _progress);
+        UpdateSeedAndSprout(_phase, _progress);
+        UpdateCamera(_phase, _progress);
+        UpdateRing(_phase, _progress);
+
+        if (_phase == EndingPhase.Done && !_hasRequestedEnd)
+        {
+            _hasRequestedEnd = true;
+            if (_runSync.IsServer)
+            {
+                _runSync.ServerEnd();
+            }
+        }
+    }
+
+    // 까만 동안(또는 늦게 들어온 순간) 한 번: 내 플레이어를 자리에 놓고 연출 카메라로 바꾼다.
+    private void Place(EndingPhase _phase)
+    {
+        CoopPlayer _me = _localPlayer.Player.CurrentValue;
+        if (_me == null)
+        {
+            return;
+        }
+
+        _isPlaced = true;
+        _planter = FindPlayers(_run.PlanterClientId.CurrentValue);
+        _view.SetCameraActive(true);
+        _me.EnterCinematic(_view.Camera);
+        _placedPlayer = _me;
+
+        Vector3 _plant = PlantPoint;
+        if (_me.OwnerClientId == _run.PlanterClientId.CurrentValue)
+        {
+            // 걷기가 이미 지났으면 심는 자리 앞에 바로 선다.
+            Vector3 _spot = _phase <= EndingPhase.Walk
+                ? EndingStage.PlanterStart(_plant, Front, _settings)
+                : EndingStage.PlanterStand(_plant, Front, _settings);
+            _me.CinematicPlace(_spot, _plant);
+        }
+        else
+        {
+            int _index = EndingCinematicMath.WatcherIndex(_me.OwnerClientId, _run.PlanterClientId.CurrentValue, _playerIds);
+            _me.CinematicPlace(EndingStage.WatcherSpot(_plant, Front, _index, _settings), _plant);
+        }
+    }
+
+    // 지금 있는 플레이어 번호를 모으고, 심는 사람을 돌려준다(없으면 null).
+    private CoopPlayer FindPlayers(ulong _planterId)
+    {
+        _playerIds.Clear();
+        CoopPlayer _found = null;
+        foreach (NetworkObject _object in _networkManager.SpawnManager.SpawnedObjectsList)
+        {
+            if (!_object.TryGetComponent(out CoopPlayer _player))
+            {
+                continue;
+            }
+
+            _playerIds.Add(_player.OwnerClientId);
+            if (_player.OwnerClientId == _planterId)
+            {
+                _found = _player;
+            }
+        }
+
+        return _found;
+    }
+
+    private void UpdatePlanter(EndingPhase _phase, float _progress)
+    {
+        if (_planter == null)
+        {
+            return;
+        }
+
+        Vector3 _plant = PlantPoint;
+        if (_phase == EndingPhase.Walk && _planter.IsOwner)
+        {
+            Vector3 _from = EndingStage.PlanterStart(_plant, Front, _settings);
+            Vector3 _to = EndingStage.PlanterStand(_plant, Front, _settings);
+            _planter.CinematicMove(Vector3.Lerp(_from, _to, _progress), _plant);
+        }
+
+        // 심기 시작에 들어온 화면만 동작을 튼다(그 뒤에 들어온 사람은 이미 서 있는 모습).
+        if (_phase == EndingPhase.Plant && !_hasPlayedPlant)
+        {
+            _hasPlayedPlant = true;
+            if (_planter.IsOwner)
+            {
+                _planter.CinematicPlace(EndingStage.PlanterStand(_plant, Front, _settings), _plant);
+            }
+
+            if (_progress < _settings.PlantMoment)
+            {
+                _planter.BodyAnimation.PlayPlantOnBody();
+            }
+        }
+    }
+
+    private void UpdateSeedAndSprout(EndingPhase _phase, float _progress)
+    {
+        Vector3 _plant = PlantPoint;
+        bool _isPlanted = _phase > EndingPhase.Plant || (_phase == EndingPhase.Plant && _progress >= _settings.PlantMoment);
+        if (_phase >= EndingPhase.Sprout)
+        {
+            _view.HideSeed();
+        }
+        else if (_isPlanted || _planter == null)
+        {
+            _view.ShowSeed(_plant + Vector3.up * SEED_GROUND_HEIGHT);
+        }
+        else
+        {
+            _view.ShowSeed(_planter.BodyAnimation.BodyLeftHand.position);
+        }
+
+        float _sprout = _phase < EndingPhase.Sprout ? 0f : _phase == EndingPhase.Sprout ? EndingCinematicMath.SproutScale(_progress) : 1f;
+        _view.ShowSprout(_plant, _sprout);
+    }
+
+    private void UpdateCamera(EndingPhase _phase, float _progress)
+    {
+        Vector3 _plant = PlantPoint;
+        float _t = _phase < EndingPhase.Ring ? 0f : _phase == EndingPhase.Ring ? Mathf.SmoothStep(0f, 1f, _progress) : 1f;
+        Vector3 _position = Vector3.Lerp(EndingStage.CameraStart(_plant, Front, _settings), EndingStage.CameraEnd(_plant, Front, _settings), _t);
+        Vector3 _look = Vector3.Lerp(EndingStage.CameraStartLook(_plant, _settings), EndingStage.CameraEndLook(_plant, Front, _settings), _t);
+        _view.SetCameraPose(_position, _look);
+    }
+
+    private void UpdateRing(EndingPhase _phase, float _progress)
+    {
+        if (_phase < EndingPhase.Ring || _forest.Grid == null)
+        {
+            return;
+        }
+
+        Bounds _area = _forest.Grid.Area;
+        float _end = EndingStage.RingEndRadius(_area, _area.center, _worldTree.Position, _worldTreeSettings.MistRadius);
+        float _t = _phase == EndingPhase.Ring ? _progress : 1f;
+        _purifier.SetRing(Mathf.SmoothStep(0f, 1f, _t) * _end, _t);
+    }
+}
