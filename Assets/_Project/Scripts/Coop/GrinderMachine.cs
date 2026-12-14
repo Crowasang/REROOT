@@ -312,16 +312,16 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         _feedFx.Remove(_player);
     }
 
-    // 다른 사람 화면: 넣은 사람의 등(가방)에서 투입구로 통나무가 날아가는 연출. 넣은 본인 화면에는 그리지 않는다(눈앞을 가린다).
+    // 모든 화면: 넣은 사람의 등(가방)에서 투입구로 통나무가 날아가는 연출. 넣은 본인 화면은 머리 위 뒤에서 출발한다.
     [Rpc(SendTo.Everyone)]
     private void PlayFeedRpc(NetworkObjectReference _playerReference, int _amount)
     {
-        if (_feedView == null || _settings == null || !_playerReference.TryGet(out NetworkObject _player) || _player.IsOwner)
+        if (_feedView == null || _settings == null || !_playerReference.TryGet(out NetworkObject _player))
         {
             return;
         }
 
-        _feedView.Play(_player.transform, _amount, _settings.FeedFlightSeconds);
+        _feedView.Play(_player.transform, _amount, _settings.FeedFlightSeconds, _player.IsOwner);
     }
 
     private void HandleGrindingChanged(bool _previous, bool _current)

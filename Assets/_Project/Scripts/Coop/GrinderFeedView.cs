@@ -3,9 +3,9 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// 분쇄기에 목재를 넣는 연출(넣은 사람을 보는 다른 사람 화면). 실제 양은 서버가 정하고, 이 뷰는 보이기만 한다.
+// 분쇄기에 목재를 넣는 연출(모든 화면). 실제 양은 서버가 정하고, 이 뷰는 보이기만 한다.
 // GrinderMachine이 알려 주면 통나무가 넣은 사람의 등(가방)에서 어깨 위로 솟아 투입구로 떨어진다(갈리는 연출은 없다).
-// 넣은 본인 화면에는 그리지 않는다(GrinderMachine이 부르지 않는다). 눈앞을 가리기 때문이다.
+// 넣은 본인 화면은 머리 위 뒤에서 출발해 화면 위쪽으로 넘어와 투입구로 떨어진다(눈높이로 지나가면 눈앞에서 튀어나와 보인다).
 // 통나무는 풀에서 꺼내 쓰고(처음에 미리 만들어 둔다), 동시에 날아가는 개수를 제한한다.
 public class GrinderFeedView : MonoBehaviour
 {
@@ -29,6 +29,8 @@ public class GrinderFeedView : MonoBehaviour
     [SerializeField, Min(0f)] private float _shoulderOffset = 0.3f;
     [Tooltip("출발할 때 크기 배율(작게 시작해 커진다)")]
     [SerializeField, Range(0.05f, 1f)] private float _startScale = 0.3f;
+    [Tooltip("넣은 본인 화면의 출발 높이(발밑 기준). 눈(1.6)보다 높아야 화면 위쪽으로 넘어온다")]
+    [SerializeField] private float _localBackHeight = 2.3f;
     [Tooltip("비행 시간 중 원래 크기로 커지는 비율")]
     [SerializeField, Range(0.05f, 1f)] private float _growPortion = 0.35f;
 
@@ -70,7 +72,7 @@ public class GrinderFeedView : MonoBehaviour
     }
 
     /// <summary>_count개의 통나무를 _body의 등(가방)에서 투입구로 _duration초 동안 던진다.</summary>
-    public void Play(Transform _body, int _count, float _duration)
+    public void Play(Transform _body, int _count, float _duration, bool _isLocal)
     {
         if (_logTemplate == null || _feedTarget == null || _body == null || _count <= 0)
         {
@@ -78,7 +80,7 @@ public class GrinderFeedView : MonoBehaviour
         }
 
         Vector3 _to = _feedTarget.position;
-        Vector3 _back = _body.position + Vector3.up * _backHeight - _body.forward * _backOffset;
+        Vector3 _back = _body.position + Vector3.up * (_isLocal ? _localBackHeight : _backHeight) - _body.forward * _backOffset;
         int _shown = Mathf.Min(_count, _maxPerFeed, _maxActive - _active.Count);
         for (int i = 0; i < _shown; i++)
         {
