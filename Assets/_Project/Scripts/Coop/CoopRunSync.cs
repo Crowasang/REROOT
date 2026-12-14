@@ -266,6 +266,37 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         WriteLedger();
     }
 
+#if UNITY_EDITOR
+    // 개발용(에디터 전용, 빌드에 없음): 플레이 중 호스트에서 이 컴포넌트를 오른쪽 클릭해 고른다.
+    // 숲 나무를 실제로 쓰러뜨리지 않고 판 상태만 바꾼다. 자동 저장되므로 시험이 끝나면 Back To Playing으로 되돌린다.
+    [ContextMenu("Dev/Clear Forest (Cleared)")]
+    private void DevClearForest()
+    {
+        if (!IsServer || _ledger.State != CoopRunState.Playing)
+        {
+            Debug.LogWarning("[CoopRunSync] 플레이 중 호스트에서, 베는 중(Playing)일 때만 쓸 수 있다.");
+            return;
+        }
+
+        _ledger.Restore(CoopRunState.Cleared, _ledger.PrestigeCount, _ledger.TreesFelled);
+        WriteLedger();
+    }
+
+    [ContextMenu("Dev/Back To Playing")]
+    private void DevBackToPlaying()
+    {
+        if (!IsServer || (_ledger.State != CoopRunState.Cleared && _ledger.State != CoopRunState.Ended))
+        {
+            Debug.LogWarning("[CoopRunSync] 플레이 중 호스트에서, 다 벴음·엔딩 상태일 때만 쓸 수 있다.");
+            return;
+        }
+
+        _ledger.Restore(CoopRunState.Playing, _ledger.PrestigeCount, _ledger.TreesFelled);
+        _endingPlaySeconds.Value = 0;
+        WriteLedger();
+    }
+#endif
+
     // 세이브 → 판 상태: 엔딩을 봤으면 엔딩 뒤, 숲을 다 벴으면 세계수를 기다림, REROOT 화면 중이었으면 그 화면, 아니면 베는 중.
     private static CoopRunState RestoredState(CoopWorldData _world)
     {
