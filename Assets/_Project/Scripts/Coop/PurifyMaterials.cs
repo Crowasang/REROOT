@@ -9,16 +9,15 @@ using Object = UnityEngine.Object;
 /// </summary>
 public sealed class PurifyMaterials : IDisposable
 {
-    private const string PURIFY_SHADER = "REROOT/Purify";
     // 같은 프로퍼티 이름을 쓰는 URP Lit만 바꾼다. 다른 셰이더는 값이 옮겨지지 않아 그대로 둔다.
     private const string LIT_SHADER = "Universal Render Pipeline/Lit";
 
     private readonly Shader _shader;
     private readonly Dictionary<Material, Material> _clones = new();
 
-    public PurifyMaterials()
+    public PurifyMaterials(PurifySettings _settings)
     {
-        _shader = Shader.Find(PURIFY_SHADER);
+        _shader = _settings != null ? _settings.Shader : null;
     }
 
     /// <summary>원본의 정화 복제본. 원본이 없으면 null, 바꿀 수 없는 셰이더면 원본 그대로.</summary>

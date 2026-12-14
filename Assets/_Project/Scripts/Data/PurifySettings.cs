@@ -1,9 +1,15 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 숲 정화 수치. 분쇄기(숲 가운데)에서 멀수록 짙은 보라, 벤 비율만큼 조금씩 연두로 돌아온다.
 [CreateAssetMenu(fileName = "PurifySettings", menuName = "REROOT/Purify Settings")]
 public class PurifySettings : ScriptableObject
 {
+    [Tooltip("정화 셰이더(REROOT/Purify). 이름 찾기(Shader.Find)는 빌드에서 셰이더가 빠지므로 에셋으로 들고 있는다.")]
+    [SerializeField] private Shader _shader;
+    [Tooltip("빌드에 셰이더 변형을 남기는 대리 재질. 숲 재질(나무·소품·바닥)이 쓰는 키워드 조합마다 하나(REROOT/Coop/Build Purify Variants).")]
+    [SerializeField] private List<Material> _variantMaterials = new();
+
     [Tooltip("오염된 색(보라). 원래 색의 밝기에 곱해 물들인다.")]
     [SerializeField] private Color _corruptColor = new(0.55f, 0.25f, 0.75f);
     [Tooltip("숲 가운데의 오염 정도(0~1). 가운데는 연두에 보라가 살짝.")]
@@ -17,6 +23,8 @@ public class PurifySettings : ScriptableObject
     [Tooltip("정화가 하나도 안 됐을 때의 안개색(보라빛)")]
     [SerializeField] private Color _corruptFogColor = new(0.42f, 0.33f, 0.52f);
 
+    public Shader Shader => _shader;
+    public IReadOnlyList<Material> VariantMaterials => _variantMaterials;
     public Color CorruptColor => _corruptColor;
     public float NearCorruption => _nearCorruption;
     public float FarDistance => _farDistance;

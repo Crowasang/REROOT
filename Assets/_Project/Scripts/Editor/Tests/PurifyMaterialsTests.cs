@@ -7,12 +7,14 @@ public class PurifyMaterialsTests
     private const string LIT = "Universal Render Pipeline/Lit";
 
     private PurifyMaterials _purify;
+    private PurifySettings _settings;
     private Material _source;
 
     [SetUp]
     public void SetUp()
     {
-        _purify = new PurifyMaterials();
+        _settings = PurifyTestSettings.Create(Shader.Find("REROOT/Purify"));
+        _purify = new PurifyMaterials(_settings);
         _source = new Material(Shader.Find(LIT));
         _source.SetColor("_BaseColor", new Color(0.2f, 0.6f, 0.3f));
     }
@@ -22,6 +24,7 @@ public class PurifyMaterialsTests
     {
         _purify.Dispose();
         Object.DestroyImmediate(_source);
+        Object.DestroyImmediate(_settings);
     }
 
     [Test]
@@ -47,6 +50,30 @@ public class PurifyMaterialsTests
 
     [Test]
     public void Get_Null_ReturnsNull() => Assert.IsNull(_purify.Get(null));
+
+    [Test]
+    public void Get_KeepsAlphaClipKeyword()
+    {
+        _source.EnableKeyword("_ALPHATEST_ON");
+
+        Assert.IsTrue(_purify.Get(_source).IsKeywordEnabled("_ALPHATEST_ON"));
+    }
+
+    [Test]
+    public void Get_NoShaderInSettings_ReturnsSource()
+    {
+        PurifySettings _empty = PurifyTestSettings.Create(null);
+        PurifyMaterials _none = new(_empty);
+        try
+        {
+            Assert.AreSame(_source, _none.Get(_source));
+        }
+        finally
+        {
+            _none.Dispose();
+            Object.DestroyImmediate(_empty);
+        }
+    }
 
     [Test]
     public void Get_NotLit_ReturnsSource()

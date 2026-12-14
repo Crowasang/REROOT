@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5da364bdb120ef41936e889d7198476, type: 3}
   m_Name: PurifySettings_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::PurifySettings
+  _shader: {fileID: 4800000, guid: 2b44e9b95e3c6394eb31f170c66875de, type: 3}
+  _variantMaterials:
+  - {fileID: 2100000, guid: bec9de9c16e8cba46ad62c35d80e356c, type: 2}
+  - {fileID: 2100000, guid: 7fe487b5ee5bd9a4cae93f8c45ac69c8, type: 2}
   _corruptColor: {r: 0.55, g: 0.25, b: 0.75, a: 1}
   _nearCorruption: 0.25
   _farDistance: 1250
