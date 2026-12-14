@@ -34,6 +34,7 @@ public class TreeSpawner : MonoBehaviour
     private ILocalPlayer _localPlayer;
     private LobbyCamera _lobbyCamera;
     private TreePool _pool;
+    private PurifyMaterials _purify;
     private Vector2Int _lastCell;
     private bool _isDirty = true;
     // 근처 밖에서 쓰러짐 연출 중인 나무 수
@@ -48,16 +49,18 @@ public class TreeSpawner : MonoBehaviour
     private void Awake()
     {
         Transform _root = _treeRoot != null ? _treeRoot : transform;
-        _pool = new TreePool(_root, _poolDefaultCapacity, _poolMaxSize, null);
+        // 풀은 Construct 전에 만들어지지만 나무는 Construct 뒤에만 꺼내므로, 처음 만들 때 정화 재질을 끼운다.
+        _pool = new TreePool(_root, _poolDefaultCapacity, _poolMaxSize, _tree => _purify?.Apply(_tree.gameObject));
     }
 
     [Inject]
-    public void Construct(IForest _forest, ForestRenderSettings _render, ILocalPlayer _localPlayer, LobbyCamera _lobbyCamera)
+    public void Construct(IForest _forest, ForestRenderSettings _render, ILocalPlayer _localPlayer, LobbyCamera _lobbyCamera, PurifyMaterials _purify)
     {
         this._forest = _forest;
         this._render = _render;
         this._localPlayer = _localPlayer;
         this._lobbyCamera = _lobbyCamera;
+        this._purify = _purify;
 
         _forest.OnSpawned.Subscribe(_ => HandleForestSpawned()).AddTo(this);
         _forest.OnTreeHit.Subscribe(HandleTreeHit).AddTo(this);

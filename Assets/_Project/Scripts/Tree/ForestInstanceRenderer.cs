@@ -44,9 +44,10 @@ public class ForestInstanceRenderer : MonoBehaviour
     private Action<int, List<Matrix4x4>[]> _buildProps;
     private Func<int, bool> _isTooFarForProps;
     private float _trunkRadius;
+    private PurifyMaterials _purify;
 
     [Inject]
-    public void Construct(IForest _forest, ForestRenderSettings _render, CoopSettings _settings, TreeSpawner _treeSpawner, ILocalPlayer _localPlayer, LobbyCamera _lobbyCamera)
+    public void Construct(IForest _forest, ForestRenderSettings _render, CoopSettings _settings, TreeSpawner _treeSpawner, ILocalPlayer _localPlayer, LobbyCamera _lobbyCamera, PurifyMaterials _purify)
     {
         this._forest = _forest;
         this._render = _render;
@@ -54,6 +55,7 @@ public class ForestInstanceRenderer : MonoBehaviour
         this._treeSpawner = _treeSpawner;
         this._localPlayer = _localPlayer;
         this._lobbyCamera = _lobbyCamera;
+        this._purify = _purify;
 
         // 매 프레임 할당하지 않도록 대리자를 한 번만 만든다.
         _placementOf = _forest.PlacementOf;
@@ -114,7 +116,7 @@ public class ForestInstanceRenderer : MonoBehaviour
         Transform _root = _data.Prefab.transform;
         _kindLocals[_kind] = _root.worldToLocalMatrix * _filter.transform.localToWorldMatrix;
         _meshes[_kind] = _filter.sharedMesh;
-        _materials[_kind] = _renderer.sharedMaterial;
+        _materials[_kind] = _purify.Get(_renderer.sharedMaterial);
         _materials[_kind].enableInstancing = true;
 
         Bounds _bounds = _filter.sharedMesh.bounds;
@@ -253,7 +255,7 @@ public class ForestInstanceRenderer : MonoBehaviour
 
             _propLocals[_kind] = _prefab.transform.worldToLocalMatrix * _filter.transform.localToWorldMatrix;
             _propMeshes[_kind] = _filter.sharedMesh;
-            _propMaterials[_kind] = _renderer.sharedMaterial;
+            _propMaterials[_kind] = _purify.Get(_renderer.sharedMaterial);
             _propMaterials[_kind].enableInstancing = true;
             _any = true;
         }
