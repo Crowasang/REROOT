@@ -66,15 +66,28 @@ public sealed class CoopRunLedger
         return true;
     }
 
-    /// <summary>베는 중에 숲의 쓰러진 나무 수가 목표에 닿으면 엔딩(Ended)으로 바꾼다. 처음 바뀐 순간에만 true.</summary>
-    public bool TryEnd(int _felled, int _goal)
+    /// <summary>베는 중에 숲의 쓰러진 나무 수가 숲 나무 수에 닿으면 "다 벴음"(Cleared)으로 바꾼다. 처음 바뀐 순간에만 true.</summary>
+    public bool TryClear(int _felled, int _forestTrees)
     {
-        if (State != CoopRunState.Playing || _goal <= 0 || _felled < _goal)
+        if (State != CoopRunState.Playing || _forestTrees <= 0 || _felled < _forestTrees)
+        {
+            return false;
+        }
+
+        State = CoopRunState.Cleared;
+        return true;
+    }
+
+    /// <summary>다 벤 뒤 세계수가 쓰러지면 엔딩(Ended). 세계수도 한 그루로 센다(HUD 1,000,000 / 1,000,000). 처음 바뀐 순간에만 true.</summary>
+    public bool TryEnd()
+    {
+        if (State != CoopRunState.Cleared)
         {
             return false;
         }
 
         State = CoopRunState.Ended;
+        TreesFelled++;
         return true;
     }
 

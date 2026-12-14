@@ -45,12 +45,15 @@ public class CoopPlayer : NetworkBehaviour
     // 호스트가 자기 강화(IStatService)로 계산해 쓰는 값. 강화는 팀 공용이라 참가자는 읽기만 한다.
     private readonly NetworkVariable<float> _attacksPerSecond = new();
     private readonly NetworkVariable<float> _moveSpeed = new();
+    // 세계수 구역 안(서버가 정함): 강화 없이 기본 공격 속도·이동 속도, 스킬 없음
+    private readonly NetworkVariable<bool> _isInPlainZone = new();
 
     /// <summary>호스트가 정한 공격 속도(초당 휘두르는 횟수). 휘두르는 간격과 서버의 타격 간격 검사에 쓴다.</summary>
     public float AttacksPerSecond => _attacksPerSecond.Value;
 
     /// <summary>호스트가 정한 이동 속도</summary>
     public float MoveSpeed => _moveSpeed.Value;
+    public bool IsInPlainZone => _isInPlainZone.Value;
 
     /// <summary>이 플레이어의 가방(HUD·분쇄기가 읽는다)</summary>
     public PlayerBackpack Backpack => _backpack;
@@ -144,13 +147,26 @@ public class CoopPlayer : NetworkBehaviour
         TeleportToSpawn();
     }
 
+    /// <summary>서버가 부른다. 이 플레이어의 주인 컴퓨터에서 정한 자리로 순간이동한다(개발용 세계수 앞 이동, 엔딩 연출).</summary>
+    [Rpc(SendTo.Owner)]
+    public void TeleportRpc(Vector3 _position)
+    {
+        Teleport(_position);
+    }
+
     // 소유자 권한 NetworkTransform이라 주인 쪽에서 옮겨야 모두에게 퍼진다.
     private void TeleportToSpawn()
     {
         Vector3 _start = _spawnPoint.PositionFor(OwnerClientId);
-        _rb.position = _start;
+        Teleport(_start);
+    }
+
+    // 소유자 권한 NetworkTransform이라 주인 쪽에서 옮겨야 모두에게 퍼진다.
+    private void Teleport(Vector3 _position)
+    {
+        _rb.position = _position;
         _rb.linearVelocity = Vector3.zero;
-        _networkTransform.Teleport(_start, transform.rotation, transform.localScale);
+        _networkTransform.Teleport(_position, transform.rotation, transform.localScale);
     }
 
     public override void OnNetworkDespawn()
@@ -181,10 +197,24 @@ public class CoopPlayer : NetworkBehaviour
         base.OnDestroy();
     }
 
+    /// <summary>서버 전용. 세계수 구역에 들어오고 나갈 때 WorldTreeZoneWatcher가 부른다.</summary>
+    public void ServerSetPlainZone(bool _isInside)
+    {
+        if (!IsServer || _isInPlainZone.Value == _isInside)
+        {
+            return;
+        }
+
+        _isInPlainZone.Value = _isInside;
+        WriteStats();
+    }
+
+    // 세계수 구역 안에서는 강화 없이 기본값
     private void WriteStats()
     {
-        _attacksPerSecond.Value = _stats.Evaluate(StatType.AttacksPerSecond, _statsData.AttacksPerSecond);
-        _moveSpeed.Value = _stats.Evaluate(StatType.MoveSpeed, _statsData.MoveSpeed);
+        bool _isPlain = _isInPlainZone.Value;
+        _attacksPerSecond.Value = _isPlain ? _statsData.AttacksPerSecond : _stats.Evaluate(StatType.AttacksPerSecond, _statsData.AttacksPerSecond);
+        _moveSpeed.Value = _isPlain ? _statsData.MoveSpeed : _stats.Evaluate(StatType.MoveSpeed, _statsData.MoveSpeed);
     }
 
     // E를 누르면 분쇄기에 넣기를 켠다(가방이 비거나 범위를 나가면 서버가 끈다). 커서가 풀린 채(메뉴)는 누름을 무시한다.

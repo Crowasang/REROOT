@@ -150,53 +150,111 @@ public class CoopRunLedgerTests
     }
 
     [Test]
-    public void TryEnd_GoalReached_Ends()
+    public void TryClear_GoalReached_Clears()
     {
         CoopRunLedger _ledger = CreateLedger();
 
-        Assert.IsTrue(_ledger.TryEnd(100, 100));
-        Assert.AreEqual(CoopRunState.Ended, _ledger.State);
+        Assert.IsTrue(_ledger.TryClear(100, 100));
+        Assert.AreEqual(CoopRunState.Cleared, _ledger.State);
     }
 
     [Test]
-    public void TryEnd_BelowGoal_False()
+    public void TryClear_BelowGoal_False()
     {
         CoopRunLedger _ledger = CreateLedger();
 
-        Assert.IsFalse(_ledger.TryEnd(99, 100));
+        Assert.IsFalse(_ledger.TryClear(99, 100));
         Assert.AreEqual(CoopRunState.Playing, _ledger.State);
     }
 
     [Test]
-    public void TryEnd_Twice_SecondFalse()
+    public void TryClear_Twice_SecondFalse()
     {
         CoopRunLedger _ledger = CreateLedger();
-        _ledger.TryEnd(100, 100);
+        _ledger.TryClear(100, 100);
 
-        Assert.IsFalse(_ledger.TryEnd(100, 100));
+        Assert.IsFalse(_ledger.TryClear(100, 100));
     }
 
     [Test]
-    public void TryEnd_WhileRerooting_ReturnsFalse()
+    public void TryClear_WhileRerooting_ReturnsFalse()
     {
         CoopRunLedger _ledger = CreateLedger();
         _ledger.TryReroot(int.MaxValue, out _, out _);
 
-        Assert.IsFalse(_ledger.TryEnd(100, 100));
+        Assert.IsFalse(_ledger.TryClear(100, 100));
         Assert.AreEqual(CoopRunState.Rerooting, _ledger.State);
+    }
+
+    [Test]
+    public void Cleared_TryRerootAndCount_Ignored()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        _ledger.TryClear(1, 1);
+
+        Fell(_ledger, 3);
+
+        Assert.IsFalse(_ledger.TryReroot(int.MaxValue, out _, out _));
+        Assert.AreEqual(0, _ledger.TreesFelled);
+        Assert.AreEqual(CoopRunState.Cleared, _ledger.State);
+    }
+
+    [Test]
+    public void TryEnd_FromCleared_EndsOnce()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        _ledger.TryClear(1, 1);
+
+        Assert.IsTrue(_ledger.TryEnd());
+        Assert.AreEqual(CoopRunState.Ended, _ledger.State);
+        Assert.IsFalse(_ledger.TryEnd());
+    }
+
+    [Test]
+    public void TryEnd_FromPlaying_False()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+
+        Assert.IsFalse(_ledger.TryEnd());
+        Assert.AreEqual(CoopRunState.Playing, _ledger.State);
+    }
+
+    [Test]
+    public void TryEnd_CountsWorldTree()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        Fell(_ledger, 5);
+        _ledger.TryClear(5, 5);
+
+        _ledger.TryEnd();
+
+        Assert.AreEqual(6, _ledger.TreesFelled);
     }
 
     [Test]
     public void Ended_TryRerootAndCount_Ignored()
     {
         CoopRunLedger _ledger = CreateLedger();
-        _ledger.TryEnd(1, 1);
+        _ledger.TryClear(1, 1);
+        _ledger.TryEnd();
 
         Fell(_ledger, 3);
 
         Assert.IsFalse(_ledger.TryReroot(int.MaxValue, out _, out _));
-        Assert.AreEqual(0, _ledger.TreesFelled);
+        Assert.AreEqual(1, _ledger.TreesFelled);
         Assert.AreEqual(CoopRunState.Ended, _ledger.State);
+    }
+
+    [Test]
+    public void Restore_Cleared_StaysCleared()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+
+        _ledger.Restore(CoopRunState.Cleared, 2, 0);
+
+        Assert.AreEqual(CoopRunState.Cleared, _ledger.State);
+        Assert.IsFalse(_ledger.TryStart());
+        Assert.IsTrue(_ledger.TryEnd());
     }
 
     [Test]
@@ -207,7 +265,8 @@ public class CoopRunLedgerTests
         _ledger.Restore(CoopRunState.Ended, 5, 0);
 
         Assert.AreEqual(CoopRunState.Ended, _ledger.State);
-        Assert.IsFalse(_ledger.TryEnd(100, 100));
+        Assert.IsFalse(_ledger.TryClear(100, 100));
+        Assert.IsFalse(_ledger.TryEnd());
         Assert.IsFalse(_ledger.TryStart());
     }
 

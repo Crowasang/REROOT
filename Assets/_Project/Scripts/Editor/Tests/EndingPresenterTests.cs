@@ -102,14 +102,41 @@ public class EndingPresenterTests
         _presenter?.Dispose();
     }
 
+    // 숲을 다 벤 뒤(Cleared) 세계수가 쓰러져 엔딩(Ended)
+    private void EndRun()
+    {
+        _run.StateValue.Value = CoopRunState.Cleared;
+        _run.StateValue.Value = CoopRunState.Ended;
+    }
+
     [Test]
-    public void Ended_FromPlaying_ShowsWithStats()
+    public void PlayingToCleared_DoesNotShow()
+    {
+        CreatePresenter();
+
+        _run.StateValue.Value = CoopRunState.Cleared;
+
+        Assert.IsFalse(_view.IsShown);
+    }
+
+    [Test]
+    public void PlayingToEnded_DoesNotShow()
+    {
+        CreatePresenter();
+
+        _run.StateValue.Value = CoopRunState.Ended;
+
+        Assert.IsFalse(_view.IsShown);
+    }
+
+    [Test]
+    public void Ended_FromCleared_ShowsWithStats()
     {
         CreatePresenter();
         _run.PrestigeValue.Value = 5;
         _run.EndingPlaySecondsValue.Value = 9000;
 
-        _run.StateValue.Value = CoopRunState.Ended;
+        EndRun();
 
         Assert.IsTrue(_view.IsShown);
         Assert.AreEqual((9000d, 5), _view.Stats);
@@ -130,7 +157,7 @@ public class EndingPresenterTests
     public void PlaySecondsArriveLater_UpdatesStats()
     {
         CreatePresenter();
-        _run.StateValue.Value = CoopRunState.Ended;
+        EndRun();
 
         _run.EndingPlaySecondsValue.Value = 7200;
 
@@ -142,7 +169,7 @@ public class EndingPresenterTests
     {
         _connection.IsHost = true;
         CreatePresenter();
-        _run.StateValue.Value = CoopRunState.Ended;
+        EndRun();
 
         _view.TitleClicks.OnNext(Unit.Default);
 
@@ -155,7 +182,7 @@ public class EndingPresenterTests
     {
         _connection.IsHost = false;
         CreatePresenter();
-        _run.StateValue.Value = CoopRunState.Ended;
+        EndRun();
 
         _view.TitleClicks.OnNext(Unit.Default);
 
@@ -166,7 +193,7 @@ public class EndingPresenterTests
     public void ContinueClicked_HidesAndRelocks()
     {
         CreatePresenter();
-        _run.StateValue.Value = CoopRunState.Ended;
+        EndRun();
 
         _view.ContinueClicks.OnNext(Unit.Default);
 

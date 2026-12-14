@@ -48,6 +48,6 @@ MonoBehaviour:
   _treeTrunkRadius: 0.3
   _treeHardnessDistance: 100
   _treeHardnessPerDistance: 0.5
-  _forestLayoutVersion: 1
+  _forestLayoutVersion: 2
   _hitBatchSize: 480
   _autoSaveSeconds: 30

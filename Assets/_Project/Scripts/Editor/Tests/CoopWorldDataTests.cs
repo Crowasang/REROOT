@@ -72,6 +72,14 @@ public class CoopWorldDataTests
     }
 
     [Test]
+    public void Clone_CopiesIsCleared()
+    {
+        CoopWorldData _world = new() { IsCleared = true };
+
+        Assert.IsTrue(_world.Clone().IsCleared);
+    }
+
+    [Test]
     public void From_NegativeValues_ClampedToZero()
     {
         CoopWorldData _world = CoopWorldData.From(new SaveData { Wood = -5, Seeds = -1 }, -2, -3, false);

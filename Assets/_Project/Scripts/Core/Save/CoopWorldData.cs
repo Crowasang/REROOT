@@ -27,6 +27,9 @@ public sealed class CoopWorldData
     // 100만 그루를 다 베어 엔딩을 봤는지(다시 열면 엔딩 창 없이 엔딩 뒤 상태로 이어간다)
     public bool HasSeenEnding { get; set; }
 
+    // 숲 나무를 다 베어 세계수를 기다리는 중이었는지(다시 열면 안개 없이 열린 벽 앞에서 이어간다. 세계수 맞은 횟수는 저장하지 않는다)
+    public bool IsCleared { get; set; }
+
     // 숲 상태(없으면 다시 열 때 새 숲)
     public ForestSaveData Forest { get; set; }
 
@@ -77,6 +80,7 @@ public sealed class CoopWorldData
             IsRerooting = IsRerooting,
             PlaySeconds = PlaySeconds,
             HasSeenEnding = HasSeenEnding,
+            IsCleared = IsCleared,
             Forest = Forest?.Clone(),
         };
     }

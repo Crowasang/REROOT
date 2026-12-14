@@ -41,6 +41,9 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private Renderer _floorRenderer;
     [Tooltip("숲 북쪽 너머의 세계수와 보라 안개(WorldTreePresenter가 세운다).")]
     [SerializeField] private WorldTreeView _worldTreeView;
+
+    [Tooltip("세계수 베기(WorldTree의 NetworkObject). 숲을 다 벤 뒤 맞은 횟수를 세고 쓰러지면 엔딩.")]
+    [SerializeField] private WorldTreeSync _worldTreeSync;
     [SerializeField] private CoopSpawnPoint _spawnPoint;
     [Tooltip("나무가 무너질 때 파티클을 재생한다")]
     [SerializeField] private TreeFellEffectPlayer _treeFellEffectPlayer;
@@ -132,7 +135,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_networkForest);
         _builder.RegisterComponent(_teamMoneySync).As<ITeamMoney>();
         _builder.RegisterComponent(_teamUpgradeSync).As<ITeamUpgrades>();
-        _builder.RegisterComponent(_coopRunSync).As<ICoopRun>();
+        _builder.RegisterComponent(_coopRunSync).As<ICoopRun>().AsSelf();
 
         // 타격·스킬(서버에서만 돈다. 휘두르기 판정 뒤 FirstPersonAttack이 ISwingSkill 목록을 차례로 부른다)
         _builder.Register<ServerHitDealer>(Lifetime.Singleton);
@@ -172,6 +175,9 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<WorldTreePresenter>().WithParameter(_worldTreeView);
         // 숲을 다 베기 전에 세계수 안개 경계에 다가가면 남은 나무 알림.
         _builder.RegisterEntryPoint<WorldTreeGatePresenter>().WithParameter(_worldTreeView);
+        _builder.RegisterEntryPoint<WorldTreeZoneWatcher>().WithParameter(_worldTreeView);
+        _builder.RegisterComponent(_worldTreeSync);
+        _builder.RegisterInstance(_worldTreeView);
 
         // 뷰
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();

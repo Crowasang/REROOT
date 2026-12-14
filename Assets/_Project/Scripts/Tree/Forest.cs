@@ -27,7 +27,7 @@ public sealed class Forest : IForest, IDisposable
     public Forest(CoopSettings _settings)
     {
         this._settings = _settings;
-        Grid = new ForestGrid(_settings.TreeGoal, _settings.TreeSpacing, _settings.TreeChunkCells, _settings.TreeClearRadius, Vector2.zero);
+        Grid = new ForestGrid(_settings.ForestTreeCount, _settings.TreeSpacing, _settings.TreeChunkCells, _settings.TreeClearRadius, Vector2.zero);
         State = new ForestState(Grid.SlotCount);
     }
 

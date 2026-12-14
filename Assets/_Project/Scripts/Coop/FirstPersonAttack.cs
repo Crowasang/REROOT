@@ -35,6 +35,7 @@ public class FirstPersonAttack : NetworkBehaviour
     private CoopPlayer _player;
     private PlayerBackpack _backpack;
     private ServerHitDealer _hitDealer;
+    private WorldTreeSync _worldTree;
     private IForest _forest;
     private IReadOnlyList<ISwingSkill> _skills;
     private IStatService _stats;
@@ -58,9 +59,10 @@ public class FirstPersonAttack : NetworkBehaviour
     }
 
     [Inject]
-    public void Construct(ServerHitDealer _hitDealer, IForest _forest, IReadOnlyList<ISwingSkill> _skills, IStatService _stats, PlayerStatsData _data, CoopSettings _settings)
+    public void Construct(ServerHitDealer _hitDealer, IForest _forest, IReadOnlyList<ISwingSkill> _skills, IStatService _stats, PlayerStatsData _data, CoopSettings _settings, WorldTreeSync _worldTree)
     {
         this._hitDealer = _hitDealer;
+        this._worldTree = _worldTree;
         this._forest = _forest;
         this._skills = _skills;
         this._stats = _stats;
@@ -152,7 +154,8 @@ public class FirstPersonAttack : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void HitServerRpc(Vector3 _eyePosition, Vector3 _forward, RpcParams _rpcParams = default)
     {
-        if (_rpcParams.Receive.SenderClientId != OwnerClientId || IsBagFull())
+        // 세계수 구역 안에서는 가방이 차도 친다(숲 나무가 아니라 세계수를 친다).
+        if (_rpcParams.Receive.SenderClientId != OwnerClientId || (!_player.IsInPlainZone && IsBagFull()))
         {
             return;
         }
@@ -173,6 +176,17 @@ public class FirstPersonAttack : NetworkBehaviour
         // 호스트가 정한 공격 속도보다 빨리 오는 타격은 버린다(조작된 클라이언트가 RPC를 연타하는 것을 막는다).
         if (!_rateLimiter.TryAccept(Time.realtimeSinceStartupAsDouble, _player.AttacksPerSecond, _settings.HitRateTolerance))
         {
+            return;
+        }
+
+        // 세계수 구역 안: 강화·스킬 없이 기본 사거리·범위로 세계수만 친다(숲 나무·다른 대상·스킬은 건너뛴다).
+        if (_player.IsInPlainZone)
+        {
+            if (_worldTree != null)
+            {
+                _worldTree.ServerHit(OwnerClientId, _eyePosition + _forward.normalized * _data.AttackReach, _data.AttackRadius);
+            }
+
             return;
         }
 
