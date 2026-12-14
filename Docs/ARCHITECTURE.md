@@ -162,7 +162,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
   | 이름 | 하는 일 |
   |---|---|
-  | `PurifySettings` (`Data/Coop/PurifySettings_01_Default`) | 정화 셰이더 에셋과 빌드용 대리 재질(`Art/Shaders/Variants/M_PurifyVariant_##`, 숲 재질 키워드 조합마다 하나, `REROOT/Coop/Build Purify Variants`로 다시 만듦 — `Shader.Find`만 쓰면 빌드에서 셰이더·변형이 빠짐), 오염 색, 가운데 오염 정도(`NearCorruption`), 가장 짙어지는 거리(`FarDistance`), 다 베었을 때 정화 정도(`MaxPurity`), 엔딩 초록 원 가장자리(`RingEdge`), 오염된 안개색 |
+  | `PurifySettings` (`Data/Coop/PurifySettings_01_Default`) | 정화 셰이더 에셋과 빌드용 대리 재질(`Art/Shaders/Variants/M_PurifyVariant_##`, 숲 재질 키워드 조합마다 하나, `REROOT/Coop/Build Purify Variants`로 다시 만듦 — `Shader.Find`만 쓰면 빌드에서 셰이더·변형이 빠짐), 오염 색, 가운데 오염 정도(`NearCorruption`), 가장 짙어지는 거리(`FarDistance`), 다 베었을 때 정화 정도(`MaxPurity`), 엔딩 초록 원 가장자리(`RingEdge`), 오염된 안개색, 바닥 세기 배율(`FloorStrength` 2: 바닥은 넓고 단조로워 더 진하게, 셰이더 재질 값 `_PurifyStrength`, 재질 값 묶음은 `PurifyLitInput.hlsl`) |
   | `PurifyMath` | 순수 계산(셰이더와 같은 식): `Purity`(벤 비율 × 최대), `DistanceCorruption`, `RingFactor`, `Corruption`, 엔딩 뒤 원 반지름 `FULL_RING` |
   | `PurifyMaterials` | 원본 재질(Art/Varco, 깃 밖)은 두고 실행 중 정화 복제본을 원본마다 하나씩 만든다(`Get`, `Apply`). URP Lit 재질만 바꾼다. `TreeSpawner` 풀·`ForestInstanceRenderer`·`ForestPurifier`가 같은 복제본을 쓴다 |
   | `ForestPurifier` | 엔트리 포인트: 숲 새로 깔림·나무 쓰러짐·판 상태마다 전역 셰이더 값(`_PurifyCenter`, `_PurifyPurity`, `_PurifyRingRadius` 등)과 안개색(오염 안개 → 씬 안개색, 다 베어도 절반만)을 갱신. 판이 `Ended`면 완전히 정화. 엔딩 물결은 `SetRingRadius` |
