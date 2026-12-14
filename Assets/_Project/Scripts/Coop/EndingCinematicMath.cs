@@ -30,7 +30,7 @@ public static class EndingCinematicMath
         return _arrival <= EndingPhase.Black ? FadeAlpha(_phase, _progress) : 0f;
     }
 
-    /// <summary>씨앗 위치: 심기 전에는 심는 사람 왼손, 심은 뒤나 손이 없으면(심는 사람이 나감, 몸 아바타 없음) 심는 자리.</summary>
+    /// <summary>씨앗 위치: 심기 전에는 심는 사람 오른손, 심은 뒤나 손이 없으면(심는 사람이 나감, 몸 아바타 없음) 심는 자리.</summary>
     public static Vector3 SeedPoint(bool _isPlanted, Transform _hand, Vector3 _spot)
     {
         return _isPlanted || _hand == null ? _spot : _hand.position;

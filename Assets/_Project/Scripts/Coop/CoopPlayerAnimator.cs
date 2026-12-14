@@ -15,6 +15,9 @@ public class CoopPlayerAnimator : NetworkBehaviour
     private static readonly int PLANT_STATE_ID = Animator.StringToHash("Plant");
     private const string LOCOMOTION_LAYER = "Locomotion";
     private const float PLANT_FADE_SECONDS = 0.2f;
+    // 도끼를 쥐는 레이어(오른팔·오른손가락). 도끼를 내려놓으면 꺼서 두 손을 자유롭게 한다.
+    private static readonly string[] AXE_LAYERS = { "Carry", "Grip" };
+    private const string BODY_AXE_PATH = "AxeSocket/Axe";
 
     [Tooltip("다른 사람에게 보이는 몸의 애니메이터(휴머노이드)")]
     [SerializeField] private Animator _bodyAnimator;
@@ -48,6 +51,8 @@ public class CoopPlayerAnimator : NetworkBehaviour
         _smoothedSpeed = 0f;
         _bodyAnimator.SetFloat(SPEED_ID, 0f);
         _armsAnimator.SetFloat(SPEED_ID, 0f);
+        // 풀에서 다시 나온 플레이어가 엔딩 연출 중 내려놓은 도끼를 그대로 두지 않게.
+        SetAxeHeld(true);
 
         if (IsOwner)
         {
@@ -95,8 +100,29 @@ public class CoopPlayerAnimator : NetworkBehaviour
         _bodyAnimator.SetFloat(SPEED_ID, PlayerAnimationMath.SpeedRatio(_smoothedSpeed, _player.MoveSpeed));
     }
 
-    /// <summary>몸의 왼손(엔딩에서 씨앗을 쥔다)</summary>
-    public Transform BodyLeftHand => _bodyAnimator.GetBoneTransform(HumanBodyBones.LeftHand);
+    /// <summary>몸의 오른손(엔딩에서 도끼를 내려놓고 씨앗을 쥔다)</summary>
+    public Transform BodyRightHand => _bodyAnimator.GetBoneTransform(HumanBodyBones.RightHand);
+
+    /// <summary>몸 손의 도끼를 보이거나 숨긴다(엔딩에서 심는 사람은 도끼를 땅에 내려놓는다). 도끼를 쥐는 레이어도 같이 켜고 끈다.
+    /// 모든 컴퓨터가 각자 부른다(보이는 것만 바꾼다).</summary>
+    public void SetAxeHeld(bool _isHeld)
+    {
+        Transform _hand = BodyRightHand;
+        Transform _axe = _hand != null ? _hand.Find(BODY_AXE_PATH) : null;
+        if (_axe != null)
+        {
+            _axe.gameObject.SetActive(_isHeld);
+        }
+
+        foreach (string _layer in AXE_LAYERS)
+        {
+            int _index = _bodyAnimator.GetLayerIndex(_layer);
+            if (_index >= 0)
+            {
+                _bodyAnimator.SetLayerWeight(_index, _isHeld ? 1f : 0f);
+            }
+        }
+    }
 
     /// <summary>엔딩 연출: 몸이 쪼그려 앉아 씨앗을 심는다(Clip_Plant, 몸 전체 레이어). 모든 컴퓨터가 연출 시간표에 맞춰 각자 부른다.</summary>
     public void PlayPlantOnBody()

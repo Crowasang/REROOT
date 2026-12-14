@@ -25,6 +25,7 @@ MonoBehaviour:
   _plantSide: 7
   _walkDistance: 4
   _planterStandOff: 0.6
+  _groundAxeSide: 0.6
   _watcherRadius: 3
   _watcherAngles:
   - -40

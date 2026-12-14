@@ -24,6 +24,14 @@ public static class EndingStage
         return PlanterStand(_plant, _grinderFront, _settings) - Flat(_grinderFront) * _settings.WalkDistance;
     }
 
+    /// <summary>심는 사람이 도끼를 내려놓은 곳: 걷기 시작하는 곳 오른쪽 땅 위(심는 동안 두 손이 비게)</summary>
+    public static Vector3 GroundAxeSpot(Vector3 _plant, Vector3 _grinderFront, EndingSettings _settings)
+    {
+        Vector3 _right = Vector3.Cross(Vector3.up, Flat(_grinderFront));
+        Vector3 _spot = PlanterStart(_plant, _grinderFront, _settings) + _right * _settings.GroundAxeSide;
+        return new Vector3(_spot.x, 0f, _spot.z);
+    }
+
     /// <summary>지켜보는 사람 자리: 심는 자리 뒤쪽 반원(카메라에 보이게), 순서대로 각도를 쓰고 넘치면 처음부터.</summary>
     public static Vector3 WatcherSpot(Vector3 _plant, Vector3 _grinderFront, int _index, EndingSettings _settings)
     {

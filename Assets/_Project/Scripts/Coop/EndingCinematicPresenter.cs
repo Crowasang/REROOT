@@ -38,6 +38,8 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
     private EndingPhase _arrivalPhase;
     private CoopPlayer _placedPlayer;
     private CoopPlayer _planter;
+    // 도끼를 내려놓은 심는 사람(나가서 _planter가 비어도 끝날 때 되돌리려고 따로 든다)
+    private CoopPlayer _axeDownPlayer;
 
     public EndingCinematicPresenter(ICoopRun _run, CoopRunSync _runSync, NetworkManager _networkManager, ILocalPlayer _localPlayer,
         IForest _forest, ForestPurifier _purifier, EndingSettings _settings, WorldTreeSettings _worldTreeSettings,
@@ -126,6 +128,13 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         _fade.SetAlpha(0f);
         _view.SetCameraActive(false);
         _view.HideSeed();
+        _view.HideGroundAxe();
+        if (_axeDownPlayer != null)
+        {
+            _axeDownPlayer.BodyAnimation.SetAxeHeld(true);
+            _axeDownPlayer = null;
+        }
+
         if (_placedPlayer != null)
         {
             _placedPlayer.ExitCinematic();
@@ -194,6 +203,7 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
 
         _isPlaced = true;
         _planter = FindPlayers(_run.PlanterClientId.CurrentValue);
+        PutDownAxe();
         _view.SetCameraActive(true);
         _me.EnterCinematic(_view.Camera);
         _placedPlayer = _me;
@@ -212,6 +222,19 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
             int _index = EndingCinematicMath.WatcherIndex(_me.OwnerClientId, _run.PlanterClientId.CurrentValue, _playerIds);
             _me.CinematicPlace(EndingStage.WatcherSpot(_plant, Front, _index, _settings), _plant);
         }
+    }
+
+    // 심는 사람은 걸어오기 전에 도끼를 오른쪽 땅에 내려놓은 모습(모든 화면). 두 손이 비어 오른손으로 씨앗을 심는다.
+    private void PutDownAxe()
+    {
+        if (_planter == null)
+        {
+            return;
+        }
+
+        _planter.BodyAnimation.SetAxeHeld(false);
+        _axeDownPlayer = _planter;
+        _view.ShowGroundAxe(EndingStage.GroundAxeSpot(PlantPoint, Front, _settings), Front);
     }
 
     // 지금 있는 플레이어 번호를 모으고, 심는 사람을 돌려준다(없으면 null).
@@ -277,7 +300,7 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         }
         else
         {
-            Transform _hand = _planter != null ? _planter.BodyAnimation.BodyLeftHand : null;
+            Transform _hand = _planter != null ? _planter.BodyAnimation.BodyRightHand : null;
             _view.ShowSeed(EndingCinematicMath.SeedPoint(_isPlanted, _hand, _plant + Vector3.up * SEED_GROUND_HEIGHT));
         }
 

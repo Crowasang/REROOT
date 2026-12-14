@@ -33,6 +33,8 @@ public class EndingSettings : ScriptableObject
     [SerializeField, Min(0.5f)] private float _walkDistance = 4f;
     [Tooltip("심는 사람이 멈춰 서는 곳과 심는 자리 사이")]
     [SerializeField, Min(0.1f)] private float _planterStandOff = 0.6f;
+    [Tooltip("심는 사람이 걸어오기 전 도끼를 내려놓는 곳: 걷기 시작하는 곳 오른쪽으로 이만큼")]
+    [SerializeField, Min(0f)] private float _groundAxeSide = 0.6f;
     [Tooltip("지켜보는 사람이 심는 자리에서 떨어진 거리")]
     [SerializeField, Min(1f)] private float _watcherRadius = 3f;
     [Tooltip("지켜보는 사람 자리 각도(도, 카메라 반대쪽 기준 좌우). 앞에서부터 차례로 쓴다.")]
@@ -63,6 +65,7 @@ public class EndingSettings : ScriptableObject
     public float HoldSeconds => _holdSeconds;
     public float PlantForward => _plantForward;
     public float PlantSide => _plantSide;
+    public float GroundAxeSide => _groundAxeSide;
     public float WalkDistance => _walkDistance;
     public float PlanterStandOff => _planterStandOff;
     public float WatcherRadius => _watcherRadius;

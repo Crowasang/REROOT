@@ -70,7 +70,7 @@ public class CoopPlayer : NetworkBehaviour
     // 내 플레이어의 시점 카메라(인스턴싱 숲의 시야 판정에 쓴다). 엔딩 연출 중에는 연출 카메라.
     public Camera Camera => _viewOverride != null ? _viewOverride : _camera;
 
-    /// <summary>몸 애니메이션(엔딩에서 심는 동작, 씨앗을 쥘 왼손)</summary>
+    /// <summary>몸 애니메이션(엔딩에서 심는 동작, 씨앗을 쥘 오른손, 도끼 내려놓기)</summary>
     public CoopPlayerAnimator BodyAnimation => _bodyAnimation;
 
     public bool IsCinematic => _isCinematic;

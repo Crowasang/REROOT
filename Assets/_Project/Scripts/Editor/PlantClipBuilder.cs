@@ -3,141 +3,150 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-// 엔딩에서 씨앗을 심는 동작(Clip_Plant)을 근육 값으로 만든다. 메뉴: REROOT/Coop/Build Plant Clip.
-// 서기 자세는 지금 Idle 첫 프레임에서 읽고, 키 자세마다 발이 제자리(땅)에 남도록 몸 위치를 맞춘다.
-// 다리까지 움직이므로 상체만 덮는 Action 레이어가 아니라 몸 전체인 Locomotion 레이어에 Plant 상태로 넣는다.
-// 오른손은 도끼를 들고 있어(Carry·Grip 레이어) 왼손으로 심는다.
+// 엔딩에서 씨앗을 심는 동작(Clip_Plant)을 Blender에서 만든 애니에서 가져온다. 메뉴: REROOT/Coop/Build Plant Clip.
+// 원본: ArtSource/Scripts/plant/make_plant_anim.py → Art/Varco/Animations/Player/Anim_Chibi_Plant.fbx(IK로 잡은 무릎 꿇기 자세).
+// 동작: 오른발을 뒤로 빼며 오른무릎을 꿇고(왼무릎은 세우고 왼손을 얹음) 오른손으로 앞 땅을 짚어 심은 뒤 일어선다.
+// 심는 사람은 도끼를 땅에 내려놓아(Carry·Grip 레이어를 끔) 두 손이 빈다.
+// Blender를 거치면 뼈대 경로(Armature 노드)·뼈 길이가 조금 달라 유니티 자동 리타깃이 틀어진다.
+// 그래서 원본을 일반(Generic)으로 들여와 프레임마다 뼈의 "쉬는 자세 대비 회전"을 플레이어 모델에 옮기고, 그 자세를 근육 값으로 읽는다.
+// 원본 0프레임은 T자세(기준), 동작은 그 다음 프레임부터다(들여온 기본 자세는 T자세가 아니다).
+// FBX는 Art/Varco(공유 안 함)라 곡선을 Clip_Plant.anim에 남긴다. 다리까지 움직이므로 몸 전체인 Locomotion 레이어에 Plant 상태로 넣는다.
 public static class PlantClipBuilder
 {
+    private const string SOURCE_PATH = "Assets/_Project/Art/Varco/Animations/Player/Anim_Chibi_Plant.fbx";
+    private const string TARGET_MODEL_PATH = "Assets/_Project/Art/Varco/Player/LowPoly/Player_LowPoly.fbx";
     private const string CLIP_PATH = "Assets/_Project/Animations/Player/Clip_Plant.anim";
     private const string CONTROLLER_PATH = "Assets/_Project/Animations/Player/PlayerAnimator.controller";
-    private const string PLAYER_PATH = "Assets/_Project/Prefabs/Coop/CoopPlayer.prefab";
     private const string SETTINGS_PATH = "Assets/_Project/Data/Coop/EndingSettings_01_Default.asset";
+    private const string PLAYER_PATH = "Assets/_Project/Prefabs/Coop/CoopPlayer.prefab";
     private const string BODY_NAME = "ChibiBody";
+    private const int GROUND_PASSES = 2;
+    private static readonly string[] AXE_LAYERS = { "Carry", "Grip" };
     private const string LOCOMOTION_LAYER = "Locomotion";
     private const string IDLE_STATE = "Idle";
     public const string PLANT_STATE = "Plant";
-    private const int FOOT_FIX_STEPS = 6;
-
-    // 쪼그려 앉기: 허벅지 앞으로, 무릎 굽힘, 살짝 벌림.
-    private static readonly Dictionary<string, float> CROUCH = new()
-    {
-        { "Left Upper Leg Front-Back", 0.75f }, { "Right Upper Leg Front-Back", 0.75f },
-        { "Left Lower Leg Stretch", -0.85f }, { "Right Lower Leg Stretch", -0.85f },
-        { "Left Upper Leg In-Out", 0.2f }, { "Right Upper Leg In-Out", 0.2f },
-        { "Left Foot Up-Down", 0.3f }, { "Right Foot Up-Down", 0.3f },
-        { "Spine Front-Back", 0.35f }, { "Chest Front-Back", 0.2f },
-    };
-
-    // 왼손을 땅으로: 상체를 더 숙이고 왼팔을 앞·아래로 뻗는다.
-    private static readonly Dictionary<string, float> REACH = new()
-    {
-        { "Spine Front-Back", 0.7f }, { "Chest Front-Back", 0.5f }, { "UpperChest Front-Back", 0.3f },
-        { "Left Shoulder Down-Up", -0.4f },
-        { "Left Arm Down-Up", -0.7f }, { "Left Arm Front-Back", 0.7f },
-        { "Left Forearm Stretch", 0.95f }, { "Left Hand Down-Up", -0.4f },
-        { "Head Nod Down-Up", -0.4f },
-    };
-
-    // 키 시각(0~1)과 자세. 서기 → 쪼그려 앉기 → 손 뻗기(심는 순간, EndingSettings.PlantMoment 근처) → 손 거두기 → 서기.
-    private static readonly (float Time, Dictionary<string, float>[] Layers)[] KEYS =
-    {
-        (0f, new Dictionary<string, float>[0]),
-        (0.35f, new[] { CROUCH }),
-        (0.55f, new[] { CROUCH, REACH }),
-        (0.75f, new[] { CROUCH }),
-        (1f, new Dictionary<string, float>[0]),
-    };
+    private const float FRAME_RATE = 30f;
+    private const float REST_SECONDS = 1f / FRAME_RATE;
+    private const float LENGTH_TOLERANCE = 0.05f;
+    private static readonly string[] ROOT_CURVES = { "RootT.x", "RootT.y", "RootT.z", "RootQ.x", "RootQ.y", "RootQ.z", "RootQ.w" };
 
     [MenuItem("REROOT/Coop/Build Plant Clip")]
     public static void Build()
     {
+        ConfigureSource();
+        AnimationClip _source = LoadSourceClip();
         var _settings = AssetDatabase.LoadAssetAtPath<EndingSettings>(SETTINGS_PATH);
-        var _controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(CONTROLLER_PATH);
-        AnimationClip _idle = FindIdleClip(_controller);
-        GameObject _body = InstantiateBody();
+        if (Mathf.Abs(_source.length - REST_SECONDS - _settings.PlantSeconds) > LENGTH_TOLERANCE)
+        {
+            Debug.LogWarning($"[PlantClipBuilder] 원본 길이 {_source.length - REST_SECONDS:F2}초가 EndingSettings.PlantSeconds {_settings.PlantSeconds:F2}초와 다르다.");
+        }
+
+        GameObject _sourceBody = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(SOURCE_PATH));
+        GameObject _targetBody = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(TARGET_MODEL_PATH));
         try
         {
-            AnimationClip _clip = BuildClip(_body, _idle, _settings.PlantSeconds);
-            AnimationClip _saved = SaveClip(_clip);
+            AnimationClip _saved = SaveClip(Retarget(_source, _sourceBody, _targetBody));
+            var _controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(CONTROLLER_PATH);
             AddPlantState(_controller, _saved);
+            GroundClip(_saved);
             AssetDatabase.SaveAssets();
             Debug.Log($"[PlantClipBuilder] {CLIP_PATH} 길이 {_saved.length:F2}초, {PLANT_STATE} 상태를 {LOCOMOTION_LAYER} 레이어에 넣었다.");
         }
         finally
         {
-            Object.DestroyImmediate(_body);
+            Object.DestroyImmediate(_sourceBody);
+            Object.DestroyImmediate(_targetBody);
         }
     }
 
-    private static AnimationClip FindIdleClip(AnimatorController _controller)
+    // 원본은 일반 애니로 들여온다(아바타 없이 파일의 뼈 그대로).
+    private static void ConfigureSource()
     {
-        foreach (var _layer in _controller.layers)
+        var _importer = (ModelImporter)AssetImporter.GetAtPath(SOURCE_PATH);
+        if (_importer == null)
         {
-            if (_layer.name != LOCOMOTION_LAYER)
-            {
-                continue;
-            }
-
-            foreach (var _state in _layer.stateMachine.states)
-            {
-                if (_state.state.name == IDLE_STATE)
-                {
-                    return (AnimationClip)_state.state.motion;
-                }
-            }
+            throw new System.InvalidOperationException($"{SOURCE_PATH}가 없다. ArtSource/Scripts/plant/make_plant_anim.py를 Blender로 먼저 돌린다.");
         }
 
-        throw new System.InvalidOperationException($"{LOCOMOTION_LAYER} 레이어에 {IDLE_STATE} 상태가 없다.");
-    }
-
-    private static GameObject InstantiateBody()
-    {
-        var _prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PLAYER_PATH);
-        foreach (var _animator in _prefab.GetComponentsInChildren<Animator>(true))
+        _importer.animationType = ModelImporterAnimationType.Generic;
+        _importer.importAnimation = true;
+        ModelImporterClipAnimation[] _clips = _importer.defaultClipAnimations;
+        foreach (var _clip in _clips)
         {
-            if (_animator.name == BODY_NAME)
+            _clip.name = PLANT_STATE;
+            _clip.loopTime = false;
+        }
+
+        _importer.clipAnimations = _clips;
+        _importer.SaveAndReimport();
+    }
+
+    private static AnimationClip LoadSourceClip()
+    {
+        foreach (Object _asset in AssetDatabase.LoadAllAssetsAtPath(SOURCE_PATH))
+        {
+            if (_asset is AnimationClip _clip && !_clip.name.StartsWith("__preview__"))
             {
-                var _copy = Object.Instantiate(_animator.gameObject);
-                _copy.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-                return _copy;
+                return _clip;
             }
         }
 
-        throw new System.InvalidOperationException($"{PLAYER_PATH}에 {BODY_NAME}이 없다.");
+        throw new System.InvalidOperationException($"{SOURCE_PATH}에 애니메이션이 없다.");
     }
 
-    private static AnimationClip BuildClip(GameObject _body, AnimationClip _idle, float _length)
+    private static AnimationClip Retarget(AnimationClip _source, GameObject _sourceBody, GameObject _targetBody)
     {
-        var _animator = _body.GetComponent<Animator>();
-        _idle.SampleAnimation(_body, 0f);
-        var _handler = new HumanPoseHandler(_animator.avatar, _body.transform);
+        var _animator = _targetBody.GetComponent<Animator>();
+        List<(Transform Source, Transform Target)> _pairs = PairBones(_animator, _sourceBody.transform);
+        Transform _sourceHips = FindByName(_sourceBody.transform, _animator.GetBoneTransform(HumanBodyBones.Hips).name);
+        Transform _targetHips = _animator.GetBoneTransform(HumanBodyBones.Hips);
+
+        // 두 모델 다 쉬는 자세(T자세)일 때를 기준으로 잡는다. 원본은 0프레임, 플레이어 모델은 파일 그대로.
+        _source.SampleAnimation(_sourceBody, 0f);
+        Quaternion _align = Basis(_animator, _targetBody.transform, null) * Quaternion.Inverse(Basis(_animator, _sourceBody.transform, _pairs));
+        float _scale = BodyHeight(_animator, null) / BodyHeight(_animator, _pairs);
+        var _sourceRest = new Quaternion[_pairs.Count];
+        var _targetRest = new Quaternion[_pairs.Count];
+        for (int i = 0; i < _pairs.Count; i++)
+        {
+            _sourceRest[i] = _pairs[i].Source.rotation;
+            _targetRest[i] = _pairs[i].Target.rotation;
+        }
+
+        Vector3 _sourceHipsRest = _sourceHips.position;
+        Vector3 _targetHipsRest = _targetHips.position;
+
+        string[] _names = HumanTrait.MuscleName;
+        var _muscleCurves = new AnimationCurve[_names.Length];
+        for (int i = 0; i < _names.Length; i++)
+        {
+            _muscleCurves[i] = new AnimationCurve();
+        }
+
+        var _rootCurves = new AnimationCurve[ROOT_CURVES.Length];
+        for (int i = 0; i < _rootCurves.Length; i++)
+        {
+            _rootCurves[i] = new AnimationCurve();
+        }
+
+        var _handler = new HumanPoseHandler(_animator.avatar, _targetBody.transform);
         try
         {
-            var _stand = new HumanPose();
-            _handler.GetHumanPose(ref _stand);
-            Transform _leftFoot = _animator.GetBoneTransform(HumanBodyBones.LeftFoot);
-            Transform _rightFoot = _animator.GetBoneTransform(HumanBodyBones.RightFoot);
-            Vector3 _feet = FeetPoint(_leftFoot, _rightFoot);
-
-            string[] _names = HumanTrait.MuscleName;
-            var _muscleCurves = new AnimationCurve[_names.Length];
-            for (int i = 0; i < _names.Length; i++)
+            int _frames = Mathf.RoundToInt((_source.length - REST_SECONDS) * FRAME_RATE);
+            var _pose = new HumanPose();
+            for (int f = 0; f <= _frames; f++)
             {
-                _muscleCurves[i] = new AnimationCurve();
-            }
+                float _time = f / FRAME_RATE;
+                _source.SampleAnimation(_sourceBody, REST_SECONDS + _time);
+                // 부모부터 세계 회전을 맞춘다(쌍은 깊이 순으로 정렬돼 있다).
+                for (int i = 0; i < _pairs.Count; i++)
+                {
+                    Quaternion _delta = _pairs[i].Source.rotation * Quaternion.Inverse(_sourceRest[i]);
+                    _pairs[i].Target.rotation = _align * _delta * Quaternion.Inverse(_align) * _targetRest[i];
+                }
 
-            var _rootCurves = new AnimationCurve[7];
-            for (int i = 0; i < _rootCurves.Length; i++)
-            {
-                _rootCurves[i] = new AnimationCurve();
-            }
-
-            foreach (var _key in KEYS)
-            {
-                HumanPose _pose = Compose(_stand, _key.Layers);
-                PlantFeet(_handler, ref _pose, _leftFoot, _rightFoot, _feet);
-                float _time = _key.Time * _length;
+                _targetHips.position = _targetHipsRest + _align * (_sourceHips.position - _sourceHipsRest) * _scale;
+                _handler.GetHumanPose(ref _pose);
                 for (int i = 0; i < _names.Length; i++)
                 {
                     _muscleCurves[i].AddKey(_time, _pose.muscles[i]);
@@ -146,81 +155,198 @@ public static class PlantClipBuilder
                 AddRootKeys(_rootCurves, _time, _pose);
             }
 
-            var _clip = new AnimationClip { name = "Clip_Plant" };
-            for (int i = 0; i < _names.Length; i++)
-            {
-                if (IsFinger(_names[i]))
-                {
-                    continue;
-                }
-
-                Smooth(_muscleCurves[i]);
-                _clip.SetCurve("", typeof(Animator), _names[i], _muscleCurves[i]);
-            }
-
-            string[] _rootNames = { "RootT.x", "RootT.y", "RootT.z", "RootQ.x", "RootQ.y", "RootQ.z", "RootQ.w" };
-            for (int i = 0; i < _rootNames.Length; i++)
-            {
-                Smooth(_rootCurves[i]);
-                _clip.SetCurve("", typeof(Animator), _rootNames[i], _rootCurves[i]);
-            }
-
-            // 루트 움직임은 몸에 남기고(Bake Into Pose) 물체는 옮기지 않는다. 한 번만 재생한다.
-            var _clipSettings = AnimationUtility.GetAnimationClipSettings(_clip);
-            _clipSettings.loopTime = false;
-            _clipSettings.loopBlendOrientation = true;
-            _clipSettings.loopBlendPositionY = true;
-            _clipSettings.loopBlendPositionXZ = true;
-            _clipSettings.keepOriginalOrientation = true;
-            _clipSettings.keepOriginalPositionY = true;
-            _clipSettings.keepOriginalPositionXZ = true;
-            AnimationUtility.SetAnimationClipSettings(_clip, _clipSettings);
-            return _clip;
         }
         finally
         {
             _handler.Dispose();
         }
-    }
 
-    private static HumanPose Compose(HumanPose _stand, Dictionary<string, float>[] _layers)
-    {
-        var _pose = _stand;
-        _pose.muscles = (float[])_stand.muscles.Clone();
-        foreach (var _layer in _layers)
+        var _clip = new AnimationClip { name = "Clip_Plant", frameRate = FRAME_RATE };
+        for (int i = 0; i < _names.Length; i++)
         {
-            foreach (var _pair in _layer)
+            // 손가락은 넣지 않는다(손가락은 Grip 레이어가 잡는다).
+            if (!IsFinger(_names[i]))
             {
-                int _index = System.Array.IndexOf(HumanTrait.MuscleName, _pair.Key);
-                if (_index < 0)
-                {
-                    throw new System.InvalidOperationException($"근육 이름이 없다: {_pair.Key}");
-                }
-
-                _pose.muscles[_index] = _pair.Value;
+                _clip.SetCurve("", typeof(Animator), _names[i], _muscleCurves[i]);
             }
         }
 
-        return _pose;
-    }
-
-    // 다리를 굽히면 발이 떠오르므로, 발 사이 점이 서기 자세 자리에 오도록 몸을 여러 번 옮긴다.
-    private static void PlantFeet(HumanPoseHandler _handler, ref HumanPose _pose, Transform _leftFoot, Transform _rightFoot, Vector3 _target)
-    {
-        for (int i = 0; i < FOOT_FIX_STEPS; i++)
+        for (int i = 0; i < ROOT_CURVES.Length; i++)
         {
-            _handler.SetHumanPose(ref _pose);
-            _pose.bodyPosition += _target - FeetPoint(_leftFoot, _rightFoot);
+            _clip.SetCurve("", typeof(Animator), ROOT_CURVES[i], _rootCurves[i]);
         }
 
-        _handler.SetHumanPose(ref _pose);
+        // 루트 움직임은 몸에 남기고(Bake Into Pose) 물체는 옮기지 않는다. 한 번만 재생한다.
+        var _clipSettings = AnimationUtility.GetAnimationClipSettings(_clip);
+        _clipSettings.loopTime = false;
+        _clipSettings.loopBlendOrientation = true;
+        _clipSettings.loopBlendPositionY = true;
+        _clipSettings.loopBlendPositionXZ = true;
+        _clipSettings.keepOriginalOrientation = true;
+        _clipSettings.keepOriginalPositionY = true;
+        _clipSettings.keepOriginalPositionXZ = true;
+        AnimationUtility.SetAnimationClipSettings(_clip, _clipSettings);
+        return _clip;
     }
 
-    // 발 사이 가운데(가로·앞뒤)와 더 낮은 발 높이.
-    private static Vector3 FeetPoint(Transform _leftFoot, Transform _rightFoot)
+    // 휴머노이드 뼈마다 같은 이름의 원본 뼈를 짝짓고, 부모가 먼저 오게 깊이 순으로 정렬한다.
+    private static List<(Transform Source, Transform Target)> PairBones(Animator _animator, Transform _sourceRoot)
     {
-        Vector3 _middle = (_leftFoot.position + _rightFoot.position) * 0.5f;
-        return new Vector3(_middle.x, Mathf.Min(_leftFoot.position.y, _rightFoot.position.y), _middle.z);
+        var _pairs = new List<(Transform Source, Transform Target)>();
+        for (int b = 0; b < (int)HumanBodyBones.LastBone; b++)
+        {
+            Transform _target = _animator.GetBoneTransform((HumanBodyBones)b);
+            Transform _source = _target != null ? FindByName(_sourceRoot, _target.name) : null;
+            if (_source != null)
+            {
+                _pairs.Add((_source, _target));
+            }
+        }
+
+        _pairs.Sort((a, c) => Depth(a.Target).CompareTo(Depth(c.Target)));
+        return _pairs;
+    }
+
+    // 몸 방향 기준: 위 = 엉덩이→머리, 옆 = 왼손→오른손. _pairs가 있으면 원본 쪽 뼈로 잰다.
+    private static Quaternion Basis(Animator _animator, Transform _root, List<(Transform Source, Transform Target)> _pairs)
+    {
+        Vector3 _up = Bone(_animator, HumanBodyBones.Head, _pairs).position - Bone(_animator, HumanBodyBones.Hips, _pairs).position;
+        Vector3 _side = Bone(_animator, HumanBodyBones.RightHand, _pairs).position - Bone(_animator, HumanBodyBones.LeftHand, _pairs).position;
+        Vector3 _forward = Vector3.Cross(_side, _up);
+        return Quaternion.LookRotation(_forward, _up);
+    }
+
+    private static float BodyHeight(Animator _animator, List<(Transform Source, Transform Target)> _pairs)
+    {
+        return (Bone(_animator, HumanBodyBones.Head, _pairs).position - Bone(_animator, HumanBodyBones.LeftFoot, _pairs).position).magnitude;
+    }
+
+    private static Transform Bone(Animator _animator, HumanBodyBones _bone, List<(Transform Source, Transform Target)> _pairs)
+    {
+        Transform _target = _animator.GetBoneTransform(_bone);
+        if (_pairs == null)
+        {
+            return _target;
+        }
+
+        foreach (var _pair in _pairs)
+        {
+            if (_pair.Target == _target)
+            {
+                return _pair.Source;
+            }
+        }
+
+        throw new System.InvalidOperationException($"원본에 {_bone} 뼈({_target.name})가 없다.");
+    }
+
+    private static Transform FindByName(Transform _root, string _name)
+    {
+        foreach (Transform _bone in _root.GetComponentsInChildren<Transform>(true))
+        {
+            if (_bone.name == _name)
+            {
+                return _bone;
+            }
+        }
+
+        return null;
+    }
+
+    private static int Depth(Transform _bone)
+    {
+        int _depth = 0;
+        for (Transform t = _bone; t.parent != null; t = t.parent)
+        {
+            _depth++;
+        }
+
+        return _depth;
+    }
+
+    // 땅에 붙인다: 실제 플레이어 몸에 프레임마다 자세를 주고, 몸 겉면의 가장 낮은 점이 땅(0)에 닿도록 몸 높이 곡선을 옮긴다.
+    // 이 동작은 언제나 무언가(발, 무릎, 손)가 땅에 닿아 있어서 프레임마다 맞춰도 된다. 옮겨 온 몸 비율이 원본과 달라 생기는 뜸·파묻힘을 없앤다.
+    private static void GroundClip(AnimationClip _clip)
+    {
+        var _player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PLAYER_PATH));
+        try
+        {
+            Animator _body = FindBody(_player);
+            float _toCurve = 1f / (_body.humanScale * _body.transform.lossyScale.y);
+            var _binding = EditorCurveBinding.FloatCurve("", typeof(Animator), ROOT_CURVES[1]);
+            float _worst = 0f;
+            for (int _pass = 0; _pass < GROUND_PASSES; _pass++)
+            {
+                AnimationCurve _height = AnimationUtility.GetEditorCurve(_clip, _binding);
+                Keyframe[] _keys = _height.keys;
+                _worst = 0f;
+                for (int i = 0; i < _keys.Length; i++)
+                {
+                    float _low = LowestPoint(_body, _keys[i].time / _clip.length);
+                    _worst = Mathf.Max(_worst, Mathf.Abs(_low));
+                    _keys[i].value -= _low * _toCurve;
+                }
+
+                _height.keys = _keys;
+                AnimationUtility.SetEditorCurve(_clip, _binding, _height);
+            }
+
+            Debug.Log($"[PlantClipBuilder] 땅에 붙이기: 마지막으로 고친 높이 최대 {_worst:F3}m");
+        }
+        finally
+        {
+            Object.DestroyImmediate(_player);
+        }
+    }
+
+    private static Animator FindBody(GameObject _player)
+    {
+        foreach (var _animator in _player.GetComponentsInChildren<Animator>(true))
+        {
+            if (_animator.name == BODY_NAME)
+            {
+                return _animator;
+            }
+        }
+
+        throw new System.InvalidOperationException($"{PLAYER_PATH}에 {BODY_NAME}이 없다.");
+    }
+
+    // 심기 자세(정규화 시간)일 때 몸 겉면의 가장 낮은 점이 플레이어 발밑(최상위 위치)에서 얼마나 높은지(m). 게임에서처럼 도끼 든 팔 레이어는 끈다.
+    private static float LowestPoint(Animator _body, float _normalizedTime)
+    {
+        _body.Rebind();
+        foreach (string _layerName in AXE_LAYERS)
+        {
+            _body.SetLayerWeight(_body.GetLayerIndex(_layerName), 0f);
+        }
+
+        _body.Play(PLANT_STATE, _body.GetLayerIndex(LOCOMOTION_LAYER), _normalizedTime);
+        _body.Update(0f);
+        float _low = float.MaxValue;
+        var _mesh = new Mesh();
+        try
+        {
+            foreach (var _skin in _body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (!_skin.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+
+                _skin.BakeMesh(_mesh, true);
+                foreach (Vector3 _vertex in _mesh.vertices)
+                {
+                    _low = Mathf.Min(_low, _skin.transform.TransformPoint(_vertex).y);
+                }
+            }
+        }
+        finally
+        {
+            Object.DestroyImmediate(_mesh);
+        }
+
+        return _low - _body.transform.root.position.y;
     }
 
     private static void AddRootKeys(AnimationCurve[] _curves, float _time, HumanPose _pose)
@@ -234,21 +360,10 @@ public static class PlantClipBuilder
         _curves[6].AddKey(_time, _pose.bodyRotation.w);
     }
 
-    // 손가락 곡선은 근육 이름과 다른 이름을 써서 넣지 않는다(오른손가락은 Grip 레이어가 잡는다).
     private static bool IsFinger(string _name)
     {
         return _name.Contains("Thumb") || _name.Contains("Index") || _name.Contains("Middle")
             || _name.Contains("Ring") || _name.Contains("Little");
-    }
-
-    // 키 사이를 부드럽게(가속·감속) 잇는다.
-    private static void Smooth(AnimationCurve _curve)
-    {
-        for (int i = 0; i < _curve.length; i++)
-        {
-            AnimationUtility.SetKeyLeftTangentMode(_curve, i, AnimationUtility.TangentMode.ClampedAuto);
-            AnimationUtility.SetKeyRightTangentMode(_curve, i, AnimationUtility.TangentMode.ClampedAuto);
-        }
     }
 
     private static AnimationClip SaveClip(AnimationClip _clip)

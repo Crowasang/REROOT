@@ -96,6 +96,20 @@ public class EndingStageTests
     }
 
     [Test]
+    public void GroundAxe_BesidePlanterStartOnRight()
+    {
+        Vector3 _plant = EndingStage.PlantPoint(GRINDER, GRINDER_FRONT, _settings);
+        Vector3 _start = EndingStage.PlanterStart(_plant, GRINDER_FRONT, _settings);
+        Vector3 _axe = EndingStage.GroundAxeSpot(_plant, GRINDER_FRONT, _settings);
+        Vector3 _right = Vector3.Cross(Vector3.up, GRINDER_FRONT.normalized);
+
+        // 걸어오기 전에 도끼를 오른쪽 땅에 내려놓은 모습
+        Assert.AreEqual(_settings.GroundAxeSide, Vector3.Distance(_axe, _start), 1e-3f);
+        Assert.Greater(Vector3.Dot(_axe - _start, _right), 0f);
+        Assert.AreEqual(0f, _axe.y, 1e-3f);
+    }
+
+    [Test]
     public void CameraEnd_AboveCanopyInsideDrawRange()
     {
         Vector3 _plant = EndingStage.PlantPoint(GRINDER, GRINDER_FRONT, _settings);
