@@ -18,6 +18,8 @@ public class WorldTreePresenterTests
     private WorldTreeView _view;
     private Renderer _modelRenderer;
     private Renderer _mistRenderer;
+    private BoxCollider _mistWall;
+    private CapsuleCollider _trunk;
     private WorldTreePresenter _presenter;
 
     [SetUp]
@@ -43,10 +45,14 @@ public class WorldTreePresenterTests
         _mistRenderer = GameObject.CreatePrimitive(PrimitiveType.Sphere).GetComponent<Renderer>();
         _mistRenderer.transform.SetParent(_mist);
         _mistRenderer.sharedMaterial = _mistMaterial;
+        _mistWall = new GameObject("MistWall").AddComponent<BoxCollider>();
+        _trunk = _model.gameObject.AddComponent<CapsuleCollider>();
         _view = _root.AddComponent<WorldTreeView>();
         SerializedObject _serialized = new(_view);
         _serialized.FindProperty("_model").objectReferenceValue = _model;
         _serialized.FindProperty("_mist").objectReferenceValue = _mist;
+        _serialized.FindProperty("_mistWall").objectReferenceValue = _mistWall;
+        _serialized.FindProperty("_trunk").objectReferenceValue = _trunk;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
 
         _presenter = new WorldTreePresenter(_forest, _run, _settings, _purifySettings, _materials, _view);
@@ -59,6 +65,7 @@ public class WorldTreePresenterTests
         _presenter.Dispose();
         _materials.Dispose();
         Object.DestroyImmediate(_root);
+        Object.DestroyImmediate(_mistWall.gameObject);
         Object.DestroyImmediate(_treeSource);
         Object.DestroyImmediate(_forestSource);
         Object.DestroyImmediate(_mistMaterial);
@@ -120,6 +127,38 @@ public class WorldTreePresenterTests
 
         Assert.Less(Vector4.Distance(_settings.MistColor, _block.GetColor("_Color")), 1e-4f);
         Assert.AreEqual(_settings.FogScale, _block.GetFloat("_FogScale"), 1e-5f);
+    }
+
+    [Test]
+    public void Playing_MistWallBlocks()
+    {
+        Assert.IsTrue(_mistWall.enabled);
+    }
+
+    [Test]
+    public void Cleared_MistWallOpens()
+    {
+        _run.StateValue.Value = CoopRunState.Cleared;
+
+        Assert.IsFalse(_mistWall.enabled);
+    }
+
+    [Test]
+    public void Ended_MistWallOpens()
+    {
+        _run.StateValue.Value = CoopRunState.Cleared;
+        _run.StateValue.Value = CoopRunState.Ended;
+
+        Assert.IsFalse(_mistWall.enabled);
+    }
+
+    [Test]
+    public void Start_TrunkMatchesRadiusAndHeight()
+    {
+        float _scale = _trunk.transform.lossyScale.x;
+
+        Assert.AreEqual(_settings.TrunkRadius, _trunk.radius * _scale, 1e-3f);
+        Assert.AreEqual(_settings.Height, _trunk.height * _scale, 1e-3f);
     }
 
     [Test]

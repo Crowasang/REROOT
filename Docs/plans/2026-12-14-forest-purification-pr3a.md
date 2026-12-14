@@ -76,7 +76,9 @@ Cleared_HidesMist()
 - [ ] **Step 4:** 실행. Expected: 전체 PASS.
 - [ ] **Step 5:** 커밋 `feat: 다 베면 엔딩 대신 세계수를 기다리는 단계(Cleared) 추가`
 
-### Task 2: 문 열기·세계수 땅·울타리
+### Task 2: 안개 속 보이지 않는 벽 열기·세계수 땅·둘레 벽
+
+> **사용자 결정(2026-12-14):** 보이는 문·울타리 없이 짙은 안개로만 막는다. 북쪽 벽 가운데(320m)는 안개 속 보이지 않는 벽(`Wall_North_Mist`), 세계수 둘레도 보이지 않는 벽(`Zone/Barrier_*`). 안개 알파 0.55 → 0.75.
 
 **Files:**
 - Modify: `Scripts/Coop/WorldTreeView.cs` (`[SerializeField] Collider _gate; Collider _trunk;` 추가, `void SetGateOpen(bool)` = `_gate.enabled = !open`, `Collider Trunk`)

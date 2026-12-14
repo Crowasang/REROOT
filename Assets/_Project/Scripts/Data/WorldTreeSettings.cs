@@ -20,12 +20,16 @@ public class WorldTreeSettings : ScriptableObject
     [SerializeField, Min(0.05f)] private float _checkSeconds = 0.25f;
 
     [Tooltip("보라 안개 색(알파 = 짙기).")]
-    [SerializeField] private Color _mistColor = new(0.45f, 0.2f, 0.65f, 0.55f);
+    [SerializeField] private Color _mistColor = new(0.45f, 0.2f, 0.65f, 0.75f);
+
+    [Tooltip("세계수 몸통 반지름(m). 이 원통에 부딪히고, 사거리 + 이 반지름 안에서 도끼가 닿는다. 씬의 세계수 땅·둘레 벽은 안개 반지름 150m에 맞춰 놓았다.")]
+    [SerializeField, Min(1f)] private float _trunkRadius = 30f;
 
     public float Height => _height;
     public float MistRadius => _mistRadius;
     public float FogScale => _fogScale;
     public float WarnDistance => _warnDistance;
     public float CheckSeconds => _checkSeconds;
+    public float TrunkRadius => _trunkRadius;
     public Color MistColor => _mistColor;
 }
