@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_heartwood_1
   _displayName: World Tree's Might I
-  _description: +1 damage
+  _description: +100% damage
   _icon: {fileID: 21300000, guid: 96bf3f6fbe897b94b8d8360089013542, type: 3}
   _category: 0
   _currency: 1
