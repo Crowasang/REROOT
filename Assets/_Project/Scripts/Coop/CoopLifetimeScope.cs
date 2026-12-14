@@ -170,6 +170,8 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<ForestPurifier>().WithParameter(_floorRenderer).AsSelf();
         // 숲 북쪽 너머에 세계수를 세우고 정화 색·안개를 입힌다.
         _builder.RegisterEntryPoint<WorldTreePresenter>().WithParameter(_worldTreeView);
+        // 숲을 다 베기 전에 세계수 안개 경계에 다가가면 남은 나무 알림.
+        _builder.RegisterEntryPoint<WorldTreeGatePresenter>().WithParameter(_worldTreeView);
 
         // 뷰
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();

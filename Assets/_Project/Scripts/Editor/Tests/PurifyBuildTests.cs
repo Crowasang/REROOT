@@ -58,4 +58,13 @@ public class PurifyBuildTests
         Assert.AreEqual("REROOT/PurpleMist", _material.shader.name);
         Assert.IsTrue(_material.enableInstancing);
     }
+
+    // 숲 남쪽 끝 모서리(약 3km)에서도 세계수가 잘리지 않게.
+    [Test]
+    public void PlayerCamera_FarEnoughForWorldTree()
+    {
+        GameObject _player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Coop/CoopPlayer.prefab");
+
+        Assert.GreaterOrEqual(_player.GetComponentInChildren<Camera>(true).farClipPlane, 3200f);
+    }
 }

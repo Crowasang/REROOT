@@ -15,6 +15,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     public const string WARP_READY = "Q Warp";
     public const string WARP_COOLDOWN_FORMAT = "Q {0}s";
     public const string BAG_FULL_NOTICE = "Bag full - can't chop trees";
+    public const string GATE_NOTICE_FORMAT = "Fell every tree to enter ({0} left)";
     public const string TREES_FORMAT = "{0} / {1}";
 
     [SerializeField] private GameObject _root;
@@ -46,6 +47,8 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     private Color _bagNormalColor;
     private bool _hasBagNormalColor;
     private CancellationTokenSource _noticeCts;
+    // 가운데 알림에 지금 띄운 것: 0 = 가방 가득, 1 이상 = 세계수 안개 경계(남은 나무 수)
+    private int _gateRemaining;
     private int _warpSecondsLeft;
     private int _treesFelled;
     private int _treesTotal;
@@ -97,6 +100,19 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
 
     public void ShowBagFullNotice()
     {
+        _gateRemaining = 0;
+        ShowNotice();
+    }
+
+    public void ShowGateNotice(int _remaining)
+    {
+        _gateRemaining = _remaining;
+        ShowNotice();
+    }
+
+    // 가운데 알림 글자칸 하나를 가방 가득·세계수 안개 경계가 같이 쓴다. 잠깐 보이고 사라진다.
+    private void ShowNotice()
+    {
         if (_noticeText == null)
         {
             return;
@@ -135,7 +151,9 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         _promptText.text = _localization.Text(GRIND_PROMPT);
         if (_noticeText != null)
         {
-            _noticeText.text = _localization.Text(BAG_FULL_NOTICE);
+            _noticeText.text = _gateRemaining > 0
+                ? _localization.Format(GATE_NOTICE_FORMAT, ShortNumber.Format(_gateRemaining))
+                : _localization.Text(BAG_FULL_NOTICE);
         }
 
         if (_warpText != null)
