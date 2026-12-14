@@ -11,13 +11,27 @@ public class ForestPurifierTests
     private PurifySettings _settings;
     private PurifyMaterials _materials;
     private ForestPurifier _purifier;
+    private static readonly Color CLEAN_SKY = new(0.45f, 0.62f, 0.85f);
+    private static readonly Color CLEAN_GROUND = new(0.33f, 0.38f, 0.3f);
+    private const float CLEAN_EXPOSURE = 1.15f;
+    private const float CLEAN_THICKNESS = 0.85f;
+
     private Color _savedFog;
+    private Material _savedSky;
+    private Material _cleanSky;
 
     [SetUp]
     public void SetUp()
     {
         _savedFog = RenderSettings.fogColor;
         RenderSettings.fogColor = CLEAN_FOG;
+        _savedSky = RenderSettings.skybox;
+        _cleanSky = new Material(Shader.Find("Skybox/Procedural"));
+        _cleanSky.SetColor("_SkyTint", CLEAN_SKY);
+        _cleanSky.SetColor("_GroundColor", CLEAN_GROUND);
+        _cleanSky.SetFloat("_Exposure", CLEAN_EXPOSURE);
+        _cleanSky.SetFloat("_AtmosphereThickness", CLEAN_THICKNESS);
+        RenderSettings.skybox = _cleanSky;
         _forest = new FakeForest { TreeCountValue = 1000, FelledCountValue = 500 };
         _run = new FakeCoopRun();
         _settings = PurifyTestSettings.Create(Shader.Find("REROOT/Purify"));
@@ -33,6 +47,8 @@ public class ForestPurifierTests
         _materials.Dispose();
         Object.DestroyImmediate(_settings);
         RenderSettings.fogColor = _savedFog;
+        RenderSettings.skybox = _savedSky;
+        Object.DestroyImmediate(_cleanSky);
     }
 
     private static float Global(string _name) => Shader.GetGlobalFloat(_name);
@@ -105,5 +121,41 @@ public class ForestPurifierTests
         _purifier.Dispose();
 
         Assert.Less(Vector4.Distance(CLEAN_FOG, RenderSettings.fogColor), 1e-4f);
+    }
+
+    // 하늘도 안개와 같은 정도로 탁한 보라 → 맑은 하늘. 하늘 재질 에셋은 그대로 두고 복제본만 바꾼다.
+    [Test]
+    public void Start_SkyUsesCloneAndKeepsOriginal()
+    {
+        Assert.AreNotSame(_cleanSky, RenderSettings.skybox);
+        Assert.Less(Vector4.Distance(CLEAN_SKY, _cleanSky.GetColor("_SkyTint")), 1e-4f);
+    }
+
+    [Test]
+    public void Playing_SkyBetweenCorruptAndClean()
+    {
+        Material _sky = RenderSettings.skybox;
+
+        Assert.Less(Vector4.Distance(Color.Lerp(_settings.CorruptSkyTint, CLEAN_SKY, 0.25f), _sky.GetColor("_SkyTint")), 1e-4f);
+        Assert.Less(Vector4.Distance(Color.Lerp(_settings.CorruptSkyGround, CLEAN_GROUND, 0.25f), _sky.GetColor("_GroundColor")), 1e-4f);
+        Assert.AreEqual(Mathf.Lerp(_settings.CorruptSkyExposure, CLEAN_EXPOSURE, 0.25f), _sky.GetFloat("_Exposure"), 1e-4f);
+        Assert.AreEqual(Mathf.Lerp(_settings.CorruptSkyThickness, CLEAN_THICKNESS, 0.25f), _sky.GetFloat("_AtmosphereThickness"), 1e-4f);
+    }
+
+    [Test]
+    public void Ended_SkyIsClean()
+    {
+        _run.StateValue.Value = CoopRunState.Ended;
+
+        Assert.Less(Vector4.Distance(CLEAN_SKY, RenderSettings.skybox.GetColor("_SkyTint")), 1e-4f);
+        Assert.AreEqual(CLEAN_EXPOSURE, RenderSettings.skybox.GetFloat("_Exposure"), 1e-4f);
+    }
+
+    [Test]
+    public void Dispose_RestoresOriginalSky()
+    {
+        _purifier.Dispose();
+
+        Assert.AreSame(_cleanSky, RenderSettings.skybox);
     }
 }

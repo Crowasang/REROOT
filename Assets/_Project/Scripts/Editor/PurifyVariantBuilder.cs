@@ -12,6 +12,8 @@ public static class PurifyVariantBuilder
     private const string COOP = "Assets/_Project/Data/Coop/CoopSettings_01_Default.asset";
     private const string RENDER = "Assets/_Project/Data/Forest/ForestRenderSettings_01_Default.asset";
     private const string FLOOR = "Assets/_Project/Art/Varco/Ground/M_Ground_01_ForestFloor.mat";
+    // 숲 북쪽 너머 세계수(WorldTreePresenter가 정화 복제본을 끼운다)
+    private const string WORLD_TREE = "Assets/_Project/Art/Varco/Trees/Tree_11_WorldTree/Mat_11_WorldTree.mat";
     private const string SHADER = "Assets/_Project/Art/Shaders/Shader_01_Purify.shader";
     private const string VARIANT_DIR = "Assets/_Project/Art/Shaders/Variants";
     private const string LIT = "Universal Render Pipeline/Lit";
@@ -59,7 +61,7 @@ public static class PurifyVariantBuilder
         Debug.Log($"[PurifyVariantBuilder] 키워드 조합 {_variants.Count}개: {string.Join(" | ", _keys)}");
     }
 
-    /// <summary>숲 나무 2종·땅 소품·바닥의 URP Lit 재질(정화 복제본이 만들어지는 원본)</summary>
+    /// <summary>숲 나무 2종·땅 소품·바닥·세계수의 URP Lit 재질(정화 복제본이 만들어지는 원본)</summary>
     public static List<Material> ForestSourceMaterials()
     {
         List<GameObject> _prefabs = new();
@@ -79,6 +81,7 @@ public static class PurifyVariantBuilder
             .SelectMany(_r => _r.sharedMaterials)
             .ToList();
         _materials.Add(AssetDatabase.LoadAssetAtPath<Material>(FLOOR));
+        _materials.Add(AssetDatabase.LoadAssetAtPath<Material>(WORLD_TREE));
         return _materials.Where(_m => _m != null && _m.shader != null && _m.shader.name == LIT).Distinct().ToList();
     }
 

@@ -48,6 +48,8 @@ Shader "REROOT/Purify"
         // Blending state
         // 숲 정화 세기(바닥은 ForestPurifier가 PurifySettings.FloorStrength로 바꾼다)
         _PurifyStrength("Purify Strength", Float) = 1.0
+        // 안개를 받는 정도(1 = 보통, 세계수는 덜 받아 멀리서도 보인다)
+        _PurifyFogScale("Purify Fog Scale", Float) = 1.0
         _Surface("__surface", Float) = 0.0
         _Blend("__blend", Float) = 0.0
         _Cull("__cull", Float) = 2.0

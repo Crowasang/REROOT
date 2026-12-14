@@ -104,6 +104,36 @@ public class CoopHudTests
     }
 
     [Test]
+    public void ShowGateNotice_ShowsRemainingTrees()
+    {
+        _noticeText.gameObject.SetActive(false);
+
+        _hud.ShowGateNotice(1234);
+
+        Assert.IsTrue(_noticeText.gameObject.activeSelf);
+        Assert.AreEqual(string.Format(CoopHud.GATE_NOTICE_FORMAT, ShortNumber.Format(1234)), _noticeText.text);
+    }
+
+    [Test]
+    public void ShowBagFullNotice_AfterGateNotice_ShowsBagText()
+    {
+        _hud.ShowGateNotice(10);
+
+        _hud.ShowBagFullNotice();
+
+        Assert.AreEqual(CoopHud.BAG_FULL_NOTICE, _noticeText.text);
+    }
+
+    [Test]
+    public void GateNotice_HasKoreanEntry()
+    {
+        LocalizationTable _table = AssetDatabase.LoadAssetAtPath<LocalizationTable>("Assets/_Project/Data/Localization/LocalizationTable_01_Default.asset");
+
+        Assert.IsTrue(_table.TryGetKorean(CoopHud.GATE_NOTICE_FORMAT, out string _korean));
+        Assert.IsNotEmpty(_korean);
+    }
+
+    [Test]
     public void SetTrees_ShowsFelledOverGoal_Shortened_WithIconBeforeNumber()
     {
         _hud.SetTrees(1234, 1000000);

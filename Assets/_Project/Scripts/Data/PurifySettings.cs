@@ -22,6 +22,14 @@ public class PurifySettings : ScriptableObject
     [SerializeField, Min(0.1f)] private float _ringEdge = 30f;
     [Tooltip("정화가 하나도 안 됐을 때의 안개색(보라빛)")]
     [SerializeField] private Color _corruptFogColor = new(0.42f, 0.33f, 0.52f);
+    [Tooltip("오염된 하늘 색(Skybox/Procedural의 _SkyTint). 안개와 같은 정도로 맑은 하늘(씬 하늘 재질 값)로 돌아간다.")]
+    [SerializeField] private Color _corruptSkyTint = new(0.8f, 0.35f, 0.7f);
+    [Tooltip("오염된 하늘 아래쪽(지평선 밑) 색(_GroundColor).")]
+    [SerializeField] private Color _corruptSkyGround = new(0.28f, 0.22f, 0.32f);
+    [Tooltip("오염된 하늘 밝기(_Exposure). 낮을수록 탁하고 어둡다.")]
+    [SerializeField, Min(0f)] private float _corruptSkyExposure = 0.55f;
+    [Tooltip("오염된 하늘 대기 두께(_AtmosphereThickness). 1.3을 넘으면 지평선이 노래진다.")]
+    [SerializeField, Min(0f)] private float _corruptSkyThickness = 1f;
     [Tooltip("바닥 오염 세기 배율. 바닥은 넓고 색이 단조로워 같은 비율이면 티가 덜 나서 더 진하게 물들인다(1 = 나무와 같게).")]
     [SerializeField, Min(0f)] private float _floorStrength = 2f;
 
@@ -33,5 +41,9 @@ public class PurifySettings : ScriptableObject
     public float MaxPurity => _maxPurity;
     public float RingEdge => _ringEdge;
     public Color CorruptFogColor => _corruptFogColor;
+    public Color CorruptSkyTint => _corruptSkyTint;
+    public Color CorruptSkyGround => _corruptSkyGround;
+    public float CorruptSkyExposure => _corruptSkyExposure;
+    public float CorruptSkyThickness => _corruptSkyThickness;
     public float FloorStrength => _floorStrength;
 }
