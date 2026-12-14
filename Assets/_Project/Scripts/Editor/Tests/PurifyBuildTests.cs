@@ -37,4 +37,25 @@ public class PurifyBuildTests
             Assert.IsTrue(_covered.Contains(PurifyVariantBuilder.KeywordKey(_source)), $"{_source.name}의 키워드 조합 [{PurifyVariantBuilder.KeywordKey(_source)}]을 덮는 정화 대리 재질이 없다");
         }
     }
+
+    // 세계수는 안개를 덜 받는다: 재질 값 _PurifyFogScale(기본 1 = 숲 나무는 그대로).
+    [Test]
+    public void PurifyShader_HasFogScaleDefaultOne()
+    {
+        Shader _shader = Shader.Find("REROOT/Purify");
+        int _index = _shader.FindPropertyIndex("_PurifyFogScale");
+
+        Assert.GreaterOrEqual(_index, 0);
+        Assert.AreEqual(1f, _shader.GetPropertyDefaultFloatValue(_index), 1e-5f);
+    }
+
+    [Test]
+    public void PurpleMistMaterial_UsesMistShader()
+    {
+        Material _material = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/Mat_01_PurpleMist.mat");
+
+        Assert.IsNotNull(_material);
+        Assert.AreEqual("REROOT/PurpleMist", _material.shader.name);
+        Assert.IsTrue(_material.enableInstancing);
+    }
 }
