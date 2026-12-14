@@ -1,0 +1,33 @@
+using NUnit.Framework;
+using UnityEngine;
+
+// 세계수 구역: 안개 반지름 안(수평 거리)이면 강화·스킬 없이 기본 도끼.
+public class WorldTreeZoneTests
+{
+    private static readonly Vector3 TREE = new(0f, 0f, 1401.25f);
+    private const float RADIUS = 150f;
+
+    [Test]
+    public void IsInside_NearTree_True()
+    {
+        Assert.IsTrue(WorldTreeZone.IsInside(new Vector3(0f, 0f, 1300f), TREE, RADIUS));
+    }
+
+    [Test]
+    public void IsInside_ForestEdge_False()
+    {
+        Assert.IsFalse(WorldTreeZone.IsInside(new Vector3(0f, 0f, 1250f), TREE, RADIUS));
+    }
+
+    [Test]
+    public void IsInside_IgnoresHeight_True()
+    {
+        Assert.IsTrue(WorldTreeZone.IsInside(new Vector3(0f, 80f, 1300f), TREE, RADIUS));
+    }
+
+    [Test]
+    public void IsInside_ZoneCorner_False()
+    {
+        Assert.IsFalse(WorldTreeZone.IsInside(new Vector3(155f, 0f, 1270f), TREE, RADIUS));
+    }
+}

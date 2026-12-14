@@ -52,7 +52,7 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
         _localPlayer.Player
             .Select(_player => _player == null || _player.Attack == null
                 ? Observable.Empty<Unit>()
-                : _player.Attack.OnSwing.Where(_ => FinalSweep.BlocksSwing(_player.Backpack.IsFull, _stats.Evaluate(StatType.WoodToGrinder, 0f))))
+                : _player.Attack.OnSwing.Where(_ => !_player.IsInPlainZone && FinalSweep.BlocksSwing(_player.Backpack.IsFull, _stats.Evaluate(StatType.WoodToGrinder, 0f))))
             .Switch()
             .Subscribe(_ => _view.ShowBagFullNotice())
             .AddTo(_disposables);

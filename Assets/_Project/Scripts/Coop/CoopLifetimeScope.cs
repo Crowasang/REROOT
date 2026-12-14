@@ -172,6 +172,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<WorldTreePresenter>().WithParameter(_worldTreeView);
         // 숲을 다 베기 전에 세계수 안개 경계에 다가가면 남은 나무 알림.
         _builder.RegisterEntryPoint<WorldTreeGatePresenter>().WithParameter(_worldTreeView);
+        _builder.RegisterEntryPoint<WorldTreeZoneWatcher>().WithParameter(_worldTreeView);
 
         // 뷰
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();
