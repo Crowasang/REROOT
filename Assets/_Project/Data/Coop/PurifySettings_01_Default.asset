@@ -23,4 +23,8 @@ MonoBehaviour:
   _maxPurity: 0.35
   _ringEdge: 30
   _corruptFogColor: {r: 0.42, g: 0.33, b: 0.52, a: 1}
+  _corruptSkyTint: {r: 0.8, g: 0.35, b: 0.7, a: 1}
+  _corruptSkyGround: {r: 0.28, g: 0.22, b: 0.32, a: 1}
+  _corruptSkyExposure: 0.55
+  _corruptSkyThickness: 1
   _floorStrength: 2
