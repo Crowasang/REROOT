@@ -21,6 +21,7 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private ForestRenderSettings _forestRenderSettings;
     [Tooltip("숲 정화 수치(보라 오염 색·거리·정화 정도)")]
     [SerializeField] private PurifySettings _purifySettings;
+    [SerializeField] private WorldTreeSettings _worldTreeSettings;
 
     [Header("네트워크")]
     [Tooltip("협동 플레이어 프리팹. 서버가 씬을 연 뒤 만든다(CoopPlayerSpawner). _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
@@ -38,6 +39,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private ForestInstanceRenderer _forestInstanceRenderer;
     [Tooltip("숲 바닥. 정화 셰이더로 숲과 같이 물든다(ForestPurifier).")]
     [SerializeField] private Renderer _floorRenderer;
+    [Tooltip("숲 북쪽 너머의 세계수와 보라 안개(WorldTreePresenter가 세운다).")]
+    [SerializeField] private WorldTreeView _worldTreeView;
     [SerializeField] private CoopSpawnPoint _spawnPoint;
     [Tooltip("나무가 무너질 때 파티클을 재생한다")]
     [SerializeField] private TreeFellEffectPlayer _treeFellEffectPlayer;
@@ -111,6 +114,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterInstance(_rerootSettings);
         _builder.RegisterInstance(_forestRenderSettings);
         _builder.RegisterInstance(_purifySettings);
+        _builder.RegisterInstance(_worldTreeSettings);
         _builder.RegisterInstance(_upgradeCatalog);
 
         // 팀 지갑·팀 강화·스탯(협동 씬 전용 인스턴스. ISaveable로 등록하지 않고, 호스트 세이브는 CoopWorldSaver가 모아 ICoopWorldStore에 넣는다)
@@ -164,6 +168,8 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterBuildCallback(_container => _container.Resolve<ForestInstanceRenderer>());
         // 벤 비율·판 상태로 숲·바닥·안개 정화 값을 갱신한다.
         _builder.RegisterEntryPoint<ForestPurifier>().WithParameter(_floorRenderer).AsSelf();
+        // 숲 북쪽 너머에 세계수를 세우고 정화 색·안개를 입힌다.
+        _builder.RegisterEntryPoint<WorldTreePresenter>().WithParameter(_worldTreeView);
 
         // 뷰
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();

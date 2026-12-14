@@ -3,18 +3,19 @@ using System.Collections.Generic;
 using R3;
 using UnityEngine;
 
-// 강화창 테스트용 숲: 전체·벤 나무 수와 쓰러짐 알림만 쓴다. 나머지는 쓰지 않는다.
+// 테스트용 숲: 전체·벤 나무 수, 쓰러짐·깔림 알림, 숲 칸(세계수 자리)만 쓴다. 나머지는 쓰지 않는다.
 internal sealed class FakeForest : IForest
 {
     public readonly Subject<ForestHit> Felled = new();
     public readonly Subject<Unit> Spawned = new();
     public int TreeCountValue = 1000;
     public int FelledCountValue;
+    public ForestGrid GridValue;
 
     public int Seed => 0;
     public int TreeCount => TreeCountValue;
     public int FelledCount => FelledCountValue;
-    public ForestGrid Grid => null;
+    public ForestGrid Grid => GridValue;
     public ForestState State => null;
     public StageData Stage => null;
     public Observable<ForestHit> OnTreeHit => Observable.Empty<ForestHit>();
