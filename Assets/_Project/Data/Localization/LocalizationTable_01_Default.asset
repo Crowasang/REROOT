@@ -168,8 +168,6 @@ MonoBehaviour:
     _korean: \uD50C\uB808\uC774 \uC2DC\uAC04 {0}
   - _english: Rebirths {0}
     _korean: "\uD658\uC0DD {0}\uBC88"
-  - _english: Keep playing
-    _korean: \uACC4\uC18D \uB180\uAE30
   - _english: Title
     _korean: \uD0C0\uC774\uD2C0\uB85C
   - _english: Start a rebirth? Money and upgrades reset.
