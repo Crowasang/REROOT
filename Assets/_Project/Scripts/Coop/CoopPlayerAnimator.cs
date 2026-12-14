@@ -95,6 +95,9 @@ public class CoopPlayerAnimator : NetworkBehaviour
         _bodyAnimator.SetFloat(SPEED_ID, PlayerAnimationMath.SpeedRatio(_smoothedSpeed, _player.MoveSpeed));
     }
 
+    /// <summary>몸의 왼손(엔딩에서 씨앗을 쥔다)</summary>
+    public Transform BodyLeftHand => _bodyAnimator.GetBoneTransform(HumanBodyBones.LeftHand);
+
     /// <summary>엔딩 연출: 몸이 쪼그려 앉아 씨앗을 심는다(Clip_Plant, 몸 전체 레이어). 모든 컴퓨터가 연출 시간표에 맞춰 각자 부른다.</summary>
     public void PlayPlantOnBody()
     {

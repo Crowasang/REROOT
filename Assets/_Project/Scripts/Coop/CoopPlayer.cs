@@ -41,6 +41,10 @@ public class CoopPlayer : NetworkBehaviour
     private IStatService _stats;
     private PlayerStatsData _statsData;
     private IDisposable _statsSubscription;
+    private CoopPlayerAnimator _bodyAnimation;
+    // 엔딩 연출 중(주인만): 조작을 풀고 몸을 보이며, 숲은 연출 카메라 기준으로 그린다.
+    private bool _isCinematic;
+    private Camera _viewOverride;
 
     // 호스트가 자기 강화(IStatService)로 계산해 쓰는 값. 강화는 팀 공용이라 참가자는 읽기만 한다.
     private readonly NetworkVariable<float> _attacksPerSecond = new();
@@ -63,8 +67,13 @@ public class CoopPlayer : NetworkBehaviour
     /// <summary>이 플레이어의 목재 순간이동(HUD가 남은 초를 읽는다)</summary>
     public PlayerWarp Warp => _warp;
 
-    // 내 플레이어의 시점 카메라(인스턴싱 숲의 시야 판정에 쓴다)
-    public Camera Camera => _camera;
+    // 내 플레이어의 시점 카메라(인스턴싱 숲의 시야 판정에 쓴다). 엔딩 연출 중에는 연출 카메라.
+    public Camera Camera => _viewOverride != null ? _viewOverride : _camera;
+
+    /// <summary>몸 애니메이션(엔딩에서 심는 동작, 씨앗을 쥘 왼손)</summary>
+    public CoopPlayerAnimator BodyAnimation => _bodyAnimation;
+
+    public bool IsCinematic => _isCinematic;
 
     /// <summary>서버 전용. 분쇄기 넣기 요청(E로 켠다). 서버가 RPC로 받아 둔다.</summary>
     public FeedRequest ServerFeed { get; } = new();
@@ -73,6 +82,7 @@ public class CoopPlayer : NetworkBehaviour
     {
         _rb = GetComponent<Rigidbody>();
         _backpack = GetComponent<PlayerBackpack>();
+        _bodyAnimation = GetComponent<CoopPlayerAnimator>();
     }
 
     [Inject]
@@ -87,6 +97,8 @@ public class CoopPlayer : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         ServerFeed.Cancel();
+        _isCinematic = false;
+        _viewOverride = null;
         // 서버가 먼저 값을 정한다(참가자는 스폰 전에 이미 받아 둔다). 강화가 바뀌면 다시 정한다.
         if (IsServer)
         {
@@ -99,16 +111,8 @@ public class CoopPlayer : NetworkBehaviour
         _camera.enabled = _isMine;
         _audioListener.enabled = _isMine;
         _viewModel.SetActive(_isMine);
-        foreach (Renderer _renderer in _bodyRenderers)
-        {
-            // 겉모습 에셋(Art/Varco, 깃에 없음)이 빠지면 칸이 비어 있을 수 있다. 여기서 멈추면 입력이 안 켜지므로 건너뛴다.
-            if (_renderer == null)
-            {
-                continue;
-            }
-
-            _renderer.shadowCastingMode = _isMine ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
-        }
+        // 내 몸은 카메라가 안에 있으므로 그림자만 남긴다.
+        ShowBody(!_isMine);
 
         // 내 플레이어는 물리로 걷고(보간으로 카메라가 부드럽게), 다른 사람은 NetworkTransform이 옮긴다.
         _rb.isKinematic = !_isMine;
@@ -120,13 +124,122 @@ public class CoopPlayer : NetworkBehaviour
         }
 
         _input ??= new PlayerInputAction();
-        _look.Bind(_input.Player.Look, 0f);
+        BindInput(0f);
+        _registry.Set(this);
+    }
+
+    private void BindInput(float _startYaw)
+    {
+        _look.Bind(_input.Player.Look, _startYaw);
         _movement.Bind(_input.Player.Move, () => _moveSpeed.Value);
         _attack.Bind(_input.Player.Attack);
         _warp.Bind(_input.Player.Warp);
         _input.Player.Interact.performed += HandleInteractPressed;
         _input.Player.Enable();
-        _registry.Set(this);
+    }
+
+    private void UnbindInput()
+    {
+        if (_input != null)
+        {
+            _input.Player.Interact.performed -= HandleInteractPressed;
+            _input.Player.Disable();
+        }
+
+        _look.Unbind();
+        _movement.Unbind();
+        _attack.Unbind();
+        _warp.Unbind();
+    }
+
+    private void ShowBody(bool _isVisible)
+    {
+        foreach (Renderer _renderer in _bodyRenderers)
+        {
+            // 겉모습 에셋(Art/Varco, 깃에 없음)이 빠지면 칸이 비어 있을 수 있다. 여기서 멈추면 입력이 안 켜지므로 건너뛴다.
+            if (_renderer == null)
+            {
+                continue;
+            }
+
+            _renderer.shadowCastingMode = _isVisible ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+        }
+    }
+
+    /// <summary>주인만. 엔딩 연출을 시작한다: 조작을 풀고(이동·시점·도끼·순간이동·넣기), 1인칭 카메라·팔을 끄고, 내 몸을 보이며,
+    /// 물리를 멈춘다. 화면은 _view(연출 카메라)가 그리고, 숲도 그 카메라 기준으로 그린다.</summary>
+    public void EnterCinematic(Camera _view)
+    {
+        if (!IsOwner || _isCinematic)
+        {
+            return;
+        }
+
+        _isCinematic = true;
+        _viewOverride = _view;
+        ServerFeed.Cancel();
+        UnbindInput();
+        _camera.enabled = false;
+        _viewModel.SetActive(false);
+        ShowBody(true);
+        _rb.linearVelocity = Vector3.zero;
+        _rb.isKinematic = true;
+        _rb.interpolation = RigidbodyInterpolation.None;
+    }
+
+    /// <summary>주인만. 연출을 끝내고 조작·1인칭 시점으로 돌아간다. 바라보던 방향은 지킨다.</summary>
+    public void ExitCinematic()
+    {
+        if (!IsOwner || !_isCinematic)
+        {
+            return;
+        }
+
+        _isCinematic = false;
+        _viewOverride = null;
+        _rb.isKinematic = false;
+        _rb.interpolation = RigidbodyInterpolation.Interpolate;
+        _camera.enabled = true;
+        _viewModel.SetActive(true);
+        ShowBody(false);
+        BindInput(_look.Yaw);
+    }
+
+    /// <summary>주인만, 연출 중. 순간이동해 _lookAt 쪽을 본다(암전 중 자리 잡기).</summary>
+    public void CinematicPlace(Vector3 _position, Vector3 _lookAt)
+    {
+        if (!_isCinematic)
+        {
+            return;
+        }
+
+        Teleport(_position);
+        Face(_position, _lookAt);
+    }
+
+    /// <summary>주인만, 연출 중. 매 프레임 조금씩 옮긴다(걷기). 순간이동이 아니라 다른 화면에서도 부드럽게 보이고,
+    /// 몸 애니메이션이 위치 변화로 걷기를 튼다.</summary>
+    public void CinematicMove(Vector3 _position, Vector3 _lookAt)
+    {
+        if (!_isCinematic)
+        {
+            return;
+        }
+
+        transform.position = _position;
+        Face(_position, _lookAt);
+    }
+
+    private void Face(Vector3 _from, Vector3 _lookAt)
+    {
+        Vector3 _direction = _lookAt - _from;
+        _direction.y = 0f;
+        if (_direction.sqrMagnitude < 0.0001f)
+        {
+            return;
+        }
+
+        _look.SetYaw(Quaternion.LookRotation(_direction).eulerAngles.y);
     }
 
     // NetworkTransform이 스폰을 마친 뒤에 처음 자리로 옮긴다(소유자 권한이라 내 쪽에서 보낸다).
@@ -174,16 +287,9 @@ public class CoopPlayer : NetworkBehaviour
         _statsSubscription?.Dispose();
         _statsSubscription = null;
         ServerFeed.Cancel();
-        if (_input != null)
-        {
-            _input.Player.Interact.performed -= HandleInteractPressed;
-        }
-
-        _input?.Player.Disable();
-        _look.Unbind();
-        _movement.Unbind();
-        _attack.Unbind();
-        _warp.Unbind();
+        UnbindInput();
+        _isCinematic = false;
+        _viewOverride = null;
         _camera.enabled = false;
         _audioListener.enabled = false;
         _registry?.Clear(this);
