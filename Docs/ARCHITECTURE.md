@@ -162,10 +162,10 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
   | 이름 | 하는 일 |
   |---|---|
-  | `PurifySettings` (`Data/Coop/PurifySettings_01_Default`) | 정화 셰이더 에셋과 빌드용 대리 재질(`Art/Shaders/Variants/M_PurifyVariant_##`, 숲 재질 키워드 조합마다 하나, `REROOT/Coop/Build Purify Variants`로 다시 만듦 — `Shader.Find`만 쓰면 빌드에서 셰이더·변형이 빠짐), 오염 색, 가운데 오염 정도(`NearCorruption`), 가장 짙어지는 거리(`FarDistance`), 다 베었을 때 정화 정도(`MaxPurity`), 엔딩 초록 원 가장자리(`RingEdge`), 오염된 안개색, 바닥 세기 배율(`FloorStrength` 2: 바닥은 넓고 단조로워 더 진하게, 셰이더 재질 값 `_PurifyStrength`, 재질 값 묶음은 `PurifyLitInput.hlsl`) |
+  | `PurifySettings` (`Data/Coop/PurifySettings_01_Default`) | 정화 셰이더 에셋과 빌드용 대리 재질(`Art/Shaders/Variants/M_PurifyVariant_##`, 숲 재질 키워드 조합마다 하나, `REROOT/Coop/Build Purify Variants`로 다시 만듦 — `Shader.Find`만 쓰면 빌드에서 셰이더·변형이 빠짐), 오염 색, 가운데 오염 정도(`NearCorruption`), 가장 짙어지는 거리(`FarDistance`), 다 베었을 때 정화 정도(`MaxPurity`), 엔딩 초록 원 가장자리(`RingEdge`), 오염된 안개색, 오염된 하늘(`CorruptSkyTint`·`CorruptSkyGround`·`CorruptSkyExposure`·`CorruptSkyThickness`, 두께가 1.3을 넘으면 지평선이 노래짐), 바닥 세기 배율(`FloorStrength` 2: 바닥은 넓고 단조로워 더 진하게, 셰이더 재질 값 `_PurifyStrength`, 재질 값 묶음은 `PurifyLitInput.hlsl`) |
   | `PurifyMath` | 순수 계산(셰이더와 같은 식): `Purity`(벤 비율 × 최대), `DistanceCorruption`, `RingFactor`, `Corruption`, 엔딩 뒤 원 반지름 `FULL_RING` |
   | `PurifyMaterials` | 원본 재질(Art/Varco, 깃 밖)은 두고 실행 중 정화 복제본을 원본마다 하나씩 만든다(`Get`, `Apply`). URP Lit 재질만 바꾼다. `TreeSpawner` 풀·`ForestInstanceRenderer`·`ForestPurifier`가 같은 복제본을 쓴다 |
-  | `ForestPurifier` | 엔트리 포인트: 숲 새로 깔림·나무 쓰러짐·판 상태마다 전역 셰이더 값(`_PurifyCenter`, `_PurifyPurity`, `_PurifyRingRadius` 등)과 안개색(오염 안개 → 씬 안개색, 다 베어도 절반만)을 갱신. 판이 `Ended`면 완전히 정화. 엔딩 물결은 `SetRingRadius` |
+  | `ForestPurifier` | 엔트리 포인트: 숲 새로 깔림·나무 쓰러짐·판 상태마다 전역 셰이더 값(`_PurifyCenter`, `_PurifyPurity`, `_PurifyRingRadius` 등)과 안개색(오염 안개 → 씬 안개색, 다 베어도 절반만)과 하늘(씬 하늘 재질의 실행 중 복제본: `_SkyTint`·`_GroundColor`·`_Exposure`·`_AtmosphereThickness`를 `PurifySettings`의 탁한 보라 값에서 씬 값으로, 안개와 같은 정도. 하늘 재질 에셋은 그대로)을 갱신. 판이 `Ended`면 완전히 정화. 엔딩 물결은 `SetRingRadius` |
   | `WorldTreeSettings` (`Data/Coop/WorldTreeSettings_01_Default`) | 세계수 높이(300m), 보라 안개 반지름(150m = 숲 북쪽 끝에서 세계수까지), 안개 받는 정도(0.35), 알림 거리(안개 경계에서 40m), 확인 간격(0.25초), 안개 색 |
   | `WorldTreeView` (씬 `WorldTree`) | 세계수 모델(`Model`, 원본 `Art/Varco/Trees/Tree_11_WorldTree`, X −90°로 세움)과 보라 안개 덩어리(`Mist`, 구 3개, 셰이더 `REROOT/PurpleMist` = `Art/Shaders/Shader_02_PurpleMist`, 재질 `Art/Materials/Mat_01_PurpleMist`) |
   | `WorldTreePresenter` | 엔트리 포인트: 숲이 깔릴 때마다 숲 북쪽 끝 너머(`WorldTreeMath.PositionFor`)에 세우고, 정화 복제본을 끼워 안개를 덜 받게(재질 값 `_PurifyFogScale`) 한다. 그림자 없음, 판이 `Ended`면 안개 덩어리를 숨긴다 |
