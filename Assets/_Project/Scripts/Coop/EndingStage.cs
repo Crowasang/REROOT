@@ -24,11 +24,11 @@ public static class EndingStage
         return PlanterStand(_plant, _grinderFront, _settings) - Flat(_grinderFront) * _settings.WalkDistance;
     }
 
-    /// <summary>심는 사람이 도끼를 내려놓은 곳: 걷기 시작하는 곳 오른쪽 땅 위(심는 동안 두 손이 비게)</summary>
+    /// <summary>심는 사람이 무릎 꿇으며 도끼를 내려놓는 곳: 꿇는 곳 오른쪽 땅 위(심는 동안 두 손이 비게)</summary>
     public static Vector3 GroundAxeSpot(Vector3 _plant, Vector3 _grinderFront, EndingSettings _settings)
     {
         Vector3 _right = Vector3.Cross(Vector3.up, Flat(_grinderFront));
-        Vector3 _spot = PlanterStart(_plant, _grinderFront, _settings) + _right * _settings.GroundAxeSide;
+        Vector3 _spot = PlanterStand(_plant, _grinderFront, _settings) + _right * _settings.GroundAxeSide;
         return new Vector3(_spot.x, 0f, _spot.z);
     }
 

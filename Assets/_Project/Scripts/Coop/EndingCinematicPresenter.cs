@@ -203,7 +203,6 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
 
         _isPlaced = true;
         _planter = FindPlayers(_run.PlanterClientId.CurrentValue);
-        PutDownAxe();
         _view.SetCameraActive(true);
         _me.EnterCinematic(_view.Camera);
         _placedPlayer = _me;
@@ -224,10 +223,10 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         }
     }
 
-    // 심는 사람은 걸어오기 전에 도끼를 오른쪽 땅에 내려놓은 모습(모든 화면). 두 손이 비어 오른손으로 씨앗을 심는다.
+    // 심는 사람은 도끼를 들고 걸어와 무릎 꿇으며 오른쪽 옆 땅에 내려놓는다(모든 화면). 빈 오른손으로 씨앗을 심는다.
     private void PutDownAxe()
     {
-        if (_planter == null)
+        if (_planter == null || _axeDownPlayer != null)
         {
             return;
         }
@@ -288,13 +287,20 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
                 _planter.BodyAnimation.PlayPlantOnBody();
             }
         }
+
+        if (EndingCinematicMath.HasReached(_phase, _progress, EndingPhase.Plant, _settings.AxeDownMoment))
+        {
+            PutDownAxe();
+        }
     }
 
     private void UpdateSeedAndSprout(EndingPhase _phase, float _progress)
     {
         Vector3 _plant = PlantPoint;
-        bool _isPlanted = _phase > EndingPhase.Plant || (_phase == EndingPhase.Plant && _progress >= _settings.PlantMoment);
-        if (_phase >= EndingPhase.Sprout)
+        bool _isPlanted = EndingCinematicMath.HasReached(_phase, _progress, EndingPhase.Plant, _settings.PlantMoment);
+        // 씨앗은 도끼를 내려놓은 뒤에야 오른손에 보인다(걸을 땐 오른손에 도끼).
+        bool _isAxeDown = EndingCinematicMath.HasReached(_phase, _progress, EndingPhase.Plant, _settings.AxeDownMoment);
+        if (_phase >= EndingPhase.Sprout || !_isAxeDown)
         {
             _view.HideSeed();
         }

@@ -34,6 +34,25 @@ public class EndingCinematicMathTests
     }
 
     [Test]
+    public void HasReached_BeforePhase_False()
+    {
+        Assert.IsFalse(EndingCinematicMath.HasReached(EndingPhase.Walk, 0.99f, EndingPhase.Plant, 0.3f));
+    }
+
+    [Test]
+    public void HasReached_InPhase_FromMoment()
+    {
+        Assert.IsFalse(EndingCinematicMath.HasReached(EndingPhase.Plant, 0.29f, EndingPhase.Plant, 0.3f));
+        Assert.IsTrue(EndingCinematicMath.HasReached(EndingPhase.Plant, 0.3f, EndingPhase.Plant, 0.3f));
+    }
+
+    [Test]
+    public void HasReached_AfterPhase_True()
+    {
+        Assert.IsTrue(EndingCinematicMath.HasReached(EndingPhase.Sprout, 0f, EndingPhase.Plant, 0.3f));
+    }
+
+    [Test]
     public void Sprout_StartsZeroEndsOne()
     {
         Assert.AreEqual(0f, EndingCinematicMath.SproutScale(0f), 1e-4f);

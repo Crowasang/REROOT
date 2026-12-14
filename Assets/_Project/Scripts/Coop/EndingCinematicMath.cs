@@ -37,6 +37,12 @@ public static class EndingCinematicMath
     }
 
     /// <summary>싹 크기(0 → 1). 끝 근처에서 살짝 넘쳤다가 1로 돌아온다(톡 튀어나오는 느낌).</summary>
+    /// <summary>연출이 _target 단계의 _moment(0~1) 시점에 이르렀는지(그 뒤 단계면 언제나 참)</summary>
+    public static bool HasReached(EndingPhase _phase, float _progress, EndingPhase _target, float _moment)
+    {
+        return _phase > _target || (_phase == _target && _progress >= _moment);
+    }
+
     public static float SproutScale(float _progress)
     {
         float _t = Mathf.Clamp01(_progress) - 1f;

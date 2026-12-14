@@ -96,17 +96,25 @@ public class EndingStageTests
     }
 
     [Test]
-    public void GroundAxe_BesidePlanterStartOnRight()
+    public void GroundAxe_BesidePlanterStandOnRight()
     {
         Vector3 _plant = EndingStage.PlantPoint(GRINDER, GRINDER_FRONT, _settings);
-        Vector3 _start = EndingStage.PlanterStart(_plant, GRINDER_FRONT, _settings);
+        Vector3 _stand = EndingStage.PlanterStand(_plant, GRINDER_FRONT, _settings);
         Vector3 _axe = EndingStage.GroundAxeSpot(_plant, GRINDER_FRONT, _settings);
         Vector3 _right = Vector3.Cross(Vector3.up, GRINDER_FRONT.normalized);
 
-        // 걸어오기 전에 도끼를 오른쪽 땅에 내려놓은 모습
-        Assert.AreEqual(_settings.GroundAxeSide, Vector3.Distance(_axe, _start), 1e-3f);
-        Assert.Greater(Vector3.Dot(_axe - _start, _right), 0f);
+        // 무릎 꿇을 때 오른쪽 옆 땅에 도끼를 내려놓은 모습
+        Assert.AreEqual(_settings.GroundAxeSide, Vector3.Distance(_axe, _stand), 1e-3f);
+        Assert.Greater(Vector3.Dot(_axe - _stand, _right), 0f);
         Assert.AreEqual(0f, _axe.y, 1e-3f);
+    }
+
+    [Test]
+    public void AxeDownMoment_BeforePlantMoment()
+    {
+        // 무릎 꿇으며 도끼를 먼저 내려놓고, 빈 오른손으로 씨앗을 심는다.
+        Assert.Less(_settings.AxeDownMoment, _settings.PlantMoment);
+        Assert.Greater(_settings.AxeDownMoment, 0f);
     }
 
     [Test]
