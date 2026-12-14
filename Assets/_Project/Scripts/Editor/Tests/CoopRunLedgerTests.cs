@@ -338,4 +338,57 @@ public class CoopRunLedgerTests
         Assert.IsTrue(_ledger.TryReroot(5_000_000_000L, out long _cost, out _));
         Assert.AreEqual(100L, _cost);
     }
+
+    [Test]
+    public void Rewind_FromEnded_UncountsWorldTree()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        _ledger.Restore(CoopRunState.Ended, 1, 1_000_000);
+
+        Assert.IsTrue(_ledger.TryRewind(CoopRunState.Cleared));
+        Assert.AreEqual(CoopRunState.Cleared, _ledger.State);
+        Assert.AreEqual(999_999, _ledger.TreesFelled);
+    }
+
+    [Test]
+    public void Rewind_FromCleared_KeepsCount()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        _ledger.Restore(CoopRunState.Cleared, 0, 999_999);
+
+        Assert.IsTrue(_ledger.TryRewind(CoopRunState.Playing));
+        Assert.AreEqual(CoopRunState.Playing, _ledger.State);
+        Assert.AreEqual(999_999, _ledger.TreesFelled);
+    }
+
+    [Test]
+    public void Rewind_ReplayCycle_SameCountEachTime()
+    {
+        CoopRunLedger _ledger = CreateLedger();
+        _ledger.Restore(CoopRunState.Cleared, 0, 999_999);
+
+        for (int _i = 0; _i < 3; _i++)
+        {
+            Assert.IsTrue(_ledger.TryPlant());
+            Assert.IsTrue(_ledger.TryEnd());
+            Assert.AreEqual(1_000_000, _ledger.TreesFelled);
+            Assert.IsTrue(_ledger.TryRewind(CoopRunState.Cleared));
+        }
+
+        Assert.AreEqual(999_999, _ledger.TreesFelled);
+    }
+
+    [Test]
+    public void Rewind_NotFromPlayingOrPlanting()
+    {
+        CoopRunLedger _playing = CreateLedger();
+        CoopRunLedger _planting = CreateLedger();
+        _planting.Restore(CoopRunState.Planting, 0, 999_999);
+
+        Assert.IsFalse(_playing.TryRewind(CoopRunState.Cleared));
+        Assert.IsFalse(_planting.TryRewind(CoopRunState.Cleared));
+        Assert.AreEqual(CoopRunState.Planting, _planting.State);
+        Assert.IsTrue(_planting.TryRewind(CoopRunState.Playing));
+        Assert.AreEqual(CoopRunState.Playing, _planting.State);
+    }
 }

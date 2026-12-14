@@ -308,16 +308,29 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         WriteLedger();
     }
 
+    // 심기 연출을 다시 본다: 다 벴음·엔딩에서 바로 연출을 시작한다(심는 사람은 호스트). 연출 중에는 끝날 때까지 기다린다.
+    [ContextMenu("Dev/Replay Planting")]
+    private void DevReplayPlanting()
+    {
+        if (!IsServer || !_ledger.TryRewind(CoopRunState.Cleared))
+        {
+            Debug.LogWarning($"[CoopRunSync] 플레이 중 호스트에서, 다 벴음·엔딩 상태일 때만 쓸 수 있다(지금 {_ledger.State}). 베는 중이면 Clear Forest를 먼저.");
+            return;
+        }
+
+        _endingPlaySeconds.Value = 0;
+        ServerPlant(NetworkManager.LocalClientId);
+    }
+
     [ContextMenu("Dev/Back To Playing")]
     private void DevBackToPlaying()
     {
-        if (!IsServer || !CoopRunStates.IsForestCleared(_ledger.State))
+        if (!IsServer || !_ledger.TryRewind(CoopRunState.Playing))
         {
             Debug.LogWarning($"[CoopRunSync] 플레이 중 호스트에서, 다 벴음·심기 연출·엔딩 상태일 때만 쓸 수 있다(지금 {_ledger.State}).");
             return;
         }
 
-        _ledger.Restore(CoopRunState.Playing, _ledger.PrestigeCount, _ledger.TreesFelled);
         _endingPlaySeconds.Value = 0;
         WriteLedger();
     }

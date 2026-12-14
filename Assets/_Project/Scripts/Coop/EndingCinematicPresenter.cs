@@ -108,6 +108,8 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         _hasArrived = false;
         _planter = null;
         _purifier.SetRing(0f, 0f);
+        // 엔딩에서 다시 보기(개발 메뉴)로 들어오면 다 자란 싹이 남아 있다.
+        _view.HideSprout();
         _frame = Observable.EveryUpdate().Subscribe(_ => Tick());
     }
 
