@@ -23,6 +23,19 @@ public static class EndingCinematicMath
         }
     }
 
+    /// <summary>화면 검은 판 진하기. 까만 동안이 끝나기 전에 연출을 맞은 화면(_arrival <= Black)은 암전을 따르고,
+    /// 그 뒤에 들어온 사람은 암전 없이 바로 본다. 자리 잡기와 상관없이 정해서 까만 동안 첫 프레임에 밝게 번쩍이지 않는다.</summary>
+    public static float ScreenAlpha(EndingPhase _arrival, EndingPhase _phase, float _progress)
+    {
+        return _arrival <= EndingPhase.Black ? FadeAlpha(_phase, _progress) : 0f;
+    }
+
+    /// <summary>씨앗 위치: 심기 전에는 심는 사람 왼손, 심은 뒤나 손이 없으면(심는 사람이 나감, 몸 아바타 없음) 심는 자리.</summary>
+    public static Vector3 SeedPoint(bool _isPlanted, Transform _hand, Vector3 _spot)
+    {
+        return _isPlanted || _hand == null ? _spot : _hand.position;
+    }
+
     /// <summary>싹 크기(0 → 1). 끝 근처에서 살짝 넘쳤다가 1로 돌아온다(톡 튀어나오는 느낌).</summary>
     public static float SproutScale(float _progress)
     {

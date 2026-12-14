@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEngine;
 
 public class EndingCinematicMathTests
 {
@@ -57,6 +58,55 @@ public class EndingCinematicMathTests
     {
         Assert.AreEqual(0f, EndingCinematicMath.SproutScale(-1f), 1e-4f);
         Assert.AreEqual(1f, EndingCinematicMath.SproutScale(2f), 1e-4f);
+    }
+
+    [Test]
+    public void ScreenAlpha_ArrivedBeforeBlack_FollowsFade()
+    {
+        Assert.AreEqual(0.5f, EndingCinematicMath.ScreenAlpha(EndingPhase.FadeOut, EndingPhase.FadeOut, 0.5f), 1e-4f);
+        // 까만 동안 첫 프레임도 까맣다(자리 잡기 전에 밝게 번쩍이지 않게)
+        Assert.AreEqual(1f, EndingCinematicMath.ScreenAlpha(EndingPhase.FadeOut, EndingPhase.Black, 0f), 1e-4f);
+        Assert.AreEqual(0.75f, EndingCinematicMath.ScreenAlpha(EndingPhase.FadeOut, EndingPhase.FadeIn, 0.25f), 1e-4f);
+    }
+
+    [Test]
+    public void ScreenAlpha_ArrivedInBlack_FadesIn()
+    {
+        Assert.AreEqual(1f, EndingCinematicMath.ScreenAlpha(EndingPhase.Black, EndingPhase.Black, 0.5f), 1e-4f);
+        Assert.AreEqual(0.5f, EndingCinematicMath.ScreenAlpha(EndingPhase.Black, EndingPhase.FadeIn, 0.5f), 1e-4f);
+    }
+
+    [Test]
+    public void ScreenAlpha_ArrivedAfterBlack_NeverDark()
+    {
+        Assert.AreEqual(0f, EndingCinematicMath.ScreenAlpha(EndingPhase.FadeIn, EndingPhase.FadeIn, 0.2f), 1e-4f);
+        Assert.AreEqual(0f, EndingCinematicMath.ScreenAlpha(EndingPhase.Plant, EndingPhase.Plant, 0.2f), 1e-4f);
+    }
+
+    [Test]
+    public void SeedPoint_NoHand_AtPlantSpot()
+    {
+        Vector3 _spot = new(1f, 0.05f, 2f);
+
+        Assert.AreEqual(_spot, EndingCinematicMath.SeedPoint(false, null, _spot));
+    }
+
+    [Test]
+    public void SeedPoint_InHandUntilPlanted()
+    {
+        var _hand = new GameObject("Hand");
+        try
+        {
+            _hand.transform.position = new Vector3(3f, 0.4f, 1f);
+            Vector3 _spot = new(1f, 0.05f, 2f);
+
+            Assert.AreEqual(_hand.transform.position, EndingCinematicMath.SeedPoint(false, _hand.transform, _spot));
+            Assert.AreEqual(_spot, EndingCinematicMath.SeedPoint(true, _hand.transform, _spot));
+        }
+        finally
+        {
+            Object.DestroyImmediate(_hand);
+        }
     }
 
     [Test]

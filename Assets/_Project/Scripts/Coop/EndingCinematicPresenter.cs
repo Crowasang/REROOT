@@ -34,6 +34,8 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
     private bool _isPlaced;
     private bool _hasPlayedPlant;
     private bool _hasRequestedEnd;
+    private bool _hasArrived;
+    private EndingPhase _arrivalPhase;
     private CoopPlayer _placedPlayer;
     private CoopPlayer _planter;
 
@@ -103,6 +105,7 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         _isPlaced = false;
         _hasPlayedPlant = false;
         _hasRequestedEnd = false;
+        _hasArrived = false;
         _planter = null;
         _purifier.SetRing(0f, 0f);
         _frame = Observable.EveryUpdate().Subscribe(_ => Tick());
@@ -139,8 +142,14 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         EndingPhase _phase = _timeline.PhaseAt(_elapsed);
         float _progress = _timeline.ProgressAt(_elapsed);
 
-        // 늦게 들어온 사람은 까만 동안이 지났으면 암전 없이 바로 본다.
-        _fade.SetAlpha(_isPlaced || _phase < EndingPhase.Black ? EndingCinematicMath.FadeAlpha(_phase, _progress) : 0f);
+        // 처음 연출을 맞은 단계를 기억한다: 늦게 들어온 사람은 까만 동안이 지났으면 암전 없이 바로 본다.
+        if (!_hasArrived)
+        {
+            _hasArrived = true;
+            _arrivalPhase = _phase;
+        }
+
+        _fade.SetAlpha(EndingCinematicMath.ScreenAlpha(_arrivalPhase, _phase, _progress));
         if (_phase < EndingPhase.Black)
         {
             return;
@@ -264,13 +273,10 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         {
             _view.HideSeed();
         }
-        else if (_isPlanted || _planter == null)
-        {
-            _view.ShowSeed(_plant + Vector3.up * SEED_GROUND_HEIGHT);
-        }
         else
         {
-            _view.ShowSeed(_planter.BodyAnimation.BodyLeftHand.position);
+            Transform _hand = _planter != null ? _planter.BodyAnimation.BodyLeftHand : null;
+            _view.ShowSeed(EndingCinematicMath.SeedPoint(_isPlanted, _hand, _plant + Vector3.up * SEED_GROUND_HEIGHT));
         }
 
         float _sprout = _phase < EndingPhase.Sprout ? 0f : _phase == EndingPhase.Sprout ? EndingCinematicMath.SproutScale(_progress) : 1f;

@@ -278,7 +278,11 @@ public class CoopPlayer : NetworkBehaviour
     private void Teleport(Vector3 _position)
     {
         _rb.position = _position;
-        _rb.linearVelocity = Vector3.zero;
+        // 연출 중에는 몸이 kinematic이라 속도를 쓰면 경고가 난다(이미 멈춰 있다).
+        if (!_rb.isKinematic)
+        {
+            _rb.linearVelocity = Vector3.zero;
+        }
         _networkTransform.Teleport(_position, transform.rotation, transform.localScale);
     }
 
