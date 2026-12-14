@@ -36,7 +36,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 ## 세이브
 
 - `persistentDataPath/save.json`, Newtonsoft JSON. 임시 파일에 쓴 뒤 교체해서 쓰다 꺼져도 깨지지 않는다. 읽을 수 없는 파일은 `.broken`으로 복사해 두고 새로 시작한다.
-- 저장하는 것: 언어·볼륨, 호스트 세이브(`SaveData.CoopWorld`: 팀 돈, 씨앗, 돈·씨앗 강화 레벨, 환생 횟수, 이번 판 벤 나무 수, REROOT 화면 중인지, 쌓인 플레이 시간 `PlaySeconds`(호스트 세션 전체, `PlayClock`), 엔딩을 봤는지 `HasSeenEnding`). `SaveData`의 `Wood`·`Seeds`·`UpgradeLevels`는 옛 쿼터뷰 값으로 쓰지 않는다.
+- 저장하는 것: 언어·볼륨, 호스트 세이브(`SaveData.CoopWorld`: 팀 돈, 씨앗, 돈·씨앗 강화 레벨, 환생 횟수, 이번 판 벤 나무 수, REROOT 화면 중인지, 쌓인 플레이 시간 `PlaySeconds`(호스트 세션 전체, `PlayClock`), 엔딩을 봤는지 `HasSeenEnding`, 숲을 다 베어 세계수를 기다리는지 `IsCleared`; 세계수 맞은 횟수는 저장하지 않음). `SaveData`의 `Wood`·`Seeds`·`UpgradeLevels`는 옛 쿼터뷰 값으로 쓰지 않는다.
 - 호스트 세이브에는 슬롯도, 새로하기/이어하기 선택도 없다. 호스트로 방을 열면 늘 지난 세이브를 이어받는다. 참가자는 아무것도 저장하지 않는다.
 - 숲은 호스트 세이브에 저장한다(`ForestSaveData`: seed, 배치 버전, 압축한 쓰러짐 비트, 맞은 나무 체력). 배치 버전(`CoopSettings.ForestLayoutVersion`)이 다르면 숲만 새로 깐다. 바닥 목재·가방·분쇄기 안 목재는 저장하지 않는다.
 - `SaveData`에 `Version`이 있다. 구조를 바꾸면 `CURRENT_VERSION`을 올리고 `SaveService.Migrate`에 옛 버전 변환을 추가한다. 옛 세이브에 있던 다른 값은 읽을 때 무시된다.
@@ -106,8 +106,8 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `CoopUpgradePresenter` | — | Tab 강화창(`CoopUpgradePanel`, `ICoopUpgradeView`). 어디서든 Tab으로 열고 닫는다(게임은 멈추지 않음). 열면 `OpenWindow`로 커서를 풀고, Tab·닫기 버튼·ESC로 닫으면 다시 잠근다(ESC 메뉴는 열리지 않음). 왼쪽 위 돈 상자에 동전 아이콘·금색 팀 돈(사서 줄면 숫자가 튄다)과 팀 씨앗(`ICoopUpgradeView.SetSeeds`). 위에 숲 전체 중 벤 나무 %(`IForest.FelledCount`/`TreeCount`, `ForestProgress`, 소수점 4자리·내림, 0.25초마다 갱신). 왼쪽 상세 칸의 구매 버튼이 `ITeamUpgrades.RequestPurchase`. 마지막 씨앗 탭(분류 `None`)에서는 씨앗 강화를 씨앗만 있으면 언제든 산다(살 수 있는지는 팀 씨앗, 환생 화면 `RerootPanel`에서도 산다). 씨앗 강화가 선행인 목재 카드는 "OO(씨앗) 구매 시 공개" |
 | `CoopHudPresenter` | — | HUD(`CoopHud`, `ICoopHudView`): 팀 돈(숫자 앞에 동전 아이콘, 숫자 길이에 맞춰 붙음), 내 가방(가득 차면 빨강), 가득 찬 채 휘두르면 가운데 안내(`ShowBagFullNotice`), 갈기 안내, 순간이동(열렸을 때만 "Q Warp" / 남은 초)(참가 코드는 ESC 화면에만). 내 플레이어가 없으면 숨긴다 |
 | `ForestCountPresenter` | — | HUD 나무 수(`ITreeCountView`, `CoopHud`, 돈 아래, 앞에 나무 아이콘): 이번 판에 벤 나무(`ICoopRun.TreesFelled`, 호스트 세이브라 다시 켜도 이어진다) / 최종 목표(`CoopSettings.TreeGoal`, 100만, `1M`처럼 줄여 쓴다) |
-| `CoopRunSync` | `ICoopRun` | 판 흐름(REROOT, 다음 판 시작). 규칙은 `CoopRunLedger`(순수), 수치는 `RerootSettings`(`Data/Coop/RerootSettings_01_Default`). Tab 강화창 왼쪽 위 REROOT 카드는 비용·받을 씨앗을 모두에게, 버튼은 호스트에게만 보인다 |
-| `EndingPresenter` | — | 엔딩 창(`EndingPanel`, `IEndingView`, 메뉴 `REROOT/Coop/Build Ending Panel`). 이번 세션에 판 상태가 Playing → Ended로 바뀔 때만 모두에게 연다(엔딩을 본 세이브로 다시 열면 창 없이 빈 숲에서 이어 한다). 걸린 플레이 시간(`ICoopRun.EndingPlaySeconds`, 글자는 `PlayTimeFormat`)과 REROOT 횟수를 보인다. 계속 놀기는 창만 닫고, 타이틀로는 `LeavePresenter`와 같은 흐름(호스트는 저장 후 끊기) |
+| `CoopRunSync` | `ICoopRun`(자신도 등록) | 판 흐름(REROOT, 다음 판 시작, 숲 나무를 다 베면 `Cleared`, 세계수가 쓰러지면 `ServerEnd` → `Ended`). 에디터 전용 개발 메뉴: 플레이 중 호스트에서 컴포넌트 오른쪽 클릭 → `Dev/Clear Forest (Cleared)`(판 상태만 다 벴음으로), `Dev/Back To Playing`(되돌리기, 자동 저장되므로 시험 뒤 꼭). 규칙은 `CoopRunLedger`(순수), 수치는 `RerootSettings`(`Data/Coop/RerootSettings_01_Default`). Tab 강화창 왼쪽 위 REROOT 카드는 비용·받을 씨앗을 모두에게, 버튼은 호스트에게만 보인다 |
+| `EndingPresenter` | — | 엔딩 창(`EndingPanel`, `IEndingView`, 메뉴 `REROOT/Coop/Build Ending Panel`). 이번 세션에 판 상태가 Cleared → Ended(세계수가 쓰러짐)로 바뀔 때만 모두에게 연다(엔딩을 본 세이브로 다시 열면 창 없이 빈 숲에서 이어 한다). 걸린 플레이 시간(`ICoopRun.EndingPlaySeconds`, 글자는 `PlayTimeFormat`)과 REROOT 횟수를 보인다. 계속 놀기는 창만 닫고, 타이틀로는 `LeavePresenter`와 같은 흐름(호스트는 저장 후 끊기) |
 | `RerootPresenter` | — | REROOT 화면(`RerootPanel`, `IRerootView`). 판 상태가 Rerooting이고 내 플레이어가 있으면 모두에게 연다(커서 풂). 씨앗 강화는 누구나 사고, Start는 호스트에게만(참가자는 "Waiting for host...") |
 | `UpgradeCardGrid` / `UpgradeCardView` | — | Tab 강화창의 탭·카드(`Scripts/UI/`). 목재 강화를 `UpgradeData.Category`(`UpgradeCategory`: 도끼·스킬·운반·분쇄·돈)별 탭에 단계마다 카드 한 장(2열, 세로 스크롤). 카드: 아이콘(없으면 탭 색 동그라미)·이름·레벨·효과·비용, 잠기면 "○○ 구매 시 공개". 탭 배지는 지금 살 수 있는 수(`UpgradeTabBadge`). 카드를 누르면 왼쪽 상세 칸(큰 아이콘·설명·구매 버튼) |
 | `UpgradeTreeView` | — | 강화 트리 그리기(REROOT 화면, `Scripts/UI/`): 노드 모으기, 선행 연결선, 툴팁. 트리는 가로 스크롤 칸(`TreeViewport`) 안에 있고, 빌더가 `UpgradeTreeFit`(순수)으로 높이를 맞추고 너비는 0.7배까지만 줄인다. 창 어디서 휠을 굴려도 트리가 옆으로 움직인다(`UpgradeTreeWheelScroll`) |
@@ -141,7 +141,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
 ## 씬 오브젝트 (MonoBehaviour)
 
-- 숲(100만 그루, 오브젝트 없음): `Forest`(`IForest`, `CoopLifetimeScope`)가 번호로 돈다. 나무 수는 정확히 `CoopSettings.TreeGoal`.
+- 숲(100만 그루, 오브젝트 없음): `Forest`(`IForest`, `CoopLifetimeScope`)가 번호로 돈다. 나무 수는 `CoopSettings.ForestTreeCount`(= `TreeGoal` − 1 = 999,999). 세계수가 100만 번째 나무다.
   | 클래스 | 하는 일 |
   |---|---|
   | `ForestGrid` | 자리 격자(간격 `TreeSpacing` 2.5m, 가운데 `TreeClearRadius` 14m 비움). 한 변 N(홀수)칸, 자리 번호 = 칸(청크, `TreeChunkCells` 20×20) 번호 × 칸당 자리 + 칸 안 순서. 넘치는 자리는 바깥 고리에서 뺀다. `QuerySlots`로 범위 질의 |
@@ -166,10 +166,12 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
   | `PurifyMath` | 순수 계산(셰이더와 같은 식): `Purity`(벤 비율 × 최대), `DistanceCorruption`, `RingFactor`, `Corruption`, 엔딩 뒤 원 반지름 `FULL_RING` |
   | `PurifyMaterials` | 원본 재질(Art/Varco, 깃 밖)은 두고 실행 중 정화 복제본을 원본마다 하나씩 만든다(`Get`, `Apply`). URP Lit 재질만 바꾼다. `TreeSpawner` 풀·`ForestInstanceRenderer`·`ForestPurifier`가 같은 복제본을 쓴다 |
   | `ForestPurifier` | 엔트리 포인트: 숲 새로 깔림·나무 쓰러짐·판 상태마다 전역 셰이더 값(`_PurifyCenter`, `_PurifyPurity`, `_PurifyRingRadius` 등)과 안개색(오염 안개 → 씬 안개색, 다 베어도 절반만)과 하늘(씬 하늘 재질의 실행 중 복제본: `_SkyTint`·`_GroundColor`·`_Exposure`·`_AtmosphereThickness`를 `PurifySettings`의 탁한 보라 값에서 씬 값으로, 안개와 같은 정도. 하늘 재질 에셋은 그대로)을 갱신. 판이 `Ended`면 완전히 정화. 엔딩 물결은 `SetRingRadius` |
-  | `WorldTreeSettings` (`Data/Coop/WorldTreeSettings_01_Default`) | 세계수 높이(300m), 보라 안개 반지름(150m = 숲 북쪽 끝에서 세계수까지), 안개 받는 정도(0.35), 알림 거리(안개 경계에서 40m), 확인 간격(0.25초), 안개 색 |
-  | `WorldTreeView` (씬 `WorldTree`) | 세계수 모델(`Model`, 원본 `Art/Varco/Trees/Tree_11_WorldTree`, X −90°로 세움)과 보라 안개 덩어리(`Mist`, 구 3개, 셰이더 `REROOT/PurpleMist` = `Art/Shaders/Shader_02_PurpleMist`, 재질 `Art/Materials/Mat_01_PurpleMist`) |
-  | `WorldTreePresenter` | 엔트리 포인트: 숲이 깔릴 때마다 숲 북쪽 끝 너머(`WorldTreeMath.PositionFor`)에 세우고, 정화 복제본을 끼워 안개를 덜 받게(재질 값 `_PurifyFogScale`) 한다. 그림자 없음, 판이 `Ended`면 안개 덩어리를 숨긴다 |
-  | `WorldTreeGatePresenter` | 엔트리 포인트: 숲을 다 베기 전에 내 플레이어가 안개 경계에 다가가면(`WorldTreeGate`, 들어오는 순간에만) HUD 가운데에 "숲을 모두 베어야 들어갈 수 있어요 (남은 나무 N그루)"(`ICoopHudView.ShowGateNotice`). 막는 것은 숲 경계 벽(`ForestBoundary/Wall_North`) |
+  | `WorldTreeSettings` (`Data/Coop/WorldTreeSettings_01_Default`) | 세계수 높이(300m), 보라 안개 반지름(150m = 숲 북쪽 끝에서 세계수까지), 안개 받는 정도(0.35), 알림 거리(안개 경계에서 40m), 확인 간격(0.25초), 안개 색(알파 0.75), 몸통 반지름(30m), 사람당 타격 수(10), 흔들림(0.6도, 0.35초) |
+  | `WorldTreeView` (씬 `WorldTree`) | 세계수 모델(`Model`, 원본 `Art/Varco/Trees/Tree_11_WorldTree`, X −90°로 세움)과 보라 안개 덩어리(`Mist`, 구 3개, 셰이더 `REROOT/PurpleMist` = `Art/Shaders/Shader_02_PurpleMist`, 재질 `Art/Materials/Mat_01_PurpleMist`), 몸통 부딪힘(`Model`의 CapsuleCollider), 안개 속 보이지 않는 벽(`ForestBoundary/Wall_North_Mist`, 북쪽 벽 가운데 320m), 세계수 땅·둘레 보이지 않는 벽(`Zone`: `Ground` 320×300m, 재질 `Art/Materials/Mat_02_WorldTreeGround` = 숲 바닥 복사본, `Barrier_West`·`East`·`North`; 안개 반지름 150m 기준으로 씬에 놓음) |
+  | `WorldTreePresenter` | 엔트리 포인트: 숲이 깔릴 때마다 숲 북쪽 끝 너머(`WorldTreeMath.PositionFor`)에 세우고, 정화 복제본을 끼워 안개를 덜 받게(재질 값 `_PurifyFogScale`) 한다. 그림자 없음, 판이 `Cleared`·`Ended`면 안개 덩어리와 안개 속 벽을 걷는다(`SetPassable`). 세계수 땅도 정화 복제본(바닥 세기) |
+  | `WorldTreeZoneWatcher` | 서버 엔트리 포인트: 확인 간격마다 접속한 플레이어가 세계수 구역(`WorldTreeZone`, 안개 반지름 안) 안인지 `CoopPlayer.ServerSetPlainZone`으로 알린다. 구역 안(`CoopPlayer.IsInPlainZone`)은 강화 없이 기본 공격 속도·이동 속도, `FirstPersonAttack`은 숲 나무·스킬 대신 세계수만 친다(가방이 차도) |
+  | `WorldTreeSync` (씬 NetworkObject `WorldTree`) | 서버: 숲을 다 벤 뒤 기본 사거리 끝이 몸통(반지름 + 타격 범위)에 닿으면 센다(`WorldTreeHitLedger`, 접속 인원 × 사람당 타격 수면 쓰러짐, 마지막에 친 사람 기억) → `CoopRunSync.ServerEnd`. 맞을 때마다 모두에게 RPC: 흔들림(DOTween) + 나무 소리 |
+  | `WorldTreeGatePresenter` | 엔트리 포인트: 숲을 다 베기 전에 내 플레이어가 안개 경계에 다가가면(`WorldTreeGate`, 들어오는 순간에만) HUD 가운데에 "숲을 모두 베어야 들어갈 수 있어요 (남은 나무 N그루)"(`ICoopHudView.ShowGateNotice`). 막는 것은 짙은 안개 속 보이지 않는 벽(`ForestBoundary/Wall_North_Mist`) |
 - 세계수(협동 씬): 숲 북쪽 끝(시작 자리 정면) 너머에 시작부터 보인다. 숲 남쪽 끝 모서리(약 3km)에서도 보이게 플레이어·로비 카메라 `farClipPlane`은 3200. 정화 빌드 대리 재질에 세계수 재질 키워드(`_NORMALMAP`)도 들어간다(`PurifyVariantBuilder`).
 - 화면(협동 씬): 하늘은 `Art/Materials/M_Sky_01_Forest`(Skybox/Procedural), 안개색은 그 하늘의 지평선 색(거리는 `ForestInstanceRenderer`가 `ForestRenderSettings.FogStart`/`FogEnd`로 맞춤). 후처리는 씬의 `GlobalVolume` + `Data/Rendering/VolumeProfile_01_Coop`(톤매핑 Neutral, 블룸, 색 보정, 비네트), 로비 카메라와 플레이어 카메라(`CoopPlayer`의 `Eye`)에 후처리를 켰다. 빛나는 연출(번개·도끼 꼬리·치명타 불꽃)은 `Particles/Unlit` 더하기 재질에 1보다 큰(HDR) 색을 줘서 블룸으로 빛나게 한다
 - `StageData` (`Data/Stages/Stage_##_*`): 숲 하나의 나무 2종(`PrimaryTree`, `SecondaryTree`), 바깥 구역 넓이 비율(`SecondaryRatio`), 경계 굴곡(`BorderWobble`). 협동 숲은 `CoopSettings.TreeLayoutStage`를 쓴다.
