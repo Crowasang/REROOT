@@ -35,6 +35,7 @@ public class FirstPersonAttack : NetworkBehaviour
     private CoopPlayer _player;
     private PlayerBackpack _backpack;
     private ServerHitDealer _hitDealer;
+    private WorldTreeSync _worldTree;
     private IForest _forest;
     private IReadOnlyList<ISwingSkill> _skills;
     private IStatService _stats;
@@ -58,9 +59,10 @@ public class FirstPersonAttack : NetworkBehaviour
     }
 
     [Inject]
-    public void Construct(ServerHitDealer _hitDealer, IForest _forest, IReadOnlyList<ISwingSkill> _skills, IStatService _stats, PlayerStatsData _data, CoopSettings _settings)
+    public void Construct(ServerHitDealer _hitDealer, IForest _forest, IReadOnlyList<ISwingSkill> _skills, IStatService _stats, PlayerStatsData _data, CoopSettings _settings, WorldTreeSync _worldTree)
     {
         this._hitDealer = _hitDealer;
+        this._worldTree = _worldTree;
         this._forest = _forest;
         this._skills = _skills;
         this._stats = _stats;
@@ -177,9 +179,14 @@ public class FirstPersonAttack : NetworkBehaviour
             return;
         }
 
-        // 세계수 구역 안: 강화·스킬 없이 세계수만 친다(숲 나무·다른 대상·스킬은 건너뛴다).
+        // 세계수 구역 안: 강화·스킬 없이 기본 사거리·범위로 세계수만 친다(숲 나무·다른 대상·스킬은 건너뛴다).
         if (_player.IsInPlainZone)
         {
+            if (_worldTree != null)
+            {
+                _worldTree.ServerHit(OwnerClientId, _eyePosition + _forward.normalized * _data.AttackReach, _data.AttackRadius);
+            }
+
             return;
         }
 

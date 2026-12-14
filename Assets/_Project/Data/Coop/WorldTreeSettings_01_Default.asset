@@ -18,3 +18,7 @@ MonoBehaviour:
   _warnDistance: 40
   _checkSeconds: 0.25
   _mistColor: {r: 0.45, g: 0.2, b: 0.65, a: 0.75}
+  _trunkRadius: 30
+  _hitsPerPlayer: 10
+  _shakeDegrees: 0.6
+  _shakeSeconds: 0.35

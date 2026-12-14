@@ -24,6 +24,12 @@ public class WorldTreeSettings : ScriptableObject
 
     [Tooltip("세계수 몸통 반지름(m). 이 원통에 부딪히고, 사거리 + 이 반지름 안에서 도끼가 닿는다. 씬의 세계수 땅·둘레 벽은 안개 반지름 150m에 맞춰 놓았다.")]
     [SerializeField, Min(1f)] private float _trunkRadius = 30f;
+    [Tooltip("세계수가 쓰러지는 데 필요한 사람당 타격 수(접속 인원 × 이 값).")]
+    [SerializeField, Min(1)] private int _hitsPerPlayer = 10;
+    [Tooltip("맞을 때 세계수가 흔들리는 각도(도).")]
+    [SerializeField, Min(0f)] private float _shakeDegrees = 0.6f;
+    [Tooltip("맞을 때 흔들리는 시간(초).")]
+    [SerializeField, Min(0.05f)] private float _shakeSeconds = 0.35f;
 
     public float Height => _height;
     public float MistRadius => _mistRadius;
@@ -31,5 +37,8 @@ public class WorldTreeSettings : ScriptableObject
     public float WarnDistance => _warnDistance;
     public float CheckSeconds => _checkSeconds;
     public float TrunkRadius => _trunkRadius;
+    public int HitsPerPlayer => _hitsPerPlayer;
+    public float ShakeDegrees => _shakeDegrees;
+    public float ShakeSeconds => _shakeSeconds;
     public Color MistColor => _mistColor;
 }

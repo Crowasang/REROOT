@@ -289,6 +289,7 @@ MonoBehaviour:
   _forestInstanceRenderer: {fileID: 489293097}
   _floorRenderer: {fileID: 1505695380}
   _worldTreeView: {fileID: 1428964834}
+  _worldTreeSync: {fileID: 1428964837}
   _spawnPoint: {fileID: 1159552430}
   _treeFellEffectPlayer: {fileID: 865784618}
   _lobbyCamera: {fileID: 494811913}
@@ -9998,6 +9999,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1428964835}
   - component: {fileID: 1428964834}
+  - component: {fileID: 1428964836}
+  - component: {fileID: 1428964837}
   m_Layer: 0
   m_Name: WorldTree
   m_TagString: Untagged
@@ -10040,6 +10043,46 @@ Transform:
   - {fileID: 223645613}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1428964836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1428964833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 3715855603
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  m_InScenePlaced: 1
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 0
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
+--- !u!114 &1428964837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1428964833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbbede258b6ebbe48bd3ac1fa1b5a188, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldTreeSync
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1001 &1456168909
 PrefabInstance:
   m_ObjectHideFlags: 0
