@@ -16,6 +16,7 @@ public sealed class ForestPurifier : IStartable, IDisposable
     private static readonly int NEAR_ID = Shader.PropertyToID("_PurifyNear");
     private static readonly int FAR_ID = Shader.PropertyToID("_PurifyFar");
     private static readonly int COLOR_ID = Shader.PropertyToID("_PurifyColor");
+    private static readonly int STRENGTH_ID = Shader.PropertyToID("_PurifyStrength");
 
     private readonly IForest _forest;
     private readonly ICoopRun _run;
@@ -42,6 +43,14 @@ public sealed class ForestPurifier : IStartable, IDisposable
         if (_floor != null)
         {
             _materials.Apply(_floor.gameObject);
+            // 바닥은 더 진하게. 정화 복제본에만 넣는다(원본 재질은 건드리지 않는다).
+            foreach (Material _material in _floor.sharedMaterials)
+            {
+                if (_material != null && _material.shader == _settings.Shader)
+                {
+                    _material.SetFloat(STRENGTH_ID, _settings.FloorStrength);
+                }
+            }
         }
 
         // 씬에 정해 둔 안개색 = 완전히 정화된 숲의 안개색

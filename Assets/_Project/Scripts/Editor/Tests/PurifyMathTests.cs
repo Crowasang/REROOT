@@ -12,4 +12,6 @@ public class PurifyMathTests
     [Test] public void RingFactor_InsideByEdge_IsZero() => Assert.AreEqual(0f, PurifyMath.RingFactor(70f, 100f, 30f), 1e-5f);
     [Test] public void RingFactor_OutsideRing_IsOne() => Assert.AreEqual(1f, PurifyMath.RingFactor(100f, 100f, 30f), 1e-5f);
     [Test] public void Corruption_CombinesAll() => Assert.AreEqual(0.625f * 0.5f, PurifyMath.Corruption(625f, 0.5f, 0f, 30f, 0.25f, 1250f), 1e-5f);
+    [Test] public void Corruption_StrengthScales() => Assert.AreEqual(0.625f, PurifyMath.Corruption(625f, 0.5f, 0f, 30f, 0.25f, 1250f, 2f), 1e-5f);
+    [Test] public void Corruption_StrengthClampsToOne() => Assert.AreEqual(1f, PurifyMath.Corruption(625f, 0.5f, 0f, 30f, 0.25f, 1250f, 4f), 1e-5f);
 }

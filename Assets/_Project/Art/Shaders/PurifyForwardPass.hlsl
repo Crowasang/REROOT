@@ -2,7 +2,7 @@
 #define REROOT_PURIFY_FORWARD_PASS_INCLUDED
 
 // 숲 정화: 숲 가운데에서 멀수록 보라로 물들이고, 정화 정도·엔딩 초록 원만큼 원래 색으로 돌린다.
-// 식은 PurifyMath(C#)와 같다. 값은 ForestPurifier가 전역으로 넣는다.
+// 식은 PurifyMath(C#)와 같다. 값은 ForestPurifier가 전역으로 넣고, 세기(_PurifyStrength)만 재질 값이다.
 float4 _PurifyCenter;
 float _PurifyPurity;
 float _PurifyRingRadius;
@@ -15,7 +15,7 @@ half3 PurifyAlbedo(half3 _albedo, float3 _positionWS)
 {
     float _d = distance(_positionWS.xz, _PurifyCenter.xz);
     float _ring = _PurifyRingRadius <= 0 ? 1 : saturate((_d - _PurifyRingRadius) / max(_PurifyRingEdge, 0.001) + 1);
-    float _c = lerp(_PurifyNear, 1, saturate(_d / max(_PurifyFar, 0.001))) * (1 - _PurifyPurity) * _ring;
+    float _c = saturate(lerp(_PurifyNear, 1, saturate(_d / max(_PurifyFar, 0.001))) * (1 - _PurifyPurity) * _ring * _PurifyStrength);
     float _lum = dot(_albedo, float3(0.299, 0.587, 0.114));
     return lerp(_albedo, _lum * _PurifyColor.rgb * 2.0, _c);
 }

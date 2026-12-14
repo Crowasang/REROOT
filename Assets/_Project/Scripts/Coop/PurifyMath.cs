@@ -27,9 +27,9 @@ public static class PurifyMath
         return Mathf.Clamp01((_distance - _ringRadius) / Mathf.Max(_ringEdge, 0.001f) + 1f);
     }
 
-    /// <summary>한 지점의 최종 오염 정도(0 = 깨끗, 1 = 짙은 보라)</summary>
-    public static float Corruption(float _distance, float _purity, float _ringRadius, float _ringEdge, float _near, float _farDistance)
+    /// <summary>한 지점의 최종 오염 정도(0 = 깨끗, 1 = 짙은 보라). strength는 재질별 세기(바닥은 더 진하게)</summary>
+    public static float Corruption(float _distance, float _purity, float _ringRadius, float _ringEdge, float _near, float _farDistance, float _strength = 1f)
     {
-        return DistanceCorruption(_distance, _near, _farDistance) * (1f - _purity) * RingFactor(_distance, _ringRadius, _ringEdge);
+        return Mathf.Clamp01(DistanceCorruption(_distance, _near, _farDistance) * (1f - _purity) * RingFactor(_distance, _ringRadius, _ringEdge) * _strength);
     }
 }

@@ -22,6 +22,8 @@ public class PurifySettings : ScriptableObject
     [SerializeField, Min(0.1f)] private float _ringEdge = 30f;
     [Tooltip("정화가 하나도 안 됐을 때의 안개색(보라빛)")]
     [SerializeField] private Color _corruptFogColor = new(0.42f, 0.33f, 0.52f);
+    [Tooltip("바닥 오염 세기 배율. 바닥은 넓고 색이 단조로워 같은 비율이면 티가 덜 나서 더 진하게 물들인다(1 = 나무와 같게).")]
+    [SerializeField, Min(0f)] private float _floorStrength = 2f;
 
     public Shader Shader => _shader;
     public IReadOnlyList<Material> VariantMaterials => _variantMaterials;
@@ -31,4 +33,5 @@ public class PurifySettings : ScriptableObject
     public float MaxPurity => _maxPurity;
     public float RingEdge => _ringEdge;
     public Color CorruptFogColor => _corruptFogColor;
+    public float FloorStrength => _floorStrength;
 }

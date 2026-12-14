@@ -77,6 +77,29 @@ public class ForestPurifierTests
     }
 
     [Test]
+    public void Start_FloorGetsFloorStrength()
+    {
+        GameObject _floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        Material _source = new(Shader.Find("Universal Render Pipeline/Lit"));
+        _floor.GetComponent<Renderer>().sharedMaterial = _source;
+        ForestPurifier _withFloor = new(_forest, _run, _settings, _materials, _floor.GetComponent<Renderer>());
+        try
+        {
+            _withFloor.Start();
+
+            Material _floorMaterial = _floor.GetComponent<Renderer>().sharedMaterial;
+            Assert.AreEqual(_settings.FloorStrength, _floorMaterial.GetFloat("_PurifyStrength"), 1e-5f);
+            Assert.Greater(_settings.FloorStrength, 1f);
+        }
+        finally
+        {
+            _withFloor.Dispose();
+            Object.DestroyImmediate(_floor);
+            Object.DestroyImmediate(_source);
+        }
+    }
+
+    [Test]
     public void Dispose_RestoresCleanFog()
     {
         _purifier.Dispose();
