@@ -58,7 +58,7 @@ public sealed class WorldTreePresenter : IStartable, IDisposable
             return;
         }
 
-        _view.Place(WorldTreeMath.PositionFor(_forest.Grid.Area, _settings.MistRadius), _settings.Height, _settings.MistRadius, _settings.TrunkRadius);
+        _view.Place(WorldTreeMath.PositionFor(_forest.Grid.Area, _settings.MistRadius), _settings.Height, _settings.MistRadius, _settings.SinkDepth);
     }
 
     // 숲을 다 베기 전에는 짙은 보라 안개와 그 속 보이지 않는 벽이 막는다. 다 베면(Cleared) 둘 다 걷힌다.
@@ -67,6 +67,7 @@ public sealed class WorldTreePresenter : IStartable, IDisposable
         bool _isCleared = _state == CoopRunState.Cleared || _state == CoopRunState.Ended;
         _view.SetMistVisible(!_isCleared);
         _view.SetPassable(_isCleared);
+        _view.SetMarkVisible(_state == CoopRunState.Cleared);
     }
 
     // 정화 복제본으로 바꾸고 안개를 덜 받게 한다. 세계수 재질은 세계수만 써서 복제본 값을 바꿔도 숲 나무에 번지지 않는다.

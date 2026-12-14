@@ -55,4 +55,20 @@ public class WorldTreeZoneTests
     {
         Assert.IsFalse(WorldTreeZone.IsPlain(new Vector3(0f, 0f, 1200f), TREE, RADIUS, CoopRunState.Cleared));
     }
+
+    [Test]
+    public void HitsMark_WithinRadius_True()
+    {
+        Vector3 _mark = new(0f, 1.5f, 1343f);
+
+        Assert.IsTrue(WorldTreeZone.HitsMark(new Vector3(1f, 1.5f, 1340.5f), _mark, 3f));
+    }
+
+    [Test]
+    public void HitsMark_OtherSideOfTrunk_False()
+    {
+        Vector3 _mark = new(0f, 1.5f, 1343f);
+
+        Assert.IsFalse(WorldTreeZone.HitsMark(new Vector3(30f, 1.5f, 1345f), _mark, 3f));
+    }
 }

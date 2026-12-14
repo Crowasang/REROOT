@@ -147,13 +147,26 @@ public class CoopPlayer : NetworkBehaviour
         TeleportToSpawn();
     }
 
+    /// <summary>서버가 부른다. 이 플레이어의 주인 컴퓨터에서 정한 자리로 순간이동한다(개발용 세계수 앞 이동, 엔딩 연출).</summary>
+    [Rpc(SendTo.Owner)]
+    public void TeleportRpc(Vector3 _position)
+    {
+        Teleport(_position);
+    }
+
     // 소유자 권한 NetworkTransform이라 주인 쪽에서 옮겨야 모두에게 퍼진다.
     private void TeleportToSpawn()
     {
         Vector3 _start = _spawnPoint.PositionFor(OwnerClientId);
-        _rb.position = _start;
+        Teleport(_start);
+    }
+
+    // 소유자 권한 NetworkTransform이라 주인 쪽에서 옮겨야 모두에게 퍼진다.
+    private void Teleport(Vector3 _position)
+    {
+        _rb.position = _position;
         _rb.linearVelocity = Vector3.zero;
-        _networkTransform.Teleport(_start, transform.rotation, transform.localScale);
+        _networkTransform.Teleport(_position, transform.rotation, transform.localScale);
     }
 
     public override void OnNetworkDespawn()

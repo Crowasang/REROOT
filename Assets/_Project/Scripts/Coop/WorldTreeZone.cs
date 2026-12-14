@@ -16,4 +16,10 @@ public static class WorldTreeZone
         bool _isCleared = _state == CoopRunState.Cleared || _state == CoopRunState.Ended;
         return _isCleared && IsInside(_player, _tree, _mistRadius);
     }
+
+    /// <summary>도끼 타격점이 세계수의 빛나는 표시(중심에서 반지름 안)에 닿았는지</summary>
+    public static bool HitsMark(Vector3 _attackPoint, Vector3 _mark, float _reach)
+    {
+        return (_attackPoint - _mark).sqrMagnitude <= _reach * _reach;
+    }
 }

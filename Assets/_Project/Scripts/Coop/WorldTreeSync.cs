@@ -3,7 +3,7 @@ using Unity.Netcode;
 using UnityEngine;
 using VContainer;
 
-// 세계수 베기(씬 NetworkObject, CoopScene의 WorldTree). 숲을 다 벤 뒤(Cleared) 세계수 구역 안에서 휘두른 도끼가 몸통에 닿으면
+// 세계수 베기(씬 NetworkObject, CoopScene의 WorldTree). 숲을 다 벤 뒤(Cleared) 세계수 구역 안에서 휘두른 도끼가 정면 몸통의 빛나는 표시에 닿으면
 // 서버가 세고((접속 인원 × 사람당 횟수)번이면 쓰러짐 → 엔딩), 맞을 때마다 모든 화면에서 세계수가 흔들리고 소리가 난다.
 public class WorldTreeSync : NetworkBehaviour
 {
@@ -22,7 +22,7 @@ public class WorldTreeSync : NetworkBehaviour
         this._audio = _audio;
     }
 
-    /// <summary>서버 전용. 세계수 구역 안의 도끼질: 타격점이 몸통(반지름 + 타격 범위)에 닿으면 한 번 센다.</summary>
+    /// <summary>서버 전용. 세계수 구역 안의 도끼질: 타격점이 빛나는 표시(반지름 + 타격 범위)에 닿으면 한 번 센다.</summary>
     public void ServerHit(ulong _attacker, Vector3 _attackPoint, float _attackRadius)
     {
         if (!IsServer || _run == null || _run.State.CurrentValue != CoopRunState.Cleared)
@@ -30,26 +30,18 @@ public class WorldTreeSync : NetworkBehaviour
             return;
         }
 
-        Vector3 _tree = _view.Position;
-        if (!WorldTreeZone.IsInside(_attackPoint, _tree, _settings.TrunkRadius + _attackRadius))
+        Vector3 _mark = _view.MarkPosition;
+        if (!WorldTreeZone.HitsMark(_attackPoint, _mark, _settings.MarkRadius + _attackRadius))
         {
             return;
         }
 
         bool _isFelled = _ledger.Hit(_attacker, NetworkManager.ConnectedClientsIds.Count, _settings.HitsPerPlayer);
-        HitRpc(SurfacePoint(_attackPoint, _tree), _isFelled);
+        HitRpc(_mark, _isFelled);
         if (_isFelled)
         {
             _run.ServerEnd();
         }
-    }
-
-    // 몸통 표면에서 친 쪽(소리 위치)
-    private Vector3 SurfacePoint(Vector3 _attackPoint, Vector3 _tree)
-    {
-        Vector3 _flat = new(_attackPoint.x - _tree.x, 0f, _attackPoint.z - _tree.z);
-        Vector3 _direction = _flat.sqrMagnitude > 1e-4f ? _flat.normalized : Vector3.back;
-        return new Vector3(_tree.x, _attackPoint.y, _tree.z) + _direction * _settings.TrunkRadius;
     }
 
     [Rpc(SendTo.Everyone)]
@@ -69,6 +61,31 @@ public class WorldTreeSync : NetworkBehaviour
             _audio?.PlaySfxAt(SoundId.TreeFall, _point);
         }
     }
+
+#if UNITY_EDITOR
+    // 개발용(에디터 전용): 플레이 중 호스트에서 이 컴포넌트를 오른쪽 클릭해 모두를 세계수의 빛나는 표시 앞으로 옮긴다.
+    // Dev/Clear Forest만으로는 숲 나무가 그대로 서 있어 걸어갈 수 없다.
+    [ContextMenu("Dev/Warp Everyone To World Tree")]
+    private void DevWarpToWorldTree()
+    {
+        if (!IsServer)
+        {
+            Debug.LogWarning("[WorldTreeSync] 플레이 중 호스트에서만 쓸 수 있다.");
+            return;
+        }
+
+        Vector3 _front = new Vector3(_view.MarkPosition.x, 1f, _view.MarkPosition.z - 8f);
+        int _order = 0;
+        foreach (NetworkClient _client in NetworkManager.ConnectedClientsList)
+        {
+            if (_client.PlayerObject != null && _client.PlayerObject.TryGetComponent(out CoopPlayer _player))
+            {
+                _player.TeleportRpc(_front + Vector3.right * (_order * 2f));
+                _order++;
+            }
+        }
+    }
+#endif
 
     public override void OnDestroy()
     {

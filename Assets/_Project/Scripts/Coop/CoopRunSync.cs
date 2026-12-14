@@ -274,7 +274,7 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     {
         if (!IsServer || _ledger.State != CoopRunState.Playing)
         {
-            Debug.LogWarning("[CoopRunSync] 플레이 중 호스트에서, 베는 중(Playing)일 때만 쓸 수 있다.");
+            Debug.LogWarning($"[CoopRunSync] 플레이 중 호스트에서, 베는 중(Playing)일 때만 쓸 수 있다(지금 {_ledger.State}).");
             return;
         }
 
@@ -287,7 +287,7 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     {
         if (!IsServer || (_ledger.State != CoopRunState.Cleared && _ledger.State != CoopRunState.Ended))
         {
-            Debug.LogWarning("[CoopRunSync] 플레이 중 호스트에서, 다 벴음·엔딩 상태일 때만 쓸 수 있다.");
+            Debug.LogWarning($"[CoopRunSync] 플레이 중 호스트에서, 다 벴음·엔딩 상태일 때만 쓸 수 있다(지금 {_ledger.State}).");
             return;
         }
 

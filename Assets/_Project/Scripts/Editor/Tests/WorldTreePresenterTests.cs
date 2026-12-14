@@ -19,7 +19,7 @@ public class WorldTreePresenterTests
     private Renderer _modelRenderer;
     private Renderer _mistRenderer;
     private BoxCollider _mistWall;
-    private CapsuleCollider _trunk;
+    private Renderer _markRenderer;
     private WorldTreePresenter _presenter;
 
     [SetUp]
@@ -46,13 +46,14 @@ public class WorldTreePresenterTests
         _mistRenderer.transform.SetParent(_mist);
         _mistRenderer.sharedMaterial = _mistMaterial;
         _mistWall = new GameObject("MistWall").AddComponent<BoxCollider>();
-        _trunk = _model.gameObject.AddComponent<CapsuleCollider>();
+        _markRenderer = GameObject.CreatePrimitive(PrimitiveType.Sphere).GetComponent<Renderer>();
+        _markRenderer.transform.SetParent(_root.transform);
         _view = _root.AddComponent<WorldTreeView>();
         SerializedObject _serialized = new(_view);
         _serialized.FindProperty("_model").objectReferenceValue = _model;
         _serialized.FindProperty("_mist").objectReferenceValue = _mist;
         _serialized.FindProperty("_mistWall").objectReferenceValue = _mistWall;
-        _serialized.FindProperty("_trunk").objectReferenceValue = _trunk;
+        _serialized.FindProperty("_mark").objectReferenceValue = _markRenderer.transform;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
 
         _presenter = new WorldTreePresenter(_forest, _run, _settings, _purifySettings, _materials, _view);
@@ -153,12 +154,32 @@ public class WorldTreePresenterTests
     }
 
     [Test]
-    public void Start_TrunkMatchesRadiusAndHeight()
+    public void Start_SinksModelIntoGround()
     {
-        float _scale = _trunk.transform.lossyScale.x;
+        Assert.AreEqual(-_settings.SinkDepth, _view.ModelRoot.localPosition.y, 1e-4f);
+    }
 
-        Assert.AreEqual(_settings.TrunkRadius, _trunk.radius * _scale, 1e-3f);
-        Assert.AreEqual(_settings.Height, _trunk.height * _scale, 1e-3f);
+    [Test]
+    public void Playing_MarkHidden()
+    {
+        Assert.IsFalse(_markRenderer.enabled);
+    }
+
+    [Test]
+    public void Cleared_MarkShown()
+    {
+        _run.StateValue.Value = CoopRunState.Cleared;
+
+        Assert.IsTrue(_markRenderer.enabled);
+    }
+
+    [Test]
+    public void Ended_MarkHidden()
+    {
+        _run.StateValue.Value = CoopRunState.Cleared;
+        _run.StateValue.Value = CoopRunState.Ended;
+
+        Assert.IsFalse(_markRenderer.enabled);
     }
 
     [Test]

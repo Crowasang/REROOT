@@ -22,8 +22,10 @@ public class WorldTreeSettings : ScriptableObject
     [Tooltip("보라 안개 색(알파 = 짙기).")]
     [SerializeField] private Color _mistColor = new(0.45f, 0.2f, 0.65f, 0.75f);
 
-    [Tooltip("세계수 몸통 반지름(m). 이 원통에 부딪히고, 사거리 + 이 반지름 안에서 도끼가 닿는다. 씬의 세계수 땅·둘레 벽은 안개 반지름 150m에 맞춰 놓았다.")]
-    [SerializeField, Min(1f)] private float _trunkRadius = 30f;
+    [Tooltip("세계수를 땅에 묻는 깊이(m). 모델 뿌리가 떠 있어 묻어야 땅에 닿는다.")]
+    [SerializeField, Min(0f)] private float _sinkDepth = 25f;
+    [Tooltip("빛나는 표시(씬 WorldTree/Mark, 정면 눈높이 몸통) 중심에서 이 거리 + 타격 범위 안을 쳐야 맞는다(m). 씬 세계수 땅·둘레 벽은 안개 반지름 150m에 맞춰 놓았다.")]
+    [SerializeField, Min(0.1f)] private float _markRadius = 3f;
     [Tooltip("세계수가 쓰러지는 데 필요한 사람당 타격 수(접속 인원 × 이 값).")]
     [SerializeField, Min(1)] private int _hitsPerPlayer = 10;
     [Tooltip("맞을 때 세계수가 흔들리는 각도(도).")]
@@ -36,7 +38,8 @@ public class WorldTreeSettings : ScriptableObject
     public float FogScale => _fogScale;
     public float WarnDistance => _warnDistance;
     public float CheckSeconds => _checkSeconds;
-    public float TrunkRadius => _trunkRadius;
+    public float SinkDepth => _sinkDepth;
+    public float MarkRadius => _markRadius;
     public int HitsPerPlayer => _hitsPerPlayer;
     public float ShakeDegrees => _shakeDegrees;
     public float ShakeSeconds => _shakeSeconds;
