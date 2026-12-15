@@ -14,7 +14,7 @@
 | 2 | Feed wood into the grinder (E) | 분쇄기에 목재 20개 | 50 |
 | 3 | Buy an upgrade (Tab) | 강화 1개 사기 | 100 |
 
-다 끝나면 "Tutorial complete!"를 잠깐 보이고 사라진다.
+다 끝나면 "+100"을 잠깐 보이고 사라진다. "튜토리얼"이라는 제목은 붙이지 않는다(사용자 요청, 할 일만 띄운다).
 
 ## 내가 정한 것
 - 진행은 호스트 세이브(`CoopWorldData.TutorialStep`·`TutorialProgress`)에 저장. 다 끝낸 세이브는 다시 안 나옴. REROOT로 다시 나오지 않음. 처음부터(New Game)는 세이브를 비우므로 다시 나옴.
