@@ -117,7 +117,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `UpgradeTreeView` | — | 강화 트리 그리기(REROOT 화면, `Scripts/UI/`): 노드 모으기, 선행 연결선, 툴팁. 트리는 가로 스크롤 칸(`TreeViewport`) 안에 있고, 빌더가 `UpgradeTreeFit`(순수)으로 높이를 맞추고 너비는 0.7배까지만 줄인다. 창 어디서 휠을 굴려도 트리가 옆으로 움직인다(`UpgradeTreeWheelScroll`) |
 | `ServerHitDealer` | — | 서버 전용 타격 한 길: 나무는 번호로 `DealTree`(치명타 굴림 `PlayerHit.RollDamage` → `IForest.Hit` → `NetworkForest`로 모든 화면에 알림), 나무가 아닌 대상은 `Deal`(`PlayerHit.Deal`). 기본 베기와 스킬이 같이 쓴다. 친 사람(클라이언트 id)을 `TreeFellerLedger`(나무 번호별 마지막에 친 사람, 순수 계산)에 적는다 |
 | `SplinterSkill`, `LightningSkill`, `AxeThrowSkill` | `ISwingSkill` | 서버 스킬. 파편(쓰러진 나무 둘레 `SplinterRadius`에 기본 피해 × `SplinterDamage`, `Splinter`. 파편으로 쓰러진 나무도 `SplinterChain` 파도만큼 다시 터지고 휘두르기 한 번에 `SplinterMaxHits` 스탯 그루까지(기본값 `PlayerStatsData.SplinterMaxHits` 200, 마지막 강화가 +800), `SplinterChain`), 번개(확률로 플레이어 둘레의 나무 `LightningTargets` 스탯 그루를 치고 `LightningChains`번 튐, 대상 고르기는 `LightningTargets` 클래스), 도끼 던지기(확률로 앞으로 날아갔다 돌아오며 길 위를 때림, 한 사람 한 자루, `ThrownAxePath`) (계산은 모두 순수) |
-| `SkillEffects` | — | 스킬 연출(씬 NetworkObject). 서버가 부르면 RPC로 모든 화면에 그린다: 번개(`LightningBoltView`, HDR 색이라 블룸으로 빛남), 날린 도끼(`ThrownAxeView`, 금빛 꼬리 `TrailRenderer`), 순간이동 불꽃(파티클) |
+| `SkillEffects` | — | 스킬 연출(씬 NetworkObject). 서버가 부르면 RPC로 모든 화면에 그린다: 번개(`LightningBoltView`, HDR 색이라 블룸으로 빛남, 가는 심 줄기에 넓고 옅은 빛 줄기를 겹쳐 멀리서도 보임), 날린 도끼(`ThrownAxeView`, 금빛 꼬리 `TrailRenderer`), 순간이동 불꽃(파티클) |
 | `GrinderHopper`, `GrinderCountView` | — | 분쇄기 투입구(순수 계산, 제한 없음)와 분쇄기 앞판에 붙은 숫자(모든 화면, 양이 바뀔 때만 바꿈) |
 | `WoodChunk` | — | 바닥 통나무(서버 물리). 몸통은 Ignore Raycast 레이어, 플레이어 Rigidbody는 이 레이어를 `excludeLayers`로 빼서 차지 않는다. 줍기 트리거는 Default 레이어 자식 `PickupTrigger` |
 | `WoodRecaller` | — | 서버 전용 엔트리 포인트. Netcode 틱에서 `WoodRecall.Timer`로 회수 때를 세고, 모든 사람 가방에서 `WoodRecall.TakeAmount`만큼 분쇄기에 넣는다 |
@@ -158,7 +158,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
   | `ForestInstanceRenderer` | 근처 너머를 GPU 인스턴싱으로: 보이는 거리(`ViewDistance` 150m) 안이면서 시야에 든 칸만 종류별 `Graphics.RenderMeshInstanced`. 칸 행렬 목록은 `ChunkInstanceCache`(칸이 들어올 때·쓰러질 때·근처 집합이 바뀔 때만 다시 만든다). 그 너머는 거리 안개(`FogStart`~`FogEnd`)가 가린다 |
   | `GroundPropPlacement` | 땅 소품(풀·고사리·돌·그루터기) 배치. seed와 칸 번호만으로 계산한다(저장·전송 없음). 나무 자리마다 확률(`GroundPropKind.ChancePerSlot`)로 한 종류를 골라 그 나무 밑동 둘레에 놓고, 이웃 줄기 안이면 건너뛴다. 가운데 빈터에는 `InClearing` 종류(풀)만. 쓰러짐과 상관없이 늘 같은 자리, 콜라이더 없음 |
   | `GroundPropCache` | 칸별 소품 행렬 목록. 칸마다 한 번만 만들고 멀어지면 버린다. `ForestInstanceRenderer`가 같은 칸 순회에서 소품 거리(`ForestRenderSettings.GroundPropDistance` 70m) 안만 그린다. 종류 목록은 `ForestRenderSettings.GroundProps`(프리팹 `Prefabs/GroundProps/Prop_##_*`) |
-  | `Trees` | 보이기 전용(`IDamageable` 아님): `Bind(번호, TreeData, 체력)`, `PlayHit`(`TreeView`가 흔들고 정화 셰이더 `_HitFlash`로 빨갛게 번쩍임, 세기 곡선은 `TreeHitFlash`, 색·세기·길이는 나무 프리팹 값), `PlayFallAsync`. 콜라이더는 길 막기용. `_fellEffect`(`TreeFellEffect` SO)를 넣으면 제자리에서 무너진다(`TreeView.PlayCrumbleAsync`, 곡선은 `CrumbleCurve`) |
+  | `Trees` | 보이기 전용(`IDamageable` 아님): `Bind(번호, TreeData, 체력)`, `PlayHit`(`TreeView`가 흔들고 정화 셰이더 `_HitFlash`로 빨갛게 번쩍임, 쓰러뜨린 타격은 무너짐 연출 처음에 번쩍임, 세기 곡선은 `TreeHitFlash`, 색·세기·길이는 나무 프리팹 값), `PlayFallAsync`. 콜라이더는 길 막기용. `_fellEffect`(`TreeFellEffect` SO)를 넣으면 제자리에서 무너진다(`TreeView.PlayCrumbleAsync`, 곡선은 `CrumbleCurve`) |
   | `ForestSaveData` | 호스트 세이브의 숲(`CoopWorldData.Forest`). `CoopWorldSaver`가 채우고 `NetworkForest`가 스폰될 때 `TryRestore` |
   | `ForestSnapshotAssembler` | 중간 참가 스냅샷을 묶고(`Pack`) 4KB로 나누고(`Split`) 다시 모은다. 옛 seed 조각은 버리고, 모이는 동안 온 타격은 보관 |
 - 협동 씬 바닥(`Floor`)은 숲보다 조금 넓고(약 2.55km), 숲 바깥 네 변에 보이지 않는 벽(`ForestBoundary`)이 있다. 재질은 `Art/Varco/Ground/M_Ground_01_ForestFloor`(풀·흙 그림 질감을 8m마다 반복, 약 82m 주기 큰 얼룩(디테일 맵 타일 31, 세기 1.6)을 곱해 반복이 덜 보이게).
