@@ -30,6 +30,9 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private List<NetworkObject> _injectedPrefabs = new();
     [Tooltip("바닥에 떨어지는 목재 조각 프리팹. _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
     [SerializeField] private NetworkObject _woodChunkPrefab;
+    [Tooltip("일꾼 프리팹(REROOT/Coop/Build Crew Worker). 주입 프리팹 목록에도 넣는다.")]
+    [SerializeField] private NetworkObject _crewWorkerPrefab;
+    [SerializeField] private CrewSettings _crewSettings;
     [Tooltip("숲 seed를 나누는 씬 NetworkObject")]
     [SerializeField] private NetworkForest _networkForest;
 
@@ -166,6 +169,9 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.Register<TreeFellerLedger>(Lifetime.Singleton);
         // 서버 일꾼 명단·나무 예약
         _builder.Register<CrewRoster>(Lifetime.Singleton).As<ICrewRoster>();
+        _builder.RegisterInstance(_crewSettings);
+        _builder.Register<CrewTreeFinder>(Lifetime.Singleton);
+        _builder.RegisterEntryPoint<CrewDirector>().WithParameter(_crewWorkerPrefab);
         _builder.Register<SplinterSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.Register<LightningSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.Register<AxeThrowSkill>(Lifetime.Singleton).As<ISwingSkill>();
