@@ -191,20 +191,20 @@ public static class TitleSceneBuilder
 
         // 호스트 버튼 글은 두 개: 세이브가 없으면 Host, 있으면 Continue(ConnectPanel.SetHasSave가 고른다).
         Button _host = EditorUiFactory.CreateButton("HostButton", _card.transform, "Host", _bodyFont, 34f, BUTTON_COLOR, TEXT_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_host.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 125f), new Vector2(480f, 76f));
+        EditorUiFactory.Place((RectTransform)_host.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 135f), new Vector2(480f, 76f));
         GameObject _hostLabel = _host.transform.Find("Label").gameObject;
         TMP_Text _continueLabel = EditorUiFactory.CreateText("ContinueLabel", _host.transform, "Continue", _bodyFont, 34f, TEXT_COLOR, true);
         EditorUiFactory.Stretch(_continueLabel.rectTransform);
         _continueLabel.gameObject.SetActive(false);
 
-        Button _newGame = EditorUiFactory.CreateButton("NewGameButton", _card.transform, "New Game", _bodyFont, 30f, BUTTON_COLOR, TEXT_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_newGame.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(480f, 64f));
+        Button _newGame = EditorUiFactory.CreateButton("NewGameButton", _card.transform, "New Game", _bodyFont, 34f, BUTTON_COLOR, TEXT_COLOR, true);
+        EditorUiFactory.Place((RectTransform)_newGame.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 45f), new Vector2(480f, 76f));
         _newGame.gameObject.SetActive(false);
 
         TMP_InputField _code = CreateCodeInput(_card.transform, _bodyFont);
-        EditorUiFactory.Place((RectTransform)_code.transform, new Vector2(0.5f, 0.5f), new Vector2(-110f, -55f), new Vector2(260f, 76f));
+        EditorUiFactory.Place((RectTransform)_code.transform, new Vector2(0.5f, 0.5f), new Vector2(-110f, -50f), new Vector2(260f, 76f));
         Button _join = EditorUiFactory.CreateButton("JoinButton", _card.transform, "Join", _bodyFont, 34f, BUTTON_COLOR, TEXT_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_join.transform, new Vector2(0.5f, 0.5f), new Vector2(140f, -55f), new Vector2(200f, 76f));
+        EditorUiFactory.Place((RectTransform)_join.transform, new Vector2(0.5f, 0.5f), new Vector2(140f, -50f), new Vector2(200f, 76f));
 
         // 안내 문구는 ConnectPanel이 번역해 넣는다(LocalizedText를 붙이지 않는다).
         TMP_Text _message = EditorUiFactory.CreateText("MessageText", _card.transform, string.Empty, _bodyFont, 28f, GOLD_COLOR, false);
