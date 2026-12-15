@@ -9,9 +9,9 @@ public class PlayerStatsData : ScriptableObject
 
     [Header("점프")]
     [Tooltip("뛰었을 때 발이 올라가는 높이(m). 통나무·바위는 넘고 나무·벽은 못 넘는다.")]
-    [SerializeField, Min(0f)] private float _jumpHeight = 1.6f;
+    [SerializeField, Min(0f)] private float _jumpHeight = 1.4f;
     [Tooltip("공중에서 받는 중력 배율(0~1). 낮을수록 붕 떠서 천천히 내려온다.")]
-    [SerializeField, Range(0.1f, 1f)] private float _airGravityScale = 0.6f;
+    [SerializeField, Range(0.1f, 1f)] private float _airGravityScale = 0.85f;
     [Tooltip("땅에 닿기 직전에 눌러도 닿자마자 뛰는 시간(초)")]
     [SerializeField, Min(0f)] private float _jumpBufferSeconds = 0.12f;
     [Tooltip("땅을 벗어난 직후에도 뛸 수 있는 시간(초)")]
