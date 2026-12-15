@@ -448,3 +448,9 @@ MonoBehaviour:
     _korean: "\uD50C\uB808\uC774 \uD574\uC8FC\uC154\uC11C \uAC10\uC0AC\uD569\uB2C8\uB2E4"
   - _english: The forest remembers you.
     _korean: "\uC232\uC740 \uB2F9\uC2E0\uC744 \uAE30\uC5B5\uD560 \uAC70\uC608\uC694."
+  - _english: New Game
+    _korean: "\uCC98\uC74C\uBD80\uD130"
+  - _english: Start a new game?
+    _korean: "\uCC98\uC74C\uBD80\uD130 \uC2DC\uC791\uD560\uAE4C\uC694?"
+  - _english: Team money, upgrades, seeds and the forest will be erased.
+    _korean: "\uD300 \uB3C8, \uAC15\uD654, \uC528\uC557, \uC232\uC774 \uBAA8\uB450 \uC9C0\uC6CC\uC838\uC694."

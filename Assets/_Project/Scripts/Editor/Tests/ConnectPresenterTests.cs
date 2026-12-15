@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using NUnit.Framework;
 using R3;
 
@@ -10,12 +12,26 @@ public class ConnectPresenterTests
         public readonly Subject<Unit> HostClicks = new();
         public readonly Subject<string> JoinClicks = new();
         public readonly Subject<Unit> BackClicks = new();
+        public readonly Subject<Unit> NewGameClicks = new();
+        public readonly Subject<Unit> NewGameConfirms = new();
+        public readonly Subject<Unit> NewGameCancels = new();
         public bool IsShown;
         public string Message;
+        public bool? HasSave;
+        public bool IsConfirmShown;
 
         public Observable<Unit> OnHostClicked => HostClicks;
         public Observable<string> OnJoinClicked => JoinClicks;
         public Observable<Unit> OnBackClicked => BackClicks;
+        public Observable<Unit> OnNewGameClicked => NewGameClicks;
+        public Observable<Unit> OnNewGameConfirmed => NewGameConfirms;
+        public Observable<Unit> OnNewGameCancelled => NewGameCancels;
+
+        public void SetHasSave(bool _hasSave) => HasSave = _hasSave;
+
+        public void ShowNewGameConfirm() => IsConfirmShown = true;
+
+        public void HideNewGameConfirm() => IsConfirmShown = false;
 
         public void ShowMessage(string _english) => Message = _english;
 
@@ -24,11 +40,43 @@ public class ConnectPresenterTests
         public void Hide() => IsShown = false;
     }
 
+    // 세이브·접속 호출 순서를 한 줄로 본다.
+    private static readonly List<string> Log = new();
+
+    private sealed class FakeStore : ICoopWorldStore
+    {
+        public bool Progress;
+
+        public CoopWorldData Snapshot => new();
+        public bool HasProgress => Progress;
+
+        public void SetSource(Func<CoopWorldData> _source) { }
+
+        public void ClearSource() { }
+
+        public void ResetWorld()
+        {
+            Progress = false;
+            Log.Add("reset");
+        }
+    }
+
+    private sealed class FakeSave : ISaveService
+    {
+        public UniTask SaveAsync()
+        {
+            Log.Add("save");
+            return UniTask.CompletedTask;
+        }
+
+        public void ResetAll() => Log.Add("resetAll");
+    }
+
     private sealed class FakeConnectionService : IConnectionService
     {
         public readonly Subject<Unit> Connected = new();
         public readonly Subject<string> Disconnected = new();
-        public readonly List<string> Calls = new();
+        public readonly List<string> Calls = Log;
 
         public Observable<Unit> OnConnected => Connected;
         public Observable<string> OnDisconnected => Disconnected;
@@ -57,15 +105,28 @@ public class ConnectPresenterTests
     }
 
     private FakeSession _session;
+    private FakeStore _store;
     private ConnectPresenter _presenter;
 
     [SetUp]
     public void SetUp()
     {
+        Log.Clear();
         _view = new FakeConnectView();
         _connection = new FakeConnectionService();
         _session = new FakeSession();
-        _presenter = new ConnectPresenter(_view, _connection, _session);
+        _store = new FakeStore();
+        _presenter = new ConnectPresenter(_view, _connection, _session, _store, new FakeSave());
+        _presenter.Start();
+    }
+
+    // 세이브가 있는 채로 다시 시작한다.
+    private void RestartWithSave()
+    {
+        _presenter.Dispose();
+        _view = new FakeConnectView();
+        _store.Progress = true;
+        _presenter = new ConnectPresenter(_view, _connection, _session, _store, new FakeSave());
         _presenter.Start();
     }
 
@@ -75,7 +136,7 @@ public class ConnectPresenterTests
         _presenter.Dispose();
         _view = new FakeConnectView();
         _session.Pending = _pending;
-        _presenter = new ConnectPresenter(_view, _connection, _session);
+        _presenter = new ConnectPresenter(_view, _connection, _session, _store, new FakeSave());
         _presenter.Start();
     }
 
@@ -157,5 +218,74 @@ public class ConnectPresenterTests
 
         Assert.IsTrue(_view.IsShown);
         Assert.AreEqual("Could not connect", _view.Message);
+    }
+
+    [Test]
+    public void Start_WithSave_ShowsContinueAndNewGame()
+    {
+        RestartWithSave();
+
+        Assert.AreEqual(true, _view.HasSave);
+        Assert.IsFalse(_view.IsConfirmShown);
+    }
+
+    [Test]
+    public void Start_WithoutSave_ShowsHostOnly()
+    {
+        Assert.AreEqual(false, _view.HasSave);
+    }
+
+    [Test]
+    public void NewGame_ShowsConfirm_DoesNotHost()
+    {
+        RestartWithSave();
+        _view.NewGameClicks.OnNext(Unit.Default);
+
+        Assert.IsTrue(_view.IsConfirmShown);
+        CollectionAssert.IsEmpty(Log);
+    }
+
+    [Test]
+    public void NewGameStart_ResetsSavesAndHosts()
+    {
+        RestartWithSave();
+        _view.NewGameClicks.OnNext(Unit.Default);
+        _view.NewGameConfirms.OnNext(Unit.Default);
+
+        CollectionAssert.AreEqual(new[] { "reset", "save", "host" }, Log);
+        Assert.IsFalse(_view.IsConfirmShown);
+        Assert.AreEqual("Connecting...", _view.Message);
+    }
+
+    [Test]
+    public void NewGameCancel_KeepsSave()
+    {
+        RestartWithSave();
+        _view.NewGameClicks.OnNext(Unit.Default);
+        _view.NewGameCancels.OnNext(Unit.Default);
+
+        Assert.IsFalse(_view.IsConfirmShown);
+        Assert.IsTrue(_store.Progress);
+        CollectionAssert.IsEmpty(Log);
+    }
+
+    [Test]
+    public void NewGameStart_Twice_HostsOnce()
+    {
+        RestartWithSave();
+        _view.NewGameConfirms.OnNext(Unit.Default);
+        _view.NewGameConfirms.OnNext(Unit.Default);
+
+        CollectionAssert.AreEqual(new[] { "reset", "save", "host" }, Log);
+    }
+
+    [Test]
+    public void Continue_HostsWithoutReset()
+    {
+        RestartWithSave();
+        _view.HostClicks.OnNext(Unit.Default);
+
+        CollectionAssert.AreEqual(new[] { "host" }, Log);
+        Assert.IsTrue(_store.Progress);
     }
 }

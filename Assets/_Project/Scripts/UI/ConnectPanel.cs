@@ -6,7 +6,8 @@ using UnityEngine.Serialization;
 using UnityEngine.UI;
 using VContainer;
 
-// 메인 화면의 협동 접속 창 뷰(메뉴 REROOT/Build Title Scene이 만든다). Host·Join·Back 버튼과 참가 코드 칸, 안내 문구 한 줄. 무엇을 할지는 ConnectPresenter가 정한다.
+// 메인 화면의 협동 접속 창 뷰(메뉴 REROOT/Build Title Scene이 만든다). Host(세이브가 있으면 Continue)·New Game·Join·Back 버튼과 참가 코드 칸,
+// 안내 문구 한 줄, New Game 확인 창. 무엇을 할지는 ConnectPresenter가 정한다.
 public class ConnectPanel : MonoBehaviour, IConnectView
 {
     [SerializeField] private Button _hostButton;
@@ -16,6 +17,15 @@ public class ConnectPanel : MonoBehaviour, IConnectView
     [FormerlySerializedAs("_addressInput")]
     [SerializeField] private TMP_InputField _codeInput;
     [SerializeField] private TMP_Text _messageText;
+    [Header("처음부터 / 이어하기")]
+    [Tooltip("호스트 버튼 글: 세이브가 없을 때(Host)")]
+    [SerializeField] private GameObject _hostLabel;
+    [Tooltip("호스트 버튼 글: 세이브가 있을 때(Continue)")]
+    [SerializeField] private GameObject _continueLabel;
+    [SerializeField] private Button _newGameButton;
+    [SerializeField] private GameObject _confirmWindow;
+    [SerializeField] private Button _confirmStartButton;
+    [SerializeField] private Button _confirmCancelButton;
 
     private ILocalizationService _localization;
     private IDisposable _languageSubscription;
@@ -24,6 +34,9 @@ public class ConnectPanel : MonoBehaviour, IConnectView
     public Observable<Unit> OnHostClicked => _hostButton.OnClickAsObservable();
     public Observable<string> OnJoinClicked => _joinButton.OnClickAsObservable().Select(_ => _codeInput.text);
     public Observable<Unit> OnBackClicked => _backButton != null ? _backButton.OnClickAsObservable() : Observable.Empty<Unit>();
+    public Observable<Unit> OnNewGameClicked => _newGameButton.OnClickAsObservable();
+    public Observable<Unit> OnNewGameConfirmed => _confirmStartButton.OnClickAsObservable();
+    public Observable<Unit> OnNewGameCancelled => _confirmCancelButton.OnClickAsObservable();
 
     [Inject]
     public void Construct(ILocalizationService _localization)
@@ -38,6 +51,23 @@ public class ConnectPanel : MonoBehaviour, IConnectView
     {
         _messageEnglish = _english ?? string.Empty;
         RefreshMessage();
+    }
+
+    public void SetHasSave(bool _hasSave)
+    {
+        _hostLabel.SetActive(!_hasSave);
+        _continueLabel.SetActive(_hasSave);
+        _newGameButton.gameObject.SetActive(_hasSave);
+    }
+
+    public void ShowNewGameConfirm()
+    {
+        _confirmWindow.SetActive(true);
+    }
+
+    public void HideNewGameConfirm()
+    {
+        _confirmWindow.SetActive(false);
     }
 
     public void Show()
