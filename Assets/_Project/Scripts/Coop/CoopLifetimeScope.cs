@@ -58,6 +58,9 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private CoopRunSync _coopRunSync;
     [Tooltip("엔딩 크레딧 건너뛰기 표를 모으는 씬 NetworkObject")]
     [SerializeField] private CreditsSkipSync _creditsSkipSync;
+    [Tooltip("팀 튜토리얼 진행을 세고 나누는 씬 NetworkObject")]
+    [SerializeField] private TutorialSync _tutorialSync;
+    [SerializeField] private TutorialSettings _tutorialSettings;
     [Tooltip("팀 강화 레벨을 나누고 구매 요청을 받는 씬 NetworkObject")]
     [SerializeField] private TeamUpgradeSync _teamUpgradeSync;
     [Tooltip("스킬 연출(번개, 날린 도끼)을 모든 화면에 그리는 씬 NetworkObject")]
@@ -154,6 +157,8 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_teamUpgradeSync).As<ITeamUpgrades>();
         _builder.RegisterComponent(_coopRunSync).As<ICoopRun>().AsSelf();
         _builder.RegisterComponent(_creditsSkipSync).As<ICreditsSkip>();
+        _builder.RegisterComponent(_tutorialSync).As<ITutorial>();
+        _builder.RegisterInstance(_tutorialSettings);
 
         // 타격·스킬(서버에서만 돈다. 휘두르기 판정 뒤 FirstPersonAttack이 ISwingSkill 목록을 차례로 부른다)
         _builder.Register<ServerHitDealer>(Lifetime.Singleton);
@@ -211,6 +216,7 @@ public class CoopLifetimeScope : LifetimeScope
 
         // 흐름
         _builder.RegisterEntryPoint<CoopHudPresenter>();
+        _builder.RegisterEntryPoint<TutorialPresenter>();
         _builder.RegisterEntryPoint<ForestCountPresenter>();
         _builder.RegisterEntryPoint<CoopCursorLock>().As<ICoopCursor>();
         _builder.RegisterEntryPoint<LeavePresenter>();

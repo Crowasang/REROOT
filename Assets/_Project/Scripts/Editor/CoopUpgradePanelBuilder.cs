@@ -241,7 +241,7 @@ public static class CoopUpgradePanelBuilder
         GameObject _confirmBox = EditorUiFactory.CreateChild("Box", _confirm.transform);
         EditorUiFactory.Place((RectTransform)_confirmBox.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 260f));
         _confirmBox.AddComponent<Image>().color = CARD_COLOR;
-        TMP_Text _confirmText = EditorUiFactory.CreateText("Message", _confirmBox.transform, "Start a rebirth? Money and upgrades reset.", _bodyFont, 28f, TEXT_COLOR, true);
+        TMP_Text _confirmText = EditorUiFactory.CreateText("Message", _confirmBox.transform, "Start a rebirth? Gold and upgrades reset.", _bodyFont, 28f, TEXT_COLOR, true);
         EditorUiFactory.Place(_confirmText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(560f, 110f));
         Button _confirmButton = EditorUiFactory.CreateButton("ConfirmButton", _confirmBox.transform, "Rebirth", _bodyFont, 26f, GOLD_COLOR, CARD_COLOR, true);
         EditorUiFactory.Place((RectTransform)_confirmButton.transform, new Vector2(0.5f, 0f), new Vector2(-130f, 55f), new Vector2(220f, 60f));
