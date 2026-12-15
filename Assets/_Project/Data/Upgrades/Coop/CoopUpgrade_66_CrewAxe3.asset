@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: CoopUpgrade_66_CrewAxe3
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: coop_crew_axe_3
+  _displayName: Crew Axe III
+  _description: Crew work speed +10%
+  _icon: {fileID: 21300000, guid: adf05e937bc1069469f71c3a2a5067fd, type: 3}
+  _category: 5
+  _currency: 0
+  _maxLevel: 1
+  _baseCost: 2000000
+  _costGrowth: 1
+  _effects:
+  - _stat: 37
+    _modifierType: 1
+    _valuePerLevel: 0.1
+    _startLevel: 0
+  _prerequisites:
+  - {fileID: 11400000, guid: 7d55518fbaec3284eb1577789faa6c6d, type: 2}
+  _requiredPrestiges: 0

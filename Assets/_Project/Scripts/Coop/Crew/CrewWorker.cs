@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using R3;
 using Unity.Netcode;
 using UnityEngine;
@@ -36,6 +37,8 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
     private float _moveSpeed;
     private float _swingsPerSecond;
     private int _damage;
+    private float _attackRadius;
+    private readonly List<int> _hitTargets = new();
     private float _feedMultiplier;
 
     public int Slot { get; private set; } = -1;
@@ -206,7 +209,15 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
         if (_hitPending && _swingTimer >= _interval * 0.5f)
         {
             _hitPending = false;
-            _hitDealer.DealTree(CrewIds.ToAttackerId(Slot), _target, _damage, 0f, 1f);
+            // 공격 범위는 플레이어와 같이 받는다(스킬·치명타·두 번 치기는 없다). 노린 나무를 가운데 두고 둘레를 함께 친다.
+            int _scaled = PlayerCountScaling.ScaleDamage(_damage, NetworkManager.ConnectedClientsIds.Count, _coopSettings.HpPerExtraPlayer);
+            _forest.QueryHittable(_treePosition, _attackRadius, _hitTargets);
+            foreach (int _index in _hitTargets)
+            {
+                _hitDealer.DealTree(CrewIds.ToAttackerId(Slot), _index, _scaled, 0f, 1f);
+            }
+
+            _hitTargets.Clear();
         }
     }
 
@@ -313,6 +324,7 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
         float _efficiency = _stats.Evaluate(StatType.CrewEfficiency, _settings.BaseEfficiency);
         _swingsPerSecond = 1f / CrewMath.SwingInterval(_attacksPerSecond, _efficiency);
         _damage = Mathf.Max(1, Mathf.RoundToInt(_stats.Evaluate(StatType.AttackDamage, _playerStats.Damage)));
+        _attackRadius = _stats.Evaluate(StatType.AttackRadius, _playerStats.AttackRadius);
         _feedMultiplier = _stats.Evaluate(StatType.FeedSpeed, 1f);
         _animator.ServerSetMoveSpeed(_moveSpeed);
     }

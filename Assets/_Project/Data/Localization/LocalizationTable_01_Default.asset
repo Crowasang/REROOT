@@ -464,3 +464,29 @@ MonoBehaviour:
     _korean: "\uCC98\uC74C\uBD80\uD130 \uC2DC\uC791\uD560\uAE4C\uC694?"
   - _english: Team gold, upgrades, seeds and the forest will be erased.
     _korean: "\uD300 \uACE8\uB4DC, \uAC15\uD654, \uC528\uC557, \uC232\uC774 \uBAA8\uB450 \uC9C0\uC6CC\uC838\uC694."
+  - _english: Crew
+    _korean: "\uC77C\uAFBC"
+  - _english: Hire 1 crew member
+    _korean: "\uC77C\uAFBC 1\uBA85 \uACE0\uC6A9"
+  - _english: Crew work speed +10%
+    _korean: "\uC77C\uAFBC \uC791\uC5C5 \uC18D\uB3C4 +10%"
+  - _english: Crew I
+    _korean: "\uC77C\uAFBC I"
+  - _english: Crew II
+    _korean: "\uC77C\uAFBC II"
+  - _english: Crew III
+    _korean: "\uC77C\uAFBC III"
+  - _english: Crew IV
+    _korean: "\uC77C\uAFBC IV"
+  - _english: Crew V
+    _korean: "\uC77C\uAFBC V"
+  - _english: Crew Axe I
+    _korean: "\uC77C\uAFBC \uB3C4\uB07C I"
+  - _english: Crew Axe II
+    _korean: "\uC77C\uAFBC \uB3C4\uB07C II"
+  - _english: Crew Axe III
+    _korean: "\uC77C\uAFBC \uB3C4\uB07C III"
+  - _english: Crew Axe IV
+    _korean: "\uC77C\uAFBC \uB3C4\uB07C IV"
+  - _english: Crew Axe V
+    _korean: "\uC77C\uAFBC \uB3C4\uB07C V"

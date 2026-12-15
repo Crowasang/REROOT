@@ -86,6 +86,7 @@ public static class CoopUpgradePanelBuilder
         (UpgradeCategory.Skill, "Skills", new Color(0.55f, 0.5f, 0.9f)),
         (UpgradeCategory.Carry, "Carry", new Color(0.4f, 0.75f, 0.45f)),
         (UpgradeCategory.Grinder, "Grinder", new Color(0.95f, 0.75f, 0.3f)),
+        (UpgradeCategory.Crew, "Crew", new Color(1f, 0.62f, 0.35f)),
         // 씨앗 강화(분류 None)는 보기만 하는 씨앗 탭. 사는 곳은 REROOT 화면.
         (UpgradeCategory.None, "Seeds", new Color(0.5f, 0.85f, 0.55f)),
     };
