@@ -17,10 +17,10 @@ public interface ICoopHudView
     /// <summary>숲을 다 베기 전에 세계수 안개 경계에 왔을 때 잠깐 "숲을 다 베야 들어갈 수 있다(남은 나무 N그루)" 안내를 띄운다.</summary>
     void ShowGateNotice(int _remaining);
 
-    /// <summary>오른쪽 위 튜토리얼 칸: 할 일(영어, 뷰가 번역)과 "12 / 20  Reward 50". "튜토리얼"이라는 제목은 붙이지 않는다. 숨길 때는 나머지 값을 쓰지 않는다.</summary>
+    /// <summary>오른쪽 위 튜토리얼 칸: 할 일(영어, 뷰가 번역)과 "12 / 20  Reward: 50 money". "튜토리얼"이라는 제목은 붙이지 않는다. 숨길 때는 나머지 값을 쓰지 않는다.</summary>
     void SetTutorial(bool _isVisible, string _task, int _progress, int _target, long _reward);
 
-    /// <summary>튜토리얼 한 단계를 끝냈을 때 "+보상"을 잠깐 띄운다.</summary>
+    /// <summary>튜토리얼 한 단계를 끝냈을 때 "+50 money"(돈 +50)를 잠깐 띄운다.</summary>
     void ShowTutorialReward(long _reward);
 
     /// <summary>내 플레이어가 있을 때만 HUD를 보인다.</summary>
