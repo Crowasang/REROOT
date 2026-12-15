@@ -2,7 +2,7 @@ using System;
 using R3;
 using VContainer.Unity;
 
-// 팀 튜토리얼과 HUD 오른쪽 위 칸을 잇는다. 지금 단계·진행·보상을 보이고, 단계를 끝내면 보상(+N)을 잠깐 띄운다.
+// 팀 튜토리얼과 HUD 오른쪽 위 칸을 잇는다. 지금 할 일·진행·보상을 보이고("튜토리얼" 제목은 붙이지 않는다), 단계를 끝내면 보상(+N)을 잠깐 띄운다.
 // 내 플레이어가 없거나, 다 끝났거나, 엔딩 연출·크레딧 중이면 숨긴다.
 public sealed class TutorialPresenter : IStartable, IDisposable
 {
@@ -34,7 +34,7 @@ public sealed class TutorialPresenter : IStartable, IDisposable
             .AddTo(_disposables);
 
         _tutorial.OnRewarded
-            .Subscribe(_reward => _view.ShowTutorialReward(_reward, _tutorial.StepIndex.CurrentValue >= _tutorial.Steps.Count))
+            .Subscribe(_view.ShowTutorialReward)
             .AddTo(_disposables);
     }
 
@@ -43,12 +43,12 @@ public sealed class TutorialPresenter : IStartable, IDisposable
         int _count = _tutorial.Steps.Count;
         if (!IsVisible(_hasPlayer, _step, _count, _state))
         {
-            _view.SetTutorial(false, 0, _count, null, 0, 0, 0);
+            _view.SetTutorial(false, null, 0, 0, 0);
             return;
         }
 
         TutorialStep _current = _tutorial.Steps[_step];
-        _view.SetTutorial(true, _step + 1, _count, _current.Text, _progress, _current.Target, _current.Reward);
+        _view.SetTutorial(true, _current.Text, _progress, _current.Target, _current.Reward);
     }
 
     public void Dispose()

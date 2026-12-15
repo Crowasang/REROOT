@@ -17,9 +17,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     public const string BAG_FULL_NOTICE = "Bag full - can't chop trees";
     public const string GATE_NOTICE_FORMAT = "Fell every tree to enter ({0} left)";
     public const string TREES_FORMAT = "{0} / {1}";
-    public const string TUTORIAL_TITLE_FORMAT = "Tutorial {0}/{1}";
     public const string TUTORIAL_PROGRESS_FORMAT = "{0} / {1}   Reward {2}";
-    public const string TUTORIAL_COMPLETE = "Tutorial complete!";
     public const string TUTORIAL_REWARD_FORMAT = "+{0}";
 
     [SerializeField] private GameObject _root;
@@ -44,10 +42,9 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     [SerializeField] private RectTransform _treesIcon;
     [Header("튜토리얼(오른쪽 위, 나무 수 아래)")]
     [SerializeField] private GameObject _tutorialRoot;
-    [SerializeField] private TMP_Text _tutorialTitleText;
     [SerializeField] private TMP_Text _tutorialTaskText;
     [SerializeField] private TMP_Text _tutorialProgressText;
-    [Tooltip("단계를 끝냈을 때 잠깐 뜨는 +보상(마지막이면 완료 글도)")]
+    [Tooltip("단계를 끝냈을 때 잠깐 뜨는 +보상")]
     [SerializeField] private TMP_Text _tutorialRewardText;
     [SerializeField, Min(0.1f)] private float _tutorialRewardSeconds = 2.5f;
 
@@ -65,14 +62,11 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     private int _treesFelled;
     private int _treesTotal;
     private bool _isTutorialVisible;
-    private int _tutorialStep;
-    private int _tutorialCount;
     private string _tutorialTask;
     private int _tutorialProgress;
     private int _tutorialTarget;
     private long _tutorialReward;
     private long _tutorialEarned;
-    private bool _isTutorialLast;
     private CancellationTokenSource _tutorialRewardCts;
 
     [Inject]
@@ -148,11 +142,9 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         HideNoticeLaterAsync(_noticeCts.Token).Forget();
     }
 
-    public void SetTutorial(bool _isVisible, int _stepNumber, int _stepCount, string _task, int _progress, int _target, long _reward)
+    public void SetTutorial(bool _isVisible, string _task, int _progress, int _target, long _reward)
     {
         _isTutorialVisible = _isVisible;
-        _tutorialStep = _stepNumber;
-        _tutorialCount = _stepCount;
         _tutorialTask = _task;
         _tutorialProgress = _progress;
         _tutorialTarget = _target;
@@ -165,7 +157,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         Refresh();
     }
 
-    public void ShowTutorialReward(long _reward, bool _isLast)
+    public void ShowTutorialReward(long _reward)
     {
         if (_tutorialRewardText == null)
         {
@@ -173,7 +165,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         }
 
         _tutorialEarned = _reward;
-        _isTutorialLast = _isLast;
         _tutorialRewardText.gameObject.SetActive(true);
         Refresh();
         _tutorialRewardCts?.Cancel();
@@ -223,17 +214,15 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
 
     private void RefreshTutorial()
     {
-        if (_isTutorialVisible && _tutorialTitleText != null)
+        if (_isTutorialVisible && _tutorialTaskText != null)
         {
-            _tutorialTitleText.text = _localization.Format(TUTORIAL_TITLE_FORMAT, _tutorialStep, _tutorialCount);
             _tutorialTaskText.text = string.IsNullOrEmpty(_tutorialTask) ? string.Empty : _localization.Text(_tutorialTask);
             _tutorialProgressText.text = _localization.Format(TUTORIAL_PROGRESS_FORMAT, _tutorialProgress, _tutorialTarget, ShortNumber.Format(_tutorialReward));
         }
 
         if (_tutorialRewardText != null)
         {
-            string _earned = string.Format(TUTORIAL_REWARD_FORMAT, ShortNumber.Format(_tutorialEarned));
-            _tutorialRewardText.text = _isTutorialLast ? _localization.Text(TUTORIAL_COMPLETE) + "  " + _earned : _earned;
+            _tutorialRewardText.text = string.Format(TUTORIAL_REWARD_FORMAT, ShortNumber.Format(_tutorialEarned));
         }
     }
 
