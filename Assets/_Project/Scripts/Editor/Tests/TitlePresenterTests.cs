@@ -30,6 +30,15 @@ public class TitlePresenterTests
         public Observable<Unit> OnHostClicked => Observable.Empty<Unit>();
         public Observable<string> OnJoinClicked => Observable.Empty<string>();
         public Observable<Unit> OnBackClicked => Observable.Empty<Unit>();
+        public Observable<Unit> OnNewGameClicked => Observable.Empty<Unit>();
+        public Observable<Unit> OnNewGameConfirmed => Observable.Empty<Unit>();
+        public Observable<Unit> OnNewGameCancelled => Observable.Empty<Unit>();
+
+        public void SetHasSave(bool _hasSave) { }
+
+        public void ShowNewGameConfirm() { }
+
+        public void HideNewGameConfirm() { }
 
         public void ShowMessage(string _english) => Message = _english;
 

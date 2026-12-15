@@ -189,20 +189,46 @@ public static class TitleSceneBuilder
         TMP_Text _title = EditorUiFactory.CreateText("Title", _card.transform, "Play", _titleFont, 52f, GOLD_COLOR, true);
         EditorUiFactory.Place(_title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(600f, 70f));
 
+        // 호스트 버튼 글은 두 개: 세이브가 없으면 Host, 있으면 Continue(ConnectPanel.SetHasSave가 고른다).
         Button _host = EditorUiFactory.CreateButton("HostButton", _card.transform, "Host", _bodyFont, 34f, BUTTON_COLOR, TEXT_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_host.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 100f), new Vector2(480f, 80f));
+        EditorUiFactory.Place((RectTransform)_host.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 125f), new Vector2(480f, 76f));
+        GameObject _hostLabel = _host.transform.Find("Label").gameObject;
+        TMP_Text _continueLabel = EditorUiFactory.CreateText("ContinueLabel", _host.transform, "Continue", _bodyFont, 34f, TEXT_COLOR, true);
+        EditorUiFactory.Stretch(_continueLabel.rectTransform);
+        _continueLabel.gameObject.SetActive(false);
+
+        Button _newGame = EditorUiFactory.CreateButton("NewGameButton", _card.transform, "New Game", _bodyFont, 30f, BUTTON_COLOR, TEXT_COLOR, true);
+        EditorUiFactory.Place((RectTransform)_newGame.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(480f, 64f));
+        _newGame.gameObject.SetActive(false);
 
         TMP_InputField _code = CreateCodeInput(_card.transform, _bodyFont);
-        EditorUiFactory.Place((RectTransform)_code.transform, new Vector2(0.5f, 0.5f), new Vector2(-110f, -10f), new Vector2(260f, 76f));
+        EditorUiFactory.Place((RectTransform)_code.transform, new Vector2(0.5f, 0.5f), new Vector2(-110f, -55f), new Vector2(260f, 76f));
         Button _join = EditorUiFactory.CreateButton("JoinButton", _card.transform, "Join", _bodyFont, 34f, BUTTON_COLOR, TEXT_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_join.transform, new Vector2(0.5f, 0.5f), new Vector2(140f, -10f), new Vector2(200f, 76f));
+        EditorUiFactory.Place((RectTransform)_join.transform, new Vector2(0.5f, 0.5f), new Vector2(140f, -55f), new Vector2(200f, 76f));
 
         // 안내 문구는 ConnectPanel이 번역해 넣는다(LocalizedText를 붙이지 않는다).
         TMP_Text _message = EditorUiFactory.CreateText("MessageText", _card.transform, string.Empty, _bodyFont, 28f, GOLD_COLOR, false);
-        EditorUiFactory.Place(_message.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -105f), new Vector2(680f, 50f));
+        EditorUiFactory.Place(_message.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -135f), new Vector2(680f, 50f));
 
         Button _back = EditorUiFactory.CreateButton("BackButton", _card.transform, "Back", _bodyFont, 30f, BUTTON_COLOR, TEXT_COLOR, true);
         EditorUiFactory.Place((RectTransform)_back.transform, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(260f, 70f));
+
+        // New Game 확인 창(접속 창 위, 처음엔 닫힘)
+        GameObject _confirm = EditorUiFactory.CreateChild("NewGameConfirm", _root.transform);
+        EditorUiFactory.Stretch((RectTransform)_confirm.transform);
+        _confirm.AddComponent<Image>().color = DIM_COLOR;
+        GameObject _confirmCard = EditorUiFactory.CreateChild("Card", _confirm.transform);
+        EditorUiFactory.Place((RectTransform)_confirmCard.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 320f));
+        _confirmCard.AddComponent<Image>().color = CARD_COLOR;
+        TMP_Text _confirmTitle = EditorUiFactory.CreateText("Title", _confirmCard.transform, "Start a new game?", _titleFont, 40f, GOLD_COLOR, true);
+        EditorUiFactory.Place(_confirmTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -55f), new Vector2(620f, 60f));
+        TMP_Text _confirmBody = EditorUiFactory.CreateText("Body", _confirmCard.transform, "Team money, upgrades, seeds and the forest will be erased.", _bodyFont, 26f, TEXT_COLOR, true);
+        EditorUiFactory.Place(_confirmBody.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 15f), new Vector2(620f, 80f));
+        Button _confirmStart = EditorUiFactory.CreateButton("StartButton", _confirmCard.transform, "Start", _bodyFont, 30f, BUTTON_COLOR, TEXT_COLOR, true);
+        EditorUiFactory.Place((RectTransform)_confirmStart.transform, new Vector2(0.5f, 0f), new Vector2(-130f, 60f), new Vector2(220f, 68f));
+        Button _confirmCancel = EditorUiFactory.CreateButton("CancelButton", _confirmCard.transform, "Cancel", _bodyFont, 30f, BUTTON_COLOR, TEXT_COLOR, true);
+        EditorUiFactory.Place((RectTransform)_confirmCancel.transform, new Vector2(0.5f, 0f), new Vector2(130f, 60f), new Vector2(220f, 68f));
+        _confirm.SetActive(false);
 
         ConnectPanel _panel = _root.AddComponent<ConnectPanel>();
         SerializedObject _serialized = new(_panel);
@@ -211,6 +237,12 @@ public static class TitleSceneBuilder
         _serialized.FindProperty("_backButton").objectReferenceValue = _back;
         _serialized.FindProperty("_codeInput").objectReferenceValue = _code;
         _serialized.FindProperty("_messageText").objectReferenceValue = _message;
+        _serialized.FindProperty("_hostLabel").objectReferenceValue = _hostLabel;
+        _serialized.FindProperty("_continueLabel").objectReferenceValue = _continueLabel.gameObject;
+        _serialized.FindProperty("_newGameButton").objectReferenceValue = _newGame;
+        _serialized.FindProperty("_confirmWindow").objectReferenceValue = _confirm;
+        _serialized.FindProperty("_confirmStartButton").objectReferenceValue = _confirmStart;
+        _serialized.FindProperty("_confirmCancelButton").objectReferenceValue = _confirmCancel;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
 
         // 처음에는 닫혀 있다(Play가 연다).
