@@ -408,19 +408,43 @@ MonoBehaviour:
     _korean: "\uC815\uD654\uC758 \uBB3C\uACB0"
   - _english: Fires a shockwave that sweeps the forest
     _korean: "\uC232\uC744 \uD729\uC4F0\uB294 \uCDA9\uACA9\uD30C\uB97C \uC3DC\uB2E4"
-  - _english: Created by
-    _korean: "\uB9CC\uB4E0 \uC0AC\uB78C"
-  - _english: Engine
-    _korean: "\uC5D4\uC9C4"
-  - _english: Libraries
-    _korean: "\uB77C\uC774\uBE0C\uB7EC\uB9AC"
-  - _english: Fonts
-    _korean: "\uAE00\uAF34"
-  - _english: 3D models, icons, textures, sound and music
-    _korean: "3D \uBAA8\uB378\u00B7\uC544\uC774\uCF58\u00B7\uD14D\uC2A4\uCC98\u00B7\uC18C\uB9AC\u00B7\uC74C\uC545"
-  - _english: Tools
-    _korean: "\uB3C4\uAD6C"
-  - _english: Thanks for playing
-    _korean: "\uD50C\uB808\uC774 \uD574\uC8FC\uC154\uC11C \uAC10\uC0AC\uD569\uB2C8\uB2E4"
   - _english: ESC to skip {0}/{1}
     _korean: "ESC \uAC74\uB108\uB6F0\uAE30 {0}/{1}"
+  - _english: GAME DIRECTOR
+    _korean: "\uAC8C\uC784 \uB514\uB809\uD130"
+  - _english: GAME DESIGN
+    _korean: "\uAC8C\uC784 \uB514\uC790\uC778"
+  - _english: PROGRAMMING
+    _korean: "\uD504\uB85C\uADF8\uB798\uBC0D"
+  - _english: ART & GRAPHICS
+    _korean: "\uC544\uD2B8"
+  - _english: CHARACTER DESIGN
+    _korean: "\uCE90\uB9AD\uD130 \uB514\uC790\uC778"
+  - _english: 3D MODELING
+    _korean: "3D \uBAA8\uB378\uB9C1"
+  - _english: ENVIRONMENT ART
+    _korean: "\uD658\uACBD \uC544\uD2B8"
+  - _english: ANIMATION
+    _korean: "\uC560\uB2C8\uBA54\uC774\uC158"
+  - _english: UI DESIGN
+    _korean: "UI \uB514\uC790\uC778"
+  - _english: VISUAL EFFECTS
+    _korean: "\uC2DC\uAC01 \uD6A8\uACFC"
+  - _english: MUSIC & SOUND DESIGN
+    _korean: "\uC74C\uC545\u00B7\uC0AC\uC6B4\uB4DC"
+  - _english: QUALITY ASSURANCE
+    _korean: "\uD488\uC9C8 \uBCF4\uC99D"
+  - _english: ENGINE
+    _korean: "\uC5D4\uC9C4"
+  - _english: TOOLS
+    _korean: "\uB3C4\uAD6C"
+  - _english: OPEN-SOURCE LIBRARIES
+    _korean: "\uC624\uD508 \uC18C\uC2A4 \uB77C\uC774\uBE0C\uB7EC\uB9AC"
+  - _english: FONTS
+    _korean: "\uAE00\uAF34"
+  - _english: SPECIAL THANKS
+    _korean: "\uD2B9\uBCC4\uD788 \uAC10\uC0AC\uD55C \uBD84"
+  - _english: THANK YOU FOR PLAYING
+    _korean: "\uD50C\uB808\uC774 \uD574\uC8FC\uC154\uC11C \uAC10\uC0AC\uD569\uB2C8\uB2E4"
+  - _english: The forest remembers you.
+    _korean: "\uC232\uC740 \uB2F9\uC2E0\uC744 \uAE30\uC5B5\uD560 \uAC70\uC608\uC694."
