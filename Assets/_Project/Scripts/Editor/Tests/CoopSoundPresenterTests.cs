@@ -47,6 +47,8 @@ public class CoopSoundPresenterTests
 
         public void OpenFixedWindow() { }
 
+        public Observable<Unit> OnBlockedEscape => Observable.Empty<Unit>();
+        public void SetMenuBlocked(bool _isBlocked) { }
         public void CloseWindow(bool _relock) { }
 
         public void CloseMenu() => MenuOpen.Value = false;

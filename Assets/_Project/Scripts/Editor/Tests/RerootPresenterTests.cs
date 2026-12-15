@@ -41,6 +41,8 @@ public class RerootPresenterTests
 
         public void OpenFixedWindow() => OpenCount++;
 
+        public Observable<Unit> OnBlockedEscape => Observable.Empty<Unit>();
+        public void SetMenuBlocked(bool _isBlocked) { }
         public void CloseWindow(bool _relock) => Closes.Add(_relock);
 
         public void CloseMenu() => MenuOpen.Value = false;

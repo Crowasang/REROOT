@@ -1,3 +1,4 @@
+using R3;
 using NUnit.Framework;
 
 // 커서·ESC 메뉴 상태: ESC로만 메뉴가 열리고, Tab 강화창 같은 창이 열려 있으면 ESC는 창이 맡는다.
@@ -242,5 +243,46 @@ public class CoopCursorStateTests
 
         Assert.IsTrue(_state.IsLocked.CurrentValue);
         Assert.IsFalse(_state.IsMenuOpen.CurrentValue);
+    }
+
+    [Test]
+    public void Blocked_EscapeDoesNotOpenMenu_RaisesBlockedEscape()
+    {
+        _state.SetHasPlayer(true);
+        int _count = 0;
+        using var _subscription = _state.OnBlockedEscape.Subscribe(_ => _count++);
+        _state.SetMenuBlocked(true);
+
+        _state.PressEscape(10);
+
+        Assert.IsFalse(_state.IsMenuOpen.CurrentValue);
+        Assert.AreEqual(1, _count);
+    }
+
+    [Test]
+    public void Block_ClosesOpenMenu()
+    {
+        _state.SetHasPlayer(true);
+        _state.PressEscape(1);
+
+        _state.SetMenuBlocked(true);
+
+        Assert.IsFalse(_state.IsMenuOpen.CurrentValue);
+        Assert.IsTrue(_state.IsLocked.CurrentValue);
+    }
+
+    [Test]
+    public void Unblock_EscapeOpensMenuAgain()
+    {
+        _state.SetHasPlayer(true);
+        int _count = 0;
+        using var _subscription = _state.OnBlockedEscape.Subscribe(_ => _count++);
+        _state.SetMenuBlocked(true);
+        _state.SetMenuBlocked(false);
+
+        _state.PressEscape(10);
+
+        Assert.IsTrue(_state.IsMenuOpen.CurrentValue);
+        Assert.AreEqual(0, _count);
     }
 }
