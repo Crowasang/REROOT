@@ -13,6 +13,10 @@ MonoBehaviour:
   m_Name: PlayerStats_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStatsData
   _moveSpeed: 5
+  _jumpHeight: 1.6
+  _airGravityScale: 0.6
+  _jumpBufferSeconds: 0.12
+  _coyoteSeconds: 0.1
   _turnSpeed: 900
   _damage: 1
   _attacksPerSecond: 1.4

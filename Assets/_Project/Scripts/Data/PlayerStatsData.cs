@@ -7,6 +7,16 @@ public class PlayerStatsData : ScriptableObject
     [Header("이동")]
     [SerializeField] private float _moveSpeed = 5f;
 
+    [Header("점프")]
+    [Tooltip("뛰었을 때 발이 올라가는 높이(m). 통나무·바위는 넘고 나무·벽은 못 넘는다.")]
+    [SerializeField, Min(0f)] private float _jumpHeight = 1.6f;
+    [Tooltip("공중에서 받는 중력 배율(0~1). 낮을수록 붕 떠서 천천히 내려온다.")]
+    [SerializeField, Range(0.1f, 1f)] private float _airGravityScale = 0.6f;
+    [Tooltip("땅에 닿기 직전에 눌러도 닿자마자 뛰는 시간(초)")]
+    [SerializeField, Min(0f)] private float _jumpBufferSeconds = 0.12f;
+    [Tooltip("땅을 벗어난 직후에도 뛸 수 있는 시간(초)")]
+    [SerializeField, Min(0f)] private float _coyoteSeconds = 0.1f;
+
     [Header("공격")]
     [SerializeField] private int _damage = 1;
     [Tooltip("공격 버튼을 누르고 있는 동안 1초에 휘두르는 횟수")]
@@ -45,6 +55,10 @@ public class PlayerStatsData : ScriptableObject
     [SerializeField, Min(1)] private int _splinterMaxHits = 200;
 
     public float MoveSpeed => _moveSpeed;
+    public float JumpHeight => _jumpHeight;
+    public float AirGravityScale => _airGravityScale;
+    public float JumpBufferSeconds => _jumpBufferSeconds;
+    public float CoyoteSeconds => _coyoteSeconds;
     public int Damage => _damage;
     public float AttacksPerSecond => _attacksPerSecond;
     public float AttackReach => _attackReach;
