@@ -90,7 +90,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         SaveData _team = new();
         _wallet.Write(_team);
         _upgrades.Write(_team);
-        CoopWorldData _world = CoopWorldData.From(_team, _run.PrestigeCount.CurrentValue, _run.TreesFelled.CurrentValue, _run.State.CurrentValue == CoopRunState.Rerooting);
+        CoopWorldData _world = CoopWorldData.From(_team, _run.PrestigeCount.CurrentValue, CoopRunStates.SavedTreesFelled(_run.State.CurrentValue, _run.EndingPlaySeconds.CurrentValue, _run.TreesFelled.CurrentValue), _run.State.CurrentValue == CoopRunState.Rerooting);
         _world.PlaySeconds = _run.CurrentPlaySeconds;
         _world.HasSeenEnding = CoopRunStates.SavesAsEnded(_run.State.CurrentValue, _run.EndingPlaySeconds.CurrentValue);
         _world.IsCleared = CoopRunStates.SavesAsCleared(_run.State.CurrentValue);

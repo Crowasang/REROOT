@@ -14,6 +14,12 @@ public static class CoopRunStates
         return _state == CoopRunState.Ended || (_state == CoopRunState.Planting && _endingSeconds > 0d);
     }
 
+    /// <summary>세이브에 남길 벤 나무 수. 크레딧 중(엔딩을 봄으로 저장)에는 세계수(100만 번째)가 아직 장부에 없으므로(TryEnd 전) 하나 더한다.</summary>
+    public static int SavedTreesFelled(CoopRunState _state, double _endingSeconds, int _felled)
+    {
+        return _state == CoopRunState.Planting && SavesAsEnded(_state, _endingSeconds) ? _felled + 1 : _felled;
+    }
+
     /// <summary>세이브에 "다 벴음"으로 남길지. 크레딧 전에 나가면 다시 세계수를 벤다(엔딩을 봄이 먼저 복원된다).</summary>
     public static bool SavesAsCleared(CoopRunState _state)
     {

@@ -47,4 +47,19 @@ public class CoopRunStatesTests
     {
         Assert.IsFalse(CoopRunStates.SavesAsEnded(CoopRunState.Cleared, 0d));
     }
+
+    [Test]
+    public void SavedTreesFelled_AddsWorldTreeWhenSavedAsEndedDuringCredits()
+    {
+        // 크레딧 중에 저장되면 세계수(100만 번째)는 아직 TryEnd 전이라 장부에 없다. 다시 열면 엔딩 뒤이므로 세계수까지 센다.
+        Assert.AreEqual(1000000, CoopRunStates.SavedTreesFelled(CoopRunState.Planting, 120d, 999999));
+    }
+
+    [Test]
+    public void SavedTreesFelled_KeepsCountOtherwise()
+    {
+        Assert.AreEqual(999999, CoopRunStates.SavedTreesFelled(CoopRunState.Planting, 0d, 999999));
+        Assert.AreEqual(1000000, CoopRunStates.SavedTreesFelled(CoopRunState.Ended, 120d, 1000000));
+        Assert.AreEqual(42, CoopRunStates.SavedTreesFelled(CoopRunState.Playing, 0d, 42));
+    }
 }

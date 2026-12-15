@@ -18,4 +18,20 @@ public class CreditsRulesTests
         Assert.IsFalse(CreditsRules.ShouldEndEarly(EndingPhase.Credits, false));
         Assert.IsFalse(CreditsRules.ShouldEndEarly(EndingPhase.Hold, true));
     }
+
+    [Test]
+    public void ScrollProgress_ReachesEndBeforeHold()
+    {
+        // 40초 중 마지막 5초는 "Thanks for playing"이 가운데 머문다.
+        Assert.AreEqual(0f, CreditsRules.ScrollProgress(0f, 40f, 5f), 1e-4f);
+        Assert.AreEqual(0.5f, CreditsRules.ScrollProgress(17.5f / 40f, 40f, 5f), 1e-4f);
+        Assert.AreEqual(1f, CreditsRules.ScrollProgress(35f / 40f, 40f, 5f), 1e-4f);
+        Assert.AreEqual(1f, CreditsRules.ScrollProgress(1f, 40f, 5f), 1e-4f);
+    }
+
+    [Test]
+    public void ScrollProgress_HoldLongerThanCredits_StillScrolls()
+    {
+        Assert.AreEqual(0.5f, CreditsRules.ScrollProgress(0.5f, 4f, 10f), 1e-4f);
+    }
 }

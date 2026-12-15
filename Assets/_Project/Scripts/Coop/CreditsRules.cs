@@ -6,6 +6,18 @@ public static class CreditsRules
         return _phase == EndingPhase.Credits;
     }
 
+    /// <summary>크레딧 단계 진행(0~1) → 줄 묶음 위치(0~1). 마지막 _holdSeconds초는 마지막 줄이 가운데 머물도록 그 전에 1이 된다.</summary>
+    public static float ScrollProgress(float _phaseProgress, float _creditsSeconds, float _holdSeconds)
+    {
+        float _scrollSeconds = _creditsSeconds - _holdSeconds;
+        if (_scrollSeconds <= 0f)
+        {
+            return UnityEngine.Mathf.Clamp01(_phaseProgress);
+        }
+
+        return UnityEngine.Mathf.Clamp01(_phaseProgress * _creditsSeconds / _scrollSeconds);
+    }
+
     public static bool ShouldEndEarly(EndingPhase _phase, bool _allVoted)
     {
         return _phase == EndingPhase.Credits && _allVoted;

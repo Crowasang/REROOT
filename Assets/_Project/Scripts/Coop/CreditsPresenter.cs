@@ -15,6 +15,7 @@ public sealed class CreditsPresenter : IStartable, IDisposable, ICreditsRoll
     private readonly NetworkManager _networkManager;
     private readonly ICoopCursor _cursor;
     private readonly ICreditsSkip _skip;
+    private readonly EndingSettings _settings;
     private readonly EndingTimeline _timeline;
     private readonly ReactiveProperty<bool> _isRolling = new(false);
     private readonly CompositeDisposable _disposables = new();
@@ -32,6 +33,7 @@ public sealed class CreditsPresenter : IStartable, IDisposable, ICreditsRoll
         this._networkManager = _networkManager;
         this._cursor = _cursor;
         this._skip = _skip;
+        this._settings = _settings;
         _timeline = new EndingTimeline(_settings);
     }
 
@@ -107,7 +109,9 @@ public sealed class CreditsPresenter : IStartable, IDisposable, ICreditsRoll
             BeginCredits();
         }
 
-        _view.SetScroll(CreditsRules.IsRolling(_phase) ? _timeline.ProgressAt(_elapsed) : 1f);
+        _view.SetScroll(CreditsRules.IsRolling(_phase)
+            ? CreditsRules.ScrollProgress(_timeline.ProgressAt(_elapsed), _settings.CreditsSeconds, _settings.CreditsHoldSeconds)
+            : 1f);
         _view.SetSkipCount(_skip.Votes.CurrentValue, _skip.Players.CurrentValue);
 
         if (_runSync.IsServer && !_hasRequestedEnd && CreditsRules.ShouldEndEarly(_phase, _skip.IsAllVoted))

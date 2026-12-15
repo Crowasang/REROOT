@@ -23,6 +23,7 @@ MonoBehaviour:
   _ringSeconds: 9
   _holdSeconds: 1.5
   _creditsSeconds: 40
+  _creditsHoldSeconds: 5
   _plantForward: 4
   _plantSide: 7
   _walkDistance: 4

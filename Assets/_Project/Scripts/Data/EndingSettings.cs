@@ -27,6 +27,8 @@ public class EndingSettings : ScriptableObject
     [SerializeField, Min(0f)] private float _holdSeconds = 1.5f;
     [Tooltip("크레딧(만든 사람·출처)이 아래에서 위로 올라가는 시간(초). 모두 ESC를 누르면 더 일찍 끝난다")]
     [SerializeField, Min(1f)] private float _creditsSeconds = 40f;
+    [Tooltip("크레딧 끝에 마지막 줄(Thanks for playing)이 화면 가운데 머무는 시간(초). 크레딧 시간 안에 든다")]
+    [SerializeField, Min(0f)] private float _creditsHoldSeconds = 5f;
 
     [Header("자리(m)")]
     [Tooltip("심는 자리: 분쇄기 정면 방향으로 이만큼")]
@@ -71,6 +73,7 @@ public class EndingSettings : ScriptableObject
     public float RingSeconds => _ringSeconds;
     public float HoldSeconds => _holdSeconds;
     public float CreditsSeconds => _creditsSeconds;
+    public float CreditsHoldSeconds => _creditsHoldSeconds;
     public float PlantForward => _plantForward;
     public float PlantSide => _plantSide;
     public float GroundAxeSide => _groundAxeSide;
