@@ -3,16 +3,22 @@ using Unity.Netcode.Components;
 using UnityEditor;
 using UnityEngine;
 
-// 일꾼 프리팹(Prefabs/Coop/CrewWorker)을 만든다. 몸은 BODY_SOURCE(지금은 플레이어 몸을 주황으로 물들인 임시 몸)에서 복사한다.
+// 일꾼 프리팹(Prefabs/Coop/CrewWorker)을 만든다. 몸은 VARCO 치비 나무꾼(CREW_MODEL, Humanoid)이고,
+// 애니메이션 컨트롤러·베기 클립·도끼(오른손 AxeSocket)는 플레이어 것을 그대로 쓴다.
 // VARCO 일꾼 모델이 생기면 몸 원본만 바꾸고 다시 실행한다.
 public static class CrewWorkerPrefabBuilder
 {
     private const string PLAYER_PREFAB = "Assets/_Project/Prefabs/Coop/CoopPlayer.prefab";
     private const string BODY_SOURCE = "Body/ChibiBody";
+    private const string CREW_MODEL = "Assets/_Project/Art/Varco/Crew/Crew_LowPoly.fbx";
+    private const string CREW_MATERIAL = "Assets/_Project/Art/Varco/Crew/M_Crew_LowPoly.mat";
+    private const string CREW_TEXTURE = "Assets/_Project/Art/Varco/Crew/Textures/Crew_LowPoly_base_color.png";
+    private const string AXE_SOCKET = "AxeSocket";
+    // 플레이어(키 약 2.35)보다 조금 작은 약 2.0. 발바닥이 0에 오도록 BODY_OFFSET_Y로 맞춘다.
+    private const float BODY_SCALE = 1.57f;
+    private const float BODY_OFFSET_Y = 0f;
     private const string OUTPUT = "Assets/_Project/Prefabs/Coop/CrewWorker.prefab";
-    private const string TEMP_MATERIAL = "Assets/_Project/Art/Materials/M_CrewTemp.mat";
     private const string NETWORK_PREFABS = "Assets/DefaultNetworkPrefabs.asset";
-    private static readonly Color TEMP_TINT = new(1f, 0.62f, 0.35f, 1f);
 
     [MenuItem("REROOT/Coop/Build Crew Worker")]
     public static void Build()
@@ -27,18 +33,29 @@ public static class CrewWorkerPrefabBuilder
         var _transform = _root.AddComponent<NetworkTransform>();
         ConfigureTransform(_transform);
 
-        GameObject _body = Object.Instantiate(_bodySource.gameObject, _root.transform);
+        var _model = AssetDatabase.LoadAssetAtPath<GameObject>(CREW_MODEL);
+        var _body = (GameObject)PrefabUtility.InstantiatePrefab(_model, _root.transform);
         _body.name = "Body";
-        _body.transform.localPosition = _bodySource.localPosition;
-        _body.transform.localRotation = _bodySource.localRotation;
+        _body.transform.localPosition = new Vector3(0f, BODY_OFFSET_Y, 0f);
+        _body.transform.localRotation = Quaternion.identity;
+        _body.transform.localScale = Vector3.one * BODY_SCALE;
+        Material _material = CrewMaterial(_bodySource.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterial);
         foreach (SkinnedMeshRenderer _renderer in _body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
-            _renderer.sharedMaterial = TempMaterial(_renderer.sharedMaterial);
+            _renderer.sharedMaterial = _material;
         }
+
+        Animator _playerBody = _bodySource.GetComponent<Animator>();
+        Animator _bodyAnimator = _body.GetComponent<Animator>();
+        _bodyAnimator.runtimeAnimatorController = _playerBody.runtimeAnimatorController;
+        _bodyAnimator.applyRootMotion = false;
+        // 화면 밖 일꾼은 뼈를 움직이지 않는다(베기 타이밍은 서버 시계라 애니와 무관).
+        _bodyAnimator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+        AttachAxe(_playerBody, _bodyAnimator);
 
         var _animator = _root.AddComponent<CrewAnimator>();
         var _animatorObject = new SerializedObject(_animator);
-        _animatorObject.FindProperty("_bodyAnimator").objectReferenceValue = _body.GetComponent<Animator>();
+        _animatorObject.FindProperty("_bodyAnimator").objectReferenceValue = _bodyAnimator;
         _animatorObject.FindProperty("_chopClip").objectReferenceValue = _chopClip;
         _animatorObject.ApplyModifiedPropertiesWithoutUndo();
 
@@ -90,18 +107,47 @@ public static class CrewWorkerPrefabBuilder
         }
     }
 
-    private static Material TempMaterial(Material _source)
+    // 플레이어 재질(URP Lit)을 복사해 일꾼 텍스처만 바꾼다.
+    private static Material CrewMaterial(Material _source)
     {
-        var _material = AssetDatabase.LoadAssetAtPath<Material>(TEMP_MATERIAL);
+        var _material = AssetDatabase.LoadAssetAtPath<Material>(CREW_MATERIAL);
         if (_material == null)
         {
             _material = new Material(_source);
-            AssetDatabase.CreateAsset(_material, TEMP_MATERIAL);
+            AssetDatabase.CreateAsset(_material, CREW_MATERIAL);
         }
 
-        _material.SetColor("_BaseColor", TEMP_TINT);
+        var _texture = AssetDatabase.LoadAssetAtPath<Texture2D>(CREW_TEXTURE);
+        _material.SetTexture("_BaseMap", _texture);
+        _material.SetTexture("_MainTex", _texture);
         EditorUtility.SetDirty(_material);
         return _material;
+    }
+
+    // 플레이어 오른손의 AxeSocket(도끼 포함)을 일꾼 오른손 뼈에 같은 자리로 복사한다(두 몸 모두 VARCO 같은 뼈대).
+    private static void AttachAxe(Animator _playerBody, Animator _crewBody)
+    {
+        Transform _playerHand = FindDeep(_playerBody.transform, "RightHand");
+        Transform _socket = _playerHand.Find(AXE_SOCKET);
+        Transform _crewHand = FindDeep(_crewBody.transform, "RightHand");
+        GameObject _copy = Object.Instantiate(_socket.gameObject, _crewHand);
+        _copy.name = AXE_SOCKET;
+        _copy.transform.localPosition = _socket.localPosition;
+        _copy.transform.localRotation = _socket.localRotation;
+        _copy.transform.localScale = _socket.localScale;
+    }
+
+    private static Transform FindDeep(Transform _parent, string _name)
+    {
+        foreach (Transform _child in _parent.GetComponentsInChildren<Transform>(true))
+        {
+            if (_child.name == _name)
+            {
+                return _child;
+            }
+        }
+
+        return null;
     }
 
     private static void RegisterNetworkPrefab(GameObject _prefab)
