@@ -83,6 +83,8 @@ public class CoopUpgradePresenterTests
 
         public void OpenFixedWindow() => Locked.Value = false;
 
+        public Observable<Unit> OnBlockedEscape => Observable.Empty<Unit>();
+        public void SetMenuBlocked(bool _isBlocked) { }
         public void CloseWindow(bool _relock)
         {
             if (_relock)

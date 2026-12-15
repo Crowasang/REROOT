@@ -9,5 +9,6 @@ public enum EndingPhase
     Sprout,
     Ring,
     Hold,
+    Credits,
     Done,
 }

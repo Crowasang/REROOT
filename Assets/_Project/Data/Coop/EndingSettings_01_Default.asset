@@ -22,6 +22,8 @@ MonoBehaviour:
   _sproutSeconds: 2
   _ringSeconds: 9
   _holdSeconds: 1.5
+  _creditsSeconds: 60
+  _creditsHoldSeconds: 6
   _plantForward: 4
   _plantSide: 7
   _walkDistance: 4

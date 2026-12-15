@@ -56,6 +56,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private TeamMoneySync _teamMoneySync;
     [Tooltip("판 흐름(REROOT·다음 판 시작)을 나누는 씬 NetworkObject")]
     [SerializeField] private CoopRunSync _coopRunSync;
+    [Tooltip("엔딩 크레딧 건너뛰기 표를 모으는 씬 NetworkObject")]
+    [SerializeField] private CreditsSkipSync _creditsSkipSync;
     [Tooltip("팀 강화 레벨을 나누고 구매 요청을 받는 씬 NetworkObject")]
     [SerializeField] private TeamUpgradeSync _teamUpgradeSync;
     [Tooltip("스킬 연출(번개, 날린 도끼)을 모든 화면에 그리는 씬 NetworkObject")]
@@ -72,6 +74,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private RerootPanel _rerootPanel;
     [Tooltip("100만 그루를 다 베면 모두에게 보이는 엔딩 창(메뉴 REROOT/Coop/Build Ending Panel)")]
     [SerializeField] private EndingPanel _endingPanel;
+    [Tooltip("엔딩 연출 뒤에 올라가는 크레딧 화면(메뉴 REROOT/Coop/Build Credits Panel)")]
+    [SerializeField] private CreditsView _creditsView;
     [Tooltip("엔딩 심기 연출 숫자(시간표, 서는 자리, 카메라)")]
     [SerializeField] private EndingSettings _endingSettings;
     [Tooltip("엔딩 심기 연출 물체(연출 카메라, 씨앗, 싹, 분쇄기 기준)")]
@@ -111,6 +115,13 @@ public class CoopLifetimeScope : LifetimeScope
                 "CoopScene을 연 채로 메뉴 REROOT/Coop/Build Ending Panel을 실행하고 씬을 저장한다.");
         }
 
+        if (_creditsSkipSync == null || _creditsView == null)
+        {
+            throw new System.InvalidOperationException(
+                "[CoopLifetimeScope] 크레딧 연결이 비어 있다(_creditsSkipSync, _creditsView). " +
+                "CoopScene을 연 채로 메뉴 REROOT/Coop/Build Credits Panel을 실행하고 씬을 저장한다.");
+        }
+
         if (_skillEffects == null)
         {
             throw new System.InvalidOperationException(
@@ -142,6 +153,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_teamMoneySync).As<ITeamMoney>();
         _builder.RegisterComponent(_teamUpgradeSync).As<ITeamUpgrades>();
         _builder.RegisterComponent(_coopRunSync).As<ICoopRun>().AsSelf();
+        _builder.RegisterComponent(_creditsSkipSync).As<ICreditsSkip>();
 
         // 타격·스킬(서버에서만 돈다. 휘두르기 판정 뒤 FirstPersonAttack이 ISwingSkill 목록을 차례로 부른다)
         _builder.Register<ServerHitDealer>(Lifetime.Singleton);
@@ -193,6 +205,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_upgradePanel).As<ICoopUpgradeView>();
         _builder.RegisterComponent(_rerootPanel).As<IRerootView>();
         _builder.RegisterComponent(_endingPanel).As<IEndingView>();
+        _builder.RegisterComponent(_creditsView).As<ICreditsView>();
         _builder.RegisterComponent(_screenFade).As<IScreenFadeView>();
         _builder.RegisterComponent(_settingsPanel).As<ISettingsView>();
 
@@ -208,6 +221,8 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<EndingPresenter>();
         // 세계수가 쓰러지면 씨앗 심기 연출(끝나면 호스트가 판을 끝내 엔딩 창이 열린다)
         _builder.RegisterEntryPoint<EndingCinematicPresenter>();
+        // 연출 끝의 크레딧(모두 ESC를 누르면 건너뛰기)
+        _builder.RegisterEntryPoint<CreditsPresenter>().As<ICreditsRoll>();
 
         // 호스트 세이브(호스트만: 자동 저장 시점, 저장 값은 Root의 ICoopWorldStore)
         _builder.RegisterEntryPoint<CoopWorldSaver>();

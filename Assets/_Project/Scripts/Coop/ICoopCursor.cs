@@ -19,4 +19,10 @@ public interface ICoopCursor
 
     /// <summary>그 창을 닫을 때. _relock이면 다시 잠근다(ESC로 닫을 때는 풀린 채로 둔다).</summary>
     void CloseWindow(bool _relock);
+
+    /// <summary>ESC 메뉴를 막거나 푼다(엔딩 크레딧 중). 막는 순간 열린 메뉴는 닫힌다.</summary>
+    void SetMenuBlocked(bool _isBlocked);
+
+    /// <summary>메뉴가 막힌 동안 ESC를 눌렀을 때(크레딧 건너뛰기 표)</summary>
+    Observable<Unit> OnBlockedEscape { get; }
 }

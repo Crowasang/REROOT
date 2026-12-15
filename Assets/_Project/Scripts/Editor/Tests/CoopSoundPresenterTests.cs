@@ -47,6 +47,8 @@ public class CoopSoundPresenterTests
 
         public void OpenFixedWindow() { }
 
+        public Observable<Unit> OnBlockedEscape => Observable.Empty<Unit>();
+        public void SetMenuBlocked(bool _isBlocked) { }
         public void CloseWindow(bool _relock) { }
 
         public void CloseMenu() => MenuOpen.Value = false;
@@ -56,6 +58,12 @@ public class CoopSoundPresenterTests
     {
         public readonly ReactiveProperty<CoopPlayer> Value = new(null);
         public ReadOnlyReactiveProperty<CoopPlayer> Player => Value;
+    }
+
+    private sealed class FakeCreditsRoll : ICreditsRoll
+    {
+        public readonly ReactiveProperty<bool> Value = new(false);
+        public ReadOnlyReactiveProperty<bool> IsRolling => Value;
     }
 
     private sealed class FakeGrindZone : IGrindZone
@@ -77,6 +85,7 @@ public class CoopSoundPresenterTests
     private FakeTeamUpgrades _upgrades;
     private FakeCursor _cursor;
     private FakeGrindZone _grinder;
+    private FakeCreditsRoll _credits;
     private CoopSoundPresenter _presenter;
     private FakeLocalPlayer _localPlayer;
     private GameObject _playerObject;
@@ -89,8 +98,9 @@ public class CoopSoundPresenterTests
         _upgrades = new FakeTeamUpgrades();
         _cursor = new FakeCursor();
         _grinder = new FakeGrindZone();
+        _credits = new FakeCreditsRoll();
         _localPlayer = new FakeLocalPlayer();
-        _presenter = new CoopSoundPresenter(_audio, _forest, _upgrades, _cursor, _localPlayer, _grinder);
+        _presenter = new CoopSoundPresenter(_audio, _forest, _upgrades, _cursor, _localPlayer, _grinder, _credits);
         _presenter.Start();
     }
 
@@ -125,6 +135,16 @@ public class CoopSoundPresenterTests
         _playerObject = new GameObject("Player");
         _localPlayer.Value.Value = _playerObject.AddComponent<CoopPlayer>();
 
+        Assert.AreEqual(MusicId.Forest, _audio.Music);
+    }
+
+    [Test]
+    public void CreditsRolling_PlaysCreditsMusic_ThenForestAfter()
+    {
+        _credits.Value.Value = true;
+        Assert.AreEqual(MusicId.Credits, _audio.Music);
+
+        _credits.Value.Value = false;
         Assert.AreEqual(MusicId.Forest, _audio.Music);
     }
 

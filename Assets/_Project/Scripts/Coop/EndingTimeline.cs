@@ -11,6 +11,7 @@ public sealed class EndingTimeline
         {
             _settings.FadeOutSeconds, _settings.BlackSeconds, _settings.FadeInSeconds, _settings.WalkSeconds,
             _settings.PlantSeconds, _settings.SproutSeconds, _settings.RingSeconds, _settings.HoldSeconds,
+            _settings.CreditsSeconds,
         };
         _starts = new double[_durations.Length + 1];
         for (int i = 0; i < _durations.Length; i++)

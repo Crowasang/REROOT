@@ -280,7 +280,18 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         WriteLedger();
     }
 
-    /// <summary>서버 전용. 심기 연출이 끝나면 엔딩. 걸린 시간을 먼저 넣어야 엔딩 창이 열릴 때 값이 있다.</summary>
+    /// <summary>서버 전용. 크레딧이 시작될 때 한 번: 걸린 시간을 멈춰 둔다. 이 값이 0보다 크면 세이브에 "엔딩을 봄"으로 남는다(CoopWorldSaver).</summary>
+    public void ServerBeginCredits()
+    {
+        if (!IsServer || _ledger.State != CoopRunState.Planting)
+        {
+            return;
+        }
+
+        _endingPlaySeconds.Value = EndingClock.Freeze(_endingPlaySeconds.Value, CurrentPlaySeconds);
+    }
+
+    /// <summary>서버 전용. 크레딧이 끝나면 엔딩. 걸린 시간을 먼저 넣어야 엔딩 창이 열릴 때 값이 있다(크레딧 시작 때 멈춘 값을 그대로 쓴다).</summary>
     public void ServerEnd()
     {
         if (!IsServer || !_ledger.TryEnd())
@@ -288,7 +299,7 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
             return;
         }
 
-        _endingPlaySeconds.Value = CurrentPlaySeconds;
+        _endingPlaySeconds.Value = EndingClock.Freeze(_endingPlaySeconds.Value, CurrentPlaySeconds);
         WriteLedger();
     }
 

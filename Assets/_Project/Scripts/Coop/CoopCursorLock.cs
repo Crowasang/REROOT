@@ -25,6 +25,8 @@ public sealed class CoopCursorLock : ICoopCursor, IStartable, IDisposable
 
     public ReadOnlyReactiveProperty<bool> IsMenuOpen => _state.IsMenuOpen;
 
+    public Observable<Unit> OnBlockedEscape => _state.OnBlockedEscape;
+
     public CoopCursorLock(ILocalPlayer _localPlayer)
     {
         this._localPlayer = _localPlayer;
@@ -56,6 +58,11 @@ public sealed class CoopCursorLock : ICoopCursor, IStartable, IDisposable
     public void CloseMenu()
     {
         _state.CloseMenu();
+    }
+
+    public void SetMenuBlocked(bool _isBlocked)
+    {
+        _state.SetMenuBlocked(_isBlocked);
     }
 
     public void OpenWindow()
