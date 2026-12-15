@@ -31,7 +31,8 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     private readonly List<CoopPlayer> _playersInRange = new();
     private readonly Dictionary<CoopPlayer, Grinder> _feeders = new();
     // 사람마다 아직 연출로 보내지 않은 넣은 양과 마지막으로 보낸 시각(서버 시간)
-    private readonly Dictionary<CoopPlayer, (int pending, double sentAt)> _feedFx = new();
+    // 넣기 연출 묶음. 키는 플레이어(CoopPlayer)나 일꾼(NetworkObject).
+    private readonly Dictionary<UnityEngine.Object, (int pending, double sentAt)> _feedFx = new();
     private readonly List<CoopPlayer> _staleBuffer = new();
 
     private CoopSettings _settings;
@@ -132,6 +133,18 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         int _accepted = _hopper.Add(_amount);
         _stored.Value = _hopper.Stored;
         return _accepted;
+    }
+
+    public void ServerFeed(NetworkObject _source, int _amount)
+    {
+        if (!IsServer || _hopper == null || _source == null || _amount <= 0)
+        {
+            return;
+        }
+
+        double _now = NetworkManager.ServerTime.Time;
+        _feedQueue.Enqueue(_amount, _now + _settings.FeedFlightSeconds);
+        SendFeedFx(_source, _source, _amount, _now);
     }
 
     public void ServerClear()
@@ -253,7 +266,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
             if (_taken > 0)
             {
                 _feedQueue.Enqueue(_taken, _now + _settings.FeedFlightSeconds);
-                SendFeedFx(_player, _taken, _now);
+                SendFeedFx(_player, _player.NetworkObject, _taken, _now);
             }
         }
 
@@ -261,17 +274,17 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     }
 
     // 넣을 때마다(틱마다) 보내면 통나무가 너무 많이 날아가 프레임이 떨어지므로, 한 사람당 FEED_FX_INTERVAL마다 모아서 보낸다.
-    private void SendFeedFx(CoopPlayer _player, int _amount, double _now)
+    private void SendFeedFx(UnityEngine.Object _key, NetworkObject _source, int _amount, double _now)
     {
-        _feedFx.TryGetValue(_player, out (int pending, double sentAt) _fx);
+        _feedFx.TryGetValue(_key, out (int pending, double sentAt) _fx);
         _fx.pending += _amount;
         if (_now - _fx.sentAt >= FEED_FX_INTERVAL)
         {
-            PlayFeedRpc(new NetworkObjectReference(_player.NetworkObject), _fx.pending);
+            PlayFeedRpc(new NetworkObjectReference(_source), _fx.pending);
             _fx = (0, _now);
         }
 
-        _feedFx[_player] = _fx;
+        _feedFx[_key] = _fx;
     }
 
     private bool GrindStored(float _delta)
@@ -321,7 +334,9 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
             return;
         }
 
-        _feedView.Play(_player.transform, _amount, _settings.FeedFlightSeconds, _player.IsOwner);
+        // 내 화면 연출(머리 위 뒤에서 출발)은 내 플레이어만. 호스트가 주인인 일꾼은 다른 사람 연출로 그린다.
+        bool _isLocal = _player.IsOwner && _player.TryGetComponent(out CoopPlayer _);
+        _feedView.Play(_player.transform, _amount, _settings.FeedFlightSeconds, _isLocal);
     }
 
     private void HandleGrindingChanged(bool _previous, bool _current)

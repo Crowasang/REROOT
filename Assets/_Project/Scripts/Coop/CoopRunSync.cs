@@ -45,6 +45,7 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
     private IDisposable _levelSubscription;
     private UpgradeCatalog _catalog;
     private IForest _forest;
+    private ICrewRoster _crew;
     private PlayClock _clock;
 
     public ReadOnlyReactiveProperty<CoopRunState> State => _stateView;
@@ -74,8 +75,10 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
         ICoopWorldStore _worldStore,
         CoopSettings _coopSettings,
         UpgradeCatalog _catalog,
-        IForest _forest)
+        IForest _forest,
+        ICrewRoster _crew)
     {
+        this._crew = _crew;
         this._catalog = _catalog;
         this._forest = _forest;
         this._settings = _settings;
@@ -242,6 +245,7 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
             }
         }
 
+        _crew.ServerClearAll();
         _grindZone.ServerClear();
         _networkForest.ServerRespawn();
     }

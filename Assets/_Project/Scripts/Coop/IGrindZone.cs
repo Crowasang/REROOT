@@ -1,4 +1,5 @@
 using R3;
+using Unity.Netcode;
 using UnityEngine;
 
 // 가운데 분쇄기. 내 플레이어가 범위 안인지(HUD 안내), 안에 든 목재 양(앞면 숫자·더미)을 알리고,
@@ -19,6 +20,8 @@ public interface IGrindZone
 
     /// <summary>서버 전용. 목재를 넣고 실제로 들어간 양을 돌려준다(넘친 양은 넣은 쪽에 남겨야 한다).</summary>
     int ServerAdd(int _amount);
+    /// <summary>서버 전용. 플레이어가 아닌 넣는 쪽(일꾼)이 가방에서 이미 뺀 양을 넣는다. 플레이어 E 넣기처럼 통나무가 날아가 닿은 뒤 투입구에 들어간다.</summary>
+    void ServerFeed(NetworkObject _source, int _amount);
 
     /// <summary>서버 전용. 안에 든 목재를 모두 버린다(REROOT).</summary>
     void ServerClear();
