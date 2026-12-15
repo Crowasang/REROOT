@@ -84,5 +84,8 @@ MonoBehaviour:
   - _id: 1
     _clip: {fileID: 8300000, guid: 7bf2025c0415d3a458aef4a57c0e84dc, type: 3}
     _volume: 0.3
+  - _id: 2
+    _clip: {fileID: 8300000, guid: 59c6b2b185c6cf24a943f1d3748b5937, type: 3}
+    _volume: 0.3
   _spatialMinDistance: 4
   _spatialMaxDistance: 45

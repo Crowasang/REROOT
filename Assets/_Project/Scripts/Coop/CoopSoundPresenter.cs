@@ -12,10 +12,11 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
     private readonly ICoopCursor _cursor;
     private readonly ILocalPlayer _localPlayer;
     private readonly IGrindZone _grinder;
+    private readonly ICreditsRoll _credits;
     private readonly CompositeDisposable _disposables = new();
 
     public CoopSoundPresenter(IAudioService _audio, IForest _forest, ITeamUpgrades _teamUpgrades,
-        ICoopCursor _cursor, ILocalPlayer _localPlayer, IGrindZone _grinder)
+        ICoopCursor _cursor, ILocalPlayer _localPlayer, IGrindZone _grinder, ICreditsRoll _credits)
     {
         this._audio = _audio;
         this._forest = _forest;
@@ -23,6 +24,7 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
         this._cursor = _cursor;
         this._localPlayer = _localPlayer;
         this._grinder = _grinder;
+        this._credits = _credits;
     }
 
     public void Start()
@@ -30,6 +32,9 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
         // 내 플레이어가 생긴 뒤(접속된 뒤)에 튼다. 에디터에서 협동 씬을 바로 실행하면 접속 없이 열렸다가 메인 화면으로 넘어가는데, 그때 숲 배경음이 먼저 나오지 않게 한다.
         _localPlayer.Player.Where(_player => _player != null).Take(1)
             .Subscribe(_ => _audio.PlayMusic(MusicId.Forest)).AddTo(_disposables);
+        // 엔딩 크레딧이 올라가는 동안은 크레딧 곡, 끝나면 숲 배경음으로 돌아간다.
+        _credits.IsRolling.Skip(1)
+            .Subscribe(_isRolling => _audio.PlayMusic(_isRolling ? MusicId.Credits : MusicId.Forest)).AddTo(_disposables);
         _cursor.IsMenuOpen.Subscribe(_isOpen => _audio.SetMusicDucked(_isOpen)).AddTo(_disposables);
 
         // 나무 맞음은 모든 화면에서 온다(호스트는 직접, 참가자는 NetworkForest RPC로).
