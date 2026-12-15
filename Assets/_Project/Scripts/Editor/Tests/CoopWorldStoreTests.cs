@@ -104,4 +104,32 @@ public class CoopWorldStoreTests
         Assert.AreEqual(50, _store.Snapshot.Money);
         Assert.AreEqual(2, _store.Snapshot.UpgradeLevels["a"]);
     }
+
+    [Test]
+    public void ResetWorld_ClearsWorldAndProgress()
+    {
+        CoopWorldStore _store = new();
+        _store.Load(new SaveData { CoopWorld = World(50, 2) });
+
+        _store.ResetWorld();
+
+        Assert.IsFalse(_store.HasProgress);
+        Assert.AreEqual(0, _store.Snapshot.Money);
+        Assert.AreEqual(0, _store.Snapshot.UpgradeLevels.Count);
+    }
+
+    [Test]
+    public void ResetWorld_ThenWrite_SavesEmptyWorldEvenWithSource()
+    {
+        CoopWorldStore _store = new();
+        _store.Load(new SaveData { CoopWorld = World(50, 2) });
+        _store.SetSource(() => World(99, 3));
+
+        _store.ResetWorld();
+        SaveData _data = new();
+        _store.Write(_data);
+
+        Assert.AreEqual(0, _data.CoopWorld.Money);
+        Assert.AreEqual(0, _data.CoopWorld.PrestigeCount);
+    }
 }

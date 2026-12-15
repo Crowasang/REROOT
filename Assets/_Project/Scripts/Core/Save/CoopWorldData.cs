@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json;
 
 // 호스트 세이브에 들어가는 협동 세계 기록. 호스트가 같은 컴퓨터에서 다시 방을 열면 이 값으로 이어서 한다.
 // 숲은 seed·쓰러짐 비트·맞은 나무 체력(ForestSaveData)으로 저장한다. 바닥 목재·가방·분쇄기 안 목재·플레이어 위치는 저장하지 않는다.
@@ -67,6 +69,13 @@ public sealed class CoopWorldData
             IsRerooting = _isRerooting,
         };
     }
+
+    /// <summary>이어할 게 있는지(타이틀 접속 창이 Continue·New Game을 보일지). 저장하지 않는 계산 값.</summary>
+    [JsonIgnore]
+    public bool HasProgress =>
+        Money > 0 || Seeds > 0 || PrestigeCount > 0 || TreesFelled > 0 || PlaySeconds > 0
+        || IsRerooting || HasSeenEnding || IsCleared || Forest != null
+        || (UpgradeLevels != null && UpgradeLevels.Values.Any(_level => _level > 0));
 
     public CoopWorldData Clone()
     {

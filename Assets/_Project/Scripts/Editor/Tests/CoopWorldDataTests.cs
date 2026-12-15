@@ -126,4 +126,28 @@ public class CoopWorldDataTests
         Assert.AreEqual(3_000_000_000L, _wallet.Wood.CurrentValue);
         _wallet.Dispose();
     }
+
+    [Test]
+    public void HasProgress_FreshWorld_False()
+    {
+        Assert.IsFalse(new CoopWorldData().HasProgress);
+    }
+
+    [Test]
+    public void HasProgress_UpgradeAtLevelZeroOnly_False()
+    {
+        CoopWorldData _world = new() { UpgradeLevels = new Dictionary<string, int> { { "a", 0 } } };
+
+        Assert.IsFalse(_world.HasProgress);
+    }
+
+    [Test]
+    public void HasProgress_AnyProgress_True()
+    {
+        Assert.IsTrue(new CoopWorldData { Money = 1 }.HasProgress);
+        Assert.IsTrue(new CoopWorldData { UpgradeLevels = new Dictionary<string, int> { { "a", 1 } } }.HasProgress);
+        Assert.IsTrue(new CoopWorldData { Forest = new ForestSaveData() }.HasProgress);
+        Assert.IsTrue(new CoopWorldData { PlaySeconds = 5 }.HasProgress);
+        Assert.IsTrue(new CoopWorldData { HasSeenEnding = true }.HasProgress);
+    }
 }

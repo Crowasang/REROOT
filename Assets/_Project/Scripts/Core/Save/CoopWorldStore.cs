@@ -18,6 +18,14 @@ public sealed class CoopWorldStore : ICoopWorldStore, ISaveable
         _source = null;
     }
 
+    public bool HasProgress => _world.HasProgress;
+
+    public void ResetWorld()
+    {
+        _source = null;
+        _world = new CoopWorldData();
+    }
+
     public void Load(SaveData _data)
     {
         _world = _data.CoopWorld?.Clone() ?? new CoopWorldData();

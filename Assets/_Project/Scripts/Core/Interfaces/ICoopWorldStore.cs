@@ -11,4 +11,10 @@ public interface ICoopWorldStore
     void SetSource(Func<CoopWorldData> _source);
 
     void ClearSource();
+
+    /// <summary>이어할 게 있는지(마지막으로 불러오거나 저장한 기록 기준)</summary>
+    bool HasProgress { get; }
+
+    /// <summary>세이브의 게임 칸만 비운다(언어·볼륨은 그대로). 다음 저장 때 빈 기록이 파일에 쓰인다. 타이틀의 New Game이 쓴다.</summary>
+    void ResetWorld();
 }
