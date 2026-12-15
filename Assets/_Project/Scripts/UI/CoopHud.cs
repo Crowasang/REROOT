@@ -17,8 +17,8 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     public const string BAG_FULL_NOTICE = "Bag full - can't chop trees";
     public const string GATE_NOTICE_FORMAT = "Fell every tree to enter ({0} left)";
     public const string TREES_FORMAT = "{0} / {1}";
-    public const string TUTORIAL_PROGRESS_FORMAT = "{0} / {1}   Reward: {2} money";
-    public const string TUTORIAL_REWARD_FORMAT = "+{0} money";
+    public const string TUTORIAL_PROGRESS_FORMAT = "{0} / {1}   Reward: {2} gold";
+    public const string TUTORIAL_REWARD_FORMAT = "+{0} gold";
 
     [SerializeField] private GameObject _root;
     [SerializeField] private TMP_Text _moneyText;
