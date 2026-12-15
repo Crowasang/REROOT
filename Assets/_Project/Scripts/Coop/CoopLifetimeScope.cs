@@ -56,6 +56,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private TeamMoneySync _teamMoneySync;
     [Tooltip("판 흐름(REROOT·다음 판 시작)을 나누는 씬 NetworkObject")]
     [SerializeField] private CoopRunSync _coopRunSync;
+    [Tooltip("엔딩 크레딧 건너뛰기 표를 모으는 씬 NetworkObject")]
+    [SerializeField] private CreditsSkipSync _creditsSkipSync;
     [Tooltip("팀 강화 레벨을 나누고 구매 요청을 받는 씬 NetworkObject")]
     [SerializeField] private TeamUpgradeSync _teamUpgradeSync;
     [Tooltip("스킬 연출(번개, 날린 도끼)을 모든 화면에 그리는 씬 NetworkObject")]
@@ -111,6 +113,13 @@ public class CoopLifetimeScope : LifetimeScope
                 "CoopScene을 연 채로 메뉴 REROOT/Coop/Build Ending Panel을 실행하고 씬을 저장한다.");
         }
 
+        if (_creditsSkipSync == null)
+        {
+            throw new System.InvalidOperationException(
+                "[CoopLifetimeScope] 크레딧 건너뛰기 연결이 비어 있다(_creditsSkipSync). " +
+                "CoopScene을 연 채로 메뉴 REROOT/Coop/Build Credits Panel을 실행하고 씬을 저장한다.");
+        }
+
         if (_skillEffects == null)
         {
             throw new System.InvalidOperationException(
@@ -142,6 +151,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_teamMoneySync).As<ITeamMoney>();
         _builder.RegisterComponent(_teamUpgradeSync).As<ITeamUpgrades>();
         _builder.RegisterComponent(_coopRunSync).As<ICoopRun>().AsSelf();
+        _builder.RegisterComponent(_creditsSkipSync).As<ICreditsSkip>();
 
         // 타격·스킬(서버에서만 돈다. 휘두르기 판정 뒤 FirstPersonAttack이 ISwingSkill 목록을 차례로 부른다)
         _builder.Register<ServerHitDealer>(Lifetime.Singleton);
