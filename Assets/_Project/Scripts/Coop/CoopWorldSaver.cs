@@ -20,6 +20,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
     private readonly ICoopRun _run;
     private readonly CoopSettings _settings;
     private readonly IForest _forest;
+    private readonly ITutorial _tutorial;
     private readonly CompositeDisposable _disposables = new();
 
     public CoopWorldSaver(
@@ -30,7 +31,8 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         UpgradeService _upgrades,
         ICoopRun _run,
         CoopSettings _settings,
-        IForest _forest)
+        IForest _forest,
+        ITutorial _tutorial)
     {
         this._store = _store;
         this._save = _save;
@@ -40,6 +42,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         this._run = _run;
         this._settings = _settings;
         this._forest = _forest;
+        this._tutorial = _tutorial;
     }
 
     public void Start()
@@ -94,6 +97,9 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         _world.PlaySeconds = _run.CurrentPlaySeconds;
         _world.HasSeenEnding = CoopRunStates.SavesAsEnded(_run.State.CurrentValue, _run.EndingPlaySeconds.CurrentValue);
         _world.IsCleared = CoopRunStates.SavesAsCleared(_run.State.CurrentValue);
+        // 튜토리얼을 아직 되살리기 전이면 마지막 저장 값을 그대로 둔다.
+        _world.TutorialStep = _tutorial.IsRestored ? _tutorial.StepIndex.CurrentValue : _store.Snapshot?.TutorialStep ?? 0;
+        _world.TutorialProgress = _tutorial.IsRestored ? _tutorial.Progress.CurrentValue : _store.Snapshot?.TutorialProgress ?? 0;
         // 숲을 아직 깔기 전이면 마지막 저장 숲을 그대로 둔다.
         _world.Forest = _forest.Stage != null ? ForestSaveData.From(_forest, _settings.ForestLayoutVersion) : _store.Snapshot?.Forest;
         return _world;

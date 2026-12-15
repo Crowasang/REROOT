@@ -179,6 +179,18 @@ MonoBehaviour:
     _korean: "\uC2DC\uC791"
   - _english: Waiting for host...
     _korean: "\uD638\uC2A4\uD2B8\uB97C \uAE30\uB2E4\uB9AC\uB294 \uC911..."
+  - _english: "Tutorial {0}/{1}"
+    _korean: "\uD29C\uD1A0\uB9AC\uC5BC {0}/{1}"
+  - _english: "{0} / {1}   Reward {2}"
+    _korean: "{0} / {1}   \uBCF4\uC0C1 {2}"
+  - _english: "Tutorial complete!"
+    _korean: "\uD29C\uD1A0\uB9AC\uC5BC \uC644\uB8CC!"
+  - _english: "Chop down trees"
+    _korean: "\uB098\uBB34 \uBCA0\uAE30"
+  - _english: "Feed wood into the grinder (E)"
+    _korean: "\uBD84\uC1C4\uAE30\uC5D0 \uBAA9\uC7AC \uB123\uAE30 (E)"
+  - _english: "Buy an upgrade (Tab)"
+    _korean: "\uAC15\uD654 \uC0AC\uAE30 (Tab)"
   - _english: Q Warp
     _korean: "Q \uC21C\uAC04\uC774\uB3D9"
   - _english: Q {0}s

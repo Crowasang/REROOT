@@ -72,6 +72,17 @@ public class CoopWorldDataTests
     }
 
     [Test]
+    public void Clone_CopiesTutorial()
+    {
+        CoopWorldData _world = new() { TutorialStep = 2, TutorialProgress = 7 };
+
+        CoopWorldData _copy = _world.Clone();
+
+        Assert.AreEqual(2, _copy.TutorialStep);
+        Assert.AreEqual(7, _copy.TutorialProgress);
+    }
+
+    [Test]
     public void Clone_CopiesIsCleared()
     {
         CoopWorldData _world = new() { IsCleared = true };
