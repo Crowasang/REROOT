@@ -160,8 +160,8 @@ MonoBehaviour:
   - _english: 'Final forest: fell all 1,000,000 trees'
     _korean: '\uB9C8\uC9C0\uB9C9 \uC232: 100\uB9CC \uADF8\uB8E8\uB97C \uBAA8\uB450
       \uBCA0\uC138\uC694'
-  - _english: The forest is gone
-    _korean: \uC232\uC774 \uC0AC\uB77C\uC84C\uC5B4\uC694
+  - _english: The forest is purified
+    _korean: \uC232\uC774 \uC815\uD654\uB410\uC5B4\uC694
   - _english: You felled all 1,000,000 trees together!
     _korean: \uB2E4 \uD568\uAED8 100\uB9CC \uADF8\uB8E8\uB97C \uBAA8\uB450 \uBCA0\uC5C8\uC5B4\uC694!
   - _english: Play time {0}

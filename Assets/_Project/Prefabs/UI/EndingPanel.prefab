@@ -557,7 +557,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: The forest is gone
+  m_text: The forest is purified
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 484cd1d7010dcb24696009aa770e2d9b, type: 2}
   m_sharedMaterial: {fileID: -2355601628082646451, guid: 484cd1d7010dcb24696009aa770e2d9b, type: 2}

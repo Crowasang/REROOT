@@ -102,10 +102,11 @@ public class EndingPresenterTests
         _presenter?.Dispose();
     }
 
-    // 숲을 다 벤 뒤(Cleared) 세계수가 쓰러져 엔딩(Ended)
+    // 숲을 다 벤 뒤(Cleared) 세계수가 쓰러져 심기 연출(Planting)이 끝나면 엔딩(Ended)
     private void EndRun()
     {
         _run.StateValue.Value = CoopRunState.Cleared;
+        _run.StateValue.Value = CoopRunState.Planting;
         _run.StateValue.Value = CoopRunState.Ended;
     }
 
@@ -130,7 +131,29 @@ public class EndingPresenterTests
     }
 
     [Test]
-    public void Ended_FromCleared_ShowsWithStats()
+    public void ClearedToPlanting_DoesNotShow()
+    {
+        CreatePresenter();
+
+        _run.StateValue.Value = CoopRunState.Cleared;
+        _run.StateValue.Value = CoopRunState.Planting;
+
+        Assert.IsFalse(_view.IsShown);
+    }
+
+    [Test]
+    public void ClearedToEnded_DoesNotShow()
+    {
+        CreatePresenter();
+
+        _run.StateValue.Value = CoopRunState.Cleared;
+        _run.StateValue.Value = CoopRunState.Ended;
+
+        Assert.IsFalse(_view.IsShown);
+    }
+
+    [Test]
+    public void Ended_FromPlanting_ShowsWithStats()
     {
         CreatePresenter();
         _run.PrestigeValue.Value = 5;

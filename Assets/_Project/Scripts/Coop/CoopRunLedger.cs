@@ -78,10 +78,22 @@ public sealed class CoopRunLedger
         return true;
     }
 
-    /// <summary>다 벤 뒤 세계수가 쓰러지면 엔딩(Ended). 세계수도 한 그루로 센다(HUD 1,000,000 / 1,000,000). 처음 바뀐 순간에만 true.</summary>
-    public bool TryEnd()
+    /// <summary>다 벤 뒤 세계수가 쓰러지면 씨앗 심기 연출(Planting). 처음 바뀐 순간에만 true.</summary>
+    public bool TryPlant()
     {
         if (State != CoopRunState.Cleared)
+        {
+            return false;
+        }
+
+        State = CoopRunState.Planting;
+        return true;
+    }
+
+    /// <summary>심기 연출이 끝나면 엔딩(Ended). 세계수도 한 그루로 센다(HUD 1,000,000 / 1,000,000). 처음 바뀐 순간에만 true.</summary>
+    public bool TryEnd()
+    {
+        if (State != CoopRunState.Planting)
         {
             return false;
         }
@@ -100,6 +112,28 @@ public sealed class CoopRunLedger
         }
 
         State = CoopRunState.Playing;
+        return true;
+    }
+
+    /// <summary>개발용 되돌리기: 다 벴음(Cleared)·엔딩(Ended)에서 Cleared 또는 Playing으로. 엔딩에서 되돌리면 세계수 한 그루를 다시 빼서
+    /// 여러 번 되풀이해도 나무 수가 그대로다. 심기 연출 중에는 Playing으로만, 베는 중에는 false.</summary>
+    public bool TryRewind(CoopRunState _target)
+    {
+        // 심기 연출 중에는 베는 중으로만 되돌릴 수 있다(연출이 막혔을 때 빠져나오기).
+        bool _isRewindable = State == CoopRunState.Cleared || State == CoopRunState.Ended
+            || (State == CoopRunState.Planting && _target == CoopRunState.Playing);
+        bool _isTarget = _target == CoopRunState.Cleared || _target == CoopRunState.Playing;
+        if (!_isRewindable || !_isTarget)
+        {
+            return false;
+        }
+
+        if (State == CoopRunState.Ended)
+        {
+            TreesFelled = Math.Max(0, TreesFelled - 1);
+        }
+
+        State = _target;
         return true;
     }
 

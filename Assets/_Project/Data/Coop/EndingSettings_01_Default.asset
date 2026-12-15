@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e96dfae2130fb841b667898ae7796e2, type: 3}
+  m_Name: EndingSettings_01_Default
+  m_EditorClassIdentifier: Assembly-CSharp::EndingSettings
+  _fadeOutSeconds: 0.8
+  _blackSeconds: 0.6
+  _fadeInSeconds: 0.8
+  _walkSeconds: 2.5
+  _plantSeconds: 3.2
+  _plantMoment: 0.4
+  _axeDownMoment: 0.26
+  _sproutSeconds: 2
+  _ringSeconds: 9
+  _holdSeconds: 1.5
+  _plantForward: 4
+  _plantSide: 7
+  _walkDistance: 4
+  _planterStandOff: 0.29926026
+  _planterStandSide: 0.39195105
+  _groundAxeSide: 0.8
+  _watcherRadius: 3
+  _watcherAngles:
+  - -40
+  - 40
+  - -75
+  - 75
+  _cameraStartBack: 9
+  _cameraStartHeight: 2.5
+  _cameraLookHeight: 0.8
+  _cameraEndBack: 25
+  _cameraEndHeight: 30
+  _cameraEndLookAhead: 120

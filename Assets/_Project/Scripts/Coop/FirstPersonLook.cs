@@ -36,6 +36,13 @@ public class FirstPersonLook : MonoBehaviour
         _lookAction.performed += HandleLook;
     }
 
+    /// <summary>시점을 _yaw 방향, 수평으로 돌린다(엔딩 연출에서 몸 방향을 정할 때).</summary>
+    public void SetYaw(float _yaw)
+    {
+        _yawPitch = new Vector2(_yaw, 0f);
+        ApplyRotation();
+    }
+
     public void Unbind()
     {
         if (_lookAction == null)

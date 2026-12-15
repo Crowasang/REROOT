@@ -8,6 +8,8 @@ public sealed class WorldTreeHitLedger
 
     public int Hits { get; private set; }
 
+    public bool IsFelled => _isFelled;
+
     /// <summary>마지막에 친 사람(엔딩 연출에서 씨앗을 심는 사람)</summary>
     public ulong LastHitter { get; private set; }
 

@@ -174,6 +174,16 @@ public class WorldTreePresenterTests
     }
 
     [Test]
+    public void Planting_MarkHiddenMistOpen()
+    {
+        _run.StateValue.Value = CoopRunState.Cleared;
+        _run.StateValue.Value = CoopRunState.Planting;
+
+        Assert.IsFalse(_markRenderer.enabled);
+        Assert.IsFalse(_mistWall.enabled);
+    }
+
+    [Test]
     public void Ended_MarkHidden()
     {
         _run.StateValue.Value = CoopRunState.Cleared;

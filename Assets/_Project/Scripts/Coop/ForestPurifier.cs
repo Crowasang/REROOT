@@ -38,6 +38,8 @@ public sealed class ForestPurifier : IStartable, IDisposable
     private float _cleanSkyExposure;
     private float _cleanSkyThickness;
     private float _ringRadius;
+    // 엔딩 물결 진행(0~1): 안개·하늘이 지금 정도에서 맑은 상태까지 이만큼 더 걷힌다.
+    private float _ringClean;
     private bool _isStarted;
 
     public ForestPurifier(IForest _forest, ICoopRun _run, PurifySettings _settings, PurifyMaterials _materials, Renderer _floor)
@@ -79,11 +81,17 @@ public sealed class ForestPurifier : IStartable, IDisposable
         _run.State.Subscribe(_ => Refresh()).AddTo(_disposables);
     }
 
-    /// <summary>엔딩 초록 물결 반지름(m). 0이면 물결 없음. 엔딩 연출(PR 3)이 쓴다.</summary>
-    public void SetRingRadius(float _radius)
+    /// <summary>엔딩 초록 물결. _radius: 반지름(m, 0이면 물결 없음), _clean: 진행(0~1)만큼 안개·하늘도 맑은 쪽으로 더 걷힌다.
+    /// 심기 연출(EndingCinematicPresenter)이 쓴다. 엔딩(Ended) 뒤에는 이 값과 상관없이 다 맑다.</summary>
+    public void SetRing(float _radius, float _clean)
     {
         _ringRadius = Mathf.Max(0f, _radius);
-        Refresh();
+        _ringClean = Mathf.Clamp01(_clean);
+        // 시작 전(맑은 안개색을 아직 안 읽음)에는 값만 두고 Start가 그린다.
+        if (_isStarted)
+        {
+            Refresh();
+        }
     }
 
     private void Refresh()
@@ -98,8 +106,9 @@ public sealed class ForestPurifier : IStartable, IDisposable
 
         // 다 베어도 안개는 절반만 걷힌다. 나머지는 엔딩 정화가 걷는다.
         float _fogClean = _settings.MaxPurity > 0f ? _purity / _settings.MaxPurity * 0.5f : 0f;
-        RenderSettings.fogColor = _isEnded ? _cleanFogColor : Color.Lerp(_settings.CorruptFogColor, _cleanFogColor, _fogClean);
-        RefreshSky(_isEnded ? 1f : _fogClean);
+        float _clean = _isEnded ? 1f : Mathf.Lerp(_fogClean, 1f, _ringClean);
+        RenderSettings.fogColor = Color.Lerp(_settings.CorruptFogColor, _cleanFogColor, _clean);
+        RefreshSky(_clean);
     }
 
     public void Dispose()
