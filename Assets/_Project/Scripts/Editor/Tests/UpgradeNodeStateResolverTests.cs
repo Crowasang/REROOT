@@ -118,4 +118,26 @@ public class UpgradeNodeStateResolverTests
     {
         return new UpgradeService(UpgradeTestUtil.CreateCatalog(null, _upgrades), _wallet);
     }
+
+    // Tab 강화창: 한 번 산 카드(Owned)도 다 사기 전까지는 돈이 되면 또 살 수 있어야 한다(전에는 1에서 멈춤).
+    [Test]
+    public void ForCard_OwnedAndAffordable_IsAffordable()
+    {
+        Assert.AreEqual(UpgradeNodeState.Affordable, UpgradeNodeStateResolver.ForCard(UpgradeNodeState.Owned, true));
+    }
+
+    [Test]
+    public void ForCard_OwnedNotAffordable_IsTooExpensive()
+    {
+        Assert.AreEqual(UpgradeNodeState.TooExpensive, UpgradeNodeStateResolver.ForCard(UpgradeNodeState.Owned, false));
+    }
+
+    [Test]
+    public void ForCard_OtherStates_Unchanged()
+    {
+        Assert.AreEqual(UpgradeNodeState.Maxed, UpgradeNodeStateResolver.ForCard(UpgradeNodeState.Maxed, true));
+        Assert.AreEqual(UpgradeNodeState.Hidden, UpgradeNodeStateResolver.ForCard(UpgradeNodeState.Hidden, true));
+        Assert.AreEqual(UpgradeNodeState.NeedsPrestige, UpgradeNodeStateResolver.ForCard(UpgradeNodeState.NeedsPrestige, true));
+        Assert.AreEqual(UpgradeNodeState.TooExpensive, UpgradeNodeStateResolver.ForCard(UpgradeNodeState.TooExpensive, false));
+    }
 }

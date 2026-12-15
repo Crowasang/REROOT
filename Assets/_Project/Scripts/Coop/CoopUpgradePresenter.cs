@@ -141,9 +141,12 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
 
             // 씨앗 강화는 씨앗 탭에서 보기만 한다(사는 곳은 REROOT 화면). 살 수 있는지는 그 재화로 본다.
             long _balance = _upgrade.Currency == UpgradeCurrency.Seed ? _seeds : _money;
-            UpgradeNodeState _state = UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _balance, _prestigeCount);
             long _nextCost = _upgrades.GetNextCost(_upgrade);
-            _view.SetNode(_upgrade, _state, _upgrades.GetLevel(_upgrade), _nextCost, _nextCost >= 0 && _nextCost <= _balance);
+            bool _affordable = _nextCost >= 0 && _nextCost <= _balance;
+            // 한 번 산 카드도 다 살 때까지 돈이 되면 다시 살 수 있게 보인다(전에는 1단계에서 버튼이 꺼졌다).
+            UpgradeNodeState _state = UpgradeNodeStateResolver.ForCard(
+                UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _balance, _prestigeCount), _affordable);
+            _view.SetNode(_upgrade, _state, _upgrades.GetLevel(_upgrade), _nextCost, _affordable);
         }
 
         long _cost = _run.RerootCost.CurrentValue;

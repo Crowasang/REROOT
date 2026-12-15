@@ -33,6 +33,20 @@ public static class UpgradeNodeStateResolver
         return _upgrades.GetNextCost(_upgrade) <= _balance ? UpgradeNodeState.Affordable : UpgradeNodeState.TooExpensive;
     }
 
+    /// <summary>
+    /// Tab 강화창 카드 모습. 한 번 산 카드(Owned)도 다 사기 전까지는 다시 살 수 있으니 돈이 되면 Affordable(초록, 구매 버튼 켜짐),
+    /// 모자라면 TooExpensive로 보인다. 나머지 상태는 그대로. (씨앗 트리는 Owned로 길을 여니 Resolve 결과를 그대로 쓴다.)
+    /// </summary>
+    public static UpgradeNodeState ForCard(UpgradeNodeState _state, bool _canAfford)
+    {
+        if (_state != UpgradeNodeState.Owned)
+        {
+            return _state;
+        }
+
+        return _canAfford ? UpgradeNodeState.Affordable : UpgradeNodeState.TooExpensive;
+    }
+
     /// <summary>환생 횟수 조건(4·6·8스테이지 해금 등)을 채웠는지.</summary>
     public static bool IsPrestigeEnough(UpgradeData _upgrade, int _prestigeCount)
     {
