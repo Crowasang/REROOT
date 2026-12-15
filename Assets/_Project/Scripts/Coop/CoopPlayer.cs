@@ -63,6 +63,7 @@ public class CoopPlayer : NetworkBehaviour
     public PlayerBackpack Backpack => _backpack;
 
     public FirstPersonAttack Attack => _attack;
+    public FirstPersonMovement Movement => _movement;
 
     /// <summary>이 플레이어의 목재 순간이동(HUD가 남은 초를 읽는다)</summary>
     public PlayerWarp Warp => _warp;
@@ -131,7 +132,7 @@ public class CoopPlayer : NetworkBehaviour
     private void BindInput(float _startYaw)
     {
         _look.Bind(_input.Player.Look, _startYaw);
-        _movement.Bind(_input.Player.Move, () => _moveSpeed.Value);
+        _movement.Bind(_input.Player.Move, _input.Player.Jump, () => _moveSpeed.Value, _statsData);
         _attack.Bind(_input.Player.Attack);
         _warp.Bind(_input.Player.Warp);
         _input.Player.Interact.performed += HandleInteractPressed;

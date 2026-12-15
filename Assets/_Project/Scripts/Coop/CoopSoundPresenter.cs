@@ -53,6 +53,14 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
             .Subscribe(_ => _audio.PlaySfx(SoundId.Swing))
             .AddTo(_disposables);
 
+        // 점프·착지 소리는 내 화면에서만 난다(놀이용이라 남의 점프 소리는 시끄럽기만 하다).
+        Observable<FirstPersonMovement> _myMovement = _localPlayer.Player
+            .Select(_player => _player == null ? null : _player.Movement);
+        _myMovement.Select(_movement => _movement == null ? Observable.Empty<Unit>() : _movement.OnJumped).Switch()
+            .Subscribe(_ => _audio.PlaySfx(SoundId.Jump)).AddTo(_disposables);
+        _myMovement.Select(_movement => _movement == null ? Observable.Empty<Unit>() : _movement.OnLanded).Switch()
+            .Subscribe(_ => _audio.PlaySfx(SoundId.Land)).AddTo(_disposables);
+
         // 사람이 넣든 드론·순간이동이 넣든 분쇄기 안 목재가 늘면 투입구에서 소리가 난다.
         _grinder.StoredView.Pairwise().Where(_pair => _pair.Current > _pair.Previous)
             .Subscribe(_ => _audio.PlaySfxAt(SoundId.Feed, _grinder.DropPoint)).AddTo(_disposables);
