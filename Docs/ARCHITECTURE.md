@@ -158,7 +158,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
   | `ForestInstanceRenderer` | 근처 너머를 GPU 인스턴싱으로: 보이는 거리(`ViewDistance` 150m) 안이면서 시야에 든 칸만 종류별 `Graphics.RenderMeshInstanced`. 칸 행렬 목록은 `ChunkInstanceCache`(칸이 들어올 때·쓰러질 때·근처 집합이 바뀔 때만 다시 만든다). 그 너머는 거리 안개(`FogStart`~`FogEnd`)가 가린다 |
   | `GroundPropPlacement` | 땅 소품(풀·고사리·돌·그루터기) 배치. seed와 칸 번호만으로 계산한다(저장·전송 없음). 나무 자리마다 확률(`GroundPropKind.ChancePerSlot`)로 한 종류를 골라 그 나무 밑동 둘레에 놓고, 이웃 줄기 안이면 건너뛴다. 가운데 빈터에는 `InClearing` 종류(풀)만. 쓰러짐과 상관없이 늘 같은 자리, 콜라이더 없음 |
   | `GroundPropCache` | 칸별 소품 행렬 목록. 칸마다 한 번만 만들고 멀어지면 버린다. `ForestInstanceRenderer`가 같은 칸 순회에서 소품 거리(`ForestRenderSettings.GroundPropDistance` 70m) 안만 그린다. 종류 목록은 `ForestRenderSettings.GroundProps`(프리팹 `Prefabs/GroundProps/Prop_##_*`) |
-  | `Trees` | 보이기 전용(`IDamageable` 아님): `Bind(번호, TreeData, 체력)`, `PlayHit`, `PlayFallAsync`. 콜라이더는 길 막기용. `_fellEffect`(`TreeFellEffect` SO)를 넣으면 제자리에서 무너진다(`TreeView.PlayCrumbleAsync`, 곡선은 `CrumbleCurve`) |
+  | `Trees` | 보이기 전용(`IDamageable` 아님): `Bind(번호, TreeData, 체력)`, `PlayHit`(`TreeView`가 흔들고 정화 셰이더 `_HitFlash`로 빨갛게 번쩍임, 세기 곡선은 `TreeHitFlash`, 색·세기·길이는 나무 프리팹 값), `PlayFallAsync`. 콜라이더는 길 막기용. `_fellEffect`(`TreeFellEffect` SO)를 넣으면 제자리에서 무너진다(`TreeView.PlayCrumbleAsync`, 곡선은 `CrumbleCurve`) |
   | `ForestSaveData` | 호스트 세이브의 숲(`CoopWorldData.Forest`). `CoopWorldSaver`가 채우고 `NetworkForest`가 스폰될 때 `TryRestore` |
   | `ForestSnapshotAssembler` | 중간 참가 스냅샷을 묶고(`Pack`) 4KB로 나누고(`Split`) 다시 모은다. 옛 seed 조각은 버리고, 모이는 동안 온 타격은 보관 |
 - 협동 씬 바닥(`Floor`)은 숲보다 조금 넓고(약 2.55km), 숲 바깥 네 변에 보이지 않는 벽(`ForestBoundary`)이 있다. 재질은 `Art/Varco/Ground/M_Ground_01_ForestFloor`(풀·흙 그림 질감을 8m마다 반복, 약 82m 주기 큰 얼룩(디테일 맵 타일 31, 세기 1.6)을 곱해 반복이 덜 보이게).
