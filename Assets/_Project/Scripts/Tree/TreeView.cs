@@ -92,8 +92,9 @@ public class TreeView : MonoBehaviour
         CancelHit();
         KillCrumble();
         _hpBar.Hide();
-        ClearTint();
         _visual.localPosition = _visualBasePosition;
+        // 쓰러뜨린 타격도 맞은 것이므로 빨갛게 번쩍이며 무너지기 시작한다(한 방에 쓰러지는 번개·도끼 던지기·센 도끼).
+        SetFlash(TreeHitFlash.Amount(0f, _hitFlashDuration, _hitFlashStrength));
 
         // 루트가 아닌 모델 자식을 움직인다(루트는 TreeSpawner가 배치 크기를 넣어 둔다).
         _crumbleTween = DOVirtual.Float(0f, 1f, _effect.Duration, _t => ApplyCrumble(_effect, _t))
@@ -107,6 +108,7 @@ public class TreeView : MonoBehaviour
         finally
         {
             KillCrumble();
+            ClearTint();
         }
     }
 
@@ -119,6 +121,7 @@ public class TreeView : MonoBehaviour
         _visual.localPosition = _visualBasePosition + new Vector3(_wobble, 0f, 0f);
         _visual.localScale = Vector3.Scale(_visualBaseScale, _pose.Scale);
         _visual.localRotation = _visualBaseRotation * Quaternion.Euler(0f, 0f, _pose.TiltDegrees);
+        SetFlash(TreeHitFlash.Amount(_t * _effect.Duration, _hitFlashDuration, _hitFlashStrength));
     }
 
     private void KillCrumble()
