@@ -58,7 +58,8 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         Observable.Merge(
                 _upgrades.OnLevelChanged.AsUnitObservable(),
                 _run.PrestigeCount.Skip(1).AsUnitObservable(),
-                _run.State.Skip(1).AsUnitObservable())
+                _run.State.Skip(1).AsUnitObservable(),
+                _run.EndingPlaySeconds.Skip(1).AsUnitObservable())
             .Debounce(CHANGE_DELAY)
             .Subscribe(_ => Save())
             .AddTo(_disposables);
@@ -91,7 +92,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         _upgrades.Write(_team);
         CoopWorldData _world = CoopWorldData.From(_team, _run.PrestigeCount.CurrentValue, _run.TreesFelled.CurrentValue, _run.State.CurrentValue == CoopRunState.Rerooting);
         _world.PlaySeconds = _run.CurrentPlaySeconds;
-        _world.HasSeenEnding = _run.State.CurrentValue == CoopRunState.Ended;
+        _world.HasSeenEnding = CoopRunStates.SavesAsEnded(_run.State.CurrentValue, _run.EndingPlaySeconds.CurrentValue);
         _world.IsCleared = CoopRunStates.SavesAsCleared(_run.State.CurrentValue);
         // 숲을 아직 깔기 전이면 마지막 저장 숲을 그대로 둔다.
         _world.Forest = _forest.Stage != null ? ForestSaveData.From(_forest, _settings.ForestLayoutVersion) : _store.Snapshot?.Forest;

@@ -7,7 +7,14 @@ public static class CoopRunStates
         return _state is CoopRunState.Cleared or CoopRunState.Planting or CoopRunState.Ended;
     }
 
-    /// <summary>세이브에 "다 벴음"으로 남길지. 심기 연출 중에 나가면 다시 세계수를 벤다(엔딩은 연출이 끝나야 저장).</summary>
+    /// <summary>세이브에 "엔딩을 봄"으로 남길지: 엔딩 뒤, 또는 심기 연출의 크레딧이 시작된 뒤(엔딩 시간이 멈춰 0보다 큼).
+    /// 크레딧 도중 나가도 다시 열면 정화된 숲에서 이어진다.</summary>
+    public static bool SavesAsEnded(CoopRunState _state, double _endingSeconds)
+    {
+        return _state == CoopRunState.Ended || (_state == CoopRunState.Planting && _endingSeconds > 0d);
+    }
+
+    /// <summary>세이브에 "다 벴음"으로 남길지. 크레딧 전에 나가면 다시 세계수를 벤다(엔딩을 봄이 먼저 복원된다).</summary>
     public static bool SavesAsCleared(CoopRunState _state)
     {
         return _state is CoopRunState.Cleared or CoopRunState.Planting;
