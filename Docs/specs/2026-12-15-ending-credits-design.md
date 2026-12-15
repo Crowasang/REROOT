@@ -28,14 +28,15 @@
 - **흐름**: 씨앗 심기 연출 `Hold` 다음에 `EndingPhase.Credits`(약 40초, `EndingSettings`). 카메라는 끝 장면(초록 숲 위)에 머물고 이름이 아래에서 위로 올라간다. 마지막 줄 "Thanks for playing". 시간이 다 되거나 모두 건너뛰면 호스트가 `ServerEnd` → 지금처럼 엔딩 창.
 - **건너뛰기 투표**: 크레딧 중 ESC = 내 표(서버로 요청, 서버가 접속한 사람 id로 모음). 한 번 누르면 취소 안 됨. 크레딧 중에는 ESC 메뉴가 열리지 않는다. 표시: 오른쪽 아래 `ESC 건너뛰기 1/3`(앞 = 표를 낸 접속자 수, 뒤 = 지금 접속자 수). 누가 나가면 두 숫자 모두 다시 세고, 남은 사람이 모두 냈으면 바로 끝난다. 늦게 들어온 사람은 크레딧 중간부터 보고 표도 낼 수 있다.
 - **세이브**: 크레딧이 시작되면 호스트가 "엔딩 봄"(`HasSeenEnding`, 걸린 시간)을 저장한다. 크레딧 도중 호스트가 나가면 다시 열 때 정화된 숲에서 이어진다(엔딩 창 없이, 지금 규칙과 같음).
-- **크레딧 내용**(영어, 한국어 번역 표에도):
-  - REROOT / Created by Crowasang
-  - Engine: Unity (Universal Render Pipeline, Netcode for GameObjects, Unity Relay)
-  - Libraries: VContainer, UniTask, R3, DOTween, Newtonsoft JSON, NuGetForUnity
-  - Fonts: Cinzel, Nunito, Noto Sans KR — SIL Open Font License
-  - 3D models, icons, textures, sound and music: made with VARCO
-  - Tools: Blender · Made with Claude Code
-  - Thanks for playing
+- **크레딧 내용**(2026-12-15 사용자 인터뷰로 정함, 내용은 `CreditsPanelBuilder.CREDITS`, 역할 제목은 한국어 번역 표에도):
+  - REROOT
+  - GAME DIRECTOR, GAME DESIGN, PROGRAMMING: Crowasang
+  - ART & GRAPHICS: CHARACTER DESIGN, 3D MODELING, ENVIRONMENT ART, ANIMATION, UI DESIGN, VISUAL EFFECTS 모두 Crowasang
+  - MUSIC & SOUND DESIGN, QUALITY ASSURANCE: Crowasang
+  - ENGINE: Unity / TOOLS: VARCO, Blender (에셋은 모두 VARCO, 역할에는 이름만)
+  - OPEN-SOURCE LIBRARIES, FONTS: 각 LICENSE·OFL 원문의 저작권 줄 그대로(NuGetForUnity는 에디터 전용이라 뺌)
+  - SPECIAL THANKS: And you, for playing.
+  - THANK YOU FOR PLAYING / The forest remembers you. / © 2026 Crowasang
 - **음악**: 크레딧용 새 곡을 VARCO Sound로 뽑기 전에 가격을 확인해 사용자에게 알린다. 안 뽑으면 타이틀 음악.
 
 ## 빌더에게 맡기는 것
