@@ -24,15 +24,15 @@ public class EndingTimelineTests
     public void Total_IsSumOfPhases()
     {
         float _sum = _settings.FadeOutSeconds + _settings.BlackSeconds + _settings.FadeInSeconds + _settings.WalkSeconds
-            + _settings.PlantSeconds + _settings.SproutSeconds + _settings.RingSeconds + _settings.HoldSeconds;
+            + _settings.PlantSeconds + _settings.SproutSeconds + _settings.RingSeconds + _settings.HoldSeconds + _settings.CreditsSeconds;
 
         Assert.AreEqual(_sum, _timeline.TotalSeconds, 1e-4f);
     }
 
     [Test]
-    public void Total_AroundTwentySeconds()
+    public void Cinematic_AroundTwentySecondsBeforeCredits()
     {
-        Assert.That(_timeline.TotalSeconds, Is.InRange(15f, 25f));
+        Assert.That(_timeline.StartOf(EndingPhase.Credits), Is.InRange(15f, 25f));
     }
 
     [Test]
@@ -90,5 +90,15 @@ public class EndingTimelineTests
     {
         Assert.AreEqual(0d, _timeline.StartOf(EndingPhase.FadeOut), 1e-6);
         Assert.AreEqual(_timeline.TotalSeconds, _timeline.StartOf(EndingPhase.Done), 1e-4);
+    }
+
+    [Test]
+    public void Credits_AfterHold_LastsCreditsSeconds()
+    {
+        double _start = _timeline.StartOf(EndingPhase.Credits);
+        Assert.AreEqual(_timeline.StartOf(EndingPhase.Hold) + _settings.HoldSeconds, _start, 1e-6);
+        Assert.AreEqual(EndingPhase.Credits, _timeline.PhaseAt(_start + 0.01));
+        Assert.AreEqual(_start + _settings.CreditsSeconds, _timeline.TotalSeconds, 1e-6);
+        Assert.AreEqual(0.5f, _timeline.ProgressAt(_start + _settings.CreditsSeconds * 0.5), 1e-4f);
     }
 }
