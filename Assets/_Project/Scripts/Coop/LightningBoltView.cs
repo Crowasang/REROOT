@@ -22,6 +22,10 @@ public class LightningBoltView : MonoBehaviour
     [SerializeField, Min(0f)] private float _boltJitter = 0.45f;
     [Tooltip("줄기가 보였다 사라지는 시간(초)")]
     [SerializeField, Min(0.05f)] private float _boltLifetime = 0.28f;
+    [Tooltip("줄기 둘레에 겹치는 넓은 빛 줄기 굵기(줄기 굵기의 배수). 멀리서도 번개가 보이게 한다.")]
+    [SerializeField, Min(1f)] private float _glowWidthScale = 4f;
+    [Tooltip("넓은 빛 줄기의 진하기(0~1)")]
+    [SerializeField, Range(0f, 1f)] private float _glowAlpha = 0.3f;
 
     [Header("섬광")]
     [SerializeField] private Color _flashColor = new(0.7f, 0.85f, 1f, 1f);
@@ -65,10 +69,13 @@ public class LightningBoltView : MonoBehaviour
     }
 
     // 시작점에서 끝점까지 지그재그로 꺾인 줄기를 그리고, 가늘어지며 사라진 뒤 풀로 돌려보낸다.
+    // 같은 꺾임으로 가는 심(밝음)과 넓은 빛(옅음) 두 줄을 겹쳐 멀리서도 번개가 보이게 한다.
     private void ShowBolt(Vector3 _start, Vector3 _end)
     {
-        LineRenderer _bolt = _boltPool.Get();
-        _bolt.positionCount = _boltSegments + 1;
+        LineRenderer _core = _boltPool.Get();
+        LineRenderer _glow = _boltPool.Get();
+        _core.positionCount = _boltSegments + 1;
+        _glow.positionCount = _boltSegments + 1;
         for (int i = 0; i <= _boltSegments; i++)
         {
             float _t = (float)i / _boltSegments;
@@ -78,23 +85,30 @@ public class LightningBoltView : MonoBehaviour
                 _point += Random.insideUnitSphere * _boltJitter;
             }
 
-            _bolt.SetPosition(i, _point);
+            _core.SetPosition(i, _point);
+            _glow.SetPosition(i, _point);
         }
 
-        SetBoltFade(_bolt, 1f);
-        DOVirtual.Float(1f, 0f, _boltLifetime, _alpha => SetBoltFade(_bolt, _alpha))
+        FadeOut(_core, 1f, 1f);
+        FadeOut(_glow, _glowWidthScale, _glowAlpha);
+    }
+
+    private void FadeOut(LineRenderer _bolt, float _widthScale, float _alphaScale)
+    {
+        SetBoltFade(_bolt, 1f, _widthScale, _alphaScale);
+        DOVirtual.Float(1f, 0f, _boltLifetime, _alpha => SetBoltFade(_bolt, _alpha, _widthScale, _alphaScale))
             .SetEase(Ease.InQuad)
             .SetLink(gameObject)
             .OnComplete(() => _boltPool.Release(_bolt));
     }
 
-    private void SetBoltFade(LineRenderer _bolt, float _alpha)
+    private void SetBoltFade(LineRenderer _bolt, float _alpha, float _widthScale, float _alphaScale)
     {
         Color _color = _boltColor;
-        _color.a *= _alpha;
+        _color.a *= _alpha * _alphaScale;
         _bolt.startColor = _color;
         _bolt.endColor = _color;
-        _bolt.widthMultiplier = _boltWidth * Mathf.Lerp(0.3f, 1f, _alpha);
+        _bolt.widthMultiplier = _boltWidth * _widthScale * Mathf.Lerp(0.3f, 1f, _alpha);
     }
 
     private void Flash(Vector3 _ground)

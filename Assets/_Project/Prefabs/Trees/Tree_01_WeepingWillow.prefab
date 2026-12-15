@@ -198,7 +198,9 @@ MonoBehaviour:
   _hpBar: {fileID: 5173125364765224131}
   _hitShakeDuration: 0.15
   _hitShakeStrength: 0.12
-  _hitFlashColor: {r: 1, g: 0.3, b: 0.3, a: 1}
+  _hitFlashColor: {r: 1, g: 0.12, b: 0.08, a: 1}
+  _hitFlashStrength: 0.75
+  _hitFlashDuration: 0.25
   _fallDuration: 0.3
   _fallingColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
 --- !u!114 &7744961254224761419

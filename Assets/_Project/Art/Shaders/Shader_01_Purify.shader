@@ -50,6 +50,8 @@ Shader "REROOT/Purify"
         _PurifyStrength("Purify Strength", Float) = 1.0
         // 안개를 받는 정도(1 = 보통, 세계수는 덜 받아 멀리서도 보인다)
         _PurifyFogScale("Purify Fog Scale", Float) = 1.0
+        // 맞았을 때 번쩍임: rgb 색, a 세기(0이면 없음). 코드가 MaterialPropertyBlock으로 넣는다.
+        [HideInInspector] _HitFlash("Hit Flash", Color) = (1, 0, 0, 0)
         _Surface("__surface", Float) = 0.0
         _Blend("__blend", Float) = 0.0
         _Cull("__cull", Float) = 2.0
