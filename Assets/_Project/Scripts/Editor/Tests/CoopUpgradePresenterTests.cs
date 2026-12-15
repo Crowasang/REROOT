@@ -385,7 +385,8 @@ public class CoopUpgradePresenterTests
 
         UpgradeTestUtil.SetLevel(_upgrades, _bag, 1);
 
-        Assert.AreEqual(UpgradeNodeState.Owned, _view.Nodes[_bag].state);
+        // 한 번 산 카드도 다 사기 전엔 다시 살 수 있는 카드로 보인다(돈 0이라 비쌈).
+        Assert.AreEqual(UpgradeNodeState.TooExpensive, _view.Nodes[_bag].state);
         Assert.AreEqual(1, _view.Nodes[_bag].level);
         Assert.AreNotEqual(UpgradeNodeState.Hidden, _view.Nodes[_bag2].state);
     }
