@@ -231,14 +231,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LightningBoltView
   _boltMaterial: {fileID: 2100000, guid: 298465fe2089e0740a8e11e3f154e3ad, type: 2}
   _boltColor: {r: 0.8, g: 0.92, b: 1, a: 1}
-  _boltHeight: 14
-  _boltWidth: 0.35
+  _boltHeight: 22
+  _boltWidth: 0.45
   _boltSegments: 9
   _boltJitter: 0.7
-  _boltLifetime: 0.4
+  _boltLifetime: 0.55
+  _glowWidthScale: 4
+  _glowAlpha: 0.3
   _flashColor: {r: 0.7, g: 0.85, b: 1, a: 1}
-  _flashIntensity: 20
-  _flashRange: 14
+  _flashIntensity: 35
+  _flashRange: 22
 --- !u!1 &12805996 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 930091dd43b1b114bacc0ec119d6d21b, type: 3}
