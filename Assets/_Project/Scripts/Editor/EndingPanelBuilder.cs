@@ -53,7 +53,7 @@ public static class EndingPanelBuilder
         _window.AddComponent<Image>().color = BACKGROUND_COLOR;
         CanvasGroup _canvasGroup = _window.AddComponent<CanvasGroup>();
 
-        TMP_Text _title = EditorUiFactory.CreateText("Title", _window.transform, "The forest is gone", _titleFont, 72f, GOLD_COLOR, true);
+        TMP_Text _title = EditorUiFactory.CreateText("Title", _window.transform, "The forest is purified", _titleFont, 72f, GOLD_COLOR, true);
         EditorUiFactory.Place(_title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 190f), new Vector2(1200f, 100f));
         TMP_Text _message = EditorUiFactory.CreateText("Message", _window.transform, "You felled all 1,000,000 trees together!", _bodyFont, 34f, TEXT_COLOR, true);
         EditorUiFactory.Place(_message.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 100f), new Vector2(1200f, 50f));

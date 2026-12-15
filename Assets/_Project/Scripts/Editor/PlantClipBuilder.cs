@@ -7,6 +7,7 @@ using UnityEngine;
 // 원본: ArtSource/Scripts/plant/make_plant_anim.py → Art/Varco/Animations/Player/Anim_Chibi_Plant.fbx(IK로 잡은 무릎 꿇기 자세).
 // 동작: 오른발을 뒤로 빼며 오른무릎을 꿇고(왼무릎은 세우고 왼손을 얹음) 오른손으로 앞 땅을 짚어 심은 뒤 일어선다.
 // 심는 사람은 도끼를 땅에 내려놓아(Carry·Grip 레이어를 끔) 두 손이 빈다.
+// 다 만든 뒤 씨앗을 놓는 순간(PlantMoment) 오른손이 땅을 짚는 곳을 재서 EndingSettings의 서는 곳(앞·오른쪽)에 넣는다: 씨앗이 손 아래에 놓인다.
 // Blender를 거치면 뼈대 경로(Armature 노드)·뼈 길이가 조금 달라 유니티 자동 리타깃이 틀어진다.
 // 그래서 원본을 일반(Generic)으로 들여와 프레임마다 뼈의 "쉬는 자세 대비 회전"을 플레이어 모델에 옮기고, 그 자세를 근육 값으로 읽는다.
 // 원본 0프레임은 T자세(기준), 동작은 그 다음 프레임부터다(들여온 기본 자세는 T자세가 아니다).
@@ -49,6 +50,7 @@ public static class PlantClipBuilder
             var _controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(CONTROLLER_PATH);
             AddPlantState(_controller, _saved);
             GroundClip(_saved);
+            MeasureReach(_settings);
             AssetDatabase.SaveAssets();
             Debug.Log($"[PlantClipBuilder] {CLIP_PATH} 길이 {_saved.length:F2}초, {PLANT_STATE} 상태를 {LOCOMOTION_LAYER} 레이어에 넣었다.");
         }
@@ -301,6 +303,18 @@ public static class PlantClipBuilder
 
     private static Animator FindBody(GameObject _player)
     {
+        Animator _body = FindBodyOrNull(_player);
+        if (_body == null)
+        {
+            throw new System.InvalidOperationException($"{PLAYER_PATH}에 {BODY_NAME}이 없다.");
+        }
+
+        return _body;
+    }
+
+    /// <summary>플레이어 프리팹의 몸(ChibiBody) Animator, 없으면 null(테스트가 몸 모델 없는 컴퓨터에서 건너뛸 때).</summary>
+    internal static Animator FindBodyOrNull(GameObject _player)
+    {
         foreach (var _animator in _player.GetComponentsInChildren<Animator>(true))
         {
             if (_animator.name == BODY_NAME)
@@ -309,11 +323,11 @@ public static class PlantClipBuilder
             }
         }
 
-        throw new System.InvalidOperationException($"{PLAYER_PATH}에 {BODY_NAME}이 없다.");
+        return null;
     }
 
-    // 심기 자세(정규화 시간)일 때 몸 겉면의 가장 낮은 점이 플레이어 발밑(최상위 위치)에서 얼마나 높은지(m). 게임에서처럼 도끼 든 팔 레이어는 끈다.
-    private static float LowestPoint(Animator _body, float _normalizedTime)
+    // 심기 자세(정규화 시간)를 몸에 준다. 게임에서처럼 도끼 든 팔 레이어는 끈다.
+    private static void PoseAt(Animator _body, float _normalizedTime)
     {
         _body.Rebind();
         foreach (string _layerName in AXE_LAYERS)
@@ -323,7 +337,11 @@ public static class PlantClipBuilder
 
         _body.Play(PLANT_STATE, _body.GetLayerIndex(LOCOMOTION_LAYER), _normalizedTime);
         _body.Update(0f);
-        float _low = float.MaxValue;
+    }
+
+    // 몸 겉면의 정점(세계 좌표)을 모두 돈다.
+    private static void ForEachVertex(Animator _body, System.Action<Vector3> _visit)
+    {
         var _mesh = new Mesh();
         try
         {
@@ -337,7 +355,7 @@ public static class PlantClipBuilder
                 _skin.BakeMesh(_mesh, true);
                 foreach (Vector3 _vertex in _mesh.vertices)
                 {
-                    _low = Mathf.Min(_low, _skin.transform.TransformPoint(_vertex).y);
+                    _visit(_skin.transform.TransformPoint(_vertex));
                 }
             }
         }
@@ -345,8 +363,55 @@ public static class PlantClipBuilder
         {
             Object.DestroyImmediate(_mesh);
         }
+    }
 
+    // 심기 자세(정규화 시간)일 때 몸 겉면의 가장 낮은 점이 플레이어 발밑(최상위 위치)에서 얼마나 높은지(m).
+    private static float LowestPoint(Animator _body, float _normalizedTime)
+    {
+        PoseAt(_body, _normalizedTime);
+        float _low = float.MaxValue;
+        ForEachVertex(_body, _point => _low = Mathf.Min(_low, _point.y));
         return _low - _body.transform.root.position.y;
+    }
+
+    /// <summary>심기 자세(정규화 시간)에서 오른손이 땅을 짚는 점(세계 좌표): 손목 둘레(아래팔 길이 안)의 가장 낮은 정점.</summary>
+    internal static Vector3 HandContact(Animator _body, float _normalizedTime)
+    {
+        PoseAt(_body, _normalizedTime);
+        Vector3 _wrist = _body.GetBoneTransform(HumanBodyBones.RightHand).position;
+        float _reach = Vector3.Distance(_wrist, _body.GetBoneTransform(HumanBodyBones.RightLowerArm).position);
+        Vector3 _contact = _wrist;
+        float _low = float.MaxValue;
+        ForEachVertex(_body, _point =>
+        {
+            if (Vector3.Distance(_point, _wrist) <= _reach && _point.y < _low)
+            {
+                _low = _point.y;
+                _contact = _point;
+            }
+        });
+        return _contact;
+    }
+
+    // 씨앗을 놓는 순간 오른손이 짚는 곳을 재서 EndingSettings의 서는 곳(앞·오른쪽 거리)에 넣는다 → 씨앗이 손 아래에 놓인다.
+    private static void MeasureReach(EndingSettings _settings)
+    {
+        var _player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PLAYER_PATH));
+        try
+        {
+            _player.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            Vector3 _hand = HandContact(FindBody(_player), _settings.PlantMoment);
+            var _serialized = new SerializedObject(_settings);
+            _serialized.FindProperty("_planterStandOff").floatValue = _hand.z;
+            _serialized.FindProperty("_planterStandSide").floatValue = _hand.x;
+            _serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(_settings);
+            Debug.Log($"[PlantClipBuilder] 씨앗 놓는 순간 오른손: 앞 {_hand.z:F3}m, 오른쪽 {_hand.x:F3}m, 높이 {_hand.y:F3}m → EndingSettings에 넣었다.");
+        }
+        finally
+        {
+            Object.DestroyImmediate(_player);
+        }
     }
 
     private static void AddRootKeys(AnimationCurve[] _curves, float _time, HumanPose _pose)

@@ -12,10 +12,18 @@ public static class EndingStage
         return new Vector3(_point.x, 0f, _point.z);
     }
 
-    /// <summary>심는 사람이 멈춰 서서 심는 곳(심는 자리 바로 뒤, 카메라를 본다)</summary>
+    /// <summary>심는 사람이 멈춰 서서 심는 곳: 정면(카메라)을 보고 꿇어 앉았을 때 오른손이 씨앗 자리 땅에 닿게, 심는 자리에서 뒤·왼쪽으로 물러난 곳</summary>
     public static Vector3 PlanterStand(Vector3 _plant, Vector3 _grinderFront, EndingSettings _settings)
     {
-        return _plant - Flat(_grinderFront) * _settings.PlanterStandOff;
+        Vector3 _front = Flat(_grinderFront);
+        Vector3 _right = Vector3.Cross(Vector3.up, _front);
+        return _plant - _front * _settings.PlanterStandOff - _right * _settings.PlanterStandSide;
+    }
+
+    /// <summary>심는 사람이 바라볼 점: 늘 정면(카메라 쪽). 씨앗 쪽으로 몸을 돌리면 손이 닿는 곳이 어긋난다.</summary>
+    public static Vector3 PlanterLook(Vector3 _position, Vector3 _grinderFront)
+    {
+        return _position + Flat(_grinderFront);
     }
 
     /// <summary>심는 사람이 걸어오기 시작하는 곳(멈출 곳에서 걷는 거리만큼 뒤)</summary>

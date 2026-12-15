@@ -214,7 +214,7 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
             Vector3 _spot = _phase <= EndingPhase.Walk
                 ? EndingStage.PlanterStart(_plant, Front, _settings)
                 : EndingStage.PlanterStand(_plant, Front, _settings);
-            _me.CinematicPlace(_spot, _plant);
+            _me.CinematicPlace(_spot, EndingStage.PlanterLook(_spot, Front));
         }
         else
         {
@@ -270,7 +270,8 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         {
             Vector3 _from = EndingStage.PlanterStart(_plant, Front, _settings);
             Vector3 _to = EndingStage.PlanterStand(_plant, Front, _settings);
-            _planter.CinematicMove(Vector3.Lerp(_from, _to, _progress), _plant);
+            Vector3 _at = Vector3.Lerp(_from, _to, _progress);
+            _planter.CinematicMove(_at, EndingStage.PlanterLook(_at, Front));
         }
 
         // 심기 시작에 들어온 화면만 동작을 튼다(그 뒤에 들어온 사람은 이미 서 있는 모습).
@@ -279,7 +280,8 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
             _hasPlayedPlant = true;
             if (_planter.IsOwner)
             {
-                _planter.CinematicPlace(EndingStage.PlanterStand(_plant, Front, _settings), _plant);
+                Vector3 _stand = EndingStage.PlanterStand(_plant, Front, _settings);
+                _planter.CinematicPlace(_stand, EndingStage.PlanterLook(_stand, Front));
             }
 
             if (_progress < _settings.PlantMoment)

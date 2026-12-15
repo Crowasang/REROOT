@@ -14,11 +14,11 @@ public class EndingSettings : ScriptableObject
     [Tooltip("심는 사람이 걸어오는 시간")]
     [SerializeField, Min(0.1f)] private float _walkSeconds = 2.5f;
     [Tooltip("쪼그려 심는 시간(Clip_Plant 한 번)")]
-    [SerializeField, Min(0.1f)] private float _plantSeconds = 2.2f;
+    [SerializeField, Min(0.1f)] private float _plantSeconds = 3.2f;
     [Tooltip("심는 동작 중 씨앗을 땅에 내려놓는 순간(0~1)")]
-    [SerializeField, Range(0f, 1f)] private float _plantMoment = 0.55f;
+    [SerializeField, Range(0f, 1f)] private float _plantMoment = 0.4f;
     [Tooltip("심기 단계에서 무릎이 땅에 닿아 도끼를 옆에 내려놓는 시점(0~1, 씨앗 놓는 시점보다 앞)")]
-    [SerializeField, Range(0f, 1f)] private float _axeDownMoment = 0.3f;
+    [SerializeField, Range(0f, 1f)] private float _axeDownMoment = 0.26f;
     [Tooltip("싹이 자라는 시간")]
     [SerializeField, Min(0.1f)] private float _sproutSeconds = 2f;
     [Tooltip("카메라가 빠지며 초록 물결이 숲 끝까지 번지는 시간")]
@@ -33,10 +33,12 @@ public class EndingSettings : ScriptableObject
     [SerializeField] private float _plantSide = 7f;
     [Tooltip("심는 사람이 걸어오는 거리")]
     [SerializeField, Min(0.5f)] private float _walkDistance = 4f;
-    [Tooltip("심는 사람이 멈춰 서는 곳과 심는 자리 사이")]
+    [Tooltip("심는 사람이 서는 곳에서 씨앗 자리까지 앞으로(꿇어 앉은 오른손이 땅에 닿는 곳). REROOT/Coop/Build Plant Clip이 클립에서 재서 넣는다")]
     [SerializeField, Min(0.1f)] private float _planterStandOff = 0.6f;
+    [Tooltip("심는 사람이 서는 곳에서 씨앗 자리까지 오른쪽으로(오른손이 오른무릎 바깥을 짚는다). Build Plant Clip이 재서 넣는다")]
+    [SerializeField] private float _planterStandSide;
     [Tooltip("심는 사람이 무릎 꿇을 때 도끼를 내려놓는 곳: 심는 자리 앞(꿇는 곳) 오른쪽으로 이만큼")]
-    [SerializeField, Min(0f)] private float _groundAxeSide = 0.45f;
+    [SerializeField, Min(0f)] private float _groundAxeSide = 0.8f;
     [Tooltip("지켜보는 사람이 심는 자리에서 떨어진 거리")]
     [SerializeField, Min(1f)] private float _watcherRadius = 3f;
     [Tooltip("지켜보는 사람 자리 각도(도, 카메라 반대쪽 기준 좌우). 앞에서부터 차례로 쓴다.")]
@@ -71,6 +73,7 @@ public class EndingSettings : ScriptableObject
     public float GroundAxeSide => _groundAxeSide;
     public float WalkDistance => _walkDistance;
     public float PlanterStandOff => _planterStandOff;
+    public float PlanterStandSide => _planterStandSide;
     public float WatcherRadius => _watcherRadius;
     public float[] WatcherAngles => _watcherAngles;
     public float CameraStartBack => _cameraStartBack;

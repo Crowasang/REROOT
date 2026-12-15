@@ -16,17 +16,18 @@ MonoBehaviour:
   _blackSeconds: 0.6
   _fadeInSeconds: 0.8
   _walkSeconds: 2.5
-  _plantSeconds: 2.2
-  _plantMoment: 0.55
-  _axeDownMoment: 0.3
+  _plantSeconds: 3.2
+  _plantMoment: 0.4
+  _axeDownMoment: 0.26
   _sproutSeconds: 2
   _ringSeconds: 9
   _holdSeconds: 1.5
   _plantForward: 4
   _plantSide: 7
   _walkDistance: 4
-  _planterStandOff: 0.6
-  _groundAxeSide: 0.45
+  _planterStandOff: 0.29926026
+  _planterStandSide: 0.39195105
+  _groundAxeSide: 0.8
   _watcherRadius: 3
   _watcherAngles:
   - -40

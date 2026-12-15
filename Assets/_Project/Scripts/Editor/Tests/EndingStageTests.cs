@@ -109,6 +109,37 @@ public class EndingStageTests
         Assert.AreEqual(0f, _axe.y, 1e-3f);
     }
 
+
+    [Test]
+    public void PlanterStand_HandReachLandsOnPlantPoint()
+    {
+        var _serialized = new UnityEditor.SerializedObject(_settings);
+        _serialized.FindProperty("_planterStandOff").floatValue = 0.5f;
+        _serialized.FindProperty("_planterStandSide").floatValue = 0.3f;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+        Vector3 _plant = EndingStage.PlantPoint(GRINDER, GRINDER_FRONT, _settings);
+        Vector3 _stand = EndingStage.PlanterStand(_plant, GRINDER_FRONT, _settings);
+        Vector3 _right = Vector3.Cross(Vector3.up, GRINDER_FRONT.normalized);
+
+        // 서는 곳에서 앞으로 StandOff, 오른쪽으로 StandSide 가면 꿇어 앉은 오른손이 닿는 곳 = 씨앗 자리
+        Vector3 _reach = _stand + GRINDER_FRONT.normalized * 0.5f + _right * 0.3f;
+        Assert.AreEqual(0f, Vector3.Distance(_reach, _plant), 1e-3f);
+    }
+
+    [Test]
+    public void PlanterLook_FacesFrontEvenWhenSeedIsToTheSide()
+    {
+        var _serialized = new UnityEditor.SerializedObject(_settings);
+        _serialized.FindProperty("_planterStandSide").floatValue = 0.3f;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+        Vector3 _plant = EndingStage.PlantPoint(GRINDER, GRINDER_FRONT, _settings);
+        Vector3 _stand = EndingStage.PlanterStand(_plant, GRINDER_FRONT, _settings);
+
+        // 씨앗 쪽으로 몸을 돌리면 손이 닿는 곳이 어긋난다 → 늘 카메라 쪽(정면)을 본다
+        Vector3 _look = EndingStage.PlanterLook(_stand, GRINDER_FRONT) - _stand;
+        Assert.AreEqual(1f, Vector3.Dot(_look.normalized, GRINDER_FRONT.normalized), 1e-4f);
+    }
+
     [Test]
     public void AxeDownMoment_BeforePlantMoment()
     {
