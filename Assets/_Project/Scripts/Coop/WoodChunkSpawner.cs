@@ -20,6 +20,7 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
     private readonly FloorWoodLedger _ledger;
     private readonly TreeFellerLedger _fellers;
     private readonly IGrindZone _grinder;
+    private readonly ICrewRoster _crew;
     private readonly List<int> _amounts = new();
     private readonly List<ulong> _clearBuffer = new();
     private int _pendingAmount;
@@ -33,8 +34,10 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
         CoopSettings _settings,
         NetworkObject _chunkPrefab,
         TreeFellerLedger _fellers,
-        IGrindZone _grinder)
+        IGrindZone _grinder,
+        ICrewRoster _crew)
     {
+        this._crew = _crew;
         this._fellers = _fellers;
         this._grinder = _grinder;
         this._networkManager = _networkManager;
@@ -134,15 +137,26 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
         int _wood = Mathf.RoundToInt(_stats.Evaluate(StatType.WoodGain, _forest.RewardFor(_placement)) * _scale);
         // 행운 수확: 확률로 목재 두 배
         _wood = ChanceRoll.DoubleIf(_wood, _stats.Evaluate(StatType.DoubleWoodChance, 0f), UnityEngine.Random.value);
-        // 마지막 강화를 샀으면 가방을 거치지 않고 분쇄기로 바로 보낸다(친 사람 장부만 비운다).
-        if (FinalSweep.SendsWoodToGrinder(_stats.Evaluate(StatType.WoodToGrinder, 0f)))
+        // 마지막에 친 사람을 먼저 꺼낸다. 일꾼이 벴으면 늘 일꾼 가방, 플레이어는 마지막 강화가 있으면 분쇄기로 바로 보낸다.
+        bool _hasFeller = _fellers.TryTake(_index, out ulong _fellerId);
+        bool _isCrew = _hasFeller && CrewIds.TryGetSlot(_fellerId, out _);
+        bool _woodToGrinder = FinalSweep.SendsWoodToGrinder(_stats.Evaluate(StatType.WoodToGrinder, 0f));
+        switch (FellerRoute.For(_isCrew, _woodToGrinder))
         {
-            _fellers.TryTake(_index, out _);
-            _wood -= _grinder.ServerAdd(_wood);
-        }
-        else
-        {
-            _wood -= GiveToFeller(_index, _wood);
+            case FellerRouteKind.CrewBackpack:
+                // 일꾼이 사라졌으면 바닥에 떨군다.
+                if (_crew.TryGet(_fellerId, out ICrewMember _member))
+                {
+                    _wood -= _member.ServerAddAll(_wood);
+                }
+
+                break;
+            case FellerRouteKind.Grinder:
+                _wood -= _grinder.ServerAdd(_wood);
+                break;
+            default:
+                _wood -= _hasFeller ? GiveToPlayer(_fellerId, _wood) : 0;
+                break;
         }
 
         if (_wood > 0)
@@ -151,11 +165,10 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
         }
     }
 
-    // 마지막에 친 사람 가방에 전부 넣고(용량을 넘어도) 담은 양을 돌려준다. 그 사람이 나갔으면 0(바닥에 떨군다).
-    private int GiveToFeller(int _index, int _wood)
+    // 마지막에 친 플레이어 가방에 전부 넣고(용량을 넘어도) 담은 양을 돌려준다. 그 사람이 나갔으면 0(바닥에 떨군다).
+    private int GiveToPlayer(ulong _clientId, int _wood)
     {
-        if (!_fellers.TryTake(_index, out ulong _clientId)
-            || !_networkManager.ConnectedClients.TryGetValue(_clientId, out NetworkClient _client)
+        if (!_networkManager.ConnectedClients.TryGetValue(_clientId, out NetworkClient _client)
             || _client.PlayerObject == null
             || !_client.PlayerObject.TryGetComponent(out PlayerBackpack _backpack))
         {

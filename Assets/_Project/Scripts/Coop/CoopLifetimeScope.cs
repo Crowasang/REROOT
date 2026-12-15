@@ -164,6 +164,8 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.Register<ServerHitDealer>(Lifetime.Singleton);
         // 나무별 마지막에 친 사람(쓰러지면 그 사람 가방에 목재를 넣는다: ServerHitDealer가 적고 WoodChunkSpawner가 꺼낸다)
         _builder.Register<TreeFellerLedger>(Lifetime.Singleton);
+        // 서버 일꾼 명단·나무 예약
+        _builder.Register<CrewRoster>(Lifetime.Singleton).As<ICrewRoster>();
         _builder.Register<SplinterSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.Register<LightningSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.Register<AxeThrowSkill>(Lifetime.Singleton).As<ISwingSkill>();
