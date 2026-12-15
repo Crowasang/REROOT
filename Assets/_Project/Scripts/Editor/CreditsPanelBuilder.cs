@@ -1,0 +1,168 @@
+using TMPro;
+using Unity.Netcode;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 메뉴 REROOT/Coop/Build Credits Panel: 엔딩 크레딧 프리팹(CreditsPanel)을 만든다. 다시 돌리면 프리팹을 새로 만든다.
+// 지금 열린 씬이 CoopScene이면 크레딧 화면과 건너뛰기 표 오브젝트(CreditsSkipSync)를 씬에 놓고 CoopLifetimeScope에 연결한다
+// (이미 연결돼 있으면 건너뛴다). 씬 저장은 직접 한다.
+public static class CreditsPanelBuilder
+{
+    private const string PANEL_PREFAB_PATH = "Assets/_Project/Prefabs/UI/CreditsPanel.prefab";
+    private const string SCENE_NAME = "CoopScene";
+    // 엔딩 창(28) 바로 아래. 둘이 같이 보일 일은 없다.
+    private const int SORTING_ORDER = 27;
+    private const float CONTENT_WIDTH = 1500f;
+
+    private static readonly Color SHADE_COLOR = new(0f, 0f, 0f, 0.35f);
+    private static readonly Color GOLD_COLOR = new(0.95f, 0.78f, 0.4f);
+    private static readonly Color HEADING_COLOR = new(0.78f, 0.86f, 0.62f);
+    private static readonly Color TEXT_COLOR = new(0.95f, 0.94f, 0.88f);
+
+    // 제목 줄(번역함)과 값 줄(고유 이름이라 그대로)
+    private static readonly (string _heading, string _value)[] ENTRIES =
+    {
+        ("Created by", "Crowasang"),
+        ("Engine", "Unity (Universal Render Pipeline, Netcode for GameObjects, Unity Relay)"),
+        ("Libraries", "VContainer, UniTask, R3, DOTween, Newtonsoft JSON, NuGetForUnity"),
+        ("Fonts", "Cinzel, Nunito, Noto Sans KR (SIL Open Font License)"),
+        ("3D models, icons, textures, sound and music", "VARCO"),
+        ("Tools", "Blender, Claude Code"),
+    };
+
+    [MenuItem("REROOT/Coop/Build Credits Panel")]
+    public static void Build()
+    {
+        TMP_FontAsset _titleFont = EditorUiFactory.LoadFont(EditorUiFactory.TITLE_FONT_GUID);
+        TMP_FontAsset _bodyFont = EditorUiFactory.LoadFont(EditorUiFactory.BODY_FONT_GUID);
+        if (_titleFont == null || _bodyFont == null)
+        {
+            Debug.LogError("[크레딧] 글꼴을 찾지 못함");
+            return;
+        }
+
+        GameObject _root = CreatePanel(_titleFont, _bodyFont);
+        PrefabUtility.SaveAsPrefabAsset(_root, PANEL_PREFAB_PATH);
+        Object.DestroyImmediate(_root);
+        Debug.Log($"[크레딧] 프리팹 저장: {PANEL_PREFAB_PATH}");
+
+        InstallInOpenScene();
+    }
+
+    private static GameObject CreatePanel(TMP_FontAsset _titleFont, TMP_FontAsset _bodyFont)
+    {
+        GameObject _root = new("CreditsPanel", typeof(RectTransform));
+        EditorUiFactory.Stretch((RectTransform)_root.transform);
+        Canvas _canvas = _root.AddComponent<Canvas>();
+        _canvas.overrideSorting = true;
+        _canvas.sortingOrder = SORTING_ORDER;
+        CreditsView _view = _root.AddComponent<CreditsView>();
+
+        GameObject _window = EditorUiFactory.CreateChild("Window", _root.transform);
+        RectTransform _screen = (RectTransform)_window.transform;
+        EditorUiFactory.Stretch(_screen);
+        Image _shade = _window.AddComponent<Image>();
+        _shade.color = SHADE_COLOR;
+        _shade.raycastTarget = false;
+        CanvasGroup _canvasGroup = _window.AddComponent<CanvasGroup>();
+        _canvasGroup.blocksRaycasts = false;
+        _canvasGroup.interactable = false;
+
+        GameObject _contentObject = EditorUiFactory.CreateChild("Content", _window.transform);
+        RectTransform _content = (RectTransform)_contentObject.transform;
+        _content.anchorMin = _content.anchorMax = new Vector2(0.5f, 0.5f);
+        _content.pivot = new Vector2(0.5f, 1f);
+
+        float _y = 0f;
+        AddLine(_content, "Title", "REROOT", _titleFont, 120f, GOLD_COLOR, false, 150f, ref _y);
+        _y -= 90f;
+        for (int i = 0; i < ENTRIES.Length; i++)
+        {
+            AddLine(_content, $"Heading{i}", ENTRIES[i]._heading, _bodyFont, 30f, HEADING_COLOR, true, 44f, ref _y);
+            AddLine(_content, $"Value{i}", ENTRIES[i]._value, _bodyFont, 38f, TEXT_COLOR, false, 56f, ref _y);
+            _y -= 70f;
+        }
+
+        _y -= 380f;
+        RectTransform _lastLine = AddLine(_content, "Thanks", "Thanks for playing", _titleFont, 72f, GOLD_COLOR, true, 100f, ref _y);
+        _content.sizeDelta = new Vector2(CONTENT_WIDTH, -_y);
+
+        TMP_Text _skip = EditorUiFactory.CreateText("SkipText", _window.transform, "ESC to skip 0/1", _bodyFont, 28f, TEXT_COLOR, false);
+        _skip.alignment = TextAlignmentOptions.BottomRight;
+        RectTransform _skipRect = _skip.rectTransform;
+        _skipRect.anchorMin = _skipRect.anchorMax = _skipRect.pivot = new Vector2(1f, 0f);
+        _skipRect.anchoredPosition = new Vector2(-48f, 36f);
+        _skipRect.sizeDelta = new Vector2(600f, 50f);
+
+        _window.SetActive(false);
+
+        SerializedObject _serialized = new(_view);
+        _serialized.FindProperty("_window").objectReferenceValue = _window;
+        _serialized.FindProperty("_canvasGroup").objectReferenceValue = _canvasGroup;
+        _serialized.FindProperty("_screen").objectReferenceValue = _screen;
+        _serialized.FindProperty("_content").objectReferenceValue = _content;
+        _serialized.FindProperty("_lastLine").objectReferenceValue = _lastLine;
+        _serialized.FindProperty("_skipText").objectReferenceValue = _skip;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+        return _root;
+    }
+
+    // 줄 묶음 위쪽에서 _y만큼 내려간 곳에 한 줄을 놓고 _y를 줄 높이만큼 내린다. 줄의 기준점은 가운데.
+    private static RectTransform AddLine(RectTransform _content, string _name, string _text, TMP_FontAsset _font, float _size,
+        Color _color, bool _localized, float _height, ref float _y)
+    {
+        TMP_Text _label = EditorUiFactory.CreateText(_name, _content, _text, _font, _size, _color, _localized);
+        RectTransform _rect = _label.rectTransform;
+        _rect.anchorMin = _rect.anchorMax = new Vector2(0.5f, 1f);
+        _rect.pivot = new Vector2(0.5f, 0.5f);
+        _rect.sizeDelta = new Vector2(CONTENT_WIDTH, _height);
+        _rect.anchoredPosition = new Vector2(0f, _y - _height * 0.5f);
+        _y -= _height;
+        return _rect;
+    }
+
+    private static void InstallInOpenScene()
+    {
+        UnityEngine.SceneManagement.Scene _scene = EditorSceneManager.GetActiveScene();
+        CoopLifetimeScope _scope = Object.FindFirstObjectByType<CoopLifetimeScope>();
+        if (_scene.name != SCENE_NAME || _scope == null)
+        {
+            Debug.Log($"[크레딧] {SCENE_NAME}을 열고 다시 실행하면 씬에도 놓는다.");
+            return;
+        }
+
+        SerializedObject _scopeSerialized = new(_scope);
+        SerializedProperty _viewProperty = _scopeSerialized.FindProperty("_creditsView");
+        if (_viewProperty.objectReferenceValue == null)
+        {
+            CoopHud _hud = Object.FindFirstObjectByType<CoopHud>(FindObjectsInactive.Include);
+            Canvas _canvas = _hud != null ? _hud.GetComponentInParent<Canvas>(true).rootCanvas : null;
+            if (_canvas == null)
+            {
+                Debug.LogError("[크레딧] CoopHud가 든 Canvas를 찾지 못함");
+                return;
+            }
+
+            GameObject _instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PANEL_PREFAB_PATH), _canvas.transform);
+            _instance.transform.SetAsLastSibling();
+            Undo.RegisterCreatedObjectUndo(_instance, "Install Credits Panel");
+            _viewProperty.objectReferenceValue = _instance.GetComponent<CreditsView>();
+        }
+
+        SerializedProperty _skipProperty = _scopeSerialized.FindProperty("_creditsSkipSync");
+        if (_skipProperty.objectReferenceValue == null)
+        {
+            GameObject _skipObject = new("CreditsSkipSync");
+            _skipObject.AddComponent<NetworkObject>();
+            CreditsSkipSync _skipSync = _skipObject.AddComponent<CreditsSkipSync>();
+            Undo.RegisterCreatedObjectUndo(_skipObject, "Install Credits Skip Sync");
+            _skipProperty.objectReferenceValue = _skipSync;
+        }
+
+        _scopeSerialized.ApplyModifiedProperties();
+        EditorSceneManager.MarkSceneDirty(_scene);
+        Debug.Log("[크레딧] CoopScene에 놓고 CoopLifetimeScope에 연결했다. 씬을 저장한다.");
+    }
+}
