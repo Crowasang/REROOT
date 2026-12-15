@@ -127,12 +127,12 @@ MonoBehaviour:
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC II"
   - _english: Prime Timber III
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC III"
-  - _english: +100% money per wood
-    _korean: "\uBAA9\uC7AC\uB2F9 \uB3C8 +100%"
-  - _english: +200% money per wood
-    _korean: "\uBAA9\uC7AC\uB2F9 \uB3C8 +200%"
-  - _english: +400% money per wood
-    _korean: "\uBAA9\uC7AC\uB2F9 \uB3C8 +400%"
+  - _english: +100% gold per wood
+    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +100%"
+  - _english: +200% gold per wood
+    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +200%"
+  - _english: +400% gold per wood
+    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +400%"
   - _english: Sprint Boots I
     _korean: "\uC9C8\uC8FC \uC7A5\uD654 I"
   - _english: Sprint Boots II
@@ -145,8 +145,8 @@ MonoBehaviour:
     _korean: "\uB2EB\uAE30"
   - _english: Tab to close
     _korean: "Tab\uC73C\uB85C \uB2EB\uAE30"
-  - _english: Money
-    _korean: "\uB3C8"
+  - _english: Gold
+    _korean: "\uACE8\uB4DC"
   - _english: REROOT
     _korean: REROOT
   - _english: Cost
@@ -170,8 +170,8 @@ MonoBehaviour:
     _korean: "\uD658\uC0DD {0}\uBC88"
   - _english: Title
     _korean: \uD0C0\uC774\uD2C0\uB85C
-  - _english: Start a rebirth? Money and upgrades reset.
-    _korean: "\uD658\uC0DD\uD560\uAE4C\uC694? \uB3C8\uACFC \uAC15\uD654\uAC00 \uCC98\uC74C\uC73C\uB85C
+  - _english: Start a rebirth? Gold and upgrades reset.
+    _korean: "\uD658\uC0DD\uD560\uAE4C\uC694? \uACE8\uB4DC\uC640 \uAC15\uD654\uAC00 \uCC98\uC74C\uC73C\uB85C
       \uB3CC\uC544\uAC00\uC694."
   - _english: Seeds {0}
     _korean: "\uC528\uC557 {0}"
@@ -341,8 +341,8 @@ MonoBehaviour:
     _korean: "\uBC88\uAC1C\uAC00 \uC606 \uB098\uBB34\uB85C \uD290"
   - _english: +10% swing speed
     _korean: "\uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +10%"
-  - _english: Starting money +200
-    _korean: "\uC2DC\uC791 \uB3C8 +200"
+  - _english: Starting gold +200
+    _korean: "\uC2DC\uC791 \uACE8\uB4DC +200"
   - _english: Grinds 200% faster
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +200%"
   - _english: Press Q to warp wood to the grinder
@@ -395,7 +395,7 @@ MonoBehaviour:
   - _english: Carry
     _korean: "\uC6B4\uBC18"
   - _english: Grinder
-    _korean: "\uBD84\uC1C4\xB7\uB3C8"
+    _korean: "\uBD84\uC1C4\xB7\uACE8\uB4DC"
   - _english: Requires {0}
     _korean: "{0} \uAD6C\uB9E4 \uC2DC \uACF5\uAC1C"
   - _english: Locked
@@ -462,5 +462,5 @@ MonoBehaviour:
     _korean: "\uCC98\uC74C\uBD80\uD130"
   - _english: Start a new game?
     _korean: "\uCC98\uC74C\uBD80\uD130 \uC2DC\uC791\uD560\uAE4C\uC694?"
-  - _english: Team money, upgrades, seeds and the forest will be erased.
-    _korean: "\uD300 \uB3C8, \uAC15\uD654, \uC528\uC557, \uC232\uC774 \uBAA8\uB450 \uC9C0\uC6CC\uC838\uC694."
+  - _english: Team gold, upgrades, seeds and the forest will be erased.
+    _korean: "\uD300 \uACE8\uB4DC, \uAC15\uD654, \uC528\uC557, \uC232\uC774 \uBAA8\uB450 \uC9C0\uC6CC\uC838\uC694."
