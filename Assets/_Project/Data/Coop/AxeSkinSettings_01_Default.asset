@@ -20,16 +20,16 @@ MonoBehaviour:
   - _model: {fileID: 919132149155446097, guid: 3f71ef4e07833b247af2a3d2a8958410, type: 3}
     _localPosition: {x: 0, y: 0, z: 0}
     _localEuler: {x: 0, y: 0, z: 0}
-    _scale: 1.1
+    _scale: 1
   - _model: {fileID: 919132149155446097, guid: 5af4f62a29058fb4b8dcf95a2f23de4f, type: 3}
     _localPosition: {x: 0, y: 0, z: 0}
     _localEuler: {x: 0, y: 0, z: 0}
-    _scale: 1.1
+    _scale: 1
   - _model: {fileID: 919132149155446097, guid: 65868d894c930364c8f9866def8a057a, type: 3}
     _localPosition: {x: 0, y: 0, z: 0}
     _localEuler: {x: 0, y: 0, z: 0}
-    _scale: 1.1
+    _scale: 1
   - _model: {fileID: 919132149155446097, guid: 49c025dd3680b184092eedccf6d2635f, type: 3}
     _localPosition: {x: 0, y: 0, z: 0}
     _localEuler: {x: 0, y: 0, z: 0}
-    _scale: 1.1
+    _scale: 1
