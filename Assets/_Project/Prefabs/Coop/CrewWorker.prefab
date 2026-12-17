@@ -114,8 +114,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6174593924462814632}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.5344691, y: 0.46297172, z: -0.54325855, w: 0.45262584}
-  m_LocalPosition: {x: 0.015, y: 0.022, z: 0.052}
+  m_LocalRotation: {x: 0.5315496, y: 0.45494032, z: -0.54876083, w: 0.45754352}
+  m_LocalPosition: {x: 0.014980892, y: 0.023041997, z: 0.051552303}
   m_LocalScale: {x: 0.79176503, y: 0.79176503, z: 0.7917657}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -170,7 +170,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1655937438
+  GlobalObjectIdHash: 2830940098
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -245,8 +245,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrewAnimator
   ShowTopMostFoldoutHeaderGroup: 1
   _bodyAnimator: {fileID: 2698705084323867666}
-  _chopClip: {fileID: 7400000, guid: e8dad88920179a644bee73a6fb8f8383, type: 2}
+  _chopClip: {fileID: 7400000, guid: 4419272687f851a49972e385226e91b8, type: 2}
   _speedSmoothTime: 0.15
+  _idleLift: 0.01
   _chopFadeTime: 0.05
 --- !u!114 &393314693682564369
 MonoBehaviour:
@@ -323,6 +324,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 554850442510106554, guid: eb0b6f28abf88614397cc0b1ed5ef766, type: 3}
+      propertyPath: m_Quality
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 554850442510106554, guid: eb0b6f28abf88614397cc0b1ed5ef766, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 51f2ba3a164a6cf458570eb0fac8ab7b, type: 2}
@@ -333,7 +338,7 @@ PrefabInstance:
     - target: {fileID: 5866666021909216657, guid: eb0b6f28abf88614397cc0b1ed5ef766, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 22100000, guid: 6182a53c65da196438801840017dbed3, type: 2}
+      objectReference: {fileID: 22100000, guid: c9fe409ae4d66b441bf9c93ef969bfcb, type: 2}
     - target: {fileID: 5866666021909216657, guid: eb0b6f28abf88614397cc0b1ed5ef766, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
