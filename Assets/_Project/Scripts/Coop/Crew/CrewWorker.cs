@@ -36,6 +36,8 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
     // 강화가 바뀔 때만 다시 계산한다(매 프레임 Evaluate 하지 않게).
     private float _moveSpeed;
     private float _swingsPerSecond;
+    private float _damageShare;
+    private float _damageCarry;
     private int _damage;
     private float _attackRadius;
     private readonly List<int> _hitTargets = new();
@@ -77,6 +79,7 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
         _swingTimer = 0f;
         _hitPending = false;
         _feedDone = false;
+        _damageCarry = 0f;
         _roster.Add(this);
         _isServerActive = true;
         RefreshStats();
@@ -211,10 +214,16 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
             _hitPending = false;
             // 공격 범위는 플레이어와 같이 받는다(스킬·치명타·두 번 치기는 없다). 노린 나무를 가운데 두고 둘레를 함께 친다.
             int _scaled = PlayerCountScaling.ScaleDamage(_damage, NetworkManager.ConnectedClientsIds.Count, _coopSettings.HpPerExtraPlayer);
+            int _dealt = CrewMath.TakeDamage(_scaled, _damageShare, ref _damageCarry);
+            if (_dealt <= 0)
+            {
+                return;
+            }
+
             _forest.QueryHittable(_treePosition, _attackRadius, _hitTargets);
             foreach (int _index in _hitTargets)
             {
-                _hitDealer.DealTree(CrewIds.ToAttackerId(Slot), _index, _scaled, 0f, 1f);
+                _hitDealer.DealTree(CrewIds.ToAttackerId(Slot), _index, _dealt, 0f, 1f);
             }
 
             _hitTargets.Clear();
@@ -229,6 +238,7 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
             return false;
         }
 
+        // 일꾼 자신에게서 가장 가까운 나무로 간다(멀리 걸어가지 않게).
         if (_finder.TryAssign(_position, out _target))
         {
             return true;
@@ -322,7 +332,9 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
         _moveSpeed = _stats.Evaluate(StatType.MoveSpeed, _playerStats.MoveSpeed);
         float _attacksPerSecond = _stats.Evaluate(StatType.AttacksPerSecond, _playerStats.AttacksPerSecond);
         float _efficiency = _stats.Evaluate(StatType.CrewEfficiency, _settings.BaseEfficiency);
-        _swingsPerSecond = 1f / CrewMath.SwingInterval(_attacksPerSecond, _efficiency);
+        // 보이는 휘두르기는 공격 속도 × 비율로 빠르게, 한 번의 피해를 효율 / 비율로 나눠 초당 피해는 효율대로.
+        _swingsPerSecond = 1f / CrewMath.SwingInterval(_attacksPerSecond, _settings.SwingSpeedRatio);
+        _damageShare = CrewMath.DamageShare(_efficiency, _settings.SwingSpeedRatio);
         _damage = Mathf.Max(1, Mathf.RoundToInt(_stats.Evaluate(StatType.AttackDamage, _playerStats.Damage)));
         _attackRadius = _stats.Evaluate(StatType.AttackRadius, _playerStats.AttackRadius);
         _feedMultiplier = _stats.Evaluate(StatType.FeedSpeed, 1f);

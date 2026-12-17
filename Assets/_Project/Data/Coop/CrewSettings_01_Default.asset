@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: CrewSettings_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::CrewSettings
   _baseEfficiency: 0.05
+  _swingSpeedRatio: 0.5
   _chopDistance: 1.6
   _unloadDistance: 2
   _grinderStandRadius: 3

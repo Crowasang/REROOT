@@ -44,4 +44,47 @@ public class CrewMathTests
         Assert.IsTrue(CrewMath.CanWork(CoopRunState.Playing));
         Assert.IsFalse(CrewMath.CanWork(CoopRunState.Cleared));
     }
+
+    [Test]
+    public void DamageShare_IsEfficiencyOverSwingRatio()
+    {
+        // 휘두르기를 공격 속도의 0.5배로 하면 한 번에 효율/0.5만큼 친다(초당 피해는 그대로).
+        Assert.AreEqual(0.1f, CrewMath.DamageShare(0.05f, 0.5f), 0.0001f);
+    }
+
+    [Test]
+    public void TakeDamage_AccumulatesFractionUntilWhole()
+    {
+        float _carry = 0f;
+        int _total = 0;
+        for (int i = 0; i < 9; i++)
+        {
+            _total += CrewMath.TakeDamage(1, 0.1f, ref _carry);
+        }
+
+        Assert.AreEqual(0, _total);
+        Assert.AreEqual(1, CrewMath.TakeDamage(1, 0.1f, ref _carry));
+    }
+
+    [Test]
+    public void TakeDamage_BigDamage_KeepsRemainder()
+    {
+        float _carry = 0f;
+        // 25 × 0.1 = 2.5 → 2, 남은 0.5 + 2.5 = 3.
+        Assert.AreEqual(2, CrewMath.TakeDamage(25, 0.1f, ref _carry));
+        Assert.AreEqual(3, CrewMath.TakeDamage(25, 0.1f, ref _carry));
+    }
+
+    [Test]
+    public void GroundLift_FootSunk_RaisesByTheGap()
+    {
+        // 발바닥 기준 높이 0.03인데 발 뼈가 땅에서 -0.05 → 0.08만큼 더 올린다.
+        Assert.AreEqual(0.09f, CrewMath.GroundLift(0.01f, -0.05f, 0.03f), 1e-5f);
+    }
+
+    [Test]
+    public void GroundLift_FootFloating_Lowers()
+    {
+        Assert.AreEqual(0.0f, CrewMath.GroundLift(0.1f, 0.13f, 0.03f), 1e-5f);
+    }
 }

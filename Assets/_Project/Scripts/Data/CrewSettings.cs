@@ -4,8 +4,11 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "CrewSettings", menuName = "REROOT/Coop/Crew Settings")]
 public class CrewSettings : ScriptableObject
 {
-    [Tooltip("일꾼 효율 기본값. 휘두르기 빠르기 = 공격 속도 × 효율. 시뮬레이터로 맞춘다.")]
+    [Tooltip("일꾼 효율 기본값. 초당 피해 = 공격 속도 × 효율 × 피해. 시뮬레이터로 맞춘다.")]
     [SerializeField, Min(0.01f)] private float _baseEfficiency = 0.2f;
+
+    [Tooltip("휘두르기 빠르기 = 공격 속도 × 이 비율(보이는 빠르기). 한 번의 피해는 효율 / 이 비율로 나눠 쌓아서 초당 피해는 효율대로다.")]
+    [SerializeField, Range(0.05f, 1f)] private float _swingSpeedRatio = 0.5f;
 
     [Tooltip("나무 앞 이 거리(m)에서 멈춰 벤다.")]
     [SerializeField, Min(0.1f)] private float _chopDistance = 1.6f;
@@ -29,6 +32,7 @@ public class CrewSettings : ScriptableObject
     [SerializeField, Min(1f)] private float _turnSpeedDegrees = 540f;
 
     public float BaseEfficiency => _baseEfficiency;
+    public float SwingSpeedRatio => _swingSpeedRatio;
     public float ChopDistance => _chopDistance;
     public float UnloadDistance => _unloadDistance;
     public float GrinderStandRadius => _grinderStandRadius;
