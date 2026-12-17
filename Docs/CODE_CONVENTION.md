@@ -35,6 +35,7 @@ Assets/_Project/
 │  ├─ Player/     타격 계산 공용 (PlayerHit, DamageHit, CriticalHit, DamageableQuery)
 │  ├─ Title/      메인 화면(TitleScene) 조립·흐름 (TitleLifetimeScope, TitlePresenter, ApplicationQuitter)
 │  ├─ Coop/       협동 모드(CoopScene): 접속, 1인칭 플레이어, 가방, 분쇄기, 목재 조각, 숲 동기화 (새 협동 스크립트는 여기에)
+│  │  └─ Crew/   일꾼(고용 AI 나무꾼)
 │  ├─ Tree/       나무, 나무 스폰
 │  ├─ Upgrade/    강화 레벨·구매·열림 (UpgradeService), 노드 상태 (UpgradeNodeState, UpgradeNodeStateResolver)
 │  ├─ UI/         협동 HUD·강화창(탭·카드 UpgradeCardGrid)·REROOT 화면·강화 트리(UpgradeTreeView)·나가기, 메인 화면·설정·접속 창, 강화 노드 (Views/에 뷰 인터페이스)

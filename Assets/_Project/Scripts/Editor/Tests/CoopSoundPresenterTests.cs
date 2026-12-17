@@ -75,6 +75,7 @@ public class CoopSoundPresenterTests
         public int ServerFreeSpace => int.MaxValue;
 
         public int ServerAdd(int _amount) => _amount;
+        public void ServerFeed(Unity.Netcode.NetworkObject _source, int _amount) { }
 
         public void ServerClear() { }
     }

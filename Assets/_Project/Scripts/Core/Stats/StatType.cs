@@ -67,4 +67,8 @@ public enum StatType
     SplinterMaxHits,
     // 협동: 1 이상이면 쓰러진 나무의 목재가 가방 대신 분쇄기로 바로 간다(가방이 차도 휘두르기를 막지 않음). 마지막 강화.
     WoodToGrinder,
+    // 협동: 일꾼 수(기본 0). 일꾼 고용 강화가 1씩 올린다. CrewDirector가 이 수만큼 스폰한다.
+    CrewCount,
+    // 협동: 일꾼 작업 효율(휘두르기 빠르기에 곱함). 기본값은 CrewSettings.BaseEfficiency, 일꾼 도끼 강화가 %로 올린다.
+    CrewEfficiency,
 }

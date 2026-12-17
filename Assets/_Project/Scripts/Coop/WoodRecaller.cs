@@ -13,11 +13,13 @@ public sealed class WoodRecaller : IStartable, IDisposable
     private readonly IGrindZone _grindZone;
     private readonly CoopSettings _settings;
     private readonly SkillEffects _effects;
+    private readonly ICrewRoster _crew;
     private readonly WoodRecall.Timer _timer = new();
     private NetworkTickSystem _tickSystem;
 
-    public WoodRecaller(NetworkManager _networkManager, IStatService _stats, IGrindZone _grindZone, CoopSettings _settings, SkillEffects _effects)
+    public WoodRecaller(NetworkManager _networkManager, IStatService _stats, IGrindZone _grindZone, CoopSettings _settings, SkillEffects _effects, ICrewRoster _crew)
     {
+        this._crew = _crew;
         this._networkManager = _networkManager;
         this._stats = _stats;
         this._grindZone = _grindZone;
@@ -102,6 +104,33 @@ public sealed class WoodRecaller : IStartable, IDisposable
             if (_added > 0)
             {
                 _effects.PlayWarp(_client.PlayerObject.transform.position, _grindZone.DropPoint);
+            }
+        }
+
+        RecallCrew(_ratio);
+    }
+
+    // 일꾼 가방도 같은 비율로 회수한다(일꾼은 뿌리 회수만 받는다).
+    private void RecallCrew(float _ratio)
+    {
+        foreach (ICrewMember _member in _crew.Members)
+        {
+            int _amount = Mathf.Min(WoodRecall.TakeAmount(_member.WoodCount, _ratio), _grindZone.ServerFreeSpace);
+            if (_amount <= 0)
+            {
+                continue;
+            }
+
+            int _taken = _member.ServerTake(_amount);
+            int _added = _grindZone.ServerAdd(_taken);
+            if (_taken > _added)
+            {
+                _member.ServerAddAll(_taken - _added);
+            }
+
+            if (_added > 0)
+            {
+                _effects.PlayWarp(_member.Position, _grindZone.DropPoint);
             }
         }
     }

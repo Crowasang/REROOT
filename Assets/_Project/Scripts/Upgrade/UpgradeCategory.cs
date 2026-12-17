@@ -7,4 +7,6 @@ public enum UpgradeCategory
     Skill,
     Carry,
     Grinder,
+    // 일꾼 고용·일꾼 도끼(Tab 창 "Crew"/"일꾼" 탭).
+    Crew,
 }

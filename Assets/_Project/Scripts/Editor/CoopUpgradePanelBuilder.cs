@@ -86,6 +86,7 @@ public static class CoopUpgradePanelBuilder
         (UpgradeCategory.Skill, "Skills", new Color(0.55f, 0.5f, 0.9f)),
         (UpgradeCategory.Carry, "Carry", new Color(0.4f, 0.75f, 0.45f)),
         (UpgradeCategory.Grinder, "Grinder", new Color(0.95f, 0.75f, 0.3f)),
+        (UpgradeCategory.Crew, "Crew", new Color(1f, 0.62f, 0.35f)),
         // 씨앗 강화(분류 None)는 보기만 하는 씨앗 탭. 사는 곳은 REROOT 화면.
         (UpgradeCategory.None, "Seeds", new Color(0.5f, 0.85f, 0.55f)),
     };
@@ -94,6 +95,7 @@ public static class CoopUpgradePanelBuilder
     private const float LEFT_COLUMN_X = 240f;
     private const float LEFT_COLUMN_WIDTH = 400f;
     private const float CARD_AREA_LEFT = 480f;
+    private const float TAB_GAP = 16f;
     private const string COIN_ICON_PATH = "Assets/_Project/Art/UI/Icon_01_Coin.png";
     private static readonly Vector2 CARD_SIZE = new(680f, 150f);
     private static readonly Color BADGE_COLOR = new(0.45f, 0.85f, 0.4f);
@@ -153,7 +155,10 @@ public static class CoopUpgradePanelBuilder
         {
             (UpgradeCategory _category, string _label, Color _color) = TABS[i];
             Button _tabButton = EditorUiFactory.CreateButton($"Tab_{_category}", _window.transform, _label, _bodyFont, 28f, CARD_COLOR, TEXT_COLOR, true);
-            EditorUiFactory.Place((RectTransform)_tabButton.transform, new Vector2(0f, 1f), new Vector2(CARD_AREA_LEFT + 125f + i * 266f, -175f), new Vector2(250f, 64f));
+            // 탭이 늘어도 카드 칸 너비(오른쪽 여백 40) 안에 다 들어가게 나눈다.
+            float _tabStep = (REFERENCE_SIZE.x - CARD_AREA_LEFT - 40f + TAB_GAP) / TABS.Length;
+            float _tabWidth = _tabStep - TAB_GAP;
+            EditorUiFactory.Place((RectTransform)_tabButton.transform, new Vector2(0f, 1f), new Vector2(CARD_AREA_LEFT + _tabWidth * 0.5f + i * _tabStep, -175f), new Vector2(_tabWidth, 64f));
             GameObject _badge = EditorUiFactory.CreateChild("Badge", _tabButton.transform);
             EditorUiFactory.Place((RectTransform)_badge.transform, new Vector2(1f, 1f), new Vector2(-6f, -6f), new Vector2(38f, 38f));
             Image _badgeImage = _badge.AddComponent<Image>();

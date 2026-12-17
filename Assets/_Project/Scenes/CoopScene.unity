@@ -290,7 +290,10 @@ MonoBehaviour:
   - {fileID: 8834720480570924532, guid: 92a76c6c7176199408d59ce994f07c3b, type: 3}
   - {fileID: 6510361658420733907, guid: d9675cd6df89ac842a264914f68f5ece, type: 3}
   - {fileID: 6305164437392790124, guid: d2b87d36d8261d14797dabf567ef4366, type: 3}
+  - {fileID: 8047976070689011931, guid: 7da03feda23f8134485026ecdab548a4, type: 3}
   _woodChunkPrefab: {fileID: 6510361658420733907, guid: d9675cd6df89ac842a264914f68f5ece, type: 3}
+  _crewWorkerPrefab: {fileID: 8047976070689011931, guid: 7da03feda23f8134485026ecdab548a4, type: 3}
+  _crewSettings: {fileID: 11400000, guid: 4038c6b37d6917d459218a7e164ab7c2, type: 2}
   _networkForest: {fileID: 1315566668}
   _treeSpawner: {fileID: 1551294573}
   _forestInstanceRenderer: {fileID: 489293097}
