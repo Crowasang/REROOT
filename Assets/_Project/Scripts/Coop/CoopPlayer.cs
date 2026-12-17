@@ -164,6 +164,12 @@ public class CoopPlayer : NetworkBehaviour
             }
 
             _renderer.shadowCastingMode = _isVisible ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+            // 몸 도끼 소켓이면 상위 단계 도끼(목록에 없는 모델)도 같이 맞춘다.
+            AxeSkinView _axe = _renderer.GetComponentInParent<AxeSkinView>(true);
+            if (_axe != null)
+            {
+                _axe.SetShadowMode(_renderer.shadowCastingMode);
+            }
         }
     }
 

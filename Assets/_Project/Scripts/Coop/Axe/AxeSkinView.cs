@@ -32,6 +32,15 @@ public class AxeSkinView : MonoBehaviour
         Apply(_tier != null ? _tier.Index.CurrentValue : 0);
     }
 
+    /// <summary>모든 단계 모델(꺼진 것 포함)의 그림자 방식을 바꾼다. 주인은 자기 몸 도끼를 그림자로만 둔다.</summary>
+    public void SetShadowMode(ShadowCastingMode _mode)
+    {
+        foreach (Renderer _renderer in GetComponentsInChildren<Renderer>(true))
+        {
+            _renderer.shadowCastingMode = _mode;
+        }
+    }
+
     // 풀에서 다시 켜질 때도 지금 단계를 바로 입힌다.
     private void OnEnable()
     {
