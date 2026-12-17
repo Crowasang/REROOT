@@ -19,13 +19,13 @@ public class TreeView : MonoBehaviour
 
     [Header("피격 연출")]
     [SerializeField] private float _hitShakeDuration = 0.15f;
-    [SerializeField] private float _hitShakeStrength = 0.12f;
+    [SerializeField] private float _hitShakeStrength = 0.16f;
     [Tooltip("맞는 순간 덮는 색. 범위 공격으로 몇 그루가 맞았는지 보이게 한다.")]
-    [SerializeField] private Color _hitFlashColor = new(1f, 0.12f, 0.08f);
+    [SerializeField] private Color _hitFlashColor = new(1f, 0.86f, 0.62f);
     [Tooltip("맞는 순간 번쩍임 세기(0~1). 1이면 나무가 완전히 그 색이 된다.")]
-    [SerializeField, Range(0f, 1f)] private float _hitFlashStrength = 0.75f;
+    [SerializeField, Range(0f, 1f)] private float _hitFlashStrength = 0.3f;
     [Tooltip("번쩍임이 원래 색으로 돌아오는 시간(초)")]
-    [SerializeField, Min(0f)] private float _hitFlashDuration = 0.25f;
+    [SerializeField, Min(0f)] private float _hitFlashDuration = 0.15f;
 
     [Header("쓰러짐 (임시)")]
     [Tooltip("쓰러지는 연출 길이. 이 시간이 지나야 나무가 풀로 돌아간다. 애니메이션을 넣으면 그 길이로 맞춘다.")]
@@ -93,7 +93,7 @@ public class TreeView : MonoBehaviour
         KillCrumble();
         _hpBar.Hide();
         _visual.localPosition = _visualBasePosition;
-        // 쓰러뜨린 타격도 맞은 것이므로 빨갛게 번쩍이며 무너지기 시작한다(한 방에 쓰러지는 번개·도끼 던지기·센 도끼).
+        // 쓰러뜨린 타격도 맞은 것이므로 연한 나무색으로 번쩍이며 무너지기 시작한다(한 방에 쓰러지는 번개·도끼 던지기·센 도끼).
         SetFlash(TreeHitFlash.Amount(0f, _hitFlashDuration, _hitFlashStrength));
 
         // 루트가 아닌 모델 자식을 움직인다(루트는 TreeSpawner가 배치 크기를 넣어 둔다).
