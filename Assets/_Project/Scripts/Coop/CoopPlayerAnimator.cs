@@ -17,7 +17,7 @@ public class CoopPlayerAnimator : NetworkBehaviour
     private const float PLANT_FADE_SECONDS = 0.2f;
     // 도끼를 쥐는 레이어(오른팔·오른손가락). 도끼를 내려놓으면 꺼서 두 손을 자유롭게 한다.
     private static readonly string[] AXE_LAYERS = { "Carry", "Grip" };
-    private const string BODY_AXE_PATH = "AxeSocket/Axe";
+    private const string BODY_AXE_SOCKET = "AxeSocket";
 
     [Tooltip("다른 사람에게 보이는 몸의 애니메이터(휴머노이드)")]
     [SerializeField] private Animator _bodyAnimator;
@@ -108,10 +108,10 @@ public class CoopPlayerAnimator : NetworkBehaviour
     public void SetAxeHeld(bool _isHeld)
     {
         Transform _hand = BodyRightHand;
-        Transform _axe = _hand != null ? _hand.Find(BODY_AXE_PATH) : null;
-        if (_axe != null)
+        Transform _socket = _hand != null ? _hand.Find(BODY_AXE_SOCKET) : null;
+        if (_socket != null && _socket.TryGetComponent(out AxeSkinView _axe))
         {
-            _axe.gameObject.SetActive(_isHeld);
+            _axe.SetHeld(_isHeld);
         }
 
         foreach (string _layer in AXE_LAYERS)

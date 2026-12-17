@@ -211,7 +211,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 803f7c1fbe080fb438bbceb400c76296, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThrownAxeView
-  _axeModel: {fileID: 919132149155446097, guid: 3569a0edf75d9f244a9f366d957f4da0, type: 3}
   _returnHeight: 1.2
   _trailMaterial: {fileID: 2100000, guid: 1a0369c518cc06a48b629b9989ed85f8, type: 2}
   _trailColor: {r: 1, g: 0.85, b: 0.5, a: 0.9}
@@ -311,6 +310,8 @@ MonoBehaviour:
   _tutorialSettings: {fileID: 11400000, guid: 376b3bbe7850ae04ab743f300c4cab37, type: 2}
   _teamUpgradeSync: {fileID: 827046391}
   _skillEffects: {fileID: 9093456}
+  _thrownAxeView: {fileID: 9093457}
+  _axeSkinSettings: {fileID: 11400000, guid: 809aa1091c357f840a213f6a9a16500e, type: 2}
   _coopHud: {fileID: 463587493}
   _leavePanel: {fileID: 90262244}
   _upgradePanel: {fileID: 667843528}

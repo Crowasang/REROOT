@@ -68,6 +68,10 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private TeamUpgradeSync _teamUpgradeSync;
     [Tooltip("스킬 연출(번개, 날린 도끼)을 모든 화면에 그리는 씬 NetworkObject")]
     [SerializeField] private SkillEffects _skillEffects;
+    [Tooltip("날린 도끼 연출(SkillEffects 아래). 손에 든 도끼와 같은 단계 모델을 쓰게 [Inject]를 넣는다.")]
+    [SerializeField] private ThrownAxeView _thrownAxeView;
+    [Tooltip("도끼 단계별 손에 드는 모델")]
+    [SerializeField] private AxeSkinSettings _axeSkinSettings;
     [Tooltip("운반 드론 프리팹. _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
 
     [Header("UI")]
@@ -176,6 +180,12 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.Register<LightningSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.Register<AxeThrowSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.RegisterComponent(_skillEffects);
+
+        // 손에 든 도끼 모양(강화 레벨은 모든 컴퓨터에 동기화되므로 각자 계산한다)
+        _builder.RegisterInstance(_axeSkinSettings);
+        _builder.Register<AxeTierSource>(Lifetime.Singleton).As<IAxeTier>();
+        _builder.RegisterComponent(_thrownAxeView);
+        _builder.RegisterBuildCallback(_container => _container.Resolve<ThrownAxeView>());
 
         // 목재
         _builder.RegisterEntryPoint<WoodChunkSpawner>().WithParameter(_woodChunkPrefab).As<IWoodChunkSpawner>();

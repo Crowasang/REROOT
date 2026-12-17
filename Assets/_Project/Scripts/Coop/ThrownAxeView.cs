@@ -1,13 +1,12 @@
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Pool;
+using VContainer;
 
 // 날린 도끼 연출(모든 화면). 풀에서 꺼낸 도끼 모델이 서버 판정과 같은 길(ThrownAxePath)로 돌면서 갔다가 주인에게 돌아온다.
 // 판정은 서버의 AxeThrowSkill이 하고, SkillEffects가 RPC로 받은 길만 넘겨준다.
 public class ThrownAxeView : MonoBehaviour
 {
-    [Tooltip("날아가는 도끼 모델(플레이어 도끼와 같은 모델)")]
-    [SerializeField] private GameObject _axeModel;
     [Tooltip("돌아올 자리: 주인 발밑에서 이만큼 위(손 높이)")]
     [SerializeField] private float _returnHeight = 1.2f;
 
@@ -19,6 +18,16 @@ public class ThrownAxeView : MonoBehaviour
     [SerializeField, Min(0.01f)] private float _trailWidth = 0.5f;
 
     private ObjectPool<Transform> _pool;
+    private IAxeTier _axeTier;
+    private AxeSkinSettings _axeSkins;
+
+    // 날아가는 도끼도 손에 든 도끼와 같은 단계 모델을 쓴다.
+    [Inject]
+    public void Construct(IAxeTier _axeTier, AxeSkinSettings _axeSkins)
+    {
+        this._axeTier = _axeTier;
+        this._axeSkins = _axeSkins;
+    }
 
     private void Awake()
     {
@@ -33,7 +42,7 @@ public class ThrownAxeView : MonoBehaviour
     /// <summary>owner가 없으면(나갔으면) 시작점으로 돌아온다. spin은 1초에 도는 각도.</summary>
     public void Play(Transform _owner, Vector3 _start, Vector3 _far, float _duration, float _spin)
     {
-        if (_axeModel == null)
+        if (_axeTier == null)
         {
             return;
         }
@@ -67,12 +76,9 @@ public class ThrownAxeView : MonoBehaviour
 
     private Transform CreateAxe()
     {
-        GameObject _axe = Instantiate(_axeModel, transform);
-        _axe.name = "ThrownAxe";
-        foreach (Collider _collider in _axe.GetComponentsInChildren<Collider>())
-        {
-            _collider.enabled = false;
-        }
+        var _axe = new GameObject("ThrownAxe");
+        _axe.transform.SetParent(transform, false);
+        _axe.AddComponent<AxeSkinView>().Construct(_axeTier, _axeSkins);
 
         if (_trailMaterial != null)
         {
