@@ -38,13 +38,13 @@ Assets/_Project/
 │  │  └─ Crew/   일꾼(고용 AI 나무꾼)
 │  ├─ Tree/       나무, 나무 스폰
 │  ├─ Upgrade/    강화 레벨·구매·열림 (UpgradeService), 노드 상태 (UpgradeNodeState, UpgradeNodeStateResolver)
-│  ├─ UI/         협동 HUD·강화창(탭·카드 UpgradeCardGrid)·REROOT 화면·강화 트리(UpgradeTreeView)·나가기, 메인 화면·설정·접속 창, 강화 노드 (Views/에 뷰 인터페이스)
+│  ├─ UI/         협동 HUD·강화창(탭·카드 UpgradeCardGrid)·씨앗 HUD(RelicHudView)·강화 트리(UpgradeTreeView, 지금 안 씀)·나가기, 메인 화면·설정·접속 창, 강화 노드 (Views/에 뷰 인터페이스)
 │  ├─ Audio/      소리 재생 (AudioPlayer, SoundId, MusicId)
 │  ├─ Data/       ScriptableObject 정의 (UpgradeData, UpgradeCatalog 포함)
-│  └─ Editor/     에디터 전용 (강화 트리 검사기와 메뉴, 협동 강화창·REROOT 화면·메인 화면 씬 만들기 메뉴와 공용 UI 도우미 EditorUiFactory, Tests/에 EditMode 테스트)
+│  └─ Editor/     에디터 전용 (강화 트리 검사기와 메뉴, 협동 강화창·씨앗 HUD·유물 빛기둥·메인 화면 씬 만들기 메뉴와 공용 UI 도우미 EditorUiFactory, Tests/에 EditMode 테스트)
 ├─ Data/          ScriptableObject 에셋 (Coop/, Trees/, Stages/, Player/, Audio/, Localization/, Upgrades/(협동 강화는 Upgrades/Coop/, 씨앗 강화는 Upgrades/Coop/Seed/) ...)
 ├─ Animations/    Player/ (플레이어 애니메이터 PlayerAnimator, 베기·도끼 들기·손 쥐기 클립, 상체·팔 마스크)
-├─ Prefabs/       Coop/, Trees/, UI/(CoopUpgradePanel, RerootPanel, UpgradeNode, UpgradeLine), Core/(RootLifetimeScope, NetworkManager) ...
+├─ Prefabs/       Coop/, Trees/, UI/(CoopUpgradePanel, UpgradeNode, UpgradeLine), Core/(RootLifetimeScope, NetworkManager) ...
 ├─ Scenes/
 ├─ Input/
 ├─ Settings/      VContainerSettings
