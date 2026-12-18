@@ -15,30 +15,41 @@ MonoBehaviour:
   _relics:
   - _distance: 45
     _seeds: 2
+    _hpMultiplier: 20
   - _distance: 58
     _seeds: 2
+    _hpMultiplier: 20
   - _distance: 72
     _seeds: 3
-  - _distance: 88
+    _hpMultiplier: 25
+  - _distance: 90
     _seeds: 3
-  - _distance: 105
+    _hpMultiplier: 30
+  - _distance: 110
     _seeds: 3
-  - _distance: 122
+    _hpMultiplier: 40
+  - _distance: 135
     _seeds: 4
-  - _distance: 140
+    _hpMultiplier: 60
+  - _distance: 165
     _seeds: 4
-  - _distance: 160
+    _hpMultiplier: 90
+  - _distance: 200
     _seeds: 5
-  - _distance: 185
+    _hpMultiplier: 130
+  - _distance: 245
     _seeds: 5
-  - _distance: 210
+    _hpMultiplier: 200
+  - _distance: 300
     _seeds: 6
+    _hpMultiplier: 300
+  - _distance: 380
+    _seeds: 6
+    _hpMultiplier: 450
   - _distance: 600
-    _seeds: 6
-  - _distance: 950
     _seeds: 7
-  - _distance: 1300
+    _hpMultiplier: 900
+  - _distance: 1000
     _seeds: 10
-  _hpMultiplier: 20
-  _glowColor: {r: 1.6, g: 1.4, b: 0.5, a: 1}
-  _beamHeight: 60
+    _hpMultiplier: 2000
+  _tree: {fileID: 11400000, guid: 3658d60f2a1602d49a1fce05eeac8a84, type: 2}

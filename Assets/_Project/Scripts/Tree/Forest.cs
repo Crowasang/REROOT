@@ -81,7 +81,7 @@ public sealed class Forest : IForest, IDisposable
     public int MaxHpOf(int _index)
     {
         int _maxHp = MaxHpFor(PlacementOf(_index));
-        return IsRelic(_index) ? _maxHp * _relics.HpMultiplier : _maxHp;
+        return _relicOrder.TryGetValue(_index, out int _order) ? _maxHp * _relics.Relics[_order].HpMultiplier : _maxHp;
     }
 
     // 유물 자리는 시드로 정해지므로 숲을 깔거나 맞출 때마다 다시 계산한다.
@@ -104,7 +104,8 @@ public sealed class Forest : IForest, IDisposable
     {
         float _ratio = _stage != null ? _stage.SecondaryRatio : 0f;
         float _wobble = _stage != null ? _stage.BorderWobble : 0f;
-        return ForestPlacement.Place(Grid, Seed, _index, _settings.TreeJitter, _settings.TreeBaseScale, _settings.TreeScaleVariation, _ratio, _wobble);
+        TreePlacement _placement = ForestPlacement.Place(Grid, Seed, _index, _settings.TreeJitter, _settings.TreeBaseScale, _settings.TreeScaleVariation, _ratio, _wobble);
+        return IsRelic(_index) ? _placement.AsRelic() : _placement;
     }
 
     public TreeData DataOf(int _index)
@@ -112,8 +113,14 @@ public sealed class Forest : IForest, IDisposable
         return DataFor(PlacementOf(_index));
     }
 
-    /// <summary>배치가 이미 있을 때 다시 계산하지 않고 종류를 고른다.</summary>
+    /// <summary>배치가 이미 있을 때 다시 계산하지 않고 종류를 고른다. 유물 자리면 유물 나무(RelicSettings.Tree).</summary>
     public TreeData DataFor(TreePlacement _placement)
+    {
+        return _placement.IsRelic && _relics.Tree != null ? _relics.Tree : StageDataFor(_placement);
+    }
+
+    // 체력·보상의 기준. 유물도 그 자리에 있었을 숲 나무의 값을 쓴다(단단함은 유물 체력 배수로만 정한다).
+    private TreeData StageDataFor(TreePlacement _placement)
     {
         if (_stage == null)
         {
@@ -126,22 +133,26 @@ public sealed class Forest : IForest, IDisposable
     /// <summary>이 자리 나무의 최대 체력(나무 체력 × 거리 배율).</summary>
     public int MaxHpFor(TreePlacement _placement)
     {
-        TreeData _data = DataFor(_placement);
+        TreeData _data = StageDataFor(_placement);
         return _data != null ? TreeHardness.Scale(_data.MaxHp, HardnessOf(_placement)) : 1;
     }
 
-    /// <summary>이 자리 나무를 쓰러뜨렸을 때 기본 보상(나무 보상 × 거리 배율). 강화·인원 보정은 쓰는 쪽이 곱한다.</summary>
+    /// <summary>이 자리 나무를 쓰러뜨렸을 때 기본 보상(나무 보상 × 단계로 오르는 거리 배율). 강화·인원 보정은 쓰는 쪽이 곱한다.</summary>
     public int RewardFor(TreePlacement _placement)
     {
-        TreeData _data = DataFor(_placement);
-        return _data != null ? TreeHardness.Scale(_data.Reward, HardnessOf(_placement)) : 0;
+        TreeData _data = StageDataFor(_placement);
+        return _data != null ? TreeHardness.Scale(_data.Reward, TreeHardness.SteppedMultiplier(DistanceOf(_placement), _settings.TreeHardnessDistance, _settings.TreeHardnessPerDistance)) : 0;
     }
 
     private float HardnessOf(TreePlacement _placement)
     {
+        return TreeHardness.Multiplier(DistanceOf(_placement), _settings.TreeHardnessDistance, _settings.TreeHardnessPerDistance);
+    }
+
+    private static float DistanceOf(TreePlacement _placement)
+    {
         Vector3 _position = _placement.Position;
-        float _distance = new Vector2(_position.x, _position.z).magnitude;
-        return TreeHardness.Multiplier(_distance, _settings.TreeHardnessDistance, _settings.TreeHardnessPerDistance);
+        return new Vector2(_position.x, _position.z).magnitude;
     }
 
     /// <summary>중심에서 반지름 안의 서 있는 나무 번호를 모은다. 결과는 먼저 비운다.</summary>

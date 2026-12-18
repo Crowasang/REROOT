@@ -16,6 +16,7 @@ public class FirstPersonMovement : MonoBehaviour
     [Tooltip("발밑 바닥 검사용 캡슐(몸통). 비우면 같은 오브젝트에서 찾는다.")]
     [SerializeField] private CapsuleCollider _body;
 
+    private readonly Subject<Unit> _onMoveInput = new();
     private readonly Subject<Unit> _onJumped = new();
     private readonly Subject<Unit> _onLanded = new();
     private readonly RaycastHit[] _groundHits = new RaycastHit[8];
@@ -30,6 +31,9 @@ public class FirstPersonMovement : MonoBehaviour
     private float _lastJumpPressedTime = float.NegativeInfinity;
     private float _lastGroundedTime = float.NegativeInfinity;
     private bool _wasGrounded = true;
+
+    /// <summary>내가 이동 키를 눌렀을 때(퀘스트 칸이 조작을 익혔는지 본다).</summary>
+    public Observable<Unit> OnMoveInput => _onMoveInput;
 
     /// <summary>내가 뛰어오른 순간(소리용).</summary>
     public Observable<Unit> OnJumped => _onJumped;
@@ -88,6 +92,7 @@ public class FirstPersonMovement : MonoBehaviour
     private void OnDestroy()
     {
         Unbind();
+        _onMoveInput.Dispose();
         _onJumped.Dispose();
         _onLanded.Dispose();
     }
@@ -95,6 +100,10 @@ public class FirstPersonMovement : MonoBehaviour
     private void HandleMove(InputAction.CallbackContext _context)
     {
         _input = _context.ReadValue<Vector2>();
+        if (_input != Vector2.zero)
+        {
+            _onMoveInput.OnNext(Unit.Default);
+        }
     }
 
     private void HandleJump(InputAction.CallbackContext _context)

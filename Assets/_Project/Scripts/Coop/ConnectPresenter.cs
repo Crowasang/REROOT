@@ -7,7 +7,7 @@ using VContainer.Unity;
 // Host·Join을 누르면 "Connecting..."을 띄우고, 접속되면 협동 씬이 열릴 때까지 그대로 둔다. 끊기면 이유를 보여 준다.
 // 협동 씬에서 끊겨 돌아왔으면(호스트가 나감 등) 그 이유와 함께 창을 연다. Back은 접속을 멈추고 창을 닫는다.
 // 세이브에 이어할 게 있으면 호스트 버튼이 Continue(이어하기)가 되고 New Game(처음부터)이 보인다.
-// New Game은 확인 창의 Start 뒤에 세이브의 게임 칸만 비우고 저장한 다음 호스트를 연다(언어·볼륨은 그대로).
+// New Game은 확인 창의 Start 뒤에 세이브의 게임 칸과 익힌 조작 기록만 비우고 저장한 다음 호스트를 연다(언어·볼륨은 그대로).
 public sealed class ConnectPresenter : IStartable, IDisposable
 {
     public const string CONNECTING = "Connecting...";
@@ -17,17 +17,19 @@ public sealed class ConnectPresenter : IStartable, IDisposable
     private readonly ICoopSession _session;
     private readonly ICoopWorldStore _world;
     private readonly ISaveService _save;
+    private readonly ILearnedControls _learnedControls;
     private readonly CompositeDisposable _disposables = new();
     private bool _isStartingNewGame;
 
     public ConnectPresenter(IConnectView _view, IConnectionService _connection, ICoopSession _session,
-        ICoopWorldStore _world, ISaveService _save)
+        ICoopWorldStore _world, ISaveService _save, ILearnedControls _learnedControls)
     {
         this._view = _view;
         this._connection = _connection;
         this._session = _session;
         this._world = _world;
         this._save = _save;
+        this._learnedControls = _learnedControls;
     }
 
     public void Start()
@@ -88,6 +90,7 @@ public sealed class ConnectPresenter : IStartable, IDisposable
 
         _isStartingNewGame = true;
         _world.ResetWorld();
+        _learnedControls.Reset();
         _save.SaveAsync().Forget();
         _view.HideNewGameConfirm();
         _view.ShowMessage(CONNECTING);

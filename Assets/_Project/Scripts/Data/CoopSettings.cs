@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 1인칭 협동 모드(CoopScene)의 수치. 네트워크·배낭·분쇄기·시점 값을 한 곳에 둔다.
@@ -31,8 +32,10 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(0f)] private float _feedWoodPerSecond = 4f;
     [Tooltip("가득 찬 가방을 분쇄기에 다 넣는 데 걸리는 시간(초). 가방이 커져도 이 시간 안에 비운다(넣기 강화는 배율로 더 빠르게).")]
     [SerializeField, Min(0.05f)] private float _feedEmptySeconds = 2f;
-    [Tooltip("분쇄기가 안에 든 목재를 1초에 갈아 돈으로 바꾸는 양(접속 인원과 상관없이 고정)")]
+    [Tooltip("분쇄기가 안에 든 목재를 1초에 갈아 돈으로 바꾸는 양(최대 인원 기준. 인원이 적으면 아래 배율만큼 느리다)")]
     [SerializeField, Min(0f)] private float _grindWoodPerSecond = 1f;
+    [Tooltip("접속 인원(1명, 2명, …)마다 분쇄 속도 배율. 엔딩까지 시간을 이 값으로 맞춘다(한 명 줄 때마다 약 50% 길게). 비우면 늘 1.")]
+    [SerializeField] private float[] _grindSpeedByPlayers = { };
     [Tooltip("넣은 목재 하나가 플레이어 손에서 투입구까지 날아가는 시간(초). 날아가는 동안은 투입구에 들어가지 않는다.")]
     [SerializeField, Min(0.05f)] private float _feedFlightSeconds = 0.6f;
     [Tooltip("목재 1을 갈았을 때 받는 돈")]
@@ -116,6 +119,7 @@ public class CoopSettings : ScriptableObject
     public float FeedWoodPerSecond => _feedWoodPerSecond;
     public float FeedEmptySeconds => _feedEmptySeconds;
     public float GrindWoodPerSecond => _grindWoodPerSecond;
+    public IReadOnlyList<float> GrindSpeedByPlayers => _grindSpeedByPlayers;
     public float FeedFlightSeconds => _feedFlightSeconds;
     public int MoneyPerWood => _moneyPerWood;
     public float GrindRange => _grindRange;

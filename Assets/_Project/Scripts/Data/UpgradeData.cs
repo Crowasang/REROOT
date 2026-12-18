@@ -23,6 +23,8 @@ public class UpgradeData : ScriptableObject
     [SerializeField, Min(0)] private int _baseCost = 20;
     [Tooltip("단계가 오를 때마다 비용에 곱하는 값")]
     [SerializeField, Min(1f)] private float _costGrowth = 1.5f;
+    [Tooltip("1단계만 이 가격으로 판다(첫 강화 튜토리얼용). 0이면 끔. 2단계부터는 원래 비용 그대로다.")]
+    [SerializeField, Min(0)] private int _firstLevelCost;
 
     [Header("효과")]
     [SerializeField] private UpgradeEffect[] _effects;
@@ -47,6 +49,11 @@ public class UpgradeData : ScriptableObject
     // currentLevel에서 다음 단계로 올리는 비용
     public long GetCost(int _currentLevel)
     {
+        if (_currentLevel == 0 && _firstLevelCost > 0)
+        {
+            return _firstLevelCost;
+        }
+
         return (long)Math.Round(_baseCost * Math.Pow(_costGrowth, _currentLevel));
     }
 }

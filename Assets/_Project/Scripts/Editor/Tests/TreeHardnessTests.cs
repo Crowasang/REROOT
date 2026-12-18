@@ -22,6 +22,18 @@ public class TreeHardnessTests
         Assert.AreEqual(1f, TreeHardness.Multiplier(800f, 100f, 0f), 1e-5f);
     }
 
+    // 보상은 단계로: 50m까지 딱 1배, 50~150m 1.5배, 150~250m 2배.
+    [TestCase(0f, 1f)]
+    [TestCase(22f, 1f)]
+    [TestCase(49f, 1f)]
+    [TestCase(51f, 1.5f)]
+    [TestCase(149f, 1.5f)]
+    [TestCase(200f, 2f)]
+    public void SteppedMultiplier_RisesInSteps(float _distance, float _expected)
+    {
+        Assert.AreEqual(_expected, TreeHardness.SteppedMultiplier(_distance, 100f, 0.5f), 1e-5f);
+    }
+
     [Test]
     public void Scale_RoundsAndAtLeastOne()
     {

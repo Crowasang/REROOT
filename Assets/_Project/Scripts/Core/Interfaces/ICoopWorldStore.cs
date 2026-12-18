@@ -12,6 +12,9 @@ public interface ICoopWorldStore
 
     void ClearSource();
 
+    /// <summary>지금 최신 값을 받아 둔다(파일에는 다음 저장 때 쓰인다). 접속이 닫혀 값이 사라지기 직전에 부른다.</summary>
+    void PullLatest();
+
     /// <summary>이어할 게 있는지(마지막으로 불러오거나 저장한 기록 기준)</summary>
     bool HasProgress { get; }
 

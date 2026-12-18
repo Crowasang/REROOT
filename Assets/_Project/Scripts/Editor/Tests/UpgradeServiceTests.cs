@@ -126,6 +126,21 @@ public class UpgradeServiceTests
         return new UpgradeService(UpgradeTestUtil.CreateCatalog(null, _upgrades), _wallet);
     }
 
+    // 첫 강화 튜토리얼: 1단계만 싸고 2단계부터는 원래 가격이다.
+    [Test]
+    public void GetCost_FirstLevelCost_OnlyChangesFirstLevel()
+    {
+        UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("first", 3, 196);
+        UnityEditor.SerializedObject _serialized = new(_upgrade);
+        _serialized.FindProperty("_costGrowth").floatValue = 1.5f;
+        _serialized.FindProperty("_firstLevelCost").intValue = 100;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+
+        Assert.AreEqual(100, _upgrade.GetCost(0));
+        Assert.AreEqual(294, _upgrade.GetCost(1));
+        Assert.AreEqual(441, _upgrade.GetCost(2));
+    }
+
     [Test]
     public void GetCost_PastIntMax_DoesNotOverflow()
     {

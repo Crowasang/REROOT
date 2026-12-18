@@ -78,9 +78,10 @@ MonoBehaviour:
     _korean: "\uAC00\uBC29\uC774 \uAC00\uB4DD \uCC28\uC11C \uB098\uBB34\uB97C \uBCA8
       \uC218 \uC5C6\uC5B4\uC694"
   - _english: Fell every tree to enter ({0} left)
-    _korean: "\uC232\uC744 \uBAA8\uB450 \uBCA0\uC5B4\uC57C \uB4E4\uC5B4\uAC08 \uC218 \uC788\uC5B4\uC694 (\uB0A8\uC740 \uB098\uBB34 {0}\uADF8\uB8E8)"
-  - _english: Leave
-    _korean: "\uB098\uAC00\uAE30"
+    _korean: "\uC232\uC744 \uBAA8\uB450 \uBCA0\uC5B4\uC57C \uB4E4\uC5B4\uAC08 \uC218
+      \uC788\uC5B4\uC694 (\uB0A8\uC740 \uB098\uBB34 {0}\uADF8\uB8E8)"
+  - _english: Main Menu
+    _korean: "\uBA54\uC778 \uBA54\uB274"
   - _english: Continue
     _korean: "\uACC4\uC18D\uD558\uAE30"
   - _english: Menu
@@ -125,8 +126,8 @@ MonoBehaviour:
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +100%"
   - _english: Grind speed +250%
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +250%"
-  - _english: Grind speed +7000%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +7000%"
+  - _english: Grind speed +7,000%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +7,000%"
   - _english: Prime Timber I
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC I"
   - _english: Prime Timber II
@@ -171,16 +172,16 @@ MonoBehaviour:
     _korean: "\uC528\uC557 {0}"
   - _english: Start
     _korean: "\uC2DC\uC791"
-  - _english: "{0} / {1}   Reward: {2} gold"
-    _korean: "{0} / {1}   \uBCF4\uC0C1: {2} \uACE8\uB4DC"
-  - _english: "+{0} gold"
+  - _english: +{0} gold
     _korean: "+{0} \uACE8\uB4DC"
-  - _english: "Chop down trees"
-    _korean: "\uB098\uBB34 \uBCA0\uAE30"
-  - _english: "Feed wood into the grinder (E)"
-    _korean: "\uBD84\uC1C4\uAE30\uC5D0 \uBAA9\uC7AC \uB123\uAE30 (E)"
-  - _english: "Buy an upgrade (Tab)"
-    _korean: "\uAC15\uD654 \uC0AC\uAE30 (Tab)"
+  - _english: Try moving around
+    _korean: "\uC6C0\uC9C1\uC5EC \uBCF4\uC138\uC694"
+  - _english: Chop down trees
+    _korean: "\uB098\uBB34\uB97C \uBCA0\uC5B4 \uBCF4\uC138\uC694"
+  - _english: Put wood into the grinder
+    _korean: "\uBD84\uC1C4\uAE30\uC5D0 \uB098\uBB34\uB97C \uB123\uC5B4 \uBCF4\uC138\uC694"
+  - _english: Buy any upgrade
+    _korean: "\uC544\uBB34 \uAC15\uD654\uB098 \uAD6C\uB9E4\uD574 \uBCF4\uC138\uC694"
   - _english: Steel Edge IV
     _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 IV"
   - _english: Gale Swing I
@@ -435,7 +436,7 @@ MonoBehaviour:
   - _english: VISUAL EFFECTS
     _korean: "\uC2DC\uAC01 \uD6A8\uACFC"
   - _english: MUSIC & SOUND DESIGN
-    _korean: "\uC74C\uC545\u00B7\uC0AC\uC6B4\uB4DC"
+    _korean: "\uC74C\uC545\xB7\uC0AC\uC6B4\uB4DC"
   - _english: QUALITY ASSURANCE
     _korean: "\uD488\uC9C8 \uBCF4\uC99D"
   - _english: ENGINE
@@ -485,40 +486,27 @@ MonoBehaviour:
   - _english: Tempered Axe
     _korean: "\uB2F4\uAE08\uC9C8 \uB3C4\uB07C"
   - _english: Axe damage +20%, swing speed +5%, range +10%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +20%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +5%, \uACF5\uACA9 \uBC94\uC704 +10%"
+    _korean: "\uB3C4\uB07C \uD53C\uD574 +20%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4
+      +5%, \uACF5\uACA9 \uBC94\uC704 +10%"
   - _english: Double-Bit Axe
     _korean: "\uC591\uB0A0 \uB3C4\uB07C"
   - _english: Axe damage +30%, swing speed +5%, range +10%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +30%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +5%, \uACF5\uACA9 \uBC94\uC704 +10%"
+    _korean: "\uB3C4\uB07C \uD53C\uD574 +30%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4
+      +5%, \uACF5\uACA9 \uBC94\uC704 +10%"
   - _english: Glacier Axe
     _korean: "\uBE59\uD558 \uB3C4\uB07C"
   - _english: Axe damage +40%, swing speed +10%, range +10%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +40%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +10%, \uACF5\uACA9 \uBC94\uC704 +10%"
+    _korean: "\uB3C4\uB07C \uD53C\uD574 +40%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4
+      +10%, \uACF5\uACA9 \uBC94\uC704 +10%"
   - _english: Worldroot Axe
     _korean: "\uC138\uACC4\uC218 \uB3C4\uB07C"
   - _english: Axe damage +50%, swing speed +10%, range +15%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +50%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +10%, \uACF5\uACA9 \uBC94\uC704 +15%"
+    _korean: "\uB3C4\uB07C \uD53C\uD574 +50%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4
+      +10%, \uACF5\uACA9 \uBC94\uC704 +15%"
   - _english: Loading...
     _korean: "\uBD88\uB7EC\uC624\uB294 \uC911..."
-  - _english: Move
-    _korean: "\uC774\uB3D9"
-  - _english: Look
-    _korean: "\uB458\uB7EC\uBCF4\uAE30"
-  - _english: Chop
-    _korean: "\uBCA0\uAE30"
-  - _english: Jump
-    _korean: "\uC810\uD504"
-  - _english: Upgrades
-    _korean: "\uAC15\uD654"
-  - _english: Mouse
-    _korean: "\uB9C8\uC6B0\uC2A4"
-  - _english: Left Click
-    _korean: "\uC67C\uCABD \uD074\uB9AD"
-  - _english: Space
-    _korean: "\uC2A4\uD398\uC774\uC2A4"
   - _english: Relic found! +{0} seeds
     _korean: "\uC720\uBB3C \uBC1C\uACAC! \uC528\uC557 +{0}"
-  - _english: "Press Tab: buy seed upgrades in the Seeds tab"
-    _korean: "Tab \u2192 \uC528\uC557 \uD0ED\uC5D0\uC11C \uC528\uC557 \uAC15\uD654\uB97C \uC0B4 \uC218 \uC788\uC5B4\uC694"
-  - _english: Seeds are needed to upgrade. Find and cut a glowing relic tree
-    _korean: "\uC528\uC557\uC744 \uC5BB\uC5B4\uC57C \uAC15\uD654\uD560 \uC218 \uC788\uC5B4\uC694. \uBE5B\uB098\uB294 \uC720\uBB3C \uB098\uBB34\uB97C \uCC3E\uC544 \uBCA0\uC5B4 \uBCF4\uC138\uC694"
+  - _english: Buy an upgrade in the Seeds tab
+    _korean: "\uC528\uC557 \uD0ED\uC5D0\uC11C \uAC15\uD654\uB97C \uAD6C\uB9E4\uD574
+      \uBCF4\uC138\uC694"

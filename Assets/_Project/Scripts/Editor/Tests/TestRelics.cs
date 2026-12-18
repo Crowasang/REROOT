@@ -16,9 +16,9 @@ public static class TestRelics
             SerializedProperty _element = _relics.GetArrayElementAtIndex(i);
             _element.FindPropertyRelative("_distance").floatValue = _entries[i].distance;
             _element.FindPropertyRelative("_seeds").intValue = _entries[i].seeds;
+            _element.FindPropertyRelative("_hpMultiplier").intValue = _hpMultiplier;
         }
 
-        _serialized.FindProperty("_hpMultiplier").intValue = _hpMultiplier;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
         _created.Add(_settings);
         return _settings;

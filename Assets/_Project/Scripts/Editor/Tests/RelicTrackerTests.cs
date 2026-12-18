@@ -82,16 +82,6 @@ public class RelicTrackerTests
     }
 
     [Test]
-    public void FirstRelic_IsFirstTrue_SecondFalse()
-    {
-        _forest.Hit(_forest.RelicSlots[0], HP, false);
-        _forest.Hit(_forest.RelicSlots[1], HP, false);
-
-        Assert.IsTrue(_events[0].IsFirst);
-        Assert.IsFalse(_events[1].IsFirst);
-    }
-
-    [Test]
     public void Restore_WithFelledRelic_CountsButNoEvent()
     {
         _forest.Hit(_forest.RelicSlots[0], HP, false);

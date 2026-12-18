@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// 정화 셰이더를 빌드에 남긴다: PurifySettings에 셰이더 에셋을 넣고, 숲 재질(나무 2종·땅 소품·바닥)이 쓰는
+// 정화 셰이더를 빌드에 남긴다: PurifySettings에 셰이더 에셋을 넣고, 숲 재질(나무 2종·유물 나무·땅 소품·바닥)이 쓰는
 // 키워드 조합마다 정화 셰이더 대리 재질을 만들어 넣는다. 실행 중 복제본은 빌드가 모르는 재질이라 이게 없으면
 // 셰이더와 키워드 변형(잎 알파 컷 등)이 빌드에서 빠진다. 숲 재질을 바꾸면 다시 실행한다.
 public static class PurifyVariantBuilder
@@ -11,6 +11,7 @@ public static class PurifyVariantBuilder
     private const string SETTINGS = "Assets/_Project/Data/Coop/PurifySettings_01_Default.asset";
     private const string COOP = "Assets/_Project/Data/Coop/CoopSettings_01_Default.asset";
     private const string RENDER = "Assets/_Project/Data/Forest/ForestRenderSettings_01_Default.asset";
+    private const string RELICS = "Assets/_Project/Data/Coop/RelicSettings_01_Default.asset";
     private const string FLOOR = "Assets/_Project/Art/Varco/Ground/M_Ground_01_ForestFloor.mat";
     // 숲 북쪽 너머 세계수(WorldTreePresenter가 정화 복제본을 끼운다)
     private const string WORLD_TREE = "Assets/_Project/Art/Varco/Trees/Tree_11_WorldTree/Mat_11_WorldTree.mat";
@@ -61,7 +62,7 @@ public static class PurifyVariantBuilder
         Debug.Log($"[PurifyVariantBuilder] 키워드 조합 {_variants.Count}개: {string.Join(" | ", _keys)}");
     }
 
-    /// <summary>숲 나무 2종·땅 소품·바닥·세계수의 URP Lit 재질(정화 복제본이 만들어지는 원본)</summary>
+    /// <summary>숲 나무 2종·유물 나무·땅 소품·바닥·세계수의 URP Lit 재질(정화 복제본이 만들어지는 원본)</summary>
     public static List<Material> ForestSourceMaterials()
     {
         List<GameObject> _prefabs = new();
@@ -71,6 +72,8 @@ public static class PurifyVariantBuilder
             if (_stage.PrimaryTree != null && _stage.PrimaryTree.Prefab != null) _prefabs.Add(_stage.PrimaryTree.Prefab.gameObject);
             if (_stage.SecondaryTree != null && _stage.SecondaryTree.Prefab != null) _prefabs.Add(_stage.SecondaryTree.Prefab.gameObject);
         }
+        TreeData _relicTree = AssetDatabase.LoadAssetAtPath<RelicSettings>(RELICS).Tree;
+        if (_relicTree != null && _relicTree.Prefab != null) _prefabs.Add(_relicTree.Prefab.gameObject);
         foreach (GroundPropKind _kind in AssetDatabase.LoadAssetAtPath<ForestRenderSettings>(RENDER).GroundProps)
         {
             if (_kind.Prefab != null) _prefabs.Add(_kind.Prefab);

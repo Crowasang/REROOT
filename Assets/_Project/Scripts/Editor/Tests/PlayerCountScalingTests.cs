@@ -12,6 +12,16 @@ public class PlayerCountScalingTests
     [Test]
     public void Damage_NeverBelowOne() => Assert.AreEqual(1, PlayerCountScaling.ScaleDamage(1, 4, 5f));
 
+    [TestCase(0, 0.3f)]
+    [TestCase(1, 0.3f)]
+    [TestCase(2, 0.5f)]
+    [TestCase(9, 1f)]
+    public void Pick_ReadsTableByPlayers(int _players, float _expected)
+        => Assert.AreEqual(_expected, PlayerCountScaling.Pick(new[] { 0.3f, 0.5f, 1f }, _players));
+
+    [Test]
+    public void Pick_EmptyTable_IsOne() => Assert.AreEqual(1f, PlayerCountScaling.Pick(new float[0], 2));
+
     [Test]
     public void Multiplier_OnePlayer_IsOne() => Assert.AreEqual(1f, PlayerCountScaling.Multiplier(1, 0.5f));
 }

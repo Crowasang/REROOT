@@ -13,13 +13,14 @@ public class ForestInstanceRenderer : MonoBehaviour
 {
     private const int KIND_PRIMARY = 0;
     private const int KIND_SECONDARY = 1;
-    private const int KIND_COUNT = 2;
+    private const int KIND_RELIC = 2;
+    private const int KIND_COUNT = 3;
 
     private readonly ChunkInstanceCache _cache = new(KIND_COUNT);
     private readonly Plane[] _frustum = new Plane[6];
     private readonly Mesh[] _meshes = new Mesh[KIND_COUNT];
     private readonly Material[] _materials = new Material[KIND_COUNT];
-    private readonly Matrix4x4[] _kindLocals = { Matrix4x4.identity, Matrix4x4.identity };
+    private readonly Matrix4x4[] _kindLocals = { Matrix4x4.identity, Matrix4x4.identity, Matrix4x4.identity };
     // 크기 1일 때 나무 키(m). 칸 경계 상자 높이로 쓴다.
     private readonly float[] _heights = new float[KIND_COUNT];
 
@@ -45,9 +46,10 @@ public class ForestInstanceRenderer : MonoBehaviour
     private Func<int, bool> _isTooFarForProps;
     private float _trunkRadius;
     private PurifyMaterials _purify;
+    private RelicSettings _relics;
 
     [Inject]
-    public void Construct(IForest _forest, ForestRenderSettings _render, CoopSettings _settings, TreeSpawner _treeSpawner, ILocalPlayer _localPlayer, LobbyCamera _lobbyCamera, PurifyMaterials _purify)
+    public void Construct(IForest _forest, ForestRenderSettings _render, CoopSettings _settings, TreeSpawner _treeSpawner, ILocalPlayer _localPlayer, LobbyCamera _lobbyCamera, PurifyMaterials _purify, RelicSettings _relics)
     {
         this._forest = _forest;
         this._render = _render;
@@ -56,6 +58,7 @@ public class ForestInstanceRenderer : MonoBehaviour
         this._localPlayer = _localPlayer;
         this._lobbyCamera = _lobbyCamera;
         this._purify = _purify;
+        this._relics = _relics;
 
         // 매 프레임 할당하지 않도록 대리자를 한 번만 만든다.
         _placementOf = _forest.PlacementOf;
@@ -93,6 +96,7 @@ public class ForestInstanceRenderer : MonoBehaviour
         _hasSecondary = _stage != null && _stage.SecondaryTree != null;
         BindKind(KIND_PRIMARY, _stage != null ? _stage.PrimaryTree : null);
         BindKind(KIND_SECONDARY, _hasSecondary ? _stage.SecondaryTree : null);
+        BindKind(KIND_RELIC, _relics.Tree);
     }
 
     // 종류의 메시·재질·모델 기준 행렬을 프리팹에서 가져온다. 프리팹은 메시 하나·재질 하나다.
@@ -133,6 +137,11 @@ public class ForestInstanceRenderer : MonoBehaviour
 
     private int KindOf(TreePlacement _placement)
     {
+        if (_placement.IsRelic && _meshes[KIND_RELIC] != null)
+        {
+            return KIND_RELIC;
+        }
+
         int _kind = _placement.IsSecondary && _hasSecondary ? KIND_SECONDARY : KIND_PRIMARY;
         return _meshes[_kind] != null ? _kind : -1;
     }

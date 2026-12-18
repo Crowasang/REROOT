@@ -6,7 +6,7 @@ using TMPro;
 using UnityEngine;
 using VContainer;
 
-// 협동 HUD 뷰. 팀 돈(오른쪽 위, 숫자 앞에 동전), 나무 수(돈 아래, 벤 수 / 목표, 앞에 나무 아이콘), 튜토리얼(나무 수 아래), 가방(오른쪽 아래, 가득 차면 빨강), 분쇄기 넣기 안내(가운데). 값을 받아 지금 언어로 그린다.
+// 협동 HUD 뷰. 팀 돈(오른쪽 위, 숫자 앞에 동전), 나무 수(돈 아래, 벤 수 / 목표, 앞에 나무 아이콘), 가방(오른쪽 아래, 가득 차면 빨강), 분쇄기 넣기 안내(가운데). 값을 받아 지금 언어로 그린다.
 // 참가 코드는 방송 화면에 새지 않도록 HUD에 두지 않고 ESC 화면(LeavePanel)에서만 보인다.
 public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
 {
@@ -15,8 +15,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     public const string BAG_FULL_NOTICE = "Bag full - can't chop trees";
     public const string GATE_NOTICE_FORMAT = "Fell every tree to enter ({0} left)";
     public const string TREES_FORMAT = "{0} / {1}";
-    public const string TUTORIAL_PROGRESS_FORMAT = "{0} / {1}   Reward: {2} gold";
-    public const string TUTORIAL_REWARD_FORMAT = "+{0} gold";
 
     [SerializeField] private GameObject _root;
     [SerializeField] private TMP_Text _moneyText;
@@ -36,13 +34,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     [SerializeField] private TMP_Text _treesText;
     [Tooltip("나무 수 숫자 바로 앞에 붙는 나무 아이콘(나무 수 글자의 자식)")]
     [SerializeField] private RectTransform _treesIcon;
-    [Header("튜토리얼(오른쪽 위, 나무 수 아래)")]
-    [SerializeField] private GameObject _tutorialRoot;
-    [SerializeField] private TMP_Text _tutorialTaskText;
-    [SerializeField] private TMP_Text _tutorialProgressText;
-    [Tooltip("단계를 끝냈을 때 잠깐 뜨는 +보상")]
-    [SerializeField] private TMP_Text _tutorialRewardText;
-    [SerializeField, Min(0.1f)] private float _tutorialRewardSeconds = 2.5f;
 
     private ILocalizationService _localization;
     private IDisposable _languageSubscription;
@@ -56,13 +47,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     private int _gateRemaining;
     private int _treesFelled;
     private int _treesTotal;
-    private bool _isTutorialVisible;
-    private string _tutorialTask;
-    private int _tutorialProgress;
-    private int _tutorialTarget;
-    private long _tutorialReward;
-    private long _tutorialEarned;
-    private CancellationTokenSource _tutorialRewardCts;
 
     [Inject]
     public void Construct(ILocalizationService _localization)
@@ -126,37 +110,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         HideNoticeLaterAsync(_noticeCts.Token).Forget();
     }
 
-    public void SetTutorial(bool _isVisible, string _task, int _progress, int _target, long _reward)
-    {
-        _isTutorialVisible = _isVisible;
-        _tutorialTask = _task;
-        _tutorialProgress = _progress;
-        _tutorialTarget = _target;
-        _tutorialReward = _reward;
-        if (_tutorialRoot != null)
-        {
-            _tutorialRoot.SetActive(_isVisible);
-        }
-
-        Refresh();
-    }
-
-    public void ShowTutorialReward(long _reward)
-    {
-        if (_tutorialRewardText == null)
-        {
-            return;
-        }
-
-        _tutorialEarned = _reward;
-        _tutorialRewardText.gameObject.SetActive(true);
-        Refresh();
-        _tutorialRewardCts?.Cancel();
-        _tutorialRewardCts?.Dispose();
-        _tutorialRewardCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
-        HideTutorialRewardLaterAsync(_tutorialRewardCts.Token).Forget();
-    }
-
     public void SetVisible(bool _isVisible)
     {
         _root.SetActive(_isVisible);
@@ -185,31 +138,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
             _noticeText.text = _gateRemaining > 0
                 ? _localization.Format(GATE_NOTICE_FORMAT, ShortNumber.Format(_gateRemaining))
                 : _localization.Text(BAG_FULL_NOTICE);
-        }
-
-        RefreshTutorial();
-    }
-
-    private void RefreshTutorial()
-    {
-        if (_isTutorialVisible && _tutorialTaskText != null)
-        {
-            _tutorialTaskText.text = string.IsNullOrEmpty(_tutorialTask) ? string.Empty : _localization.Text(_tutorialTask);
-            _tutorialProgressText.text = _localization.Format(TUTORIAL_PROGRESS_FORMAT, _tutorialProgress, _tutorialTarget, ShortNumber.Format(_tutorialReward));
-        }
-
-        if (_tutorialRewardText != null)
-        {
-            _tutorialRewardText.text = _localization.Format(TUTORIAL_REWARD_FORMAT, ShortNumber.Format(_tutorialEarned));
-        }
-    }
-
-    private async UniTaskVoid HideTutorialRewardLaterAsync(CancellationToken _token)
-    {
-        bool _isCanceled = await UniTask.Delay(TimeSpan.FromSeconds(_tutorialRewardSeconds), cancellationToken: _token).SuppressCancellationThrow();
-        if (!_isCanceled && _tutorialRewardText != null)
-        {
-            _tutorialRewardText.gameObject.SetActive(false);
         }
     }
 
@@ -252,8 +180,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     {
         _noticeCts?.Cancel();
         _noticeCts?.Dispose();
-        _tutorialRewardCts?.Cancel();
-        _tutorialRewardCts?.Dispose();
         _languageSubscription?.Dispose();
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 메뉴 REROOT/Coop/Build Relic Hud: 열린 CoopScene의 HUD에 씨앗 HUD(RelicHudView)를 만들고 CoopLifetimeScope에 연결한다.
-// 씨앗 칸은 골드 아이콘 왼쪽에 붙여 골드 글자 폭을 따라가게 하고, 가운데 알림·첫 안내·날아가는 씨앗 아이콘을 만든다.
+// 씨앗 칸은 골드 아이콘 왼쪽에 붙여 골드 글자 폭을 따라가게 하고, 가운데 알림·날아가는 씨앗 아이콘을 만든다.
 // 다시 돌리면 새로 만든다. 씬 저장은 직접 한다.
 public static class RelicHudBuilder
 {
@@ -48,9 +48,6 @@ public static class RelicHudBuilder
         _found.fontStyle = FontStyles.Bold;
         EditorUiFactory.Place(_found.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(1000f, 70f));
 
-        TMP_Text _hint = EditorUiFactory.CreateText("FirstHint", _root.transform, RelicHudView.FIRST_HINT, _font, 32f, TEXT_COLOR, false);
-        EditorUiFactory.Place(_hint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 90f), new Vector2(1300f, 50f));
-
         RectTransform[] _flyIcons = new RectTransform[FLY_ICON_COUNT];
         for (int i = 0; i < FLY_ICON_COUNT; i++)
         {
@@ -70,7 +67,6 @@ public static class RelicHudBuilder
         _serialized.FindProperty("_seedText").objectReferenceValue = _seedText;
         _serialized.FindProperty("_seedTarget").objectReferenceValue = _seedTarget;
         _serialized.FindProperty("_foundText").objectReferenceValue = _found;
-        _serialized.FindProperty("_hintText").objectReferenceValue = _hint;
         SerializedProperty _icons = _serialized.FindProperty("_flyIcons");
         _icons.arraySize = _flyIcons.Length;
         for (int i = 0; i < _flyIcons.Length; i++)
