@@ -12,7 +12,7 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
 {
     public const string FOREST_FORMAT = "Felled {0}%  ({1} / {2})";
     public const string TEAM_SEEDS_FORMAT = "Seeds {0}";
-    public const string SEED_EMPTY_HINT = "Seeds are needed to upgrade. Find and cut a glowing relic tree";
+    public const string SEED_EMPTY_HINT = "Seeds are needed to upgrade. Look for an unusual tree in the forest";
 
     [Header("창")]
     [Tooltip("열고 닫는 창. 이 오브젝트(입력을 받음)의 자식이다.")]

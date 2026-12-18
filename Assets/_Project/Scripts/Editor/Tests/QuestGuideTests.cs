@@ -54,5 +54,35 @@ public class QuestGuideTests
     }
 
     [Test]
+    public void SeedUpgrade_ShownOnlyAfterTeamSteps()
+    {
+        Quest _during = QuestGuide.Pick(true, true, STEPS, 2, 0, true).Value;
+        Quest _after = QuestGuide.Pick(true, true, STEPS, 3, 0, true).Value;
+
+        Assert.AreEqual("buy", _during.Text);
+        Assert.AreEqual(QuestGuide.SEED_TEXT, _after.Text);
+        Assert.AreEqual(QuestKey.Upgrades, _after.Key);
+    }
+
+    [Test]
     public void AllDone_ShowsNothing() => Assert.IsNull(QuestGuide.Pick(true, true, STEPS, 3, 0));
+
+    // 씨앗이 생기면 뜨고, 씨앗 강화를 하나 사면 씨앗이 남아도 다시 뜨지 않는다.
+    [Test]
+    public void NeedsSeedUpgrade_FromFirstSeeds_UntilFirstSeedUpgrade()
+    {
+        UpgradeData _wood = UpgradeTestUtil.CreateUpgrade("wood");
+        UpgradeData _seed = UpgradeTestUtil.CreateUpgrade("seed", 10, 1);
+        UpgradeTestUtil.SetCurrency(_seed, UpgradeCurrency.Seed);
+        using Wallet _wallet = new();
+        UpgradeService _service = new(UpgradeTestUtil.CreateCatalog(null, _wood, _seed), _wallet);
+        UpgradeData[] _all = { _wood, _seed };
+        UpgradeTestUtil.SetLevel(_service, _wood, 1);
+
+        Assert.IsFalse(QuestGuide.NeedsSeedUpgrade(0, _all, _service));
+        Assert.IsTrue(QuestGuide.NeedsSeedUpgrade(2, _all, _service));
+
+        UpgradeTestUtil.SetLevel(_service, _seed, 1);
+        Assert.IsFalse(QuestGuide.NeedsSeedUpgrade(2, _all, _service));
+    }
 }

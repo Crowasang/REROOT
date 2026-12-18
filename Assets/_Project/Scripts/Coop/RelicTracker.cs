@@ -25,7 +25,7 @@ public sealed class RelicTracker : IRelics, IDisposable
     private void HandleRelicFelled(ForestHit _hit)
     {
         _found.Value++;
-        _onFound.OnNext(new RelicFound(_hit.Index, _forest.RelicSeedsOf(_hit.Index), _hit.Position, _found.Value == 1));
+        _onFound.OnNext(new RelicFound(_hit.Index, _forest.RelicSeedsOf(_hit.Index), _hit.Position));
     }
 
     private void Recount()

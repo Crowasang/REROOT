@@ -121,20 +121,12 @@ MonoBehaviour:
     _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 II"
   - _english: Grinder Overdrive III
     _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 III"
-  - _english: Grinder Overdrive IV
-    _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 IV"
-  - _english: Grinder Overdrive V
-    _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 V"
   - _english: Grind speed +100%
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +100%"
   - _english: Grind speed +250%
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +250%"
   - _english: Grind speed +7,000%
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +7,000%"
-  - _english: Grind speed +40,000%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +40,000%"
-  - _english: Grind speed +300,000%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +300,000%"
   - _english: Prime Timber I
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC I"
   - _english: Prime Timber II
@@ -510,7 +502,7 @@ MonoBehaviour:
     _korean: "\uBD88\uB7EC\uC624\uB294 \uC911..."
   - _english: Relic found! +{0} seeds
     _korean: "\uC720\uBB3C \uBC1C\uACAC! \uC528\uC557 +{0}"
-  - _english: "Press Tab: buy seed upgrades in the Seeds tab"
-    _korean: "Tab \u2192 \uC528\uC557 \uD0ED\uC5D0\uC11C \uC528\uC557 \uAC15\uD654\uB97C \uC0B4 \uC218 \uC788\uC5B4\uC694"
-  - _english: Seeds are needed to upgrade. Find and cut a glowing relic tree
-    _korean: "\uC528\uC557\uC744 \uC5BB\uC5B4\uC57C \uAC15\uD654\uD560 \uC218 \uC788\uC5B4\uC694. \uBE5B\uB098\uB294 \uC720\uBB3C \uB098\uBB34\uB97C \uCC3E\uC544 \uBCA0\uC5B4 \uBCF4\uC138\uC694"
+  - _english: "Buy an upgrade in the Seeds tab"
+    _korean: "\uc528\uc557 \ud0ed\uc5d0\uc11c \uac15\ud654\ub97c \uad6c\ub9e4\ud574 \ubcf4\uc138\uc694"
+  - _english: "Seeds are needed to upgrade. Look for an unusual tree in the forest"
+    _korean: "\uc528\uc557\uc744 \uc5bb\uc5b4\uc57c \uac15\ud654\ud560 \uc218 \uc788\uc5b4\uc694. \uc232\uc5d0\uc11c \ub0a8\ub2e4\ub978 \ub098\ubb34\ub97c \ucc3e\uc544\ubcf4\uc138\uc694"

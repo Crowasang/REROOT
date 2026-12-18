@@ -3,7 +3,7 @@ using NUnit.Framework;
 using R3;
 using UnityEngine;
 
-// 씨앗 HUD: 씨앗 칸은 씨앗이 있거나 유물을 찾은 뒤부터 계속 보이고, 유물을 찾으면 가운데 알림·씨앗 날아가기, 첫 유물이면 Tab 안내.
+// 씨앗 HUD: 씨앗 칸은 씨앗이 있거나 유물을 찾은 뒤부터 계속 보이고, 유물을 찾으면 가운데 알림·씨앗 날아가기.
 public class RelicHudPresenterTests
 {
     private sealed class FakeView : IRelicHudView
@@ -11,12 +11,10 @@ public class RelicHudPresenterTests
         public (int seeds, bool visible)? Slot;
         public readonly List<int> Toasts = new();
         public readonly List<int> Flies = new();
-        public int Hints;
 
         public void SetSeeds(int _seeds, bool _isVisible) => Slot = (_seeds, _isVisible);
         public void ShowFound(int _seeds) => Toasts.Add(_seeds);
         public void PlaySeedFly(int _icons) => Flies.Add(_icons);
-        public void ShowFirstHint() => Hints++;
     }
 
     private sealed class FakeTeamMoney : ITeamMoney
@@ -52,10 +50,10 @@ public class RelicHudPresenterTests
         _presenter.Start();
     }
 
-    private void Find(int _seeds, bool _isFirst)
+    private void Find(int _seeds)
     {
         _relics.FoundValue.Value++;
-        _relics.Found_.OnNext(new RelicFound(7, _seeds, Vector3.zero, _isFirst));
+        _relics.Found_.OnNext(new RelicFound(7, _seeds, Vector3.zero));
     }
 
     [Test]
@@ -77,7 +75,7 @@ public class RelicHudPresenterTests
     {
         Start();
 
-        Find(5, false);
+        Find(5);
 
         CollectionAssert.AreEqual(new[] { 5 }, _view.Toasts);
         Assert.AreEqual(1, _view.Flies.Count);
@@ -85,27 +83,7 @@ public class RelicHudPresenterTests
     }
 
     [Test]
-    public void OnFound_First_ShowsHint()
-    {
-        Start();
-
-        Find(2, true);
-
-        Assert.AreEqual(1, _view.Hints);
-    }
-
-    [Test]
-    public void OnFound_NotFirst_NoHint()
-    {
-        Start();
-
-        Find(3, false);
-
-        Assert.AreEqual(0, _view.Hints);
-    }
-
-    [Test]
-    public void LateJoin_WithSeeds_ShowsSlot_NoHint()
+    public void LateJoin_WithSeeds_ShowsSlot_NoToast()
     {
         _money.SeedValue.Value = 9;
         _relics.FoundValue.Value = 3;
@@ -113,7 +91,6 @@ public class RelicHudPresenterTests
         Start();
 
         Assert.AreEqual((9, true), _view.Slot);
-        Assert.AreEqual(0, _view.Hints);
         Assert.AreEqual(0, _view.Toasts.Count);
     }
 }

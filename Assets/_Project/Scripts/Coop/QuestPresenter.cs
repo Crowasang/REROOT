@@ -12,11 +12,14 @@ public sealed class QuestPresenter : IStartable, IDisposable
     private readonly ILocalPlayer _localPlayer;
     private readonly ILoadingGate _loadingGate;
     private readonly ILearnedControls _learned;
+    private readonly ITeamMoney _teamMoney;
+    private readonly IUpgradeService _upgrades;
+    private readonly UpgradeCatalog _catalog;
     private readonly SerialDisposable _playerSubscription = new();
     private readonly CompositeDisposable _disposables = new();
 
     public QuestPresenter(IQuestBarView _view, ITutorial _tutorial, ICoopRun _run, ILocalPlayer _localPlayer, ILoadingGate _loadingGate,
-        ILearnedControls _learned)
+        ILearnedControls _learned, ITeamMoney _teamMoney, IUpgradeService _upgrades, UpgradeCatalog _catalog)
     {
         this._view = _view;
         this._tutorial = _tutorial;
@@ -24,6 +27,9 @@ public sealed class QuestPresenter : IStartable, IDisposable
         this._localPlayer = _localPlayer;
         this._loadingGate = _loadingGate;
         this._learned = _learned;
+        this._teamMoney = _teamMoney;
+        this._upgrades = _upgrades;
+        this._catalog = _catalog;
     }
 
     /// <summary>퀘스트 칸을 보여도 되는 때인지.</summary>
@@ -36,9 +42,14 @@ public sealed class QuestPresenter : IStartable, IDisposable
     {
         _localPlayer.Player.Subscribe(WatchPlayer).AddTo(_disposables);
 
-        Observable.CombineLatest(_tutorial.StepIndex, _tutorial.Progress, _run.State, _localPlayer.Player, _loadingGate.IsVisible, _learned.HasMoved, _learned.HasSwung,
-                (_step, _progress, _state, _player, _isLoading, _moved, _swung) =>
-                    IsVisible(_player != null, _isLoading, _state) ? QuestGuide.Pick(_moved, _swung, _tutorial.Steps, _step, _progress) : null)
+        // 씨앗이 생기거나 강화 단계가 바뀔 때마다 다시 본다.
+        Observable<bool> _needsSeedUpgrade = _teamMoney.Seeds
+            .CombineLatest(_upgrades.OnLevelChanged.AsUnitObservable().Prepend(Unit.Default), (_seeds, _) => _seeds)
+            .Select(_seeds => QuestGuide.NeedsSeedUpgrade(_seeds, _catalog.Upgrades, _upgrades));
+
+        Observable.CombineLatest(_tutorial.StepIndex, _tutorial.Progress, _run.State, _localPlayer.Player, _loadingGate.IsVisible, _learned.HasMoved, _learned.HasSwung, _needsSeedUpgrade,
+                (_step, _progress, _state, _player, _isLoading, _moved, _swung, _needsSeed) =>
+                    IsVisible(_player != null, _isLoading, _state) ? QuestGuide.Pick(_moved, _swung, _tutorial.Steps, _step, _progress, _needsSeed) : null)
             .Subscribe(Draw)
             .AddTo(_disposables);
 
