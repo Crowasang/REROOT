@@ -71,4 +71,6 @@ public enum StatType
     CrewCount,
     // 협동: 일꾼 작업 효율(휘두르기 빠르기에 곱함). 기본값은 CrewSettings.BaseEfficiency, 일꾼 도끼 강화가 %로 올린다.
     CrewEfficiency,
+    // 협동: 손에 든 도끼 단계(기본 0 = 녹슨 도끼). 도끼 구매 카드가 1씩 올린다. AxeSkinSettings의 모델 번호.
+    AxeTier,
 }

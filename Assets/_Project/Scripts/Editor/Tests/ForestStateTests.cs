@@ -20,6 +20,16 @@ public class ForestStateTests
     }
 
     [Test]
+    public void ApplyDamage_ZeroDamage_LeavesTreeUntouched()
+    {
+        var _state = new ForestState(100);
+
+        Assert.IsFalse(_state.ApplyDamage(5, 0, 10));
+        Assert.IsFalse(_state.Damaged.ContainsKey(5));
+        Assert.AreEqual(10, _state.GetHp(5, 10));
+    }
+
+    [Test]
     public void ApplyDamage_AlreadyFelled_Ignored()
     {
         var _state = new ForestState(100);

@@ -38,7 +38,8 @@ public sealed class ForestState
     /// <summary>체력을 깎는다. 이번 타격으로 쓰러지면 true. 이미 쓰러진 나무는 무시하고 false.</summary>
     public bool ApplyDamage(int _slot, int _damage, int _maxHp)
     {
-        if (_slot < 0 || _slot >= SlotCount || IsFelled(_slot))
+        // 피해 0(일꾼의 빈 휘두르기)은 맞는 연출만 내고 체력표에는 남기지 않는다.
+        if (_slot < 0 || _slot >= SlotCount || IsFelled(_slot) || _damage <= 0)
         {
             return false;
         }

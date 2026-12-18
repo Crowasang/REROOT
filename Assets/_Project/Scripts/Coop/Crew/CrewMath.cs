@@ -13,6 +13,12 @@ public static class CrewMath
         return 1f / Mathf.Max(MIN_SWINGS_PER_SECOND, _attacksPerSecond * _efficiency);
     }
 
+    /// <summary>휘두르기 비율 = 기본 비율 × (효율 / 기본 효율). 작업 속도 강화(일꾼 도끼)는 휘두르기만 빠르게 한다.</summary>
+    public static float SwingRatio(float _baseRatio, float _efficiency, float _baseEfficiency)
+    {
+        return _baseRatio * _efficiency / Mathf.Max(MIN_SWINGS_PER_SECOND, _baseEfficiency);
+    }
+
     /// <summary>한 번 휘두를 때 치는 피해 몫 = 효율 / 휘두르기 비율. 휘두르기를 빠르게 보여도 초당 피해(공격 속도 × 효율 × 피해)는 그대로다.</summary>
     public static float DamageShare(float _efficiency, float _swingRatio)
     {

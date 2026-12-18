@@ -214,12 +214,8 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
             _hitPending = false;
             // 공격 범위는 플레이어와 같이 받는다(스킬·치명타·두 번 치기는 없다). 노린 나무를 가운데 두고 둘레를 함께 친다.
             int _scaled = PlayerCountScaling.ScaleDamage(_damage, NetworkManager.ConnectedClientsIds.Count, _coopSettings.HpPerExtraPlayer);
+            // 피해가 모자란 휘두르기(0)도 쳐서 매번 나무가 흔들리고 소리가 난다. 체력은 모인 만큼만 준다.
             int _dealt = CrewMath.TakeDamage(_scaled, _damageShare, ref _damageCarry);
-            if (_dealt <= 0)
-            {
-                return;
-            }
-
             _forest.QueryHittable(_treePosition, _attackRadius, _hitTargets);
             foreach (int _index in _hitTargets)
             {
@@ -332,9 +328,10 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
         _moveSpeed = _stats.Evaluate(StatType.MoveSpeed, _playerStats.MoveSpeed);
         float _attacksPerSecond = _stats.Evaluate(StatType.AttacksPerSecond, _playerStats.AttacksPerSecond);
         float _efficiency = _stats.Evaluate(StatType.CrewEfficiency, _settings.BaseEfficiency);
-        // 보이는 휘두르기는 공격 속도 × 비율로 빠르게, 한 번의 피해를 효율 / 비율로 나눠 초당 피해는 효율대로.
-        _swingsPerSecond = 1f / CrewMath.SwingInterval(_attacksPerSecond, _settings.SwingSpeedRatio);
-        _damageShare = CrewMath.DamageShare(_efficiency, _settings.SwingSpeedRatio);
+        // 한 번의 피해는 기본 효율 / 기본 비율로 고정(플레이어의 절반), 작업 속도 강화는 휘두르기만 빠르게 한다. 초당 피해 = 효율.
+        float _swingRatio = CrewMath.SwingRatio(_settings.SwingSpeedRatio, _efficiency, _settings.BaseEfficiency);
+        _swingsPerSecond = 1f / CrewMath.SwingInterval(_attacksPerSecond, _swingRatio);
+        _damageShare = CrewMath.DamageShare(_settings.BaseEfficiency, _settings.SwingSpeedRatio);
         _damage = Mathf.Max(1, Mathf.RoundToInt(_stats.Evaluate(StatType.AttackDamage, _playerStats.Damage)));
         _attackRadius = _stats.Evaluate(StatType.AttackRadius, _playerStats.AttackRadius);
         _feedMultiplier = _stats.Evaluate(StatType.FeedSpeed, 1f);
