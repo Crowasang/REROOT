@@ -11,6 +11,10 @@ public interface IGrindZone
     /// <summary>모든 화면용. 분쇄기 안에서 갈리기를 기다리는 목재 양</summary>
     ReadOnlyReactiveProperty<int> StoredView { get; }
 
+    /// <summary>모든 화면용. 지금까지 넣은 목재 총량(줄지 않는다). 넣기 소리·튜토리얼은 이게 늘 때 반응한다.
+    /// 갈기가 넣기보다 빠르면 StoredView는 안 늘기 때문이다.</summary>
+    ReadOnlyReactiveProperty<long> FedTotalView { get; }
+
 
     /// <summary>드론이 목재를 내려놓는 위치(투입구 위)</summary>
     Vector3 DropPoint { get; }

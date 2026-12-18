@@ -24,9 +24,11 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     private readonly NetworkVariable<bool> _isGrinding = new();
     private readonly NetworkVariable<bool> _isFeeding = new();
     private readonly NetworkVariable<int> _stored = new();
+    private readonly NetworkVariable<long> _fedTotal = new();
     private readonly ReactiveProperty<bool> _isGrindingView = new(false);
     private readonly ReactiveProperty<bool> _isFeedingView = new(false);
     private readonly ReactiveProperty<int> _storedView = new(0);
+    private readonly ReactiveProperty<long> _fedTotalView = new(0);
     private readonly ReactiveProperty<bool> _isLocalPlayerInRange = new(false);
     private readonly List<CoopPlayer> _playersInRange = new();
     private readonly Dictionary<CoopPlayer, Grinder> _feeders = new();
@@ -52,6 +54,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
 
     public ReadOnlyReactiveProperty<bool> IsLocalPlayerInRange => _isLocalPlayerInRange;
     public ReadOnlyReactiveProperty<int> StoredView => _storedView;
+    public ReadOnlyReactiveProperty<long> FedTotalView => _fedTotalView;
     public Vector3 DropPoint => _dropPoint != null ? _dropPoint.position : transform.position;
     // 투입구에 제한이 없으므로 서버가 돌고 있으면 늘 받을 수 있다.
     public int ServerFreeSpace => _hopper == null ? 0 : int.MaxValue;
@@ -73,6 +76,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         _isGrinding.OnValueChanged += HandleGrindingChanged;
         _isFeeding.OnValueChanged += HandleFeedingChanged;
         _stored.OnValueChanged += HandleStoredChanged;
+        _fedTotal.OnValueChanged += HandleFedTotalChanged;
 
         if (IsServer)
         {
@@ -87,6 +91,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         _isGrindingView.Value = _isGrinding.Value;
         _isFeedingView.Value = _isFeeding.Value;
         _storedView.Value = _stored.Value;
+        _fedTotalView.Value = _fedTotal.Value;
     }
 
     public override void OnNetworkDespawn()
@@ -94,6 +99,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         _isGrinding.OnValueChanged -= HandleGrindingChanged;
         _isFeeding.OnValueChanged -= HandleFeedingChanged;
         _stored.OnValueChanged -= HandleStoredChanged;
+        _fedTotal.OnValueChanged -= HandleFedTotalChanged;
         if (_tickSystem != null)
         {
             _tickSystem.Tick -= HandleTick;
@@ -118,6 +124,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         _isGrindingView.Dispose();
         _isFeedingView.Dispose();
         _storedView.Dispose();
+        _fedTotalView.Dispose();
         _isLocalPlayerInRange.Dispose();
         base.OnDestroy();
     }
@@ -132,6 +139,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         // 제한 없이 다 받는다.
         int _accepted = _hopper.Add(_amount);
         _stored.Value = _hopper.Stored;
+        _fedTotal.Value = _hopper.TotalAdded;
         return _accepted;
     }
 
@@ -210,6 +218,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         _isFeeding.Value = FeedFromBackpacks(_delta, _now);
         _isGrinding.Value = GrindStored(_delta);
         _stored.Value = _hopper.Stored;
+        _fedTotal.Value = _hopper.TotalAdded;
     }
 
     private bool FeedFromBackpacks(float _delta, double _now)
@@ -352,5 +361,10 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     private void HandleStoredChanged(int _previous, int _current)
     {
         _storedView.Value = _current;
+    }
+
+    private void HandleFedTotalChanged(long _previous, long _current)
+    {
+        _fedTotalView.Value = _current;
     }
 }

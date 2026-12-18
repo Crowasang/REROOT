@@ -52,4 +52,29 @@ public class GrinderHopperTests
 
         Assert.AreEqual(0, _hopper.Stored);
     }
+
+    // 갈기가 넣기보다 빨라 안에 든 양이 늘지 않아도 넣은 걸 알 수 있게 총량을 센다(넣기 소리·튜토리얼).
+    [Test]
+    public void TotalAdded_CountsEveryAdd_AndIgnoresTakeAndClear()
+    {
+        GrinderHopper _hopper = new();
+        _hopper.Add(5);
+        _hopper.Take(5);
+        _hopper.Add(3);
+        _hopper.Add(-2);
+        _hopper.Clear();
+
+        Assert.AreEqual(8L, _hopper.TotalAdded);
+    }
+
+    [Test]
+    public void TotalAdded_BeyondIntRange_DoesNotOverflow()
+    {
+        GrinderHopper _hopper = new();
+        _hopper.Add(int.MaxValue);
+        _hopper.Take(int.MaxValue);
+        _hopper.Add(10);
+
+        Assert.AreEqual((long)int.MaxValue + 10L, _hopper.TotalAdded);
+    }
 }

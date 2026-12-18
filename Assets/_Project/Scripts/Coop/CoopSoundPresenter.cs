@@ -61,8 +61,9 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
         _myMovement.Select(_movement => _movement == null ? Observable.Empty<Unit>() : _movement.OnLanded).Switch()
             .Subscribe(_ => _audio.PlaySfx(SoundId.Land)).AddTo(_disposables);
 
-        // 사람이 넣든 드론·순간이동이 넣든 분쇄기 안 목재가 늘면 투입구에서 소리가 난다.
-        _grinder.StoredView.Pairwise().Where(_pair => _pair.Current > _pair.Previous)
+        // 사람·일꾼이 넣든 회수·순간이동이 넣든 넣은 총량이 늘면 투입구에서 소리가 난다.
+        // 안에 든 양(StoredView)은 갈기가 빠르면 안 늘어서 쓰지 않는다.
+        _grinder.FedTotalView.Pairwise().Where(_pair => _pair.Current > _pair.Previous)
             .Subscribe(_ => _audio.PlaySfxAt(SoundId.Feed, _grinder.DropPoint)).AddTo(_disposables);
 
         _teamUpgrades.OnPurchaseResult.Where(_result => _result.IsSuccess)
