@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 메뉴 REROOT/Coop/Build Warp Slot: 열린 CoopScene의 HUD 왼쪽 아래(가방 글자 위)에 목재 순간이동(Q) 칸을 만들고
+// 메뉴 REROOT/Coop/Build Warp Slot: 열린 CoopScene의 HUD 왼쪽 아래 모서리에 목재 순간이동(Q) 칸을 만들고
 // CoopLifetimeScope에 연결한다. 옛 "Q Warp" 글자(WarpText)는 지운다. 다시 돌리면 칸을 새로 만든다. 씬 저장은 직접 한다.
 public static class WarpSlotBuilder
 {
@@ -14,7 +14,7 @@ public static class WarpSlotBuilder
     private const float SLOT_SIZE = 96f;
     private const float ICON_INSET = 8f;
 
-    private static readonly Vector2 SLOT_POSITION = new(40f, 116f);
+    private static readonly Vector2 SLOT_POSITION = new(40f, 30f);
     private static readonly Color FRAME_COLOR = new(0f, 0f, 0f, 0.45f);
     private static readonly Color SHADE_COLOR = new(0f, 0f, 0f, 0.65f);
     private static readonly Color TEXT_COLOR = new(0.95f, 0.94f, 0.88f);

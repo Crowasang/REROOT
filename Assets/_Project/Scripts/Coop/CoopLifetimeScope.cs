@@ -76,7 +76,7 @@ public class CoopLifetimeScope : LifetimeScope
 
     [Header("UI")]
     [SerializeField] private CoopHud _coopHud;
-    [Tooltip("목재 순간이동(Q) 칸(HUD 왼쪽 아래)")]
+    [Tooltip("목재 순간이동(Q) 칸(HUD 왼쪽 아래 모서리)")]
     [SerializeField] private WarpSlotView _warpSlotView;
     [Tooltip("나가기 버튼. 내 플레이어가 있고 커서가 풀렸을 때만 보인다.")]
     [SerializeField] private LeavePanel _leavePanel;
