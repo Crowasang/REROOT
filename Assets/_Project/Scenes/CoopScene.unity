@@ -236,10 +236,10 @@ MonoBehaviour:
   _boltJitter: 0.7
   _boltLifetime: 0.55
   _glowWidthScale: 4
-  _glowAlpha: 0.3
+  _glowAlpha: 0.15
   _flashColor: {r: 0.7, g: 0.85, b: 1, a: 1}
-  _flashIntensity: 35
-  _flashRange: 22
+  _flashIntensity: 8
+  _flashRange: 12
 --- !u!1 &12805996 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 930091dd43b1b114bacc0ec119d6d21b, type: 3}
