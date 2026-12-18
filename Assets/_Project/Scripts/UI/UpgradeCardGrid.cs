@@ -217,7 +217,7 @@ public class UpgradeCardGrid : MonoBehaviour
         bool _isSeed = _data.Currency == UpgradeCurrency.Seed;
         _buyButton.interactable = _selected.State == UpgradeNodeState.Affordable;
         _buyText.text = _selected.State == UpgradeNodeState.Maxed ? "MAX"
-            : _selected.IsLocked ? UpgradeCardView.RequirementText(_data, _selected.Requirement, _localization)
+            : _selected.IsLocked ? UpgradeCardView.RequirementText(_data, _selected.Requirement, _selected.State, _localization)
             : F(_isSeed ? SEED_BUY_FORMAT : BUY_FORMAT, ShortNumber.Format(_selected.NextCost));
     }
 }
