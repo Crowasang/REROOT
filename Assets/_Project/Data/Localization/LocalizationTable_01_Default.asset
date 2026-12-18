@@ -100,6 +100,8 @@ MonoBehaviour:
     _korean: "\uACF5\uACA9\uB825 +400%"
   - _english: +200% damage
     _korean: "\uACF5\uACA9\uB825 +200%"
+  - _english: +300% damage
+    _korean: "\uACF5\uACA9\uB825 +300%"
   - _english: +2 damage per swing
     _korean: "\uB3C4\uB07C\uC9C8 \uD55C \uBC88\uC5D0 \uD53C\uD574 +2"
   - _english: +4 damage per swing
