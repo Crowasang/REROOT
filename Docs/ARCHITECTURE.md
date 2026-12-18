@@ -23,7 +23,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `SceneLoader` | `ISceneLoader` | 저장 후 씬 전환 (`SceneId`: Title / Coop) |
 | `RelayConnectionService`, `NetworkCoopSceneSwitcher`, `CoopSessionFlow` | `IConnectionService`, `ICoopSceneSwitcher`, `ICoopSession` | 협동 접속과 협동 씬 이동(협동 모드 절) |
 | `LoadingGate` | `ILoadingGate`, `ILoadingReporter` | 로딩 화면을 보일지(순수). 접속되면 `Begin`, 끊기면 `Cancel`, 협동 씬이 내 플레이어·숲 준비를 둘 다 알리면 닫힘. 열지 않았을 때 온 알림(REROOT로 숲을 다시 받을 때)은 무시 |
-| `LoadingScreenPresenter` | — | 접속 중 로딩 화면(`LoadingScreenView`, `ILoadingScreenView`, 프리팹 `Prefabs/UI/LoadingScreen`, 메뉴 `REROOT/Build Loading Screen`, 씬이 바뀌어도 남음): "Loading..."과 조작키(이동·둘러보기·베기·점프·강화·메뉴). 접속 이벤트를 `LoadingGate`에 전하고 그 값대로 켜고 끈다 |
+| `LoadingScreenPresenter` | — | 접속 중 로딩 화면(`LoadingScreenView`, `ILoadingScreenView`, 프리팹 `Prefabs/UI/LoadingScreen`, 메뉴 `REROOT/Build Loading Screen`, 씬이 바뀌어도 남음): "Loading..."만 띄운다. 접속 이벤트를 `LoadingGate`에 전하고 그 값대로 켜고 끈다 |
 
 ## 강화와 수치
 
@@ -108,6 +108,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `CoopUpgradePresenter` | — | Tab 강화창(`CoopUpgradePanel`, `ICoopUpgradeView`). 어디서든 Tab으로 열고 닫는다(게임은 멈추지 않음). 열면 `OpenWindow`로 커서를 풀고, Tab·닫기 버튼·ESC로 닫으면 다시 잠근다(ESC 메뉴는 열리지 않음). 왼쪽 위 돈 상자에 동전 아이콘·금색 팀 돈(사서 줄면 숫자가 튄다)과 팀 씨앗(`ICoopUpgradeView.SetSeeds`). 위에 숲 전체 중 벤 나무 %(`IForest.FelledCount`/`TreeCount`, `ForestProgress`, 소수점 4자리·내림, 0.25초마다 갱신). 왼쪽 상세 칸의 구매 버튼이 `ITeamUpgrades.RequestPurchase`. 마지막 씨앗 탭(분류 `None`)에서는 씨앗 강화를 씨앗만 있으면 언제든 산다(살 수 있는지는 팀 씨앗, 환생 화면 `RerootPanel`에서도 산다). 씨앗 강화가 선행인 목재 카드는 "OO(씨앗) 구매 시 공개" |
 | `CoopHudPresenter` | — | HUD(`CoopHud`, `ICoopHudView`): 팀 돈(숫자 앞에 동전 아이콘, 숫자 길이에 맞춰 붙음), 내 가방(가득 차면 빨강), 가득 찬 채 휘두르면 가운데 안내(`ShowBagFullNotice`), 갈기 안내(참가 코드는 ESC 화면에만). 내 플레이어가 없으면 숨긴다 |
 | `WarpSlotPresenter` | — | 목재 순간이동(Q) 칸(`WarpSlotView`, `IWarpSlotView`, HUD 왼쪽 아래 모서리(가방은 오른쪽 아래), 메뉴 `REROOT/Coop/Build Warp Slot`). 열렸을 때만 보이고, 쿨타임 동안 0.05초마다 서버 시각으로 덮개 비율(`WarpSlotMath.Shade`, 순수)과 남은 초를 센다. 덮개는 위에서 시작해 시계 방향으로 밝아진다 |
+| `ControlsHintPresenter` | — | 화면 아래 가운데 조작키 안내 한 줄(`ControlsHintView`, `IControlsHintView`, 메뉴 `REROOT/Coop/Build Controls Hint`): 이동·둘러보기·베기·점프·강화·메뉴. 내 로딩이 끝나면(`ILoadingGate.IsVisible`이 꺼지면) 한 번 띄우고, 뷰가 약 10초 뒤 서서히 지운다. 게임을 가리지 않게 얇은 반투명 띠다 |
 | `CoopLoadingReporter` | — | 협동 씬 준비를 로딩 화면에 알림(`ILoadingReporter`): 내 플레이어가 생기면, 숲이 서버와 맞춰지면(`IForestSync`, `NetworkForest.IsSynced`) |
 | `ForestCountPresenter` | — | HUD 나무 수(`ITreeCountView`, `CoopHud`, 돈 아래, 앞에 나무 아이콘): 이번 판에 벤 나무(`ICoopRun.TreesFelled`, 호스트 세이브라 다시 켜도 이어진다) / 최종 목표(`CoopSettings.TreeGoal`, 100만, `1M`처럼 줄여 쓴다) |
 | `CoopRunSync` | `ICoopRun`(자신도 등록) | 판 흐름(REROOT, 다음 판 시작, 숲 나무를 다 베면 `Cleared`, 세계수가 쓰러지면 `ServerPlant(마지막에 친 사람)` → `Planting`(심는 사람·시작 서버 시각을 함께 보냄), 심기 연출이 끝나면 호스트가 `ServerEnd` → `Ended`; `Planting`은 `Cleared`로 저장(`CoopRunStates`)). 에디터 전용 개발 메뉴: 플레이 중 호스트에서 컴포넌트 오른쪽 클릭 → `Dev/Clear Forest (Cleared)`(판 상태만 다 벴음으로), `Dev/Replay Planting`(다 벴음·엔딩에서 심기 연출을 바로 다시, 심는 사람은 호스트), `Dev/Back To Playing`(되돌리기, 자동 저장되므로 시험 뒤 꼭; 엔딩에서 되돌리면 세계수 한 그루를 다시 뺀다, `CoopRunLedger.TryRewind`). 규칙은 `CoopRunLedger`(순수), 수치는 `RerootSettings`(`Data/Coop/RerootSettings_01_Default`). Tab 강화창 왼쪽 위 REROOT 카드는 비용·받을 씨앗을 모두에게, 버튼은 호스트에게만 보인다 |
