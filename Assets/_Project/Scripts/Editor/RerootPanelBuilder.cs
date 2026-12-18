@@ -75,10 +75,11 @@ public static class RerootPanelBuilder
 
         TMP_Text _title = EditorUiFactory.CreateText("Title", _window.transform, "REBIRTH", _titleFont, 64f, GOLD_COLOR, true);
         EditorUiFactory.Place(_title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(900f, 90f));
-        TMP_Text _gained = EditorUiFactory.CreateText("SeedsGainedText", _window.transform, "+0 seeds", _bodyFont, 34f, GOLD_COLOR, false);
-        EditorUiFactory.Place(_gained.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -135f), new Vector2(600f, 44f));
-        TMP_Text _seeds = EditorUiFactory.CreateText("SeedsText", _window.transform, "Seeds 0", _bodyFont, 28f, TEXT_COLOR, false);
-        EditorUiFactory.Place(_seeds.rectTransform, new Vector2(0.5f, 1f), new Vector2(-170f, -180f), new Vector2(320f, 38f));
+        Sprite _seedIcon = AssetDatabase.LoadAssetAtPath<Sprite>(EditorUiFactory.SEED_ICON_PATH);
+        TMP_Text _gained = EditorUiFactory.CreateIconText("SeedsGainedText", _window.transform, _seedIcon, 40f, "+0 seeds", _bodyFont, 34f, GOLD_COLOR,
+            new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -135f), 44f);
+        TMP_Text _seeds = EditorUiFactory.CreateIconText("SeedsText", _window.transform, _seedIcon, 32f, "Seeds 0", _bodyFont, 28f, TEXT_COLOR,
+            new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-170f, -180f), 38f);
         TMP_Text _prestige = EditorUiFactory.CreateText("PrestigeText", _window.transform, "Rebirths 0", _bodyFont, 28f, DIM_TEXT_COLOR, false);
         EditorUiFactory.Place(_prestige.rectTransform, new Vector2(0.5f, 1f), new Vector2(170f, -180f), new Vector2(320f, 38f));
 
