@@ -40,10 +40,6 @@ public class CoopUpgradePresenterTests
 
         public void PlayRejected(UpgradeData _upgrade) => Effects.Add("rejected " + _upgrade.Id);
 
-        public bool? SeedEmptyHint;
-
-        public void SetSeedEmptyHint(bool _isVisible) => SeedEmptyHint = _isVisible;
-
     }
 
     private sealed class FakeTeamUpgrades : ITeamUpgrades
@@ -151,24 +147,6 @@ public class CoopUpgradePresenterTests
     {
         _registry.Set(_player);
         _view.Toggle.OnNext(Unit.Default);
-    }
-
-    // 씨앗 강화도 Tab 창 씨앗 탭에 보여 준다(살 수 있는지는 팀 씨앗으로 본다).
-    [Test]
-    public void SeedTab_EmptyHint_WhenNoSeedsAndNoSeedUpgrades()
-    {
-        _money.SeedValue.Value = 0;
-        Open();
-        Assert.IsTrue(_view.SeedEmptyHint);
-
-        _money.SeedValue.Value = 1;
-        Assert.IsFalse(_view.SeedEmptyHint);
-
-        // 씨앗을 다 써도 씨앗 강화를 하나라도 샀으면 안내는 다시 나오지 않는다.
-        _wallet.AddSeeds(1);
-        Assert.IsTrue(_upgrades.TryPurchase(_seedUpgrade));
-        _money.SeedValue.Value = 0;
-        Assert.IsFalse(_view.SeedEmptyHint);
     }
 
     [Test]

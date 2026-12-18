@@ -115,7 +115,6 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         int _relicsFound = _relics.Found.CurrentValue;
         int _seeds = _teamMoney.Seeds.CurrentValue;
         _view.SetSeeds(_seeds);
-        bool _hasSeedUpgrade = false;
         foreach (UpgradeData _upgrade in _catalog.Upgrades)
         {
             if (_upgrade == null)
@@ -131,11 +130,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
             UpgradeNodeState _state = UpgradeNodeStateResolver.ForCard(
                 UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _balance, _relicsFound), _affordable);
             _view.SetNode(_upgrade, _state, _upgrades.GetLevel(_upgrade), _nextCost, _affordable);
-            _hasSeedUpgrade |= _upgrade.Currency == UpgradeCurrency.Seed && _upgrades.GetLevel(_upgrade) > 0;
         }
-
-        // 씨앗도 씨앗 강화도 없으면 씨앗 탭에 어디서 씨앗을 얻는지 알린다.
-        _view.SetSeedEmptyHint(_seeds == 0 && !_hasSeedUpgrade);
     }
 
     private void RefreshForestProgressIfOpen()
