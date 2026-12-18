@@ -10,6 +10,8 @@ public static class EditorUiFactory
     // 제목 글꼴(Cinzel)과 본문 글꼴(Nunito) 에셋
     public const string TITLE_FONT_GUID = "484cd1d7010dcb24696009aa770e2d9b";
     public const string BODY_FONT_GUID = "af39c1714243d0746aef94e3aaa4fba4";
+    // 씨앗 수 옆에 붙이는 아이콘(동전·나무 아이콘과 같은 평면 그림, ArtSource/Scripts/ui/make_seed_icon.ps1)
+    public const string SEED_ICON_PATH = "Assets/_Project/Art/UI/Icon_03_Seed.png";
 
     public static TMP_FontAsset LoadFont(string _guid)
     {
@@ -60,6 +62,38 @@ public static class EditorUiFactory
         TMP_Text _label = CreateText("Label", _object.transform, _text, _font, _fontSize, _textColor, _localized);
         Stretch(_label.rectTransform);
         return _button;
+    }
+
+    /// <summary>아이콘 + 글자 한 줄을 만든다. 줄은 글자 폭에 맞춰 늘어나고 pivot 기준(가운데면 가운데)으로 놓인다. 글자를 돌려준다.</summary>
+    public static TMP_Text CreateIconText(string _name, Transform _parent, Sprite _icon, float _iconSize, string _text, TMP_FontAsset _font, float _size, Color _color,
+        Vector2 _anchor, Vector2 _pivot, Vector2 _position, float _height)
+    {
+        GameObject _row = CreateChild($"{_name}Row", _parent);
+        RectTransform _rowRect = (RectTransform)_row.transform;
+        _rowRect.pivot = _pivot;
+        Place(_rowRect, _anchor, _position, new Vector2(0f, _height));
+        HorizontalLayoutGroup _layout = _row.AddComponent<HorizontalLayoutGroup>();
+        _layout.spacing = _iconSize * 0.25f;
+        _layout.childAlignment = TextAnchor.MiddleCenter;
+        _layout.childControlWidth = true;
+        _layout.childControlHeight = true;
+        _layout.childForceExpandWidth = false;
+        _layout.childForceExpandHeight = false;
+        _row.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        GameObject _iconObject = CreateChild("Icon", _row.transform);
+        Image _image = _iconObject.AddComponent<Image>();
+        _image.sprite = _icon;
+        _image.preserveAspect = true;
+        _image.raycastTarget = false;
+        LayoutElement _iconLayout = _iconObject.AddComponent<LayoutElement>();
+        _iconLayout.preferredWidth = _iconSize;
+        _iconLayout.preferredHeight = _iconSize;
+
+        TMP_Text _label = CreateText(_name, _row.transform, _text, _font, _size, _color, false);
+        _label.alignment = TextAlignmentOptions.Midline;
+        _label.textWrappingMode = TextWrappingModes.NoWrap;
+        return _label;
     }
 
     public static void Stretch(RectTransform _rect)

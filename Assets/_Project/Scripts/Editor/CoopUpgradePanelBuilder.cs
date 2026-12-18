@@ -136,8 +136,8 @@ public static class CoopUpgradePanelBuilder
         _money.text = "0";
         _money.fontStyle = FontStyles.Bold;
         FitOneLine(_money, 28f);
-        TMP_Text _teamSeeds = CreateCardText("TeamSeedsText", _moneyBox.transform, _bodyFont, 24f, BADGE_COLOR, new Vector2(0f, 0f), new Vector2(200f, 26f), new Vector2(340f, 38f), TextAlignmentOptions.Center);
-        _teamSeeds.text = "Seeds 0";
+        TMP_Text _teamSeeds = EditorUiFactory.CreateIconText("TeamSeedsText", _moneyBox.transform, AssetDatabase.LoadAssetAtPath<Sprite>(EditorUiFactory.SEED_ICON_PATH), 30f,
+            "Seeds 0", _bodyFont, 24f, BADGE_COLOR, new Vector2(0f, 0f), new Vector2(0.5f, 0.5f), new Vector2(200f, 26f), 38f);
 
         TMP_Text _hint = EditorUiFactory.CreateText("Hint", _window.transform, "Tab to close", _bodyFont, 22f, DIM_TEXT_COLOR, true);
         EditorUiFactory.Place(_hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(600f, 34f));
@@ -227,8 +227,8 @@ public static class CoopUpgradePanelBuilder
         EditorUiFactory.Place(_costLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(360f, 28f));
         TMP_Text _costText = EditorUiFactory.CreateText("CostText", _card.transform, "0", _bodyFont, 30f, TEXT_COLOR, false);
         EditorUiFactory.Place(_costText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -102f), new Vector2(360f, 38f));
-        TMP_Text _seedsText = EditorUiFactory.CreateText("SeedsText", _card.transform, "+0 seeds", _bodyFont, 24f, GOLD_COLOR, false);
-        EditorUiFactory.Place(_seedsText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(360f, 32f));
+        TMP_Text _seedsText = EditorUiFactory.CreateIconText("SeedsText", _card.transform, AssetDatabase.LoadAssetAtPath<Sprite>(EditorUiFactory.SEED_ICON_PATH), 28f,
+            "+0 seeds", _bodyFont, 24f, GOLD_COLOR, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -140f), 32f);
         Button _rerootButton = EditorUiFactory.CreateButton("RerootButton", _card.transform, "Rebirth", _bodyFont, 26f, GOLD_COLOR, CARD_COLOR, true);
         EditorUiFactory.Place((RectTransform)_rerootButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(240f, 56f));
         TMP_Text _hostOnly = EditorUiFactory.CreateText("HostOnlyNotice", _card.transform, "Only the host can start a rebirth", _bodyFont, 20f, DIM_TEXT_COLOR, true);
@@ -267,7 +267,7 @@ public static class CoopUpgradePanelBuilder
         _serialized.FindProperty("_hostOnlyNotice").objectReferenceValue = _hostOnly.gameObject;
         _serialized.FindProperty("_finalForestNotice").objectReferenceValue = _finalNotice.gameObject;
         SerializedProperty _details = _serialized.FindProperty("_rerootDetails");
-        GameObject[] _detailObjects = { _costLabel.gameObject, _costText.gameObject, _seedsText.gameObject };
+        GameObject[] _detailObjects = { _costLabel.gameObject, _costText.gameObject, _seedsText.transform.parent.gameObject };
         _details.arraySize = _detailObjects.Length;
         for (int i = 0; i < _detailObjects.Length; i++)
         {
