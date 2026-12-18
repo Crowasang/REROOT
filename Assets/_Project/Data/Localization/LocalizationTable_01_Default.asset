@@ -468,8 +468,8 @@ MonoBehaviour:
     _korean: "\uC77C\uAFBC"
   - _english: Hire 1 crew member
     _korean: "\uC77C\uAFBC 1\uBA85 \uACE0\uC6A9"
-  - _english: Crew work speed +40%
-    _korean: "\uC77C\uAFBC \uC791\uC5C5 \uC18D\uB3C4 +40%"
+  - _english: Crew work speed +10%
+    _korean: "\uC77C\uAFBC \uC791\uC5C5 \uC18D\uB3C4 +10%"
   - _english: Crew I
     _korean: "\uC77C\uAFBC I"
   - _english: Crew II
@@ -492,17 +492,17 @@ MonoBehaviour:
     _korean: "\uC77C\uAFBC \uB3C4\uB07C V"
   - _english: Tempered Axe
     _korean: "\uB2F4\uAE08\uC9C8 \uB3C4\uB07C"
-  - _english: Axe damage +30%, swing speed +15%, range +15%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +30%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +15%, \uACF5\uACA9 \uBC94\uC704 +15%"
+  - _english: Axe damage +20%, swing speed +5%, range +10%
+    _korean: "\uB3C4\uB07C \uD53C\uD574 +20%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +5%, \uACF5\uACA9 \uBC94\uC704 +10%"
   - _english: Double-Bit Axe
     _korean: "\uC591\uB0A0 \uB3C4\uB07C"
-  - _english: Axe damage +50%, swing speed +15%, range +20%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +50%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +15%, \uACF5\uACA9 \uBC94\uC704 +20%"
+  - _english: Axe damage +30%, swing speed +5%, range +10%
+    _korean: "\uB3C4\uB07C \uD53C\uD574 +30%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +5%, \uACF5\uACA9 \uBC94\uC704 +10%"
   - _english: Glacier Axe
     _korean: "\uBE59\uD558 \uB3C4\uB07C"
-  - _english: Axe damage +75%, swing speed +20%, range +20%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +75%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +20%, \uACF5\uACA9 \uBC94\uC704 +20%"
+  - _english: Axe damage +40%, swing speed +10%, range +10%
+    _korean: "\uB3C4\uB07C \uD53C\uD574 +40%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +10%, \uACF5\uACA9 \uBC94\uC704 +10%"
   - _english: Worldroot Axe
     _korean: "\uC138\uACC4\uC218 \uB3C4\uB07C"
-  - _english: Axe damage +100%, swing speed +25%, range +25%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +100%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +25%, \uACF5\uACA9 \uBC94\uC704 +25%"
+  - _english: Axe damage +50%, swing speed +10%, range +15%
+    _korean: "\uB3C4\uB07C \uD53C\uD574 +50%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +10%, \uACF5\uACA9 \uBC94\uC704 +15%"

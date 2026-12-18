@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_crew_axe_1
   _displayName: Crew Axe I
-  _description: Crew work speed +40%
+  _description: Crew work speed +10%
   _icon: {fileID: 21300000, guid: adf05e937bc1069469f71c3a2a5067fd, type: 3}
   _category: 5
   _currency: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 37
     _modifierType: 1
-    _valuePerLevel: 0.4
+    _valuePerLevel: 0.1
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: c1be2da356f7b6843bccd26d6cad49b8, type: 2}
