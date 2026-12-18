@@ -18,13 +18,17 @@ public class RootLifetimeScope : LifetimeScope
     [SerializeField] private NetworkManager _networkManagerPrefab;
     [SerializeField] private CoopSettings _coopSettings;
 
+    [Header("로딩 화면(접속되면 열리고 협동 씬이 준비되면 닫힌다)")]
+    [Tooltip("Prefabs/UI/LoadingScreen(REROOT/Build Loading Screen)")]
+    [SerializeField] private LoadingScreenView _loadingScreenPrefab;
+
     protected override void Configure(IContainerBuilder _builder)
     {
         // 비어 있으면 VContainer가 알아보기 어려운 오류를 내므로, 무엇을 하면 되는지 먼저 알린다.
-        if (_networkManagerPrefab == null || _coopSettings == null)
+        if (_networkManagerPrefab == null || _coopSettings == null || _loadingScreenPrefab == null)
         {
             throw new System.InvalidOperationException(
-                "[RootLifetimeScope] 협동 접속 연결이 비어 있다(_networkManagerPrefab, _coopSettings). Prefabs/Core/NetworkManager와 CoopSettings를 넣는다.");
+                "[RootLifetimeScope] 협동 접속 연결이 비어 있다(_networkManagerPrefab, _coopSettings, _loadingScreenPrefab). Prefabs/Core/NetworkManager, CoopSettings, Prefabs/UI/LoadingScreen을 넣는다.");
         }
 
         _builder.RegisterInstance(_localizationTable);
@@ -50,5 +54,10 @@ public class RootLifetimeScope : LifetimeScope
         _builder.Register<RelayConnectionService>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.Register<NetworkCoopSceneSwitcher>(Lifetime.Singleton).As<ICoopSceneSwitcher>();
         _builder.RegisterEntryPoint<CoopSessionFlow>().As<ICoopSession>();
+
+        // 로딩 화면: 씬이 바뀌어도 살아 있어야 메인 화면에서 협동 씬까지 이어 보인다.
+        _builder.Register<LoadingGate>(Lifetime.Singleton).AsImplementedInterfaces();
+        _builder.RegisterComponentInNewPrefab(_loadingScreenPrefab, Lifetime.Singleton).DontDestroyOnLoad().As<ILoadingScreenView>();
+        _builder.RegisterEntryPoint<LoadingScreenPresenter>();
     }
 }
