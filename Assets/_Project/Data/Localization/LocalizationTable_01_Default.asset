@@ -121,12 +121,20 @@ MonoBehaviour:
     _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 II"
   - _english: Grinder Overdrive III
     _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 III"
+  - _english: Grinder Overdrive IV
+    _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 IV"
+  - _english: Grinder Overdrive V
+    _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 V"
   - _english: Grind speed +100%
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +100%"
   - _english: Grind speed +250%
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +250%"
-  - _english: Grind speed +7000%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +7000%"
+  - _english: Grind speed +7,000%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +7,000%"
+  - _english: Grind speed +40,000%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +40,000%"
+  - _english: Grind speed +300,000%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +300,000%"
   - _english: Prime Timber I
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC I"
   - _english: Prime Timber II
