@@ -14,7 +14,7 @@ public class RelicSettings : ScriptableObject
         [SerializeField, Min(0f)] private float _distance;
         [Tooltip("이 유물을 찾으면 팀이 받는 씨앗")]
         [SerializeField, Min(0)] private int _seeds;
-        [Tooltip("유물 나무 체력 = 그 자리 보통 나무 체력 × 이 값. 멀수록 크게 두어 먼 유물만 먼저 캐기 어렵게 한다.")]
+        [Tooltip("유물 나무 체력 = 유물 나무의 기본 체력 × 거리 배율 × 이 값. 그 유물을 만날 무렵 공격력으로 3대쯤 치면 쓰러지게 둔다.")]
         [SerializeField, Min(1)] private int _hpMultiplier;
 
         public float Distance => _distance;
@@ -24,7 +24,7 @@ public class RelicSettings : ScriptableObject
 
     [Tooltip("유물 나무 목록(가까운 것부터). 순서가 유물 번호다.")]
     [SerializeField] private Entry[] _relics = Array.Empty<Entry>();
-    [Tooltip("유물 자리에 서는 나무(모델만 쓴다. 체력·보상은 그 자리 숲 나무 기준). 숲 나무와 크기가 비슷해 가까이 가야 다른 나무인 게 보인다.")]
+    [Tooltip("유물 자리에 서는 나무(모델과 체력을 쓴다. 보상은 그 자리 숲 나무 기준). 숲 나무와 크기가 비슷해 가까이 가야 다른 나무인 게 보인다.")]
     [SerializeField] private TreeData _tree;
 
     public IReadOnlyList<Entry> Relics => _relics;

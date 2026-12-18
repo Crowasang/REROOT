@@ -14,17 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_titan_edge_2
   _displayName: Giant's Axe II
-  _description: Axe damage +100%
+  _description: Axe damage +200%
   _icon: {fileID: 21300000, guid: 23d101745521e88479e54f386f11a930, type: 3}
   _category: 1
   _currency: 0
   _maxLevel: 3
-  _baseCost: 4400000
+  _baseCost: 530000
   _costGrowth: 1.5
   _effects:
   - _stat: 1
     _modifierType: 1
-    _valuePerLevel: 1
+    _valuePerLevel: 2
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: c1dfe6df1c505614c8ae52bd698f4cea, type: 2}

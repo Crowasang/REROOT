@@ -135,7 +135,7 @@ public sealed class Forest : IForest, IDisposable
         return _corrupted != null ? _corrupted : StageDataFor(_placement);
     }
 
-    // 체력·보상의 기준. 유물·오염 나무도 그 자리에 있었을 숲 나무의 값을 쓴다(단단함은 거리 배율과 유물 체력 배수로만 정한다).
+    // 체력·보상의 기준. 오염 나무와 유물의 보상은 그 자리에 있었을 숲 나무의 값을 쓴다(유물 체력은 MaxHpFor가 유물 나무로 정한다).
     private TreeData StageDataFor(TreePlacement _placement)
     {
         if (_stage == null)
@@ -146,10 +146,10 @@ public sealed class Forest : IForest, IDisposable
         return _placement.IsSecondary && _stage.SecondaryTree != null ? _stage.SecondaryTree : _stage.PrimaryTree;
     }
 
-    /// <summary>이 자리 나무의 최대 체력(나무 체력 × 거리 배율).</summary>
+    /// <summary>이 자리 나무의 최대 체력(나무 체력 × 거리 배율). 유물은 유물 나무 체력이 기준이라 어느 자리에 서도 같다.</summary>
     public int MaxHpFor(TreePlacement _placement)
     {
-        TreeData _data = StageDataFor(_placement);
+        TreeData _data = _placement.IsRelic && _relics.Tree != null ? _relics.Tree : StageDataFor(_placement);
         return _data != null ? TreeHardness.Scale(_data.MaxHp, HardnessOf(_placement)) : 1;
     }
 

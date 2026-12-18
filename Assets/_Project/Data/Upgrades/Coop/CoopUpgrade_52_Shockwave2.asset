@@ -14,17 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_shockwave_2
   _displayName: Shockwave II
-  _description: Attack range +286%
+  _description: Attack range +86%
   _icon: {fileID: 21300000, guid: 1b2230466f825ee47aa27371087b1562, type: 3}
   _category: 1
   _currency: 0
   _maxLevel: 3
-  _baseCost: 5200000
+  _baseCost: 1600000
   _costGrowth: 1.5
   _effects:
   - _stat: 3
     _modifierType: 0
-    _valuePerLevel: 1
+    _valuePerLevel: 0.3
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 49ac15cd160419b49b872dfa4fc47def, type: 2}

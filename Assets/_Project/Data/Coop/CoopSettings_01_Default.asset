@@ -26,8 +26,8 @@ MonoBehaviour:
   _grindWoodPerSecond: 2
   _grindSpeedByPlayers:
   - 1
-  - 1.5
-  - 2.2
+  - 1.6
+  - 2.35
   - 3.3
   _feedFlightSeconds: 0.6
   _moneyPerWood: 1
@@ -53,7 +53,7 @@ MonoBehaviour:
   _treeTrunkRadius: 0.3
   _treeHardnessDistance: 100
   _treeHardnessPerDistance: 0.5
-  _treeHealthSquaredGrowth: 0.25
+  _treeHealthSquaredGrowth: 0.15
   _forestLayoutVersion: 3
   _hitBatchSize: 480
   _autoSaveSeconds: 30

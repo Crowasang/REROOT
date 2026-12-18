@@ -63,12 +63,15 @@ public class ForestRelicTests
         Assert.IsTrue(_forest.Hit(_relic, HP * MULTIPLIER, false).IsFelled);
     }
 
-    // 유물 자리에는 다른 나무가 서지만, 체력·보상은 그 자리 숲 나무 그대로다.
+    // 유물 자리에는 다른 나무가 서지만, 보상은 그 자리 숲 나무 그대로고, 체력은 자리와 상관없이 유물 나무가 정한다.
     [Test]
-    public void Relic_UsesRelicTree_ButForestHpAndReward()
+    public void Relic_UsesRelicTreeHp_ButForestReward()
     {
         TreeData _tree = ScriptableObject.CreateInstance<TreeData>();
         _created.Add(_tree);
+        UnityEditor.SerializedObject _treeSerialized = new(_tree);
+        _treeSerialized.FindProperty("_maxHp").intValue = HP * 3;
+        _treeSerialized.ApplyModifiedPropertiesWithoutUndo();
         UnityEditor.SerializedObject _serialized = new(_relics);
         _serialized.FindProperty("_tree").objectReferenceValue = _tree;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -78,7 +81,9 @@ public class ForestRelicTests
         Assert.IsTrue(_relic.IsRelic);
         Assert.AreSame(_tree, _forest.DataFor(_relic));
         Assert.AreSame(_stage.PrimaryTree, _forest.DataFor(_normal));
-        Assert.AreEqual(HP, _forest.MaxHpFor(_relic));
+        Assert.AreEqual(HP * 3, _forest.MaxHpFor(_relic));
+        Assert.AreEqual(HP * 3 * MULTIPLIER, _forest.MaxHpOf(_forest.RelicSlots[0]));
+        Assert.AreEqual(HP, _forest.MaxHpFor(_normal));
         Assert.AreEqual(_forest.RewardFor(_normal), _forest.RewardFor(_relic));
     }
 
