@@ -17,12 +17,13 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
     private readonly ILocalPlayer _localPlayer;
     private readonly ICoopCursor _cursor;
     private readonly IRelics _relics;
-    private readonly IForest _forest;
+    private readonly ICoopRun _run;
+    private readonly CoopSettings _settings;
     private readonly CompositeDisposable _disposables = new();
     private bool _isOpen;
 
     public CoopUpgradePresenter(ICoopUpgradeView _view, IUpgradeService _upgrades, UpgradeCatalog _catalog, ITeamMoney _teamMoney,
-        ITeamUpgrades _teamUpgrades, ILocalPlayer _localPlayer, ICoopCursor _cursor, IRelics _relics, IForest _forest)
+        ITeamUpgrades _teamUpgrades, ILocalPlayer _localPlayer, ICoopCursor _cursor, IRelics _relics, ICoopRun _run, CoopSettings _settings)
     {
         this._view = _view;
         this._upgrades = _upgrades;
@@ -32,7 +33,8 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         this._localPlayer = _localPlayer;
         this._cursor = _cursor;
         this._relics = _relics;
-        this._forest = _forest;
+        this._run = _run;
+        this._settings = _settings;
     }
 
     public void Start()
@@ -53,8 +55,8 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         // 유물을 찾으면 유물 수 조건이 걸린 씨앗 강화가 열린다.
         _relics.Found.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
 
-        // 벤 나무 %: 후반엔 1초에 수만 그루가 쓰러지므로 모아서 0.25초마다 한 번만 그린다.
-        Observable.Merge(_forest.OnTreeFelled.AsUnitObservable(), _forest.OnSpawned)
+        // 벤 나무(세계수까지 100만 그루 목표, HUD와 같은 수): 후반엔 1초에 수만 그루가 쓰러지므로 모아서 0.25초마다 한 번만 그린다.
+        _run.TreesFelled
             .ThrottleLast(TimeSpan.FromSeconds(FOREST_PROGRESS_INTERVAL))
             .Subscribe(_ => RefreshForestProgressIfOpen()).AddTo(_disposables);
 
@@ -111,7 +113,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
     {
         long _money = _teamMoney.Money.CurrentValue;
         _view.SetMoney(_money);
-        _view.SetForestProgress(_forest.FelledCount, _forest.TreeCount);
+        _view.SetForestProgress(_run.TreesFelled.CurrentValue, _settings.TreeGoal);
         int _relicsFound = _relics.Found.CurrentValue;
         int _seeds = _teamMoney.Seeds.CurrentValue;
         _view.SetSeeds(_seeds);
@@ -137,7 +139,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
     {
         if (_isOpen)
         {
-            _view.SetForestProgress(_forest.FelledCount, _forest.TreeCount);
+            _view.SetForestProgress(_run.TreesFelled.CurrentValue, _settings.TreeGoal);
         }
     }
 

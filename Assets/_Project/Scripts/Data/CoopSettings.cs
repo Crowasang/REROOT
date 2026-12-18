@@ -34,7 +34,7 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(0.05f)] private float _feedEmptySeconds = 2f;
     [Tooltip("분쇄기가 안에 든 목재를 1초에 갈아 돈으로 바꾸는 양(최대 인원 기준. 인원이 적으면 아래 배율만큼 느리다)")]
     [SerializeField, Min(0f)] private float _grindWoodPerSecond = 1f;
-    [Tooltip("접속 인원(1명, 2명, …)마다 분쇄 속도 배율. 강화로 늘어난 몫에만 곱하고 처음 속도에는 곱하지 않는다(혼자여도 초반이 답답하지 않게). 엔딩까지 시간을 이 값으로 맞춘다(한 명 줄 때마다 약 50% 길게). 비우면 늘 1.")]
+    [Tooltip("접속 인원(1명, 2명, …)마다 분쇄 속도 배율. 전체 속도에 곱한다(혼자 1, 사람이 많으면 베는 양도 늘어 처음부터 더 빨리 간다). 엔딩까지 시간을 이 값으로 맞춘다(한 명 줄 때마다 약 50% 길게). 비우면 늘 1.")]
     [SerializeField] private float[] _grindSpeedByPlayers = { };
     [Tooltip("넣은 목재 하나가 플레이어 손에서 투입구까지 날아가는 시간(초). 날아가는 동안은 투입구에 들어가지 않는다.")]
     [SerializeField, Min(0.05f)] private float _feedFlightSeconds = 0.6f;

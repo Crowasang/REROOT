@@ -315,10 +315,9 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
 
     private float EvaluateGrindSpeed()
     {
-        // 인원이 적으면 강화로 늘어난 속도가 줄어든다(처음 속도는 그대로). 누가 들어오거나 나가면 다음 틱부터 바로 맞는다.
-        float _base = _settings.GrindWoodPerSecond;
-        return PlayerCountScaling.ScaleUpgraded(_stats.Evaluate(StatType.GrindSpeed, _base), _base,
-            PlayerCountScaling.Pick(_settings.GrindSpeedByPlayers, NetworkManager.ConnectedClientsIds.Count));
+        // 사람이 많으면 베는 양도 늘어나므로 분쇄기도 그만큼 빨리 간다. 누가 들어오거나 나가면 다음 틱부터 바로 맞는다.
+        return _stats.Evaluate(StatType.GrindSpeed, _settings.GrindWoodPerSecond)
+            * PlayerCountScaling.Pick(_settings.GrindSpeedByPlayers, NetworkManager.ConnectedClientsIds.Count);
     }
 
     private void RemovePlayer(CoopPlayer _player)

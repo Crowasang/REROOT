@@ -15,7 +15,7 @@ MonoBehaviour:
   _id: coop_bountiful_harvest_2
   _displayName: Rich Harvest II
   _description: +40% gold per wood
-  _icon: {fileID: 21300000, guid: f1e884f3ab863134ea793022219614e9, type: 3}
+  _icon: {fileID: 21300000, guid: f9257c0e3aa9e824989034e6b0456efd, type: 3}
   _category: 4
   _currency: 0
   _maxLevel: 3

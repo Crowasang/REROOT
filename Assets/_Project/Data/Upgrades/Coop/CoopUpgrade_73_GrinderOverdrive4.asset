@@ -10,22 +10,22 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
-  m_Name: CoopUpgrade_35_QuickFeed3
+  m_Name: CoopUpgrade_73_GrinderOverdrive4
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
-  _id: coop_quick_feed_3
-  _displayName: Rapid Feed III
-  _description: Feed speed +80%
-  _icon: {fileID: 21300000, guid: 0f612d37190e0c24f9da5c31607ce4a9, type: 3}
-  _category: 3
+  _id: coop_grinder_overdrive_4
+  _displayName: Grinder Overdrive IV
+  _description: Grind speed +160%
+  _icon: {fileID: 21300000, guid: 6fc1f66246bccf74db60993c9d3ec9f5, type: 3}
+  _category: 4
   _currency: 0
   _maxLevel: 5
-  _baseCost: 9408
+  _baseCost: 250000
   _costGrowth: 1.5
   _effects:
-  - _stat: 22
+  - _stat: 20
     _modifierType: 1
-    _valuePerLevel: 0.8
+    _valuePerLevel: 1.6
     _startLevel: 0
   _prerequisites:
-  - {fileID: 11400000, guid: 6dfafe3e39f787946ad6f120dbe61999, type: 2}
+  - {fileID: 11400000, guid: a52a95cfae814049afc52ed27630a595, type: 2}
   _requiredRelics: 0

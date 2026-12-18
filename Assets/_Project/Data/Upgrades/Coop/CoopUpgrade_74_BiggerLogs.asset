@@ -10,22 +10,21 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
-  m_Name: CoopUpgrade_34_QuickFeed2
+  m_Name: CoopUpgrade_74_BiggerLogs
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
-  _id: coop_quick_feed_2
-  _displayName: Rapid Feed II
-  _description: Feed speed +40%
-  _icon: {fileID: 21300000, guid: 0f612d37190e0c24f9da5c31607ce4a9, type: 3}
-  _category: 3
+  _id: coop_bigger_logs
+  _displayName: Bigger Logs
+  _description: +20% wood
+  _icon: {fileID: 21300000, guid: f1e884f3ab863134ea793022219614e9, type: 3}
+  _category: 4
   _currency: 0
   _maxLevel: 5
-  _baseCost: 1176
+  _baseCost: 120
   _costGrowth: 1.5
   _effects:
-  - _stat: 22
+  - _stat: 7
     _modifierType: 1
-    _valuePerLevel: 0.4
+    _valuePerLevel: 0.2
     _startLevel: 0
-  _prerequisites:
-  - {fileID: 11400000, guid: c483d946fef210c4c86548d75aa63be5, type: 2}
+  _prerequisites: []
   _requiredRelics: 0
