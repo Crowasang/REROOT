@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 나무 단단함(순수). 숲 가운데서 멀수록 체력과 보상에 같은 배율을 곱한다.
+// 나무 단단함(순수). 숲 가운데서 멀수록 체력과 보상에 배율을 곱한다(체력은 거리대로, 보상은 깔끔한 수가 나오게 단계로).
 // 배율 = 1 + 거리 / 기준 거리 × 기준 거리마다 늘어나는 양. 공격력 강화가 한 방에서 끝나지 않고 먼 숲으로 갈 이유가 된다.
 public static class TreeHardness
 {
@@ -12,6 +12,18 @@ public static class TreeHardness
         }
 
         return 1f + Mathf.Max(0f, _distance) / _distancePerStep * _growthPerStep;
+    }
+
+    /// <summary>보상용 배율. 거리를 가장 가까운 기준 거리 단계로 맞춰, 가운데 근처는 딱 1배이고 멀리 가면 계단처럼 오른다(평균은 Multiplier와 같다).</summary>
+    public static float SteppedMultiplier(float _distance, float _distancePerStep, float _growthPerStep)
+    {
+        if (_distancePerStep <= 0f)
+        {
+            return 1f;
+        }
+
+        float _step = Mathf.Floor(Mathf.Max(0f, _distance) / _distancePerStep + 0.5f);
+        return Multiplier(_step * _distancePerStep, _distancePerStep, _growthPerStep);
     }
 
     /// <summary>값 × 배율을 반올림한다(최소 1).</summary>
