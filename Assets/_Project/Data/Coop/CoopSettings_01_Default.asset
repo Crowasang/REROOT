@@ -24,6 +24,11 @@ MonoBehaviour:
   _feedWoodPerSecond: 10
   _feedEmptySeconds: 2
   _grindWoodPerSecond: 2
+  _grindSpeedByPlayers:
+  - 0.3
+  - 0.44
+  - 0.67
+  - 1
   _feedFlightSeconds: 0.6
   _moneyPerWood: 1
   _grindRange: 7

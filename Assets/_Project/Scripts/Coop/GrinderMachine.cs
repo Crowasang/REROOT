@@ -313,7 +313,9 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
 
     private float EvaluateGrindSpeed()
     {
-        return _stats.Evaluate(StatType.GrindSpeed, _settings.GrindWoodPerSecond);
+        // 인원이 적으면 천천히 간다. 누가 들어오거나 나가면 다음 틱부터 바로 맞는다.
+        return _stats.Evaluate(StatType.GrindSpeed, _settings.GrindWoodPerSecond)
+            * PlayerCountScaling.Pick(_settings.GrindSpeedByPlayers, NetworkManager.ConnectedClientsIds.Count);
     }
 
     private void RemovePlayer(CoopPlayer _player)
