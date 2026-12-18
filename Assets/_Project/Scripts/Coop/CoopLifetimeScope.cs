@@ -159,7 +159,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterBuildCallback(_container => _container.Resolve<CoopNetworkBootstrap>().AddHandlers());
         _builder.RegisterEntryPoint<CoopSceneGuard>();
         _builder.RegisterEntryPoint<CoopPlayerSpawner>().WithParameter(_playerPrefab);
-        _builder.RegisterComponent(_networkForest);
+        _builder.RegisterComponent(_networkForest).AsSelf().As<IForestSync>();
         _builder.RegisterComponent(_teamMoneySync).As<ITeamMoney>();
         _builder.RegisterComponent(_teamUpgradeSync).As<ITeamUpgrades>();
         _builder.RegisterComponent(_coopRunSync).As<ICoopRun>().AsSelf();
@@ -250,5 +250,6 @@ public class CoopLifetimeScope : LifetimeScope
 
         // 호스트 세이브(호스트만: 자동 저장 시점, 저장 값은 Root의 ICoopWorldStore)
         _builder.RegisterEntryPoint<CoopWorldSaver>();
+        _builder.RegisterEntryPoint<CoopLoadingReporter>();
     }
 }
