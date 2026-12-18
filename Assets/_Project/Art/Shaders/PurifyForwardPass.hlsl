@@ -1,6 +1,8 @@
 #ifndef REROOT_PURIFY_FORWARD_PASS_INCLUDED
 #define REROOT_PURIFY_FORWARD_PASS_INCLUDED
 
+#include "RelicGlowDistance.hlsl"
+
 // 숲 정화: 숲 가운데에서 멀수록 보라로 물들이고, 정화 정도·엔딩 초록 원만큼 원래 색으로 돌린다.
 // 식은 PurifyMath(C#)와 같다. 값은 ForestPurifier가 전역으로 넣고, 세기(_PurifyStrength)만 재질 값이다.
 float4 _PurifyCenter;
@@ -64,7 +66,8 @@ void PurifyLitPassFragment(
     // 안개는 재질 값만큼만(세계수는 덜 받는다)
     color.rgb = lerp(color.rgb, MixFog(color.rgb, inputData.fogCoord), _PurifyFogScale);
     // 유물 나무 빛: 안개 뒤에 더해 안개 속에서도 빛나 보인다. 맞은 번쩍임은 그 위에 덮어 유물도 맞은 게 보인다.
-    color.rgb += _RelicGlow.rgb * _RelicGlow.a;
+    // 가까이 가면 눈부시지 않게 줄인다.
+    color.rgb += _RelicGlow.rgb * (_RelicGlow.a * RelicGlowStrength(input.positionWS));
     // 맞은 나무 번쩍임: 정화 보라·빛·안개를 다 칠한 뒤 덮어서 그늘·오염 속에서도 빨갛게 보인다.
     color.rgb = lerp(color.rgb, _HitFlash.rgb, saturate(_HitFlash.a));
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
