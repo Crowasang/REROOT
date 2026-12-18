@@ -494,8 +494,8 @@ MonoBehaviour:
     _korean: "\uB2F4\uAE08\uC9C8 \uB3C4\uB07C"
   - _english: Axe damage +20%, swing speed +5%, range +10%
     _korean: "\uB3C4\uB07C \uD53C\uD574 +20%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +5%, \uACF5\uACA9 \uBC94\uC704 +10%"
-  - _english: Storm Cleaver
-    _korean: "\uD3ED\uD48D \uC30D\uB0A0 \uB3C4\uB07C"
+  - _english: Double-Bit Axe
+    _korean: "\uC591\uB0A0 \uB3C4\uB07C"
   - _english: Axe damage +30%, swing speed +5%, range +10%
     _korean: "\uB3C4\uB07C \uD53C\uD574 +30%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +5%, \uACF5\uACA9 \uBC94\uC704 +10%"
   - _english: Glacier Axe
