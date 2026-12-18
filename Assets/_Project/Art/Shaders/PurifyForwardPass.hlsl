@@ -63,6 +63,8 @@ void PurifyLitPassFragment(
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
     // 안개는 재질 값만큼만(세계수는 덜 받는다)
     color.rgb = lerp(color.rgb, MixFog(color.rgb, inputData.fogCoord), _PurifyFogScale);
+    // 유물 나무 빛: 안개 뒤에 더해 안개 속에서도 빛나 보인다. 맞은 번쩍임은 그 위에 덮어 유물도 맞은 게 보인다.
+    color.rgb += _RelicGlow.rgb * _RelicGlow.a;
     // 맞은 나무 번쩍임: 정화 보라·빛·안개를 다 칠한 뒤 덮어서 그늘·오염 속에서도 빨갛게 보인다.
     color.rgb = lerp(color.rgb, _HitFlash.rgb, saturate(_HitFlash.a));
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));

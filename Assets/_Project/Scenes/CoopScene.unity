@@ -286,6 +286,7 @@ MonoBehaviour:
   _purifySettings: {fileID: 11400000, guid: 1dc6dd85a3a36fd40972a6eccaf94570, type: 2}
   _worldTreeSettings: {fileID: 11400000, guid: 01f90cf29a4ca22439055463cdd8c347, type: 2}
   _relicSettings: {fileID: 11400000, guid: 7c72569cf4e3cd243b3fa36a6389702a, type: 2}
+  _relicBeamPrefab: {fileID: 3437849885337309302, guid: af3b2d6aeaa1a65478f99d72f30cfc90, type: 3}
   _playerPrefab: {fileID: 8834720480570924532, guid: 92a76c6c7176199408d59ce994f07c3b, type: 3}
   _injectedPrefabs:
   - {fileID: 8834720480570924532, guid: 92a76c6c7176199408d59ce994f07c3b, type: 3}
