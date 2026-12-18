@@ -17,14 +17,14 @@ MonoBehaviour:
   - {fileID: 2100000, guid: bec9de9c16e8cba46ad62c35d80e356c, type: 2}
   - {fileID: 2100000, guid: 7fe487b5ee5bd9a4cae93f8c45ac69c8, type: 2}
   - {fileID: 2100000, guid: 8fb4062f363dd7343a57aacfe2c2f101, type: 2}
-  _corruptColor: {r: 0.55, g: 0.25, b: 0.75, a: 1}
-  _nearCorruption: 0.25
+  _corruptColor: {r: 0.52, g: 0.32, b: 0.68, a: 1}
+  _nearCorruption: 0.45
   _farDistance: 1250
   _maxPurity: 0.35
   _ringEdge: 30
   _corruptFogColor: {r: 0.42, g: 0.33, b: 0.52, a: 1}
-  _corruptSkyTint: {r: 0.8, g: 0.35, b: 0.7, a: 1}
+  _corruptSkyTint: {r: 0.66, g: 0.46, b: 0.66, a: 1}
   _corruptSkyGround: {r: 0.28, g: 0.22, b: 0.32, a: 1}
   _corruptSkyExposure: 0.55
   _corruptSkyThickness: 1
-  _floorStrength: 2
+  _floorStrength: 1.8
