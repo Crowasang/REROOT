@@ -31,14 +31,18 @@ public sealed class CoopWorldStore : ICoopWorldStore, ISaveable
         _world = _data.CoopWorld?.Clone() ?? new CoopWorldData();
     }
 
-    public void Write(SaveData _data)
+    public void PullLatest()
     {
         CoopWorldData _latest = _source?.Invoke();
         if (_latest != null)
         {
             _world = _latest.Clone();
         }
+    }
 
+    public void Write(SaveData _data)
+    {
+        PullLatest();
         _data.CoopWorld = _world.Clone();
     }
 }

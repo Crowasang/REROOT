@@ -52,6 +52,7 @@ public class ConnectPresenterTests
 
         public void SetSource(Func<CoopWorldData> _source) { }
 
+        public void PullLatest() { }
         public void ClearSource() { }
 
         public void ResetWorld()

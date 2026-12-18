@@ -1,11 +1,13 @@
 using System;
 using Cysharp.Threading.Tasks;
 using R3;
+using Unity.Netcode;
 using VContainer.Unity;
 
 // 호스트 세이브 시점(협동 씬, 호스트만). 불러오기는 서버가 스폰될 때 TeamUpgradeSync(돈·강화), CoopRunSync(판 기록), NetworkForest(숲)가 한다.
 // - 세션 중 최신 값을 ICoopWorldStore에 걸어 두어, 언제 저장하든(게임 종료 포함) 지금 값이 들어간다.
 // - CoopSettings.AutoSaveSeconds마다, 강화를 사거나 판 상태가 바뀐 직후(1초 모아서) 저장한다.
+// - 게임을 끄면 접속이 먼저 닫히고 저장은 그 뒤라서, 접속이 닫히기 직전 값을 받아 둔다(종료 저장이 그 값을 쓴다).
 // - 나가기 직전 저장은 LeavePresenter가 한다(끊으면 판 기록이 처음 값으로 돌아가므로 끊기 전에).
 // 호스트가 아니게 되면(끊긴 뒤) 값을 주지 않아 마지막 저장 값이 남는다.
 public sealed class CoopWorldSaver : IStartable, IDisposable
@@ -21,6 +23,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
     private readonly CoopSettings _settings;
     private readonly IForest _forest;
     private readonly ITutorial _tutorial;
+    private readonly NetworkManager _networkManager;
     private readonly CompositeDisposable _disposables = new();
 
     public CoopWorldSaver(
@@ -32,7 +35,8 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         ICoopRun _run,
         CoopSettings _settings,
         IForest _forest,
-        ITutorial _tutorial)
+        ITutorial _tutorial,
+        NetworkManager _networkManager)
     {
         this._store = _store;
         this._save = _save;
@@ -43,6 +47,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         this._settings = _settings;
         this._forest = _forest;
         this._tutorial = _tutorial;
+        this._networkManager = _networkManager;
     }
 
     public void Start()
@@ -53,6 +58,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         }
 
         _store.SetSource(Capture);
+        _networkManager.OnPreShutdown += _store.PullLatest;
 
         Observable.Interval(TimeSpan.FromSeconds(_settings.AutoSaveSeconds))
             .Subscribe(_ => Save())
@@ -70,6 +76,11 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
     public void Dispose()
     {
         _disposables.Dispose();
+        if (_networkManager != null)
+        {
+            _networkManager.OnPreShutdown -= _store.PullLatest;
+        }
+
         _store.ClearSource();
     }
 

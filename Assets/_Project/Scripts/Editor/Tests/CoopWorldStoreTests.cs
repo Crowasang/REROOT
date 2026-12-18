@@ -49,6 +49,23 @@ public class CoopWorldStoreTests
         Assert.AreEqual(50, _data.CoopWorld.Money);
     }
 
+    // 게임을 끄면 접속이 먼저 닫혀 저장할 때는 값을 못 받는다. 닫히기 직전에 받아 둔 값이 저장돼야 한다.
+    [Test]
+    public void PullLatest_ThenSourceGone_WriteKeepsPulledValue()
+    {
+        CoopWorldData _current = World(120, 0);
+        CoopWorldStore _store = new();
+        _store.SetSource(() => _current);
+
+        _store.PullLatest();
+        _current = null;
+        SaveData _data = new();
+        _store.Write(_data);
+
+        Assert.AreEqual(120, _data.CoopWorld.Money);
+        Assert.IsTrue(_store.HasProgress);
+    }
+
     [Test]
     public void Write_WithSource_PullsLatest()
     {
