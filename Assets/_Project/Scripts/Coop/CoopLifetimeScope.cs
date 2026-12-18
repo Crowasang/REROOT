@@ -76,6 +76,8 @@ public class CoopLifetimeScope : LifetimeScope
 
     [Header("UI")]
     [SerializeField] private CoopHud _coopHud;
+    [Tooltip("목재 순간이동(Q) 칸(HUD 왼쪽 아래)")]
+    [SerializeField] private WarpSlotView _warpSlotView;
     [Tooltip("나가기 버튼. 내 플레이어가 있고 커서가 풀렸을 때만 보인다.")]
     [SerializeField] private LeavePanel _leavePanel;
     [Tooltip("Tab으로 여는 팀 강화창")]
@@ -224,6 +226,7 @@ public class CoopLifetimeScope : LifetimeScope
 
         // 뷰
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();
+        _builder.RegisterComponent(_warpSlotView).As<IWarpSlotView>();
         _builder.RegisterComponent(_leavePanel).As<ILeaveView>();
         _builder.RegisterComponent(_upgradePanel).As<ICoopUpgradeView>();
         _builder.RegisterComponent(_rerootPanel).As<IRerootView>();
@@ -234,6 +237,7 @@ public class CoopLifetimeScope : LifetimeScope
 
         // 흐름
         _builder.RegisterEntryPoint<CoopHudPresenter>();
+        _builder.RegisterEntryPoint<WarpSlotPresenter>();
         _builder.RegisterEntryPoint<TutorialPresenter>();
         _builder.RegisterEntryPoint<ForestCountPresenter>();
         _builder.RegisterEntryPoint<CoopCursorLock>().As<ICoopCursor>();

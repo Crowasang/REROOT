@@ -189,10 +189,6 @@ MonoBehaviour:
     _korean: "\uBD84\uC1C4\uAE30\uC5D0 \uBAA9\uC7AC \uB123\uAE30 (E)"
   - _english: "Buy an upgrade (Tab)"
     _korean: "\uAC15\uD654 \uC0AC\uAE30 (Tab)"
-  - _english: Q Warp
-    _korean: "Q \uC21C\uAC04\uC774\uB3D9"
-  - _english: Q {0}s
-    _korean: "Q {0}\uCD08"
   - _english: Steel Edge IV
     _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 IV"
   - _english: Gale Swing I

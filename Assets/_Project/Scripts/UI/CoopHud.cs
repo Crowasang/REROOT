@@ -6,14 +6,12 @@ using TMPro;
 using UnityEngine;
 using VContainer;
 
-// 협동 HUD 뷰. 팀 돈(오른쪽 위, 숫자 앞에 동전), 나무 수(돈 아래, 벤 수 / 목표, 앞에 나무 아이콘), 튜토리얼(나무 수 아래), 가방(왼쪽 아래, 가득 차면 빨강), 분쇄기 넣기 안내(가운데), 목재 순간이동(오른쪽 아래). 값을 받아 지금 언어로 그린다.
+// 협동 HUD 뷰. 팀 돈(오른쪽 위, 숫자 앞에 동전), 나무 수(돈 아래, 벤 수 / 목표, 앞에 나무 아이콘), 튜토리얼(나무 수 아래), 가방(왼쪽 아래, 가득 차면 빨강), 분쇄기 넣기 안내(가운데). 값을 받아 지금 언어로 그린다.
 // 참가 코드는 방송 화면에 새지 않도록 HUD에 두지 않고 ESC 화면(LeavePanel)에서만 보인다.
 public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
 {
     public const string BAG_FORMAT = "Bag {0}/{1}";
     public const string GRIND_PROMPT = "Press E to feed";
-    public const string WARP_READY = "Q Warp";
-    public const string WARP_COOLDOWN_FORMAT = "Q {0}s";
     public const string BAG_FULL_NOTICE = "Bag full - can't chop trees";
     public const string GATE_NOTICE_FORMAT = "Fell every tree to enter ({0} left)";
     public const string TREES_FORMAT = "{0} / {1}";
@@ -30,8 +28,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     [Tooltip("가방이 가득 찼을 때 가방 글자 색(가득 차면 도끼를 휘두를 수 없다)")]
     [SerializeField] private Color _bagFullColor = new(1f, 0.42f, 0.36f, 1f);
     [SerializeField] private TMP_Text _promptText;
-    [Tooltip("목재 순간이동(Q) 안내(오른쪽 아래)")]
-    [SerializeField] private TMP_Text _warpText;
     [Tooltip("화면 가운데 잠깐 뜨는 안내(가방이 가득 차 나무를 벨 수 없을 때)")]
     [SerializeField] private TMP_Text _noticeText;
     [Tooltip("가운데 안내가 떠 있는 시간(초)")]
@@ -58,7 +54,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     private CancellationTokenSource _noticeCts;
     // 가운데 알림에 지금 띄운 것: 0 = 가방 가득, 1 이상 = 세계수 안개 경계(남은 나무 수)
     private int _gateRemaining;
-    private int _warpSecondsLeft;
     private int _treesFelled;
     private int _treesTotal;
     private bool _isTutorialVisible;
@@ -100,17 +95,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     public void SetGrindPrompt(bool _isVisible)
     {
         _promptText.gameObject.SetActive(_isVisible);
-        Refresh();
-    }
-
-    public void SetWarp(bool _isVisible, int _secondsLeft)
-    {
-        _warpSecondsLeft = _secondsLeft;
-        if (_warpText != null)
-        {
-            _warpText.gameObject.SetActive(_isVisible);
-        }
-
         Refresh();
     }
 
@@ -204,12 +188,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         }
 
         RefreshTutorial();
-        if (_warpText != null)
-        {
-            _warpText.text = _warpSecondsLeft > 0
-                ? _localization.Format(WARP_COOLDOWN_FORMAT, _warpSecondsLeft)
-                : _localization.Text(WARP_READY);
-        }
     }
 
     private void RefreshTutorial()

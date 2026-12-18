@@ -8,9 +8,6 @@ public interface ICoopHudView
     /// <summary>분쇄기 범위 안내(Press E to feed).</summary>
     void SetGrindPrompt(bool _isVisible);
 
-    /// <summary>목재 순간이동(Q). 열렸을 때만 보인다. _secondsLeft가 0이면 "Q Warp", 아니면 남은 초.</summary>
-    void SetWarp(bool _isVisible, int _secondsLeft);
-
     /// <summary>가방이 가득 찬 채 휘둘렀을 때 화면 가운데에 잠깐 "나무를 벨 수 없다" 안내를 띄운다.</summary>
     void ShowBagFullNotice();
 
