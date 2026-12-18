@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 891b20c4218711f4089a00376c6240fd, type: 3}
+  m_Name: RelicSettings_01_Default
+  m_EditorClassIdentifier: Assembly-CSharp::RelicSettings
+  _relics:
+  - _distance: 80
+    _seeds: 2
+  - _distance: 150
+    _seeds: 2
+  - _distance: 230
+    _seeds: 3
+  - _distance: 320
+    _seeds: 3
+  - _distance: 420
+    _seeds: 4
+  - _distance: 520
+    _seeds: 4
+  - _distance: 630
+    _seeds: 5
+  - _distance: 740
+    _seeds: 5
+  - _distance: 860
+    _seeds: 6
+  - _distance: 980
+    _seeds: 7
+  - _distance: 1100
+    _seeds: 8
+  - _distance: 1250
+    _seeds: 11
+  _hpMultiplier: 30
+  _glowColor: {r: 1.6, g: 1.4, b: 0.5, a: 1}
+  _beamHeight: 60
