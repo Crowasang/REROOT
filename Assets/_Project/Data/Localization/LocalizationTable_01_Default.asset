@@ -179,8 +179,8 @@ MonoBehaviour:
     _korean: "\uB098\uBB34\uB97C \uBCA0\uC5B4 \uBCF4\uC138\uC694"
   - _english: "Put wood into the grinder"
     _korean: "\uBD84\uC1C4\uAE30\uC5D0 \uB098\uBB34\uB97C \uB123\uC5B4 \uBCF4\uC138\uC694"
-  - _english: "Spend your gold on an upgrade"
-    _korean: "\uBAA8\uC740 \uACE8\uB4DC\uB85C \uAC15\uD654\uD574 \uBCF4\uC138\uC694"
+  - _english: "Buy any upgrade"
+    _korean: "\uC544\uBB34 \uAC15\uD654\uB098 \uAD6C\uB9E4\uD574 \uBCF4\uC138\uC694"
   - _english: Steel Edge IV
     _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 IV"
   - _english: Gale Swing I

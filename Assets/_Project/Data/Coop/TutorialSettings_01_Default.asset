@@ -24,4 +24,4 @@ MonoBehaviour:
   - _goal: 2
     _target: 1
     _reward: 100
-    _text: Spend your gold on an upgrade
+    _text: Buy any upgrade
