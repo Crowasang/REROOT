@@ -28,7 +28,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
 ## 강화와 수치
 
-- **데이터:** `UpgradeData`(SO, `Data/Upgrades/Coop/`) 하나가 강화 하나. id, 최대 레벨, 비용(`baseCost × growth^level`), 효과 목록(`UpgradeEffect`: 어떤 `StatType`을 Flat/Percent로 레벨당 얼마, `StartLevel`부터).
+- **데이터:** `UpgradeData`(SO, `Data/Upgrades/Coop/`) 하나가 강화 하나. id, 최대 레벨, 비용(`baseCost × growth^level`, `firstLevelCost`가 있으면 1단계만 그 가격), 효과 목록(`UpgradeEffect`: 어떤 `StatType`을 Flat/Percent로 레벨당 얼마, `StartLevel`부터).
 - **목록:** `UpgradeCatalog_02_Coop`(SO)를 `CoopLifetimeScope`에 연결한다.
 - **화폐:** `UpgradeData.Currency`. `Wood`(팀 골드, Tab 강화창 `CoopUpgradePanel`의 탭들, `Data/Upgrades/Coop/CoopUpgrade_NN_*`)와 `Seed`(씨앗, 같은 창의 마지막 씨앗 탭, `Data/Upgrades/Coop/Seed/SeedUpgrade_NN_*`). 씨앗은 유물 나무를 베면 받는다. 씨앗 강화의 `RequiredRelics`는 찾은 유물 수 조건이다(`UpgradeNodeState.NeedsRelics`, 카드에 "Needs N relics").
 - **선행:** `UpgradeData.Prerequisites`를 **모두** 1레벨 이상 사야 열린다(`IUpgradeService.IsUnlocked`). 안 열린 강화는 살 수 없다. 노드를 어떤 모습으로 보일지는 `UpgradeNodeStateResolver`(`UpgradeNodeState`)가 정한다.
