@@ -190,6 +190,8 @@ public class NetworkForest : NetworkBehaviour, IForestSync
             _assembler.Reset();
             _assembler.ClearQueuedHits();
             SpawnForest(_current);
+            // 새 숲은 모두 서 있어서 스냅샷 없이도 서버와 같다. 받던 옛 스냅샷은 버려지므로 여기서 맞춘 것으로 친다(로딩 화면이 남지 않게).
+            _isSynced.Value = true;
         }
     }
 
