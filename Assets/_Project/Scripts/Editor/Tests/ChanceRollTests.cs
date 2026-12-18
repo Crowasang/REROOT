@@ -27,11 +27,4 @@ public class ChanceRollTests
     {
         Assert.IsFalse(ChanceRoll.Hit(-1f, 0f));
     }
-
-    [Test]
-    public void DoubleIf_Hit_Doubles()
-    {
-        Assert.AreEqual(10, ChanceRoll.DoubleIf(5, 1f, 0.5f));
-        Assert.AreEqual(5, ChanceRoll.DoubleIf(5, 0f, 0f));
-    }
 }

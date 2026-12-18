@@ -135,8 +135,6 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
         float _scale = PlayerCountScaling.Multiplier(_players, _settings.RewardPerExtraPlayer);
         // 먼 나무일수록 보상이 크다(IForest.RewardFor = 나무 보상 × 거리 배율).
         int _wood = Mathf.RoundToInt(_stats.Evaluate(StatType.WoodGain, _forest.RewardFor(_placement)) * _scale);
-        // 행운 수확: 확률로 목재 두 배
-        _wood = ChanceRoll.DoubleIf(_wood, _stats.Evaluate(StatType.DoubleWoodChance, 0f), UnityEngine.Random.value);
         // 마지막에 친 사람을 먼저 꺼낸다. 일꾼이 벴으면 늘 일꾼 가방, 플레이어는 마지막 강화가 있으면 분쇄기로 바로 보낸다.
         bool _hasFeller = _fellers.TryTake(_index, out ulong _fellerId);
         bool _isCrew = _hasFeller && CrewIds.TryGetSlot(_fellerId, out _);

@@ -6,7 +6,7 @@ using VContainer;
 
 // 가운데 분쇄기(씬 NetworkBehaviour). 넣기와 갈기가 나뉜다.
 // 넣기: 범위 안에서 E를 누르고 있는 사람의 가방 목재를 서버가 투입구(GrinderHopper)에 옮긴다(FeedSpeed, 투입구에 제한 없음).
-// 갈기: 분쇄기가 투입구의 목재를 혼자 조금씩 갈아 팀 돈(협동 팀 지갑 IWallet.Wood)으로 바꾼다(GrindSpeed·MoneyPerWood).
+// 갈기: 분쇄기가 투입구의 목재를 혼자 조금씩 갈아 팀 돈(협동 팀 지갑 IWallet.Wood)으로 바꾼다(GrindSpeed·MoneyPerWood, 행운 DoubleGoldChance면 그 몫이 두 배).
 // 드론·순간이동은 ServerAdd로, 비우기는 ServerClear로 쓴다.
 // 범위는 SphereCollider 트리거다. 서버는 들어온 플레이어를 모으고, 내 화면은 내 플레이어가 들어 있는지만 HUD 안내용으로 알린다.
 // 안에 든 양(_stored)·갈리는 중(_isGrinding)·넣는 중(_isFeeding)은 모든 화면이 본다(앞면 숫자·더미·연출).
@@ -45,6 +45,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     // E로 넣어 투입구로 날아가는 중인 목재. 도착해야 투입구에 들어가고, 날아가는 동안에도 자리는 맡아 둔다.
     private GrinderFeedQueue _feedQueue;
     private Grinder _machineGrinder;
+    private readonly GoldPayout _payout = new();
 
     /// <summary>모든 화면용. 분쇄기가 지금 안에 든 목재를 갈고 있으면 true(연출용)</summary>
     public ReadOnlyReactiveProperty<bool> IsGrindingView => _isGrindingView;
@@ -304,8 +305,9 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         int _ground = _hopper.Take(_amount);
         if (_ground > 0)
         {
-            int _moneyPerWood = Mathf.Max(0, Mathf.RoundToInt(_stats.Evaluate(StatType.MoneyPerWood, _settings.MoneyPerWood)));
-            _wallet.AddWood((long)_ground * _moneyPerWood);
+            float _goldPerWood = _stats.Evaluate(StatType.MoneyPerWood, _settings.MoneyPerWood);
+            bool _isLucky = ChanceRoll.Hit(_stats.Evaluate(StatType.DoubleGoldChance, 0f), UnityEngine.Random.value);
+            _wallet.AddWood(_payout.Take(_ground, _goldPerWood, _isLucky));
         }
 
         return _hasWood;
@@ -313,9 +315,10 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
 
     private float EvaluateGrindSpeed()
     {
-        // 인원이 적으면 천천히 간다. 누가 들어오거나 나가면 다음 틱부터 바로 맞는다.
-        return _stats.Evaluate(StatType.GrindSpeed, _settings.GrindWoodPerSecond)
-            * PlayerCountScaling.Pick(_settings.GrindSpeedByPlayers, NetworkManager.ConnectedClientsIds.Count);
+        // 인원이 적으면 강화로 늘어난 속도가 줄어든다(처음 속도는 그대로). 누가 들어오거나 나가면 다음 틱부터 바로 맞는다.
+        float _base = _settings.GrindWoodPerSecond;
+        return PlayerCountScaling.ScaleUpgraded(_stats.Evaluate(StatType.GrindSpeed, _base), _base,
+            PlayerCountScaling.Pick(_settings.GrindSpeedByPlayers, NetworkManager.ConnectedClientsIds.Count));
     }
 
     private void RemovePlayer(CoopPlayer _player)

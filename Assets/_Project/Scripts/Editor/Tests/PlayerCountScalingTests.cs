@@ -22,6 +22,13 @@ public class PlayerCountScalingTests
     [Test]
     public void Pick_EmptyTable_IsOne() => Assert.AreEqual(1f, PlayerCountScaling.Pick(new float[0], 2));
 
+    // 처음 속도 2는 그대로, 강화로 늘어난 몫에만 0.3배.
+    [TestCase(2f, 2f)]
+    [TestCase(12f, 5f)]
+    [TestCase(1f, 1f)]
+    public void ScaleUpgraded_KeepsBaseSpeed(float _total, float _expected)
+        => Assert.AreEqual(_expected, PlayerCountScaling.ScaleUpgraded(_total, 2f, 0.3f), 1e-4f);
+
     [Test]
     public void Multiplier_OnePlayer_IsOne() => Assert.AreEqual(1f, PlayerCountScaling.Multiplier(1, 0.5f));
 }
