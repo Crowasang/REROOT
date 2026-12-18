@@ -53,7 +53,7 @@ MonoBehaviour:
   _treeTrunkRadius: 0.3
   _treeHardnessDistance: 100
   _treeHardnessPerDistance: 0.5
-  _treeHealthSquaredGrowth: 2
+  _treeHealthSquaredGrowth: 0.25
   _forestLayoutVersion: 3
   _hitBatchSize: 480
   _autoSaveSeconds: 30

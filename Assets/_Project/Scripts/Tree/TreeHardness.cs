@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 나무 단단함(순수). 숲 가운데서 멀수록 체력과 보상에 배율을 곱한다(체력은 거리대로, 보상은 깔끔한 수가 나오게 단계로).
-// 보상 배율 = 1 + x × 기준 거리마다 늘어나는 양(x = 거리 / 기준 거리). 체력은 여기에 x² 몫을 더해 멀수록 급하게 단단해진다. 공격력 강화가 한 방에서 끝나지 않고 먼 숲으로 갈 이유가 된다.
+// 보상 배율 = 1 + x × 기준 거리마다 늘어나는 양(x = 거리 / 기준 거리). 체력은 여기에 x² 몫을 더해 멀수록 조금씩 더 단단해진다. 공격력 강화가 한 방에서 끝나지 않고 먼 숲으로 갈 이유가 된다.
 public static class TreeHardness
 {
     public static float Multiplier(float _distance, float _distancePerStep, float _growthPerStep)
