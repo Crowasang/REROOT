@@ -14,15 +14,17 @@ public class ForestInstanceRenderer : MonoBehaviour
     private const int KIND_PRIMARY = 0;
     private const int KIND_SECONDARY = 1;
     private const int KIND_RELIC = 2;
-    private const int KIND_COUNT = 3;
+    // 이 번호부터 오염 단계마다 한 종류(StageData.CorruptedTreeAt)
+    private const int KIND_CORRUPTED = 3;
 
-    private readonly ChunkInstanceCache _cache = new(KIND_COUNT);
+    private ChunkInstanceCache _cache = new(KIND_CORRUPTED);
     private readonly Plane[] _frustum = new Plane[6];
-    private readonly Mesh[] _meshes = new Mesh[KIND_COUNT];
-    private readonly Material[] _materials = new Material[KIND_COUNT];
-    private readonly Matrix4x4[] _kindLocals = { Matrix4x4.identity, Matrix4x4.identity, Matrix4x4.identity };
+    private Mesh[] _meshes = new Mesh[KIND_CORRUPTED];
+    private Material[] _materials = new Material[KIND_CORRUPTED];
+    private Matrix4x4[] _kindLocals = new Matrix4x4[KIND_CORRUPTED];
     // 크기 1일 때 나무 키(m). 칸 경계 상자 높이로 쓴다.
-    private readonly float[] _heights = new float[KIND_COUNT];
+    private float[] _heights = new float[KIND_CORRUPTED];
+    private float _maxHeight;
 
     private IForest _forest;
     private ForestRenderSettings _render;
@@ -90,13 +92,29 @@ public class ForestInstanceRenderer : MonoBehaviour
 
     private void HandleForestSpawned()
     {
-        _cache.ReleaseWhere(_ => true);
         _propCache?.ReleaseWhere(_ => true);
         StageData _stage = _forest.Stage;
+        ResizeKinds(KIND_CORRUPTED + (_stage != null ? _stage.CorruptedCount : 0));
         _hasSecondary = _stage != null && _stage.SecondaryTree != null;
         BindKind(KIND_PRIMARY, _stage != null ? _stage.PrimaryTree : null);
         BindKind(KIND_SECONDARY, _hasSecondary ? _stage.SecondaryTree : null);
         BindKind(KIND_RELIC, _relics.Tree);
+        for (int _kind = KIND_CORRUPTED; _kind < _meshes.Length; _kind++)
+        {
+            BindKind(_kind, _stage.CorruptedTreeAt(_kind - KIND_CORRUPTED + 1));
+        }
+
+        _maxHeight = Mathf.Max(_heights);
+    }
+
+    // 새 숲의 종류 수에 맞춰 목록을 새로 만든다. 지난 숲의 칸 목록은 여기서 모두 버린다.
+    private void ResizeKinds(int _count)
+    {
+        _cache = new ChunkInstanceCache(_count);
+        _meshes = new Mesh[_count];
+        _materials = new Material[_count];
+        _kindLocals = new Matrix4x4[_count];
+        _heights = new float[_count];
     }
 
     // 종류의 메시·재질·모델 기준 행렬을 프리팹에서 가져온다. 프리팹은 메시 하나·재질 하나다.
@@ -142,6 +160,12 @@ public class ForestInstanceRenderer : MonoBehaviour
             return KIND_RELIC;
         }
 
+        int _corrupted = KIND_CORRUPTED + _placement.Corruption - 1;
+        if (_placement.Corruption > 0 && _meshes[_corrupted] != null)
+        {
+            return _corrupted;
+        }
+
         int _kind = _placement.IsSecondary && _hasSecondary ? KIND_SECONDARY : KIND_PRIMARY;
         return _meshes[_kind] != null ? _kind : -1;
     }
@@ -180,7 +204,7 @@ public class ForestInstanceRenderer : MonoBehaviour
 
         GeometryUtility.CalculateFrustumPlanes(_camera, _frustum);
         float _viewDistance = _render.ViewDistance;
-        float _height = Mathf.Max(_heights[KIND_PRIMARY], _heights[KIND_SECONDARY]) * _maxScale + 1f;
+        float _height = _maxHeight * _maxScale + 1f;
         int _builds = _render.ChunkBuildsPerFrame;
 
         GetChunkRange(_grid, _firstChunk.min, _chunkSize, _viewDistance, out int _minX, out int _maxX, out int _minZ, out int _maxZ);
@@ -224,7 +248,7 @@ public class ForestInstanceRenderer : MonoBehaviour
             return;
         }
 
-        for (int _kind = 0; _kind < KIND_COUNT; _kind++)
+        for (int _kind = 0; _kind < _meshes.Length; _kind++)
         {
             if (_meshes[_kind] == null || _perKind[_kind].Count == 0)
             {

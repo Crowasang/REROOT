@@ -22,6 +22,21 @@ public class TreeHardnessTests
         Assert.AreEqual(1f, TreeHardness.Multiplier(800f, 100f, 0f), 1e-5f);
     }
 
+    // 체력은 거리 제곱 몫이 더해져 멀수록 급하게 단단해진다(가운데는 그대로 1배).
+    [TestCase(0f, 1f)]
+    [TestCase(100f, 3.5f)]
+    [TestCase(500f, 53.5f)]
+    public void HealthMultiplier_AddsSquaredGrowth(float _distance, float _expected)
+    {
+        Assert.AreEqual(_expected, TreeHardness.HealthMultiplier(_distance, 100f, 0.5f, 2f), 1e-4f);
+    }
+
+    [Test]
+    public void HealthMultiplier_NoSquaredGrowth_SameAsMultiplier()
+    {
+        Assert.AreEqual(3.5f, TreeHardness.HealthMultiplier(500f, 100f, 0.5f, 0f), 1e-5f);
+    }
+
     // 보상은 단계로: 50m까지 딱 1배, 50~150m 1.5배, 150~250m 2배.
     [TestCase(0f, 1f)]
     [TestCase(22f, 1f)]

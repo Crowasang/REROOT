@@ -8,6 +8,7 @@ public static class ForestPlacement
     private const int SALT_ANGLE = 2;
     private const int SALT_YAW = 3;
     private const int SALT_SCALE = 4;
+    private const int SALT_CORRUPTION = 5;
 
     public static TreePlacement Place(
         ForestGrid _grid,
@@ -51,6 +52,12 @@ public static class ForestPlacement
             _h ^= _h >> 16;
             return _h;
         }
+    }
+
+    /// <summary>나무마다 정해진 0~1 값. 오염 단계 경계에서 두 종류를 섞는 데 쓴다.</summary>
+    public static float CorruptionRoll(int _seed, int _slot)
+    {
+        return Unit(_seed, _slot, SALT_CORRUPTION);
     }
 
     // 0 이상 1 미만

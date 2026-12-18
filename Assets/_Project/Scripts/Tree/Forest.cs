@@ -105,7 +105,17 @@ public sealed class Forest : IForest, IDisposable
         float _ratio = _stage != null ? _stage.SecondaryRatio : 0f;
         float _wobble = _stage != null ? _stage.BorderWobble : 0f;
         TreePlacement _placement = ForestPlacement.Place(Grid, Seed, _index, _settings.TreeJitter, _settings.TreeBaseScale, _settings.TreeScaleVariation, _ratio, _wobble);
-        return IsRelic(_index) ? _placement.AsRelic() : _placement;
+        if (IsRelic(_index))
+        {
+            return _placement.AsRelic();
+        }
+
+        if (_stage == null || _stage.CorruptedCount == 0)
+        {
+            return _placement;
+        }
+
+        return _placement.WithCorruption(CorruptedTreePicker.Pick(DistanceOf(_placement), _stage.CorruptedStarts, _stage.CorruptedBlend, ForestPlacement.CorruptionRoll(Seed, _index)));
     }
 
     public TreeData DataOf(int _index)
@@ -113,13 +123,19 @@ public sealed class Forest : IForest, IDisposable
         return DataFor(PlacementOf(_index));
     }
 
-    /// <summary>배치가 이미 있을 때 다시 계산하지 않고 종류를 고른다. 유물 자리면 유물 나무(RelicSettings.Tree).</summary>
+    /// <summary>배치가 이미 있을 때 다시 계산하지 않고 종류를 고른다. 유물 자리면 유물 나무(RelicSettings.Tree), 멀면 오염 나무(StageData).</summary>
     public TreeData DataFor(TreePlacement _placement)
     {
-        return _placement.IsRelic && _relics.Tree != null ? _relics.Tree : StageDataFor(_placement);
+        if (_placement.IsRelic && _relics.Tree != null)
+        {
+            return _relics.Tree;
+        }
+
+        TreeData _corrupted = _stage != null ? _stage.CorruptedTreeAt(_placement.Corruption) : null;
+        return _corrupted != null ? _corrupted : StageDataFor(_placement);
     }
 
-    // 체력·보상의 기준. 유물도 그 자리에 있었을 숲 나무의 값을 쓴다(단단함은 유물 체력 배수로만 정한다).
+    // 체력·보상의 기준. 유물·오염 나무도 그 자리에 있었을 숲 나무의 값을 쓴다(단단함은 거리 배율과 유물 체력 배수로만 정한다).
     private TreeData StageDataFor(TreePlacement _placement)
     {
         if (_stage == null)
@@ -146,7 +162,7 @@ public sealed class Forest : IForest, IDisposable
 
     private float HardnessOf(TreePlacement _placement)
     {
-        return TreeHardness.Multiplier(DistanceOf(_placement), _settings.TreeHardnessDistance, _settings.TreeHardnessPerDistance);
+        return TreeHardness.HealthMultiplier(DistanceOf(_placement), _settings.TreeHardnessDistance, _settings.TreeHardnessPerDistance, _settings.TreeHealthSquaredGrowth);
     }
 
     private static float DistanceOf(TreePlacement _placement)
