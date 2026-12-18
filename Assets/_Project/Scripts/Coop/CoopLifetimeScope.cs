@@ -206,6 +206,8 @@ public class CoopLifetimeScope : LifetimeScope
         // 씬 오브젝트
         // 숲은 번호로 도는 데이터(Forest), 근처 나무 오브젝트는 TreeSpawner가 꺼낸다.
         _builder.Register<Forest>(Lifetime.Singleton).As<IForest>().AsSelf();
+        _builder.Register<RelicTracker>(Lifetime.Singleton).As<IRelics>();
+        _builder.RegisterEntryPoint<RelicSeedRewarder>();
         // 숲 재질의 정화 복제본. 가까운 나무·먼 나무·바닥이 같은 복제본을 쓴다.
         _builder.Register<PurifyMaterials>(Lifetime.Singleton);
         _builder.RegisterComponent(_treeSpawner);
