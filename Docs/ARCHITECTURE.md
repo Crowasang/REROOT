@@ -45,7 +45,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 - `SaveData`에 `Version`이 있다. 구조를 바꾸면 `CURRENT_VERSION`을 올리고 `SaveService.Migrate`에 옛 버전 변환을 추가한다. 옛 세이브에 있던 다른 값은 읽을 때 무시된다.
 - 저장 대상은 `ISaveable`(`Load` / `Write`)을 구현하고 Root에 등록만 하면 `SaveService`가 모두 모아 처리한다.
 - 저장 시점: 설정 변경(`AutoSaveManager`), 씬 전환(`SceneLoader`), 앱 종료(`SaveService`).
-- 호스트 세이브 저장 시점: `CoopWorldSaver`(협동 씬 진입점, 호스트만)가 `CoopSettings.AutoSaveSeconds`(30초)마다, 강화 구매·엔딩 크레딧 시작 1초 뒤에 저장한다. "엔딩을 봄"(`HasSeenEnding`)은 판이 `Ended`이거나, `Planting` 중 크레딧이 시작돼 걸린 시간이 멈췄을 때(`CoopRunStates.SavesAsEnded`) 남는다. 나가기 직전 저장은 `LeavePresenter`가 한다(끊으면 판 기록이 처음 값으로 돌아가므로 끊기 전에).
+- 호스트 세이브 저장 시점: `CoopWorldSaver`(협동 씬 진입점, 호스트만)가 `CoopSettings.AutoSaveSeconds`(30초)마다, 강화 구매·엔딩 크레딧 시작 1초 뒤에 저장한다. "엔딩을 봄"(`HasSeenEnding`)은 판이 `Ended`이거나, `Planting` 중 크레딧이 시작돼 걸린 시간이 멈췄을 때(`CoopRunStates.SavesAsEnded`) 남는다. 게임을 끄면 접속이 먼저 닫히므로, 닫히기 직전(`NetworkManager.OnPreShutdown`)에 `ICoopWorldStore.PullLatest`로 값을 받아 두고 `SaveService`의 종료 저장이 그 값을 쓴다. 나가기 직전 저장은 `LeavePresenter`가 한다(끊으면 판 기록이 처음 값으로 돌아가므로 끊기 전에).
 - 호스트 세이브 불러오기: 서버가 스폰될 때 `TeamUpgradeSync`(팀 지갑·강화)와 `CoopRunSync`(판 기록)가 `ICoopWorldStore.Snapshot`에서 가져온다.
 
 ## 메인 화면 (TitleScene)
