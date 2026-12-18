@@ -516,3 +516,9 @@ MonoBehaviour:
     _korean: "\uC67C\uCABD \uD074\uB9AD"
   - _english: Space
     _korean: "\uC2A4\uD398\uC774\uC2A4"
+  - _english: Relic found! +{0} seeds
+    _korean: "\uC720\uBB3C \uBC1C\uACAC! \uC528\uC557 +{0}"
+  - _english: "Press Tab: buy permanent upgrades with seeds in the Seeds tab"
+    _korean: "Tab \u2192 \uC528\uC557 \uD0ED\uC5D0\uC11C \uC528\uC557\uC73C\uB85C \uC601\uAD6C \uAC15\uD654\uB97C \uC0B4 \uC218 \uC788\uC5B4\uC694"
+  - _english: Seeds are needed to upgrade. Find and cut a glowing relic tree
+    _korean: "\uC528\uC557\uC744 \uC5BB\uC5B4\uC57C \uAC15\uD654\uD560 \uC218 \uC788\uC5B4\uC694. \uBE5B\uB098\uB294 \uC720\uBB3C \uB098\uBB34\uB97C \uCC3E\uC544 \uBCA0\uC5B4 \uBCF4\uC138\uC694"

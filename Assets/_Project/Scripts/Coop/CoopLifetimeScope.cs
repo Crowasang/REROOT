@@ -79,6 +79,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private CoopHud _coopHud;
     [Tooltip("목재 순간이동(Q) 칸(HUD 왼쪽 아래 모서리)")]
     [SerializeField] private WarpSlotView _warpSlotView;
+    [Tooltip("골드 옆 씨앗 칸·유물 발견 알림(메뉴 REROOT/Coop/Build Relic Hud)")]
+    [SerializeField] private RelicHudView _relicHudView;
     [Tooltip("화면 아래 조작키 안내 한 줄(로딩이 끝나면 잠깐 보인다)")]
     [SerializeField] private ControlsHintView _controlsHintView;
     [Tooltip("나가기 버튼. 내 플레이어가 있고 커서가 풀렸을 때만 보인다.")]
@@ -231,6 +233,7 @@ public class CoopLifetimeScope : LifetimeScope
         // 뷰
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();
         _builder.RegisterComponent(_warpSlotView).As<IWarpSlotView>();
+        _builder.RegisterComponent(_relicHudView).As<IRelicHudView>();
         _builder.RegisterComponent(_controlsHintView).As<IControlsHintView>();
         _builder.RegisterComponent(_leavePanel).As<ILeaveView>();
         _builder.RegisterComponent(_upgradePanel).As<ICoopUpgradeView>();
@@ -250,6 +253,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<SettingsPresenter>();
         _builder.RegisterEntryPoint<CoopSoundPresenter>();
         _builder.RegisterEntryPoint<CoopUpgradePresenter>();
+        _builder.RegisterEntryPoint<RelicHudPresenter>();
         _builder.RegisterEntryPoint<EndingPresenter>();
         // 세계수가 쓰러지면 씨앗 심기 연출(끝나면 호스트가 판을 끝내 엔딩 창이 열린다)
         _builder.RegisterEntryPoint<EndingCinematicPresenter>();

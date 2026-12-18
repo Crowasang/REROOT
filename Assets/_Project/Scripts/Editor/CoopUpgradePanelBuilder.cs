@@ -151,6 +151,7 @@ public static class CoopUpgradePanelBuilder
         SerializedObject _gridSerialized = new(_grid);
         SerializedProperty _tabs = _gridSerialized.FindProperty("_tabs");
         _tabs.arraySize = TABS.Length;
+        GameObject _seedHint = null;
         for (int i = 0; i < TABS.Length; i++)
         {
             (UpgradeCategory _category, string _label, Color _color) = TABS[i];
@@ -169,6 +170,11 @@ public static class CoopUpgradePanelBuilder
             EditorUiFactory.Stretch(_badgeText.rectTransform);
 
             RectTransform _content = CreateCardArea(_window.transform, _category);
+            if (_category == UpgradeCategory.None)
+            {
+                _seedHint = CreateSeedEmptyHint(_content, _bodyFont);
+            }
+
             foreach (UpgradeData _upgrade in _category == UpgradeCategory.None ? Filter(_catalog, UpgradeCurrency.Seed) : _woodUpgrades)
             {
                 if (_upgrade.Category == _category)
@@ -225,10 +231,32 @@ public static class CoopUpgradePanelBuilder
         _serialized.FindProperty("_closeButton").objectReferenceValue = _closeButton;
         _serialized.FindProperty("_cards").objectReferenceValue = _grid;
         _serialized.FindProperty("_forestProgressText").objectReferenceValue = _forest;
+        _serialized.FindProperty("_seedEmptyHint").objectReferenceValue = _seedHint;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
 
         _window.SetActive(false);
         return _root;
+    }
+
+    // 씨앗 탭 아래 띠 안내(씨앗도 씨앗 강화도 없을 때만 켠다). 마지막 줄 카드가 띠에 가리지 않게 아래 여백을 늘린다.
+    private static GameObject CreateSeedEmptyHint(RectTransform _content, TMP_FontAsset _bodyFont)
+    {
+        _content.GetComponent<GridLayoutGroup>().padding.bottom = 100;
+        GameObject _hint = EditorUiFactory.CreateChild("SeedEmptyHint", _content.parent);
+        RectTransform _rect = (RectTransform)_hint.transform;
+        _rect.anchorMin = new Vector2(0f, 0f);
+        _rect.anchorMax = new Vector2(1f, 0f);
+        _rect.pivot = new Vector2(0.5f, 0f);
+        _rect.offsetMin = new Vector2(8f, 8f);
+        _rect.offsetMax = new Vector2(-8f, 88f);
+        Image _background = _hint.AddComponent<Image>();
+        _background.color = CARD_COLOR;
+        _background.raycastTarget = false;
+        TMP_Text _text = EditorUiFactory.CreateText("Text", _hint.transform, CoopUpgradePanel.SEED_EMPTY_HINT, _bodyFont, 26f, GOLD_COLOR, true);
+        EditorUiFactory.Stretch(_text.rectTransform);
+        FitOneLine(_text, 18f);
+        _hint.SetActive(false);
+        return _hint;
     }
 
     // 탭 하나의 카드 칸: 세로 스크롤, 카드 2열 격자. 카드를 놓을 Content를 돌려준다(부모 Viewport를 탭이 켜고 끈다).

@@ -12,6 +12,7 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
 {
     public const string FOREST_FORMAT = "Felled {0}%  ({1} / {2})";
     public const string TEAM_SEEDS_FORMAT = "Seeds {0}";
+    public const string SEED_EMPTY_HINT = "Seeds are needed to upgrade. Find and cut a glowing relic tree";
 
     [Header("창")]
     [Tooltip("열고 닫는 창. 이 오브젝트(입력을 받음)의 자식이다.")]
@@ -28,6 +29,8 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
     [SerializeField] private UpgradeCardGrid _cards;
     [Tooltip("숲 전체 중 벤 나무 %")]
     [SerializeField] private TMP_Text _forestProgressText;
+    [Tooltip("씨앗 탭 아래 안내(씨앗도 씨앗 강화도 없을 때)")]
+    [SerializeField] private GameObject _seedEmptyHint;
 
     [Header("입력")]
     [SerializeField] private InputAction _toggleAction = new("ToggleUpgrades", InputActionType.Button, "<Keyboard>/tab");
@@ -153,6 +156,14 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
     public void PlayRejected(UpgradeData _upgrade)
     {
         _cards.PlayRejected(_upgrade);
+    }
+
+    public void SetSeedEmptyHint(bool _isVisible)
+    {
+        if (_seedEmptyHint != null)
+        {
+            _seedEmptyHint.SetActive(_isVisible);
+        }
     }
 
     private void RefreshForestText()

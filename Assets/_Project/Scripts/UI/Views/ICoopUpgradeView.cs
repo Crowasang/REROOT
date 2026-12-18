@@ -32,4 +32,7 @@ public interface ICoopUpgradeView
     void PlayPurchased(UpgradeData _upgrade);
 
     void PlayRejected(UpgradeData _upgrade);
+
+    // 씨앗 탭 아래 안내("씨앗을 얻어야 강화할 수 있어요. 빛나는 유물 나무를 찾아 베어 보세요")
+    void SetSeedEmptyHint(bool _isVisible);
 }
