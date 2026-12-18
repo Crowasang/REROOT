@@ -162,7 +162,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
   |---|---|
   | `ForestGrid` | 자리 격자(간격 `TreeSpacing` 2.5m, 가운데 `TreeClearRadius` 14m 비움). 한 변 N(홀수)칸, 자리 번호 = 칸(청크, `TreeChunkCells` 20×20) 번호 × 칸당 자리 + 칸 안 순서. 넘치는 자리는 바깥 고리에서 뺀다. `QuerySlots`로 범위 질의 |
   | `ForestPlacement` | seed와 번호로 위치·방향·크기·종류(`TreePlacement`)를 계산(정수 해시, 저장·전송 없음). 종류 경계는 `StageTreePicker`(격자 전체 경계 `ForestGrid.Area`) |
-  | `TreeHardness` | 숲 가운데서 멀수록 체력·보상 배율(1 + 거리 / `TreeHardnessDistance` × `TreeHardnessPerDistance`, 순수). 체력은 `HealthMultiplier`로 거리 제곱 몫(`TreeHealthSquaredGrowth`)을 더해 멀수록 급하게 단단해진다. 보상은 `SteppedMultiplier`로 거리를 가장 가까운 단계에 맞춰 가까운 나무가 딱 기본값을 준다. `Forest.MaxHpFor`·`RewardFor`가 쓰고 모든 컴퓨터가 배치로 같은 값을 낸다 |
+  | `TreeHardness` | 숲 가운데서 멀수록 체력·보상 배율(1 + 거리 / `TreeHardnessDistance` × `TreeHardnessPerDistance`, 순수). 체력은 `HealthMultiplier`로 거리 제곱 몫(`TreeHealthSquaredGrowth`)을 더해 멀수록 조금씩 더 단단해진다. 보상은 `SteppedMultiplier`로 거리를 가장 가까운 단계에 맞춰 가까운 나무가 딱 기본값을 준다. `Forest.MaxHpFor`·`RewardFor`가 쓰고 모든 컴퓨터가 배치로 같은 값을 낸다 |
   | `ForestState` | 쓰러짐 비트(100만 = 125KB) + 맞은 나무 남은 체력(`Damaged`) |
   | `ForestBitCodec` | 쓰러짐 비트 런 길이 압축(저장·스냅샷) |
   | `Forest` | `Spawn`/`Restore`(연출 없이), `Hit`(서버·참가자 같은 길, `OnTreeHit`/`OnTreeFelled`는 쓰러지는 순간), `QueryStanding`, `QueryHittable`(줄기 반지름 `TreeTrunkRadius` × 크기) |
