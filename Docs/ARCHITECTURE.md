@@ -18,6 +18,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `LocalizationService` | `ILocalizationService`, `ISaveable` | 화면 언어(English / Korean). 영어 원문을 키로 `LocalizationTable`(`Data/Localization/`)에서 한국어를 찾는다(`Text`, `Format`, 단계 이름의 로마 숫자는 그대로 붙임). 처음엔 시스템 언어, 고른 언어는 세이브(`SaveData.Language`) |
 | `SettingsService` | `ISettingsService`, `ISaveable` | 배경음·효과음 볼륨(0~1, `SaveData.MusicVolume`·`SfxVolume`) |
 | `SaveService` | `ISaveService` | 시작할 때 불러오기, 저장, 앱 종료 시 저장 |
+| `LearnedControls` | `ILearnedControls`, `ISaveable` | 이 컴퓨터의 플레이어가 익힌 조작(`SaveData.HasMoved`·`HasSwung`). 퀘스트 칸이 움직이기·베기 키를 처음 한 번만 알려 주는 데 쓴다. New Game이 비운다(`ConnectPresenter`) |
 | `CoopWorldStore` | `ICoopWorldStore`, `ISaveable` | 호스트 세이브 값(`SaveData.CoopWorld`, `CoopWorldData`). 협동 씬의 `CoopWorldSaver`가 지금 값을 주는 함수를 걸어 두면 저장할 때 그 값을 쓴다. 끊긴 뒤에는 마지막 값을 그대로 둔다 |
 | `AutoSaveManager` | — | 언어·볼륨을 바꾸면 0.5초 뒤 저장 |
 | `SceneLoader` | `ISceneLoader` | 저장 후 씬 전환 (`SceneId`: Title / Coop) |
@@ -108,7 +109,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `CoopUpgradePresenter` | — | Tab 강화창(`CoopUpgradePanel`, `ICoopUpgradeView`). 어디서든 Tab으로 열고 닫는다(게임은 멈추지 않음). 열면 `OpenWindow`로 커서를 풀고, Tab·닫기 버튼·ESC로 닫으면 다시 잠근다(ESC 메뉴는 열리지 않음). 왼쪽 위 돈 상자에 동전 아이콘·금색 팀 돈(사서 줄면 숫자가 튄다)과 팀 씨앗(`ICoopUpgradeView.SetSeeds`). 위에 숲 전체 중 벤 나무 %(`IForest.FelledCount`/`TreeCount`, `ForestProgress`, 소수점 4자리·내림, 0.25초마다 갱신). 왼쪽 상세 칸의 구매 버튼이 `ITeamUpgrades.RequestPurchase`. 마지막 씨앗 탭(분류 `None`)에서는 씨앗 강화를 씨앗만 있으면 언제든 산다(살 수 있는지는 팀 씨앗과 찾은 유물 수 `IRelics.Found`). 씨앗도 산 씨앗 강화도 없으면 씨앗 탭 아래에 안내 띠(`SetSeedEmptyHint`). 씨앗 강화가 선행인 목재 카드는 "OO(씨앗) 구매 시 공개" |
 | `CoopHudPresenter` | — | HUD(`CoopHud`, `ICoopHudView`): 팀 돈(숫자 앞에 동전 아이콘, 숫자 길이에 맞춰 붙음), 내 가방(가득 차면 빨강), 가득 찬 채 휘두르면 가운데 안내(`ShowBagFullNotice`), 갈기 안내(참가 코드는 ESC 화면에만). 내 플레이어가 없으면 숨긴다 |
 | `WarpSlotPresenter` | — | 목재 순간이동(Q) 칸(`WarpSlotView`, `IWarpSlotView`, HUD 왼쪽 아래 모서리(가방은 오른쪽 아래), 메뉴 `REROOT/Coop/Build Warp Slot`). 열렸을 때만 보이고, 쿨타임 동안 0.05초마다 서버 시각으로 덮개 비율(`WarpSlotMath.Shade`, 순수)과 남은 초를 센다. 덮개는 위에서 시작해 시계 방향으로 밝아진다 |
-| `QuestPresenter` | — | 화면 위 가운데 퀘스트 칸(`QuestBarView`, `IQuestBarView`, 메뉴 `REROOT/Coop/Build Quest Bar`): 크림색 둥근 칸에 키 그림 + 할 일 + (진행/목표). 조작키 안내를 겸한다. 무엇을 보일지는 순수 `QuestGuide`가 고른다: 내가 아직 안 움직였으면 WASD(`FirstPersonMovement.OnMoveInput`), 아직 안 휘둘렀으면 마우스 왼쪽(`FirstPersonAttack.OnSwing`, 팀이 베기 단계면 그 단계가 대신), 그다음은 팀 튜토리얼 단계(`ITutorial`). 할 일이 바뀌면 칸이 살짝 튀고, 단계를 끝내면 아래에 "+N 골드"가 잠깐 뜬다. 내 플레이어가 없거나, 로딩 중이거나, 엔딩 연출·크레딧 중이거나, 다 끝났으면 숨긴다 |
+| `QuestPresenter` | — | 화면 위 가운데 퀘스트 칸(`QuestBarView`, `IQuestBarView`, 메뉴 `REROOT/Coop/Build Quest Bar`): 크림색 둥근 칸에 키 그림 + 할 일 + (진행/목표). 조작키 안내를 겸한다. 무엇을 보일지는 순수 `QuestGuide`가 고른다: 내가 아직 안 움직였으면(`ILearnedControls`, 저장됨) WASD(`FirstPersonMovement.OnMoveInput`), 아직 안 휘둘렀으면 마우스 왼쪽(`FirstPersonAttack.OnSwing`, 팀이 베기 단계면 그 단계가 대신), 그다음은 팀 튜토리얼 단계(`ITutorial`). 할 일이 바뀌면 칸이 살짝 튀고, 단계를 끝내면 아래에 "+N 골드"가 잠깐 뜬다. 내 플레이어가 없거나, 로딩 중이거나, 엔딩 연출·크레딧 중이거나, 다 끝났으면 숨긴다 |
 | `CoopLoadingReporter` | — | 협동 씬 준비를 로딩 화면에 알림(`ILoadingReporter`): 내 플레이어가 생기면, 숲이 서버와 맞춰지면(`IForestSync`, `NetworkForest.IsSynced`) |
 | `ForestCountPresenter` | — | HUD 나무 수(`ITreeCountView`, `CoopHud`, 돈 아래, 앞에 나무 아이콘): 이번 판에 벤 나무(`ICoopRun.TreesFelled`, 호스트 세이브라 다시 켜도 이어진다) / 최종 목표(`CoopSettings.TreeGoal`, 100만, `1M`처럼 줄여 쓴다) |
 | `CoopRunSync` | `ICoopRun`(자신도 등록) | 판 흐름(숲 나무를 다 베면 `Cleared`, 세계수가 쓰러지면 `ServerPlant(마지막에 친 사람)` → `Planting`(심는 사람·시작 서버 시각을 함께 보냄), 심기 연출이 끝나면 호스트가 `ServerEnd` → `Ended`; `Planting`은 `Cleared`로 저장(`CoopRunStates`)). 에디터 전용 개발 메뉴: 플레이 중 호스트에서 컴포넌트 오른쪽 클릭 → `Dev/Clear Forest (Cleared)`(판 상태만 다 벴음으로), `Dev/Replay Planting`(다 벴음·엔딩에서 심기 연출을 바로 다시, 심는 사람은 호스트), `Dev/Back To Playing`(되돌리기, 자동 저장되므로 시험 뒤 꼭; 엔딩에서 되돌리면 세계수 한 그루를 다시 뺀다, `CoopRunLedger.TryRewind`). 규칙은 `CoopRunLedger`(순수) |
@@ -162,7 +163,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
   |---|---|
   | `ForestGrid` | 자리 격자(간격 `TreeSpacing` 2.5m, 가운데 `TreeClearRadius` 14m 비움). 한 변 N(홀수)칸, 자리 번호 = 칸(청크, `TreeChunkCells` 20×20) 번호 × 칸당 자리 + 칸 안 순서. 넘치는 자리는 바깥 고리에서 뺀다. `QuerySlots`로 범위 질의 |
   | `ForestPlacement` | seed와 번호로 위치·방향·크기·종류(`TreePlacement`)를 계산(정수 해시, 저장·전송 없음). 종류 경계는 `StageTreePicker`(격자 전체 경계 `ForestGrid.Area`) |
-  | `TreeHardness` | 숲 가운데서 멀수록 체력·보상 배율(1 + 거리 / `TreeHardnessDistance` × `TreeHardnessPerDistance`, 순수). `Forest.MaxHpFor`·`RewardFor`가 쓰고 모든 컴퓨터가 배치로 같은 값을 낸다 |
+  | `TreeHardness` | 숲 가운데서 멀수록 체력·보상 배율(1 + 거리 / `TreeHardnessDistance` × `TreeHardnessPerDistance`, 순수). 보상은 `SteppedMultiplier`로 거리를 가장 가까운 단계에 맞춰 가까운 나무가 딱 기본값을 준다. `Forest.MaxHpFor`·`RewardFor`가 쓰고 모든 컴퓨터가 배치로 같은 값을 낸다 |
   | `ForestState` | 쓰러짐 비트(100만 = 125KB) + 맞은 나무 남은 체력(`Damaged`) |
   | `ForestBitCodec` | 쓰러짐 비트 런 길이 압축(저장·스냅샷) |
   | `Forest` | `Spawn`/`Restore`(연출 없이), `Hit`(서버·참가자 같은 길, `OnTreeHit`/`OnTreeFelled`는 쓰러지는 순간), `QueryStanding`, `QueryHittable`(줄기 반지름 `TreeTrunkRadius` × 크기) |
