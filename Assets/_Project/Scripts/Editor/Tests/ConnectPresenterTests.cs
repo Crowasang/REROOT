@@ -116,7 +116,7 @@ public class ConnectPresenterTests
         _connection = new FakeConnectionService();
         _session = new FakeSession();
         _store = new FakeStore();
-        _presenter = new ConnectPresenter(_view, _connection, _session, _store, new FakeSave());
+        _presenter = new ConnectPresenter(_view, _connection, _session, _store, new FakeSave(), new LearnedControls());
         _presenter.Start();
     }
 
@@ -126,7 +126,7 @@ public class ConnectPresenterTests
         _presenter.Dispose();
         _view = new FakeConnectView();
         _store.Progress = true;
-        _presenter = new ConnectPresenter(_view, _connection, _session, _store, new FakeSave());
+        _presenter = new ConnectPresenter(_view, _connection, _session, _store, new FakeSave(), new LearnedControls());
         _presenter.Start();
     }
 
@@ -136,7 +136,7 @@ public class ConnectPresenterTests
         _presenter.Dispose();
         _view = new FakeConnectView();
         _session.Pending = _pending;
-        _presenter = new ConnectPresenter(_view, _connection, _session, _store, new FakeSave());
+        _presenter = new ConnectPresenter(_view, _connection, _session, _store, new FakeSave(), new LearnedControls());
         _presenter.Start();
     }
 

@@ -43,6 +43,7 @@ public class RootLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<AudioSettingsBinder>();
 
         // 저장·씬(협동 세계 기록 = 호스트 세이브, 언제 저장할지는 협동 씬의 CoopWorldSaver)
+        _builder.Register<LearnedControls>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.Register<CoopWorldStore>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.RegisterEntryPoint<SaveService>();
         _builder.RegisterEntryPoint<AutoSaveManager>();

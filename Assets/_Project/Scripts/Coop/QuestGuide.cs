@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 // 퀘스트 칸에 지금 무엇을 보일지 고른다(순수).
-// 움직이기·베기 키는 각자 화면에서 한 번씩 알려 주고(나중에 들어온 사람도 조작키를 본다), 나머지는 팀 튜토리얼 단계를 따른다.
+// 움직이기·베기 키는 각자 화면에서 처음 한 번만 알려 주고(나중에 들어온 사람도 조작키를 본다), 나머지는 팀 튜토리얼 단계를 따른다.
 public static class QuestGuide
 {
     public const string MOVE_TEXT = "Try moving around";

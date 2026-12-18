@@ -11,18 +11,19 @@ public sealed class QuestPresenter : IStartable, IDisposable
     private readonly ICoopRun _run;
     private readonly ILocalPlayer _localPlayer;
     private readonly ILoadingGate _loadingGate;
-    private readonly ReactiveProperty<bool> _hasMoved = new(false);
-    private readonly ReactiveProperty<bool> _hasSwung = new(false);
+    private readonly ILearnedControls _learned;
     private readonly SerialDisposable _playerSubscription = new();
     private readonly CompositeDisposable _disposables = new();
 
-    public QuestPresenter(IQuestBarView _view, ITutorial _tutorial, ICoopRun _run, ILocalPlayer _localPlayer, ILoadingGate _loadingGate)
+    public QuestPresenter(IQuestBarView _view, ITutorial _tutorial, ICoopRun _run, ILocalPlayer _localPlayer, ILoadingGate _loadingGate,
+        ILearnedControls _learned)
     {
         this._view = _view;
         this._tutorial = _tutorial;
         this._run = _run;
         this._localPlayer = _localPlayer;
         this._loadingGate = _loadingGate;
+        this._learned = _learned;
     }
 
     /// <summary>퀘스트 칸을 보여도 되는 때인지.</summary>
@@ -35,7 +36,7 @@ public sealed class QuestPresenter : IStartable, IDisposable
     {
         _localPlayer.Player.Subscribe(WatchPlayer).AddTo(_disposables);
 
-        Observable.CombineLatest(_tutorial.StepIndex, _tutorial.Progress, _run.State, _localPlayer.Player, _loadingGate.IsVisible, _hasMoved, _hasSwung,
+        Observable.CombineLatest(_tutorial.StepIndex, _tutorial.Progress, _run.State, _localPlayer.Player, _loadingGate.IsVisible, _learned.HasMoved, _learned.HasSwung,
                 (_step, _progress, _state, _player, _isLoading, _moved, _swung) =>
                     IsVisible(_player != null, _isLoading, _state) ? QuestGuide.Pick(_moved, _swung, _tutorial.Steps, _step, _progress) : null)
             .Subscribe(Draw)
@@ -46,14 +47,14 @@ public sealed class QuestPresenter : IStartable, IDisposable
             .AddTo(_disposables);
     }
 
-    // 내가 처음 움직이고 처음 휘두르는 것만 본다. 로딩 화면 뒤에서 누른 것은 안내를 본 게 아니라서 세지 않는다.
+    // 내가 처음 움직이고 처음 휘두르면 익힌 것으로 저장해 다시 알려 주지 않는다. 로딩 화면 뒤에서 누른 것은 안내를 본 게 아니라서 세지 않는다.
     private void WatchPlayer(CoopPlayer _player)
     {
         _playerSubscription.Disposable = _player == null
             ? null
             : Disposable.Combine(
-                _player.Movement.OnMoveInput.Where(_ => !_loadingGate.IsVisible.CurrentValue).Subscribe(_ => _hasMoved.Value = true),
-                _player.Attack.OnSwing.Where(_ => !_loadingGate.IsVisible.CurrentValue).Subscribe(_ => _hasSwung.Value = true));
+                _player.Movement.OnMoveInput.Where(_ => !_loadingGate.IsVisible.CurrentValue).Subscribe(_ => _learned.MarkMoved()),
+                _player.Attack.OnSwing.Where(_ => !_loadingGate.IsVisible.CurrentValue).Subscribe(_ => _learned.MarkSwung()));
     }
 
     private void Draw(Quest? _quest)
@@ -72,7 +73,5 @@ public sealed class QuestPresenter : IStartable, IDisposable
     {
         _disposables.Dispose();
         _playerSubscription.Dispose();
-        _hasMoved.Dispose();
-        _hasSwung.Dispose();
     }
 }
