@@ -52,5 +52,4 @@ MonoBehaviour:
   - _distance: 1000
     _seeds: 10
     _hpMultiplier: 2000
-  _glowColor: {r: 1.6, g: 1.4, b: 0.5, a: 1}
-  _beamHeight: 60
+  _tree: {fileID: 11400000, guid: 3658d60f2a1602d49a1fce05eeac8a84, type: 2}

@@ -52,8 +52,6 @@ Shader "REROOT/Purify"
         _PurifyFogScale("Purify Fog Scale", Float) = 1.0
         // 맞았을 때 번쩍임: rgb 색, a 세기(0이면 없음). 코드가 MaterialPropertyBlock으로 넣는다.
         [HideInInspector] _HitFlash("Hit Flash", Color) = (1, 0, 0, 0)
-        // 유물 나무 빛: rgb 색(HDR), a 세기(0이면 없음). 코드가 MaterialPropertyBlock으로 넣는다.
-        [HideInInspector] _RelicGlow("Relic Glow", Color) = (1, 1, 1, 0)
         _Surface("__surface", Float) = 0.0
         _Blend("__blend", Float) = 0.0
         _Cull("__cull", Float) = 2.0

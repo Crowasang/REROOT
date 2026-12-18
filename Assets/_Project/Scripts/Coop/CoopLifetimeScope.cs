@@ -21,8 +21,6 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private PurifySettings _purifySettings;
     [SerializeField] private WorldTreeSettings _worldTreeSettings;
     [SerializeField] private RelicSettings _relicSettings;
-    [Tooltip("유물 나무 위 빛기둥(메뉴 REROOT/Coop/Build Relic Beam)")]
-    [SerializeField] private GameObject _relicBeamPrefab;
 
     [Header("네트워크")]
     [Tooltip("협동 플레이어 프리팹. 서버가 씬을 연 뒤 만든다(CoopPlayerSpawner). _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
@@ -207,7 +205,6 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.Register<Forest>(Lifetime.Singleton).As<IForest>().AsSelf();
         _builder.Register<RelicTracker>(Lifetime.Singleton).As<IRelics>();
         _builder.RegisterEntryPoint<RelicSeedRewarder>();
-        _builder.RegisterEntryPoint<RelicBeamPresenter>().WithParameter(_relicBeamPrefab);
         // 숲 재질의 정화 복제본. 가까운 나무·먼 나무·바닥이 같은 복제본을 쓴다.
         _builder.Register<PurifyMaterials>(Lifetime.Singleton);
         _builder.RegisterComponent(_treeSpawner);
