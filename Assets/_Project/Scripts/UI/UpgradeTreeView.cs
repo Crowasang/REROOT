@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 강화 트리 그리기(Tab 강화창·REROOT 화면 공용). 자식으로 놓인 노드(UpgradeNodeView)를 모아 선행 관계대로 연결선을 긋고, 툴팁을 띄운다.
+// 강화 트리 그리기(지금 쓰는 화면 없음, 트리형 창을 다시 쓸 때를 위해 남김). 자식으로 놓인 노드(UpgradeNodeView)를 모아 선행 관계대로 연결선을 긋고, 툴팁을 띄운다.
 // 노드 자리는 프리팹에 놓여 있다(갈래마다 밑에서 위로 한 칸씩. 처음 배치는 빌더 메뉴가 한다). 구매 판단은 프레젠터가 한다.
 public class UpgradeTreeView : MonoBehaviour
 {

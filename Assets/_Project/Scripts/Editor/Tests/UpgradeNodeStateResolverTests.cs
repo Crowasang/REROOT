@@ -69,37 +69,37 @@ public class UpgradeNodeStateResolverTests
     }
 
     [Test]
-    public void Resolve_NeedsPrestige_UntilEnoughPrestiges()
+    public void Resolve_RelicGate_LockedUntilFound()
     {
-        UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("unlock_stage_4", 1, 10);
-        UpgradeTestUtil.SetRequiredPrestiges(_upgrade, 1);
+        UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("storm_front", 1, 10);
+        UpgradeTestUtil.SetRequiredRelics(_upgrade, 4);
         UpgradeService _service = CreateService(_upgrade);
 
-        Assert.AreEqual(UpgradeNodeState.NeedsPrestige, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 0));
-        Assert.AreEqual(UpgradeNodeState.Affordable, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 1));
+        Assert.AreEqual(UpgradeNodeState.NeedsRelics, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 3));
+        Assert.AreEqual(UpgradeNodeState.Affordable, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 4));
     }
 
     [Test]
-    public void Resolve_LockedStaysHidden_EvenIfPrestigeShort()
+    public void Resolve_LockedStaysHidden_EvenIfRelicsShort()
     {
         UpgradeData _root = UpgradeTestUtil.CreateUpgrade("root");
         UpgradeData _child = UpgradeTestUtil.CreateUpgrade("child", 1, 10, _root);
-        UpgradeTestUtil.SetRequiredPrestiges(_child, 1);
+        UpgradeTestUtil.SetRequiredRelics(_child, 1);
         UpgradeService _service = CreateService(_root, _child);
 
         Assert.AreEqual(UpgradeNodeState.Hidden, UpgradeNodeStateResolver.Resolve(_service, _child, 1000, 0));
     }
 
     [Test]
-    public void Resolve_NeedsPreviousStage_BeforePrestigeAndCost()
+    public void Resolve_NeedsPreviousStage_BeforeRelicsAndCost()
     {
         // 앞 스테이지가 안 열렸으면 환생 횟수·비용보다 그걸 먼저 알려준다.
         UpgradeData _upgrade = UpgradeTestUtil.CreateUpgrade("unlock_stage_5", 1, 10);
-        UpgradeTestUtil.SetRequiredPrestiges(_upgrade, 1);
+        UpgradeTestUtil.SetRequiredRelics(_upgrade, 1);
         UpgradeService _service = CreateService(_upgrade);
 
         Assert.AreEqual(UpgradeNodeState.NeedsPreviousStage, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 0, false));
-        Assert.AreEqual(UpgradeNodeState.NeedsPrestige, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 0, true));
+        Assert.AreEqual(UpgradeNodeState.NeedsRelics, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 0, true));
         Assert.AreEqual(UpgradeNodeState.Affordable, UpgradeNodeStateResolver.Resolve(_service, _upgrade, 1000, 1, true));
     }
 
@@ -137,7 +137,7 @@ public class UpgradeNodeStateResolverTests
     {
         Assert.AreEqual(UpgradeNodeState.Maxed, UpgradeNodeStateResolver.ForCard(UpgradeNodeState.Maxed, true));
         Assert.AreEqual(UpgradeNodeState.Hidden, UpgradeNodeStateResolver.ForCard(UpgradeNodeState.Hidden, true));
-        Assert.AreEqual(UpgradeNodeState.NeedsPrestige, UpgradeNodeStateResolver.ForCard(UpgradeNodeState.NeedsPrestige, true));
+        Assert.AreEqual(UpgradeNodeState.NeedsRelics, UpgradeNodeStateResolver.ForCard(UpgradeNodeState.NeedsRelics, true));
         Assert.AreEqual(UpgradeNodeState.TooExpensive, UpgradeNodeStateResolver.ForCard(UpgradeNodeState.TooExpensive, false));
     }
 }

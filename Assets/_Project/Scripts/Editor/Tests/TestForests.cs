@@ -7,7 +7,7 @@ public static class TestForests
 {
     public const int TREE_COUNT = 2_000;
 
-    public static Forest Create(int _maxHp, List<Object> _created, out StageData _stage, int _seed = 77, float _hardnessPerDistance = 0f)
+    public static Forest Create(int _maxHp, List<Object> _created, out StageData _stage, int _seed = 77, float _hardnessPerDistance = 0f, RelicSettings _relics = null)
     {
         TreeData _tree = ScriptableObject.CreateInstance<TreeData>();
         var _treeSerialized = new SerializedObject(_tree);
@@ -32,7 +32,7 @@ public static class TestForests
         _created.Add(_stage);
         _created.Add(_settings);
 
-        var _forest = new Forest(_settings);
+        var _forest = new Forest(_settings, _relics);
         _forest.Spawn(_stage, _seed);
         return _forest;
     }

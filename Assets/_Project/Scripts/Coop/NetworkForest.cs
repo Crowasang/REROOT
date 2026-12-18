@@ -112,7 +112,7 @@ public class NetworkForest : NetworkBehaviour, IForestSync
         base.OnDestroy();
     }
 
-    /// <summary>서버 전용. 새 seed로 숲을 다시 깐다(REROOT). 참가자는 seed가 바뀌면 같은 숲을 깔고, 중간 참가자는 새 체력표를 받는다.</summary>
+    /// <summary>서버 전용. 새 seed로 숲을 다시 깐다(지금은 부르는 곳 없음). 참가자는 seed가 바뀌면 같은 숲을 깔고, 중간 참가자는 새 체력표를 받는다.</summary>
     public void ServerRespawn()
     {
         if (!IsServer)
@@ -181,7 +181,7 @@ public class NetworkForest : NetworkBehaviour, IForestSync
         _snapshotSentTo.Remove(_clientId);
     }
 
-    // REROOT로 호스트가 seed를 바꾸면 참가자도 같은 새 숲을 깐다(서버는 ServerRespawn에서 이미 깔았다).
+    // 호스트가 seed를 바꾸면 참가자도 같은 새 숲을 깐다(서버는 ServerRespawn에서 이미 깔았다).
     // 옛 숲의 스냅샷을 모으던 중이면 버린다(새 숲은 모두 서 있으므로 스냅샷이 필요 없다).
     private void HandleSeedChanged(int _previous, int _current)
     {
@@ -253,7 +253,7 @@ public class NetworkForest : NetworkBehaviour, IForestSync
     [Rpc(SendTo.SpecifiedInParams)]
     private void ForestSnapshotPartRpc(int _seedValue, int _part, int _partCount, byte[] _data, RpcParams _rpcParams)
     {
-        // 옛 seed 조각(REROOT 전 숲)은 버린다.
+        // 옛 seed 조각(바뀌기 전 숲)은 버린다.
         if (_seedValue != _seed.Value || _partCount <= 0)
         {
             return;

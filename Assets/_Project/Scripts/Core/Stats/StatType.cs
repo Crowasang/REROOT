@@ -13,13 +13,13 @@ public enum StatType
     WoodGain,
     // 치명타 확률(0~1). 강화 데이터가 번호로 저장하므로 새 값은 항상 맨 뒤에 붙인다.
     CritChance,
-    // 휘두를 때 도끼를 날릴 확률(0~1). 환생 영구 강화.
+    // 휘두를 때 도끼를 날릴 확률(0~1). 씨앗 강화로 연다.
     AxeThrowChance,
-    // 휘두를 때 번개가 떨어질 확률(0~1). 환생 영구 강화.
+    // 휘두를 때 번개가 떨어질 확률(0~1). 씨앗 강화로 연다.
     LightningChance,
-    // 번개를 맞은 나무마다 옆 나무로 튀는 횟수(소수점은 버린다). 환생 영구 강화 Lightning 2단계.
+    // 번개를 맞은 나무마다 옆 나무로 튀는 횟수(소수점은 버린다). 씨앗 강화 Lightning 2단계.
     LightningChains,
-    // 환생 스킬창에서 Continue를 누를 때 받는 목재. 환생 영구 강화 Starting Funds(출발 자금).
+    // 옛 환생 시작 골드(Starting Funds). 환생이 없어져 지금은 쓰는 강화가 없다(번호를 지키려고 남김).
     StartingWood,
     // 치명타일 때 피해 배율(기본 2). Brutal Edge.
     CritMultiplier,

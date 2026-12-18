@@ -12,6 +12,6 @@ public interface ICrewRoster
     bool TryReserve(int _treeIndex);
     void Release(int _treeIndex);
     ICollection<int> Reserved { get; }
-    /// <summary>서버 전용. 모든 일꾼 가방을 비우고 예약을 지운다(REROOT).</summary>
+    /// <summary>서버 전용. 모든 일꾼 가방을 비우고 예약을 지운다(판 초기화용).</summary>
     void ServerClearAll();
 }

@@ -37,6 +37,12 @@ public abstract class Trees : MonoBehaviour
         _view.ResetView();
     }
 
+    /// <summary>유물 나무면 빛을 켠다. Bind 뒤에 부른다.</summary>
+    public void SetRelicGlow(Color _glow, bool _on)
+    {
+        _view.SetRelicGlow(_glow, _on);
+    }
+
     /// <summary>쓰러짐 방식을 정한다. null이면 기존 연출(회색으로 물들고 사라짐).</summary>
     public void SetFellEffect(TreeFellEffect _effect)
     {

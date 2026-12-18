@@ -10,8 +10,8 @@ using UnityEngine.UI;
 // 어두운 카드 위에 상태별 색 테두리, 이름, 레벨 점, 목재 비용을 그린다.
 public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    // 환생 횟수가 모자란 노드에 비용 대신 보이는 글(필요한 환생 횟수)
-    private const string NEEDS_PRESTIGE_FORMAT = "Rebirth {0}";
+    // 찾은 유물이 모자란 노드에 비용 대신 보이는 글(필요한 유물 수)
+    private const string NEEDS_RELICS_FORMAT = "Needs {0} relics";
 
     [SerializeField] private UpgradeData _data;
     [SerializeField] private Button _button;
@@ -39,8 +39,8 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
     [SerializeField] private Color _tooExpensiveColor = new(0.32f, 0.35f, 0.33f);
     [SerializeField] private Color _ownedColor = new(0.8f, 0.68f, 0.4f);
     [SerializeField] private Color _maxedColor = new(1f, 0.78f, 0.25f);
-    [Tooltip("환생 횟수가 모자라 아직 못 사는 노드의 테두리·글자 색(REROOT 버튼 색)")]
-    [SerializeField] private Color _needsPrestigeColor = new(0.35f, 0.8f, 0.72f);
+    [Tooltip("찾은 유물이 모자라 아직 못 사는 노드의 테두리·글자 색")]
+    [SerializeField] private Color _needsRelicsColor = new(0.35f, 0.8f, 0.72f);
 
     [Header("카드·글자 색")]
     [SerializeField] private Color _cardColor = new(0.09f, 0.11f, 0.1f, 0.96f);
@@ -168,12 +168,12 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
             UpgradeNodeState.Affordable => _affordableColor,
             UpgradeNodeState.Owned => _ownedColor,
             UpgradeNodeState.Maxed => _maxedColor,
-            UpgradeNodeState.NeedsPrestige => _needsPrestigeColor,
+            UpgradeNodeState.NeedsRelics => _needsRelicsColor,
             _ => _tooExpensiveColor,
         };
         _border.color = _stateColor;
         _frame.color = _state == UpgradeNodeState.Maxed ? _maxedCardColor : _cardColor;
-        bool _isDim = _level == 0 && (_state == UpgradeNodeState.TooExpensive || _state == UpgradeNodeState.NeedsPrestige || _state == UpgradeNodeState.NeedsPreviousStage);
+        bool _isDim = _level == 0 && (_state == UpgradeNodeState.TooExpensive || _state == UpgradeNodeState.NeedsRelics || _state == UpgradeNodeState.NeedsPreviousStage);
         _nameText.color = _isDim ? _dimNameColor : _nameColor;
         RefreshPips(_level, _stateColor);
 
@@ -194,11 +194,11 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
             return;
         }
 
-        // 비용 대신 필요한 환생 횟수를 보여준다.
-        if (_state == UpgradeNodeState.NeedsPrestige)
+        // 비용 대신 필요한 유물 수를 보여준다.
+        if (_state == UpgradeNodeState.NeedsRelics)
         {
-            _infoText.text = _localization != null ? _localization.Format(NEEDS_PRESTIGE_FORMAT, _data.RequiredPrestiges) : string.Format(NEEDS_PRESTIGE_FORMAT, _data.RequiredPrestiges);
-            _infoText.color = _needsPrestigeColor;
+            _infoText.text = _localization != null ? _localization.Format(NEEDS_RELICS_FORMAT, _data.RequiredRelics) : string.Format(NEEDS_RELICS_FORMAT, _data.RequiredRelics);
+            _infoText.color = _needsRelicsColor;
             _costIcon.gameObject.SetActive(false);
             return;
         }

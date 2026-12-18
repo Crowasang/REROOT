@@ -35,7 +35,7 @@ public static class CrewMath
         return _whole;
     }
 
-    /// <summary>지금 있어야 할 일꾼 수. 벨 때(Playing)와 숲을 다 벤 뒤(Cleared)만 있고, 그 밖(연출·엔딩·REROOT 화면)에는 0.</summary>
+    /// <summary>지금 있어야 할 일꾼 수. 벨 때(Playing)와 숲을 다 벤 뒤(Cleared)만 있고, 그 밖(연출·엔딩)에는 0.</summary>
     public static int ActiveCount(CoopRunState _state, float _crewCountStat, int _maxCrew)
     {
         if (_state != CoopRunState.Playing && _state != CoopRunState.Cleared)

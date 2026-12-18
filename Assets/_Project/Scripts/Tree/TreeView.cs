@@ -12,6 +12,8 @@ public class TreeView : MonoBehaviour
     private static readonly int BASE_COLOR_ID = Shader.PropertyToID("_BaseColor");
     // 정화 셰이더의 맞은 번쩍임 값(rgb 색, a 세기). 보라·빛·안개를 다 칠한 뒤 덮는다.
     private static readonly int HIT_FLASH_ID = Shader.PropertyToID("_HitFlash");
+    // 정화 셰이더의 유물 나무 빛(rgb 색, a 세기). 유물 나무인 동안 늘 켜 둔다.
+    private static readonly int RELIC_GLOW_ID = Shader.PropertyToID("_RelicGlow");
 
     [Tooltip("모델이 들어 있는 자식. 흔들림 연출이 이 위치를 움직인다. 모델을 바꿀 때는 이 아래만 교체한다.")]
     [SerializeField] private Transform _visual;
@@ -40,6 +42,8 @@ public class TreeView : MonoBehaviour
     private Tween _crumbleTween;
     private CancellationTokenSource _hitCts;
     private bool _isInitialized;
+    private bool _isRelic;
+    private Color _relicGlow;
 
     private void OnDisable()
     {
@@ -56,8 +60,19 @@ public class TreeView : MonoBehaviour
         _visual.localPosition = _visualBasePosition;
         _visual.localScale = _visualBaseScale;
         _visual.localRotation = _visualBaseRotation;
+        // 풀에서 다시 쓰는 나무가 앞 유물의 빛을 들고 오지 않게 끈다(유물이면 스포너가 다시 켠다).
+        _isRelic = false;
         ClearTint();
         _hpBar.Hide();
+    }
+
+    /// <summary>유물 나무면 빛을 켠다(풀에서 꺼낼 때 스포너가 부른다. ResetView 뒤에 부른다).</summary>
+    public void SetRelicGlow(Color _glow, bool _on)
+    {
+        Initialize();
+        _isRelic = _on;
+        _relicGlow = _glow;
+        ClearTint();
     }
 
     public void PlayHit(float _hpRatio)
@@ -204,6 +219,7 @@ public class TreeView : MonoBehaviour
     {
         _tintBlock.Clear();
         _tintBlock.SetColor(BASE_COLOR_ID, _color);
+        AddRelicGlow();
         foreach (Renderer _target in _renderers)
         {
             _target.SetPropertyBlock(_tintBlock);
@@ -215,18 +231,33 @@ public class TreeView : MonoBehaviour
     {
         _tintBlock.Clear();
         _tintBlock.SetColor(HIT_FLASH_ID, new Color(_hitFlashColor.r, _hitFlashColor.g, _hitFlashColor.b, _amount));
+        AddRelicGlow();
         foreach (Renderer _target in _renderers)
         {
             _target.SetPropertyBlock(_tintBlock);
         }
     }
 
-    // 덮어쓴 색을 지워 머티리얼 원래 색으로 돌린다.
+    // 덮어쓴 색을 지워 머티리얼 원래 색으로 돌린다. 유물 나무면 빛만 남긴다.
     private void ClearTint()
     {
+        if (_isRelic)
+        {
+            _tintBlock.Clear();
+            AddRelicGlow();
+        }
+
         foreach (Renderer _target in _renderers)
         {
-            _target.SetPropertyBlock(null);
+            _target.SetPropertyBlock(_isRelic ? _tintBlock : null);
+        }
+    }
+
+    private void AddRelicGlow()
+    {
+        if (_isRelic)
+        {
+            _tintBlock.SetColor(RELIC_GLOW_ID, new Color(_relicGlow.r, _relicGlow.g, _relicGlow.b, 1f));
         }
     }
 }

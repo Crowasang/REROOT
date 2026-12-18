@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 메뉴 REROOT/Coop/Build Upgrade Panel: 협동 강화 카탈로그로 Tab 강화창 프리팹(CoopUpgradePanel)을 만든다.
-// 목재 강화를 분류(UpgradeData.Category)별 탭에 카드로 놓는다(카탈로그 순서). 다시 돌리면 프리팹을 새로 만든다. 트리 배치 함수(PlaceNodes 등)는 REROOT 화면 빌더가 쓴다.
+// 목재 강화를 분류(UpgradeData.Category)별 탭에 카드로 놓는다(카탈로그 순서). 다시 돌리면 프리팹을 새로 만든다. 트리 배치 함수(PlaceNodes 등)는 지금 쓰는 창이 없다(트리형 창을 다시 쓸 때를 위해 남김).
 // 지금 열린 씬이 CoopScene이면 강화창·TeamUpgradeSync를 씬에 놓고 CoopLifetimeScope에 연결한다(이미 있으면 건너뛴다). 씬 저장은 직접 한다.
 public static class CoopUpgradePanelBuilder
 {
@@ -87,11 +87,11 @@ public static class CoopUpgradePanelBuilder
         (UpgradeCategory.Carry, "Carry", new Color(0.4f, 0.75f, 0.45f)),
         (UpgradeCategory.Grinder, "Grinder", new Color(0.95f, 0.75f, 0.3f)),
         (UpgradeCategory.Crew, "Crew", new Color(1f, 0.62f, 0.35f)),
-        // 씨앗 강화(분류 None)는 보기만 하는 씨앗 탭. 사는 곳은 REROOT 화면.
+        // 씨앗 강화(분류 None)는 씨앗으로 사는 마지막 씨앗 탭.
         (UpgradeCategory.None, "Seeds", new Color(0.5f, 0.85f, 0.55f)),
     };
 
-    // 화면 배치(기준 1920x1080): 왼쪽 칸(상세·REROOT 카드) 폭, 오른쪽 카드 칸이 시작하는 x, 카드 크기
+    // 화면 배치(기준 1920x1080): 왼쪽 칸(상세) 폭, 오른쪽 카드 칸이 시작하는 x, 카드 크기
     private const float LEFT_COLUMN_X = 240f;
     private const float LEFT_COLUMN_WIDTH = 400f;
     private const float CARD_AREA_LEFT = 480f;
@@ -151,6 +151,7 @@ public static class CoopUpgradePanelBuilder
         SerializedObject _gridSerialized = new(_grid);
         SerializedProperty _tabs = _gridSerialized.FindProperty("_tabs");
         _tabs.arraySize = TABS.Length;
+        GameObject _seedHint = null;
         for (int i = 0; i < TABS.Length; i++)
         {
             (UpgradeCategory _category, string _label, Color _color) = TABS[i];
@@ -169,6 +170,11 @@ public static class CoopUpgradePanelBuilder
             EditorUiFactory.Stretch(_badgeText.rectTransform);
 
             RectTransform _content = CreateCardArea(_window.transform, _category);
+            if (_category == UpgradeCategory.None)
+            {
+                _seedHint = CreateSeedEmptyHint(_content, _bodyFont);
+            }
+
             foreach (UpgradeData _upgrade in _category == UpgradeCategory.None ? Filter(_catalog, UpgradeCurrency.Seed) : _woodUpgrades)
             {
                 if (_upgrade.Category == _category)
@@ -217,42 +223,6 @@ public static class CoopUpgradePanelBuilder
         _gridSerialized.FindProperty("_buyText").objectReferenceValue = _buyButton.GetComponentInChildren<TMP_Text>();
         _gridSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-        // REROOT 카드(왼쪽 아래, 상세 칸 밑): 값은 모두에게, 버튼은 호스트에게만.
-        GameObject _card = EditorUiFactory.CreateChild("RerootCard", _window.transform);
-        EditorUiFactory.Place((RectTransform)_card.transform, new Vector2(0f, 0f), new Vector2(LEFT_COLUMN_X, 210f), new Vector2(LEFT_COLUMN_WIDTH, 250f));
-        _card.AddComponent<Image>().color = CARD_COLOR;
-        TMP_Text _cardTitle = EditorUiFactory.CreateText("Title", _card.transform, "REBIRTH", _titleFont, 34f, GOLD_COLOR, true);
-        EditorUiFactory.Place(_cardTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -32f), new Vector2(360f, 52f));
-        TMP_Text _costLabel = EditorUiFactory.CreateText("CostLabel", _card.transform, "Cost", _bodyFont, 20f, DIM_TEXT_COLOR, true);
-        EditorUiFactory.Place(_costLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(360f, 28f));
-        TMP_Text _costText = EditorUiFactory.CreateText("CostText", _card.transform, "0", _bodyFont, 30f, TEXT_COLOR, false);
-        EditorUiFactory.Place(_costText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -102f), new Vector2(360f, 38f));
-        TMP_Text _seedsText = EditorUiFactory.CreateIconText("SeedsText", _card.transform, AssetDatabase.LoadAssetAtPath<Sprite>(EditorUiFactory.SEED_ICON_PATH), 28f,
-            "+0 seeds", _bodyFont, 24f, GOLD_COLOR, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -140f), 32f);
-        Button _rerootButton = EditorUiFactory.CreateButton("RerootButton", _card.transform, "Rebirth", _bodyFont, 26f, GOLD_COLOR, CARD_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_rerootButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(240f, 56f));
-        TMP_Text _hostOnly = EditorUiFactory.CreateText("HostOnlyNotice", _card.transform, "Only the host can start a rebirth", _bodyFont, 20f, DIM_TEXT_COLOR, true);
-        EditorUiFactory.Place(_hostOnly.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(360f, 56f));
-        // 마지막 숲(환생 스킬을 다 삼): 비용·버튼 대신 이 안내만 보인다.
-        TMP_Text _finalNotice = EditorUiFactory.CreateText("FinalForestNotice", _card.transform, "Final forest: fell all 1,000,000 trees", _bodyFont, 24f, GOLD_COLOR, true);
-        EditorUiFactory.Place(_finalNotice.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(370f, 50f));
-        FitOneLine(_finalNotice, 16f);
-        _finalNotice.gameObject.SetActive(false);
-
-        // 확인 창: 화면 가운데, 맨 위에 그리도록 마지막에 둔다.
-        GameObject _confirm = EditorUiFactory.CreateChild("RerootConfirm", _window.transform);
-        EditorUiFactory.Stretch((RectTransform)_confirm.transform);
-        _confirm.AddComponent<Image>().color = DIM_COLOR;
-        GameObject _confirmBox = EditorUiFactory.CreateChild("Box", _confirm.transform);
-        EditorUiFactory.Place((RectTransform)_confirmBox.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 260f));
-        _confirmBox.AddComponent<Image>().color = CARD_COLOR;
-        TMP_Text _confirmText = EditorUiFactory.CreateText("Message", _confirmBox.transform, "Start a rebirth? Gold and upgrades reset.", _bodyFont, 28f, TEXT_COLOR, true);
-        EditorUiFactory.Place(_confirmText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(560f, 110f));
-        Button _confirmButton = EditorUiFactory.CreateButton("ConfirmButton", _confirmBox.transform, "Rebirth", _bodyFont, 26f, GOLD_COLOR, CARD_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_confirmButton.transform, new Vector2(0.5f, 0f), new Vector2(-130f, 55f), new Vector2(220f, 60f));
-        Button _confirmCancel = EditorUiFactory.CreateButton("CancelButton", _confirmBox.transform, "Cancel", _bodyFont, 26f, DIM_COLOR, TEXT_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_confirmCancel.transform, new Vector2(0.5f, 0f), new Vector2(130f, 55f), new Vector2(220f, 60f));
-
         SerializedObject _serialized = new(_panel);
         _serialized.FindProperty("_window").objectReferenceValue = _window;
         _serialized.FindProperty("_canvasGroup").objectReferenceValue = _canvasGroup;
@@ -261,25 +231,32 @@ public static class CoopUpgradePanelBuilder
         _serialized.FindProperty("_closeButton").objectReferenceValue = _closeButton;
         _serialized.FindProperty("_cards").objectReferenceValue = _grid;
         _serialized.FindProperty("_forestProgressText").objectReferenceValue = _forest;
-        _serialized.FindProperty("_rerootCostText").objectReferenceValue = _costText;
-        _serialized.FindProperty("_rerootSeedsText").objectReferenceValue = _seedsText;
-        _serialized.FindProperty("_rerootButton").objectReferenceValue = _rerootButton;
-        _serialized.FindProperty("_hostOnlyNotice").objectReferenceValue = _hostOnly.gameObject;
-        _serialized.FindProperty("_finalForestNotice").objectReferenceValue = _finalNotice.gameObject;
-        SerializedProperty _details = _serialized.FindProperty("_rerootDetails");
-        GameObject[] _detailObjects = { _costLabel.gameObject, _costText.gameObject, _seedsText.transform.parent.gameObject };
-        _details.arraySize = _detailObjects.Length;
-        for (int i = 0; i < _detailObjects.Length; i++)
-        {
-            _details.GetArrayElementAtIndex(i).objectReferenceValue = _detailObjects[i];
-        }
-        _serialized.FindProperty("_confirmDialog").objectReferenceValue = _confirm;
-        _serialized.FindProperty("_confirmButton").objectReferenceValue = _confirmButton;
-        _serialized.FindProperty("_confirmCancelButton").objectReferenceValue = _confirmCancel;
+        _serialized.FindProperty("_seedEmptyHint").objectReferenceValue = _seedHint;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
 
         _window.SetActive(false);
         return _root;
+    }
+
+    // 씨앗 탭 아래 띠 안내(씨앗도 씨앗 강화도 없을 때만 켠다). 마지막 줄 카드가 띠에 가리지 않게 아래 여백을 늘린다.
+    private static GameObject CreateSeedEmptyHint(RectTransform _content, TMP_FontAsset _bodyFont)
+    {
+        _content.GetComponent<GridLayoutGroup>().padding.bottom = 100;
+        GameObject _hint = EditorUiFactory.CreateChild("SeedEmptyHint", _content.parent);
+        RectTransform _rect = (RectTransform)_hint.transform;
+        _rect.anchorMin = new Vector2(0f, 0f);
+        _rect.anchorMax = new Vector2(1f, 0f);
+        _rect.pivot = new Vector2(0.5f, 0f);
+        _rect.offsetMin = new Vector2(8f, 8f);
+        _rect.offsetMax = new Vector2(-8f, 88f);
+        Image _background = _hint.AddComponent<Image>();
+        _background.color = CARD_COLOR;
+        _background.raycastTarget = false;
+        TMP_Text _text = EditorUiFactory.CreateText("Text", _hint.transform, CoopUpgradePanel.SEED_EMPTY_HINT, _bodyFont, 26f, GOLD_COLOR, true);
+        EditorUiFactory.Stretch(_text.rectTransform);
+        FitOneLine(_text, 18f);
+        _hint.SetActive(false);
+        return _hint;
     }
 
     // 탭 하나의 카드 칸: 세로 스크롤, 카드 2열 격자. 카드를 놓을 Content를 돌려준다(부모 Viewport를 탭이 켜고 끈다).
@@ -391,7 +368,7 @@ public static class CoopUpgradePanelBuilder
         _text.fontSizeMin = _minSize;
     }
 
-    /// <summary>트리 뷰를 _content에 붙이고 툴팁(창의 마지막 자식, 맨 위에 그림)을 만든다. REROOT 화면 빌더도 쓴다.</summary>
+    /// <summary>트리 뷰를 _content에 붙이고 툴팁(창의 마지막 자식, 맨 위에 그림)을 만든다. (지금은 쓰는 창 없음, 트리형 창을 다시 쓸 때를 위해 남김)</summary>
     public static UpgradeTreeView CreateTreeView(GameObject _content, RectTransform _contentRect, GameObject _lineRoot, GameObject _lineTemplate,
         Transform _window, TMP_FontAsset _bodyFont)
     {
@@ -421,7 +398,7 @@ public static class CoopUpgradePanelBuilder
         return _tree;
     }
 
-    /// <summary>카탈로그에서 한 화폐(돈 = Tab 창, 씨앗 = REROOT 화면)로 사는 강화만 순서대로 고른다.</summary>
+    /// <summary>카탈로그에서 한 화폐(돈 = 골드 탭들, 씨앗 = 씨앗 탭)로 사는 강화만 순서대로 고른다.</summary>
     public static List<UpgradeData> Filter(UpgradeCatalog _catalog, UpgradeCurrency _currency)
     {
         List<UpgradeData> _result = new();
@@ -438,7 +415,7 @@ public static class CoopUpgradePanelBuilder
 
     /// <summary>
     /// 창 안에 트리용 가로 스크롤 칸(가장자리에서 띄운 거리, 기준 해상도 1920x1080)을 만들고 그 안의 Content를 돌려준다.
-    /// REROOT 화면 빌더도 쓴다. 노드를 놓은 뒤 FitTree로 크기를 맞춘다.
+    /// (지금은 쓰는 창 없음, 트리형 창을 다시 쓸 때를 위해 남김) 노드를 놓은 뒤 FitTree로 크기를 맞춘다.
     /// </summary>
     public static ScrollRect CreateTreeArea(Transform _window, float _left, float _right, float _top, float _bottom, out RectTransform _contentRect)
     {
@@ -483,7 +460,7 @@ public static class CoopUpgradePanelBuilder
         _scroll.horizontal = _needsScroll;
     }
 
-    /// <summary>노드를 갈래마다 밑에서 위로 한 칸씩 놓고 트리 크기(여백 포함)를 돌려준다. REROOT 화면 빌더도 쓴다.</summary>
+    /// <summary>노드를 갈래마다 밑에서 위로 한 칸씩 놓고 트리 크기(여백 포함)를 돌려준다. (지금은 쓰는 창 없음, 트리형 창을 다시 쓸 때를 위해 남김)</summary>
     public static Vector2 PlaceNodes(IReadOnlyList<UpgradeData> _upgrades, GameObject _nodePrefab, Transform _parent)
     {
         Dictionary<UpgradeData, Vector2Int> _cells = UpgradeTreeLayout.Compute(_upgrades);

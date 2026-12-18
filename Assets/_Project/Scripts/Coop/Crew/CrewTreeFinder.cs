@@ -25,6 +25,8 @@ public sealed class CrewTreeFinder
             float _clamped = Mathf.Min(_radius, _settings.MaxSearchRadius);
             _buffer.Clear();
             _forest.QueryStanding(_from, _clamped, _buffer);
+            // 유물 나무는 플레이어가 찾는 순간을 맞이하게 일꾼은 고르지 않는다.
+            _buffer.RemoveAll(_forest.IsRelic);
             if (CrewTargetPicker.TryPick(_from, _buffer, i => _forest.PlacementOf(i).Position, _roster.Reserved, out _index)
                 && _roster.TryReserve(_index))
             {

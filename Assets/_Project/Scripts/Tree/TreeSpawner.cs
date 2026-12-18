@@ -35,6 +35,7 @@ public class TreeSpawner : MonoBehaviour
     private LobbyCamera _lobbyCamera;
     private TreePool _pool;
     private PurifyMaterials _purify;
+    private RelicSettings _relics;
     private Vector2Int _lastCell;
     private bool _isDirty = true;
     // 근처 밖에서 쓰러짐 연출 중인 나무 수
@@ -54,8 +55,9 @@ public class TreeSpawner : MonoBehaviour
     }
 
     [Inject]
-    public void Construct(IForest _forest, ForestRenderSettings _render, ILocalPlayer _localPlayer, LobbyCamera _lobbyCamera, PurifyMaterials _purify)
+    public void Construct(IForest _forest, ForestRenderSettings _render, ILocalPlayer _localPlayer, LobbyCamera _lobbyCamera, PurifyMaterials _purify, RelicSettings _relics)
     {
+        this._relics = _relics;
         this._forest = _forest;
         this._render = _render;
         this._localPlayer = _localPlayer;
@@ -94,7 +96,7 @@ public class TreeSpawner : MonoBehaviour
 
     private void HandleForestSpawned()
     {
-        // 새 숲(REROOT·스냅샷): 지금 꺼내 둔 나무는 번호가 다른 나무일 수 있으므로 모두 돌려주고 다시 고른다.
+        // 새 숲(스냅샷·처음부터): 지금 꺼내 둔 나무는 번호가 다른 나무일 수 있으므로 모두 돌려주고 다시 고른다.
         foreach (Trees _tree in _active.Values)
         {
             _pool.Release(_tree);
@@ -188,8 +190,10 @@ public class TreeSpawner : MonoBehaviour
             _tree.transform.SetPositionAndRotation(_placement.Position, Quaternion.Euler(0f, _placement.Yaw, 0f));
             _tree.transform.localScale = Vector3.one * _placement.Scale;
             _tree.SetFellEffect(_fellEffect);
-            int _maxHp = _forest.MaxHpFor(_placement);
+            int _maxHp = _forest.MaxHpOf(_index);
             _tree.Bind(_index, _data, _forest.State.GetHp(_index, _maxHp), _maxHp);
+            // 유물 나무는 빛난다(풀 나무는 Bind가 빛을 끈 뒤 다시 정한다).
+            _tree.SetRelicGlow(_relics != null ? _relics.GlowColor : Color.white, _forest.IsRelic(_index));
             _active[_index] = _tree;
             _onNearSetChanged.OnNext(_index);
             _budget--;

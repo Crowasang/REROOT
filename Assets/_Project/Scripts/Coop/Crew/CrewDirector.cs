@@ -6,7 +6,7 @@ using UnityEngine;
 using VContainer.Unity;
 
 // 서버 전용. 일꾼 수(CrewCount 스탯)와 판 상태에 맞춰 일꾼을 스폰/디스폰한다.
-// 벨 때(Playing)와 숲을 다 벤 뒤(Cleared)만 있고, 연출·엔딩·REROOT 화면에서는 0명이다(CrewMath.ActiveCount).
+// 벨 때(Playing)와 숲을 다 벤 뒤(Cleared)만 있고, 연출·엔딩에서는 0명이다(CrewMath.ActiveCount).
 public sealed class CrewDirector : IStartable, IDisposable
 {
 #if UNITY_EDITOR

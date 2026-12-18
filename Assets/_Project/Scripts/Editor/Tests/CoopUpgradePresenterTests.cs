@@ -40,12 +40,10 @@ public class CoopUpgradePresenterTests
 
         public void PlayRejected(UpgradeData _upgrade) => Effects.Add("rejected " + _upgrade.Id);
 
-        public readonly Subject<Unit> RerootConfirm = new();
-        public (long cost, int seeds, bool canAfford, bool isHost, bool isFinal)? Reroot;
+        public bool? SeedEmptyHint;
 
-        public Observable<Unit> OnRerootConfirmed => RerootConfirm;
+        public void SetSeedEmptyHint(bool _isVisible) => SeedEmptyHint = _isVisible;
 
-        public void SetReroot(long _cost, int _seeds, bool _canAfford, bool _isHost, bool _isFinalForest) => Reroot = (_cost, _seeds, _canAfford, _isHost, _isFinalForest);
     }
 
     private sealed class FakeTeamUpgrades : ITeamUpgrades
@@ -109,7 +107,7 @@ public class CoopUpgradePresenterTests
     private GameObject _playerObject;
     private CoopPlayer _player;
     private CoopUpgradePresenter _presenter;
-    private FakeCoopRun _run;
+    private FakeRelics _relics;
     private FakeForest _forest;
     private UpgradeData _seedUpgrade;
 
@@ -121,7 +119,7 @@ public class CoopUpgradePresenterTests
         _seedUpgrade = UpgradeTestUtil.CreateUpgrade("seedThrow", 2, 1);
         UpgradeTestUtil.SetCurrency(_seedUpgrade, UpgradeCurrency.Seed);
         _catalog = UpgradeTestUtil.CreateCatalog(null, _bag, _bag2, _seedUpgrade);
-        _run = new FakeCoopRun();
+        _relics = new FakeRelics();
         _forest = new FakeForest();
         _wallet = new Wallet();
         _upgrades = new UpgradeService(_catalog, _wallet);
@@ -132,7 +130,7 @@ public class CoopUpgradePresenterTests
         _registry = new LocalPlayerRegistry();
         _playerObject = new GameObject("Player");
         _player = _playerObject.AddComponent<CoopPlayer>();
-        _presenter = new CoopUpgradePresenter(_view, _upgrades, _catalog, _money, _team, _registry, _cursor, _run, _forest);
+        _presenter = new CoopUpgradePresenter(_view, _upgrades, _catalog, _money, _team, _registry, _cursor, _relics, _forest);
         _presenter.Start();
     }
 
@@ -156,6 +154,38 @@ public class CoopUpgradePresenterTests
     }
 
     // 씨앗 강화도 Tab 창 씨앗 탭에 보여 준다(살 수 있는지는 팀 씨앗으로 본다).
+    [Test]
+    public void SeedTab_EmptyHint_WhenNoSeedsAndNoSeedUpgrades()
+    {
+        _money.SeedValue.Value = 0;
+        Open();
+        Assert.IsTrue(_view.SeedEmptyHint);
+
+        _money.SeedValue.Value = 1;
+        Assert.IsFalse(_view.SeedEmptyHint);
+
+        // 씨앗을 다 써도 씨앗 강화를 하나라도 샀으면 안내는 다시 나오지 않는다.
+        _wallet.AddSeeds(1);
+        Assert.IsTrue(_upgrades.TryPurchase(_seedUpgrade));
+        _money.SeedValue.Value = 0;
+        Assert.IsFalse(_view.SeedEmptyHint);
+    }
+
+    [Test]
+    public void Refresh_RelicGate_LockedUntilFound()
+    {
+        UpgradeTestUtil.SetRequiredRelics(_seedUpgrade, 2);
+        _money.SeedValue.Value = 100;
+        _relics.FoundValue.Value = 1;
+        Open();
+
+        Assert.AreEqual(UpgradeNodeState.NeedsRelics, _view.Nodes[_seedUpgrade].state);
+
+        _relics.FoundValue.Value = 2;
+
+        Assert.AreNotEqual(UpgradeNodeState.NeedsRelics, _view.Nodes[_seedUpgrade].state);
+    }
+
     [Test]
     public void Refresh_ShowsSeedUpgradesAgainstTeamSeeds()
     {
@@ -207,85 +237,6 @@ public class CoopUpgradePresenterTests
         Open();
 
         Assert.AreEqual((250L, 1000L), _view.Progress);
-    }
-
-    [Test]
-    public void Refresh_SetsRerootFromRun()
-    {
-        _run.CostValue.Value = 500;
-        _run.SeedsPreviewValue.Value = 3;
-        _run.IsHostValue = true;
-        _money.Value.Value = 600;
-
-        Open();
-
-        Assert.AreEqual((500L, 3, true, true, false), _view.Reroot);
-    }
-
-    [Test]
-    public void Refresh_NotEnoughMoney_CannotAffordReroot()
-    {
-        _run.CostValue.Value = 500;
-        _run.IsHostValue = false;
-        _money.Value.Value = 100;
-
-        Open();
-
-        Assert.AreEqual((500L, 0, false, false, false), _view.Reroot);
-    }
-
-    [Test]
-    public void RerootConfirmed_CallsRequestReroot()
-    {
-        Open();
-
-        _view.RerootConfirm.OnNext(Unit.Default);
-
-        Assert.AreEqual(1, _run.RerootRequests);
-    }
-
-    [Test]
-    public void RerootCostChange_RefreshesWhenOpen()
-    {
-        Open();
-
-        _run.CostValue.Value = 900;
-        _run.SeedsPreviewValue.Value = 4;
-
-        Assert.AreEqual(900, _view.Reroot.Value.cost);
-        Assert.AreEqual(4, _view.Reroot.Value.seeds);
-    }
-
-    [Test]
-    public void Refresh_FinalForest_CannotRerootAndShowsFinal()
-    {
-        _run.CostValue.Value = 500;
-        _run.FinalForestValue.Value = true;
-        _money.Value.Value = 600;
-
-        Open();
-
-        Assert.AreEqual((500L, 0, false, true, true), _view.Reroot);
-    }
-
-    [Test]
-    public void FinalForestChange_RefreshesWhenOpen()
-    {
-        Open();
-
-        _run.FinalForestValue.Value = true;
-
-        Assert.IsTrue(_view.Reroot.Value.isFinal);
-    }
-
-    [Test]
-    public void Rerooting_ClosesPanel()
-    {
-        Open();
-
-        _run.StateValue.Value = CoopRunState.Rerooting;
-
-        Assert.IsFalse(_view.IsVisible);
     }
 
     [Test]

@@ -33,4 +33,4 @@ MonoBehaviour:
   _prerequisites:
   - {fileID: 11400000, guid: f8855b273945c504fab83dcd4d6f4ff2, type: 2}
   - {fileID: 11400000, guid: 278adcfe138d4404da374fd3a089d3c3, type: 2}
-  _requiredPrestiges: 0
+  _requiredRelics: 0

@@ -15,13 +15,14 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private PlayerStatsData _playerStatsData;
     [Tooltip("협동 팀 강화 목록(Tab 강화창). 쿼터뷰 카탈로그와 따로 둔다.")]
     [SerializeField] private UpgradeCatalog _upgradeCatalog;
-    [Tooltip("REROOT 비용·씨앗 수치")]
-    [SerializeField] private RerootSettings _rerootSettings;
     [Tooltip("100만 그루 숲 그리기 수치(근처 나무 반지름·보이는 거리·안개)")]
     [SerializeField] private ForestRenderSettings _forestRenderSettings;
     [Tooltip("숲 정화 수치(보라 오염 색·거리·정화 정도)")]
     [SerializeField] private PurifySettings _purifySettings;
     [SerializeField] private WorldTreeSettings _worldTreeSettings;
+    [SerializeField] private RelicSettings _relicSettings;
+    [Tooltip("유물 나무 위 빛기둥(메뉴 REROOT/Coop/Build Relic Beam)")]
+    [SerializeField] private GameObject _relicBeamPrefab;
 
     [Header("네트워크")]
     [Tooltip("협동 플레이어 프리팹. 서버가 씬을 연 뒤 만든다(CoopPlayerSpawner). _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
@@ -57,7 +58,7 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private GrinderMachine _grinderMachine;
     [Tooltip("팀 돈을 나누는 씬 NetworkObject")]
     [SerializeField] private TeamMoneySync _teamMoneySync;
-    [Tooltip("판 흐름(REROOT·다음 판 시작)을 나누는 씬 NetworkObject")]
+    [Tooltip("판 흐름(베기·다 벴음·심기 연출·엔딩)을 나누는 씬 NetworkObject")]
     [SerializeField] private CoopRunSync _coopRunSync;
     [Tooltip("엔딩 크레딧 건너뛰기 표를 모으는 씬 NetworkObject")]
     [SerializeField] private CreditsSkipSync _creditsSkipSync;
@@ -78,14 +79,14 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private CoopHud _coopHud;
     [Tooltip("목재 순간이동(Q) 칸(HUD 왼쪽 아래 모서리)")]
     [SerializeField] private WarpSlotView _warpSlotView;
+    [Tooltip("골드 옆 씨앗 칸·유물 발견 알림(메뉴 REROOT/Coop/Build Relic Hud)")]
+    [SerializeField] private RelicHudView _relicHudView;
     [Tooltip("화면 아래 조작키 안내 한 줄(로딩이 끝나면 잠깐 보인다)")]
     [SerializeField] private ControlsHintView _controlsHintView;
     [Tooltip("나가기 버튼. 내 플레이어가 있고 커서가 풀렸을 때만 보인다.")]
     [SerializeField] private LeavePanel _leavePanel;
     [Tooltip("Tab으로 여는 팀 강화창")]
     [SerializeField] private CoopUpgradePanel _upgradePanel;
-    [Tooltip("판이 끝나면 모두에게 보이는 REROOT 화면(씨앗 강화창)")]
-    [SerializeField] private RerootPanel _rerootPanel;
     [Tooltip("100만 그루를 다 베면 모두에게 보이는 엔딩 창(메뉴 REROOT/Coop/Build Ending Panel)")]
     [SerializeField] private EndingPanel _endingPanel;
     [Tooltip("엔딩 연출 뒤에 올라가는 크레딧 화면(메뉴 REROOT/Coop/Build Credits Panel)")]
@@ -115,11 +116,11 @@ public class CoopLifetimeScope : LifetimeScope
                 "CoopScene을 연 채로 메뉴 REROOT/Coop/Build Upgrade Panel을 실행하고 씬을 저장한다.");
         }
 
-        if (_coopRunSync == null || _rerootSettings == null || _rerootPanel == null)
+        if (_coopRunSync == null || _relicSettings == null)
         {
             throw new System.InvalidOperationException(
-                "[CoopLifetimeScope] REROOT 연결이 비어 있다(_coopRunSync, _rerootSettings, _rerootPanel). " +
-                "CoopScene의 CoopRunSync 오브젝트, Data/Coop/RerootSettings_01_Default, 메뉴 REROOT/Coop/Build Reroot Panel로 만든 RerootPanel을 넣는다.");
+                "[CoopLifetimeScope] 판 흐름 연결이 비어 있다(_coopRunSync, _relicSettings). " +
+                "CoopScene의 CoopRunSync 오브젝트와 Data/Coop/RelicSettings_01_Default를 넣는다.");
         }
 
         if (_endingPanel == null)
@@ -145,10 +146,10 @@ public class CoopLifetimeScope : LifetimeScope
 
         // 데이터
         _builder.RegisterInstance(_playerStatsData);
-        _builder.RegisterInstance(_rerootSettings);
         _builder.RegisterInstance(_forestRenderSettings);
         _builder.RegisterInstance(_purifySettings);
         _builder.RegisterInstance(_worldTreeSettings);
+        _builder.RegisterInstance(_relicSettings);
         _builder.RegisterInstance(_upgradeCatalog);
 
         // 팀 지갑·팀 강화·스탯(협동 씬 전용 인스턴스. ISaveable로 등록하지 않고, 호스트 세이브는 CoopWorldSaver가 모아 ICoopWorldStore에 넣는다)
@@ -204,6 +205,9 @@ public class CoopLifetimeScope : LifetimeScope
         // 씬 오브젝트
         // 숲은 번호로 도는 데이터(Forest), 근처 나무 오브젝트는 TreeSpawner가 꺼낸다.
         _builder.Register<Forest>(Lifetime.Singleton).As<IForest>().AsSelf();
+        _builder.Register<RelicTracker>(Lifetime.Singleton).As<IRelics>();
+        _builder.RegisterEntryPoint<RelicSeedRewarder>();
+        _builder.RegisterEntryPoint<RelicBeamPresenter>().WithParameter(_relicBeamPrefab);
         // 숲 재질의 정화 복제본. 가까운 나무·먼 나무·바닥이 같은 복제본을 쓴다.
         _builder.Register<PurifyMaterials>(Lifetime.Singleton);
         _builder.RegisterComponent(_treeSpawner);
@@ -229,10 +233,10 @@ public class CoopLifetimeScope : LifetimeScope
         // 뷰
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();
         _builder.RegisterComponent(_warpSlotView).As<IWarpSlotView>();
+        _builder.RegisterComponent(_relicHudView).As<IRelicHudView>();
         _builder.RegisterComponent(_controlsHintView).As<IControlsHintView>();
         _builder.RegisterComponent(_leavePanel).As<ILeaveView>();
         _builder.RegisterComponent(_upgradePanel).As<ICoopUpgradeView>();
-        _builder.RegisterComponent(_rerootPanel).As<IRerootView>();
         _builder.RegisterComponent(_endingPanel).As<IEndingView>();
         _builder.RegisterComponent(_creditsView).As<ICreditsView>();
         _builder.RegisterComponent(_screenFade).As<IScreenFadeView>();
@@ -249,7 +253,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<SettingsPresenter>();
         _builder.RegisterEntryPoint<CoopSoundPresenter>();
         _builder.RegisterEntryPoint<CoopUpgradePresenter>();
-        _builder.RegisterEntryPoint<RerootPresenter>();
+        _builder.RegisterEntryPoint<RelicHudPresenter>();
         _builder.RegisterEntryPoint<EndingPresenter>();
         // 세계수가 쓰러지면 씨앗 심기 연출(끝나면 호스트가 판을 끝내 엔딩 창이 열린다)
         _builder.RegisterEntryPoint<EndingCinematicPresenter>();

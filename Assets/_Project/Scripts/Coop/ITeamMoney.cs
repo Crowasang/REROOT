@@ -5,6 +5,6 @@ public interface ITeamMoney
 {
     ReadOnlyReactiveProperty<long> Money { get; }
 
-    /// <summary>팀 씨앗(REROOT로 받고 씨앗 강화에 쓴다).</summary>
+    /// <summary>팀 씨앗(유물 나무를 베면 받고 씨앗 강화에 쓴다).</summary>
     ReadOnlyReactiveProperty<int> Seeds { get; }
 }

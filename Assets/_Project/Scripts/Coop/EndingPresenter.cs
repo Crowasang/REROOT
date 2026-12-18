@@ -55,7 +55,7 @@ public sealed class EndingPresenter : IStartable, IDisposable
     {
         if (_isShown)
         {
-            _view.SetStats(_run.EndingPlaySeconds.CurrentValue, _run.PrestigeCount.CurrentValue);
+            _view.SetStats(_run.EndingPlaySeconds.CurrentValue);
         }
     }
 

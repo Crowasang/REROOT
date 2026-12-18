@@ -12,6 +12,7 @@ public class UpgradeCardView : MonoBehaviour
     // 목재 강화가 씨앗 강화를 먼저 사야 열릴 때(씨앗 탭에서 찾게)
     public const string REQUIRES_SEED_FORMAT = "Requires {0} (seed)";
     public const string LOCKED_TEXT = "Locked";
+    public const string NEEDS_RELICS_FORMAT = "Needs {0} relics";
 
     [SerializeField] private UpgradeData _data;
     [SerializeField] private Button _button;
@@ -60,7 +61,7 @@ public class UpgradeCardView : MonoBehaviour
     // 상세 칸이 같은 그림(데이터 아이콘이 없으면 탭 색 동그라미)을 크게 그릴 때 쓴다.
     public Sprite IconSprite => _icon.sprite;
     public Color IconColor => _icon.color;
-    public bool IsLocked => State is UpgradeNodeState.Hidden or UpgradeNodeState.NeedsPrestige or UpgradeNodeState.NeedsPreviousStage;
+    public bool IsLocked => State is UpgradeNodeState.Hidden or UpgradeNodeState.NeedsRelics or UpgradeNodeState.NeedsPreviousStage;
     public Observable<UpgradeCardView> OnClicked => _onClicked;
 
     private void Awake()
@@ -115,9 +116,16 @@ public class UpgradeCardView : MonoBehaviour
 
     private string T(string _english) => _localization != null ? _localization.Text(_english) : _english;
 
-    /// <summary>잠긴 카드·상세 칸 글자: "Requires ○○"(먼저 살 강화를 모르면 "Locked").</summary>
-    public static string RequirementText(UpgradeData _upgrade, UpgradeData _requirement, ILocalizationService _localization)
+    /// <summary>잠긴 카드·상세 칸 글자: 유물이 모자라면 "Needs N relics", 아니면 "Requires ○○"(먼저 살 강화를 모르면 "Locked").</summary>
+    public static string RequirementText(UpgradeData _upgrade, UpgradeData _requirement, UpgradeNodeState _state, ILocalizationService _localization)
     {
+        if (_state == UpgradeNodeState.NeedsRelics)
+        {
+            return _localization != null
+                ? _localization.Format(NEEDS_RELICS_FORMAT, _upgrade.RequiredRelics)
+                : string.Format(NEEDS_RELICS_FORMAT, _upgrade.RequiredRelics);
+        }
+
         if (_requirement == null)
         {
             return _localization != null ? _localization.Text(LOCKED_TEXT) : LOCKED_TEXT;
@@ -141,7 +149,7 @@ public class UpgradeCardView : MonoBehaviour
 
         // 잠겼으면 효과 줄 자리에 먼저 살 강화를 쓰고 비용은 숨긴다.
         _lock.SetActive(IsLocked);
-        _effectText.text = IsLocked ? RequirementText(_data, _requirement, _localization) : T(_data.Description);
+        _effectText.text = IsLocked ? RequirementText(_data, _requirement, State, _localization) : T(_data.Description);
         _effectText.color = IsLocked ? _requirementColor : _effectColor;
         _costText.gameObject.SetActive(!IsLocked);
 

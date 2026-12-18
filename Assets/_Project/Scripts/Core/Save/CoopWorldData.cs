@@ -15,12 +15,13 @@ public sealed class CoopWorldData
     // 강화 id → 단계(돈 강화와 씨앗 강화 모두)
     public Dictionary<string, int> UpgradeLevels { get; set; } = new();
 
+    // 옛 환생 횟수(환생이 없어져 새로 쓰지 않는다. 옛 세이브의 "이어할 게 있는지" 판단에만 읽는다)
     public int PrestigeCount { get; set; }
 
-    // 이번 판에 벤 나무 수(REROOT 때 받을 씨앗)
+    // 벤 나무 수(HUD "N / 1M")
     public int TreesFelled { get; set; }
 
-    // REROOT 화면 중에 저장됐으면 다시 열었을 때도 REROOT 화면부터
+    // 옛 REROOT 화면 중 저장(새로 쓰지 않는다. 읽으면 베는 중으로 이어간다)
     public bool IsRerooting { get; set; }
 
     // 이 세계에서 놀았던 시간(초, 호스트가 방을 연 동안)
@@ -61,17 +62,15 @@ public sealed class CoopWorldData
         };
     }
 
-    /// <summary>팀 지갑·강화가 Write한 SaveData와 판 기록으로 만든다.</summary>
-    public static CoopWorldData From(SaveData _team, int _prestigeCount, int _treesFelled, bool _isRerooting)
+    /// <summary>팀 지갑·강화가 Write한 SaveData와 벤 나무 수로 만든다.</summary>
+    public static CoopWorldData From(SaveData _team, int _treesFelled)
     {
         return new CoopWorldData
         {
             Money = Math.Max(0L, _team.Wood),
             Seeds = Math.Max(0, _team.Seeds),
             UpgradeLevels = new Dictionary<string, int>(_team.UpgradeLevels ?? new Dictionary<string, int>()),
-            PrestigeCount = Math.Max(0, _prestigeCount),
             TreesFelled = Math.Max(0, _treesFelled),
-            IsRerooting = _isRerooting,
         };
     }
 
