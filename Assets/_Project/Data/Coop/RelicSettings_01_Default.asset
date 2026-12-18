@@ -13,19 +13,19 @@ MonoBehaviour:
   m_Name: RelicSettings_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::RelicSettings
   _relics:
-  - _distance: 22
-    _seeds: 2
-  - _distance: 32
-    _seeds: 2
   - _distance: 45
+    _seeds: 2
+  - _distance: 58
+    _seeds: 2
+  - _distance: 72
     _seeds: 3
-  - _distance: 62
+  - _distance: 88
     _seeds: 3
-  - _distance: 85
+  - _distance: 105
     _seeds: 3
-  - _distance: 110
+  - _distance: 122
     _seeds: 4
-  - _distance: 135
+  - _distance: 140
     _seeds: 4
   - _distance: 160
     _seeds: 5
