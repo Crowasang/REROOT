@@ -22,7 +22,7 @@ public class RelicSettings : ScriptableObject
     [Tooltip("유물 나무 목록(가까운 것부터). 순서가 유물 번호다.")]
     [SerializeField] private Entry[] _relics = Array.Empty<Entry>();
     [Tooltip("유물 나무 체력 = 보통 나무 체력 × 이 값")]
-    [SerializeField, Min(1)] private int _hpMultiplier = 30;
+    [SerializeField, Min(1)] private int _hpMultiplier = 20;
     [Tooltip("유물 나무가 빛나는 색(HDR, 블룸)")]
     [SerializeField, ColorUsage(true, true)] private Color _glowColor = new(1.6f, 1.4f, 0.5f, 1f);
     [Tooltip("빛기둥 높이(m). 안개 위로 보일 만큼")]

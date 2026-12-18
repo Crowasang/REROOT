@@ -13,30 +13,32 @@ MonoBehaviour:
   m_Name: RelicSettings_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::RelicSettings
   _relics:
-  - _distance: 80
+  - _distance: 22
     _seeds: 2
-  - _distance: 150
+  - _distance: 32
     _seeds: 2
-  - _distance: 230
+  - _distance: 45
     _seeds: 3
-  - _distance: 320
+  - _distance: 62
     _seeds: 3
-  - _distance: 420
+  - _distance: 85
+    _seeds: 3
+  - _distance: 110
     _seeds: 4
-  - _distance: 520
+  - _distance: 135
     _seeds: 4
-  - _distance: 630
+  - _distance: 160
     _seeds: 5
-  - _distance: 740
+  - _distance: 185
     _seeds: 5
-  - _distance: 860
+  - _distance: 210
     _seeds: 6
-  - _distance: 980
+  - _distance: 600
+    _seeds: 6
+  - _distance: 950
     _seeds: 7
-  - _distance: 1100
-    _seeds: 8
-  - _distance: 1250
-    _seeds: 11
-  _hpMultiplier: 30
+  - _distance: 1300
+    _seeds: 10
+  _hpMultiplier: 20
   _glowColor: {r: 1.6, g: 1.4, b: 0.5, a: 1}
   _beamHeight: 60
