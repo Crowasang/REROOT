@@ -63,6 +63,18 @@ public class ForestRelicTests
         Assert.IsTrue(_forest.Hit(_relic, HP * MULTIPLIER, false).IsFelled);
     }
 
+    // 먼 유물일수록 단단하다: 유물마다 자기 배수를 쓴다.
+    [Test]
+    public void Relic_UsesItsOwnMultiplier()
+    {
+        UnityEditor.SerializedObject _serialized = new(_relics);
+        _serialized.FindProperty("_relics").GetArrayElementAtIndex(1).FindPropertyRelative("_hpMultiplier").intValue = 50;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+
+        Assert.AreEqual(HP * MULTIPLIER, _forest.MaxHpOf(_forest.RelicSlots[0]));
+        Assert.AreEqual(HP * 50, _forest.MaxHpOf(_forest.RelicSlots[1]));
+    }
+
     [Test]
     public void NonRelic_MaxHpOf_EqualsMaxHpFor()
     {

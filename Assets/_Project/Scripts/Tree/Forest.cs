@@ -81,7 +81,7 @@ public sealed class Forest : IForest, IDisposable
     public int MaxHpOf(int _index)
     {
         int _maxHp = MaxHpFor(PlacementOf(_index));
-        return IsRelic(_index) ? _maxHp * _relics.HpMultiplier : _maxHp;
+        return _relicOrder.TryGetValue(_index, out int _order) ? _maxHp * _relics.Relics[_order].HpMultiplier : _maxHp;
     }
 
     // 유물 자리는 시드로 정해지므로 숲을 깔거나 맞출 때마다 다시 계산한다.
