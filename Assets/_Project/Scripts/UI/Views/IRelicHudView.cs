@@ -10,6 +10,6 @@ public interface IRelicHudView
     /// <summary>씨앗 아이콘이 가운데에서 씨앗 칸으로 날아간다.</summary>
     void PlaySeedFly(int _icons);
 
-    /// <summary>첫 유물: Tab → 씨앗 탭에서 씨앗으로 영구 강화를 살 수 있다는 안내.</summary>
+    /// <summary>첫 유물: Tab → 씨앗 탭에서 씨앗 강화를 살 수 있다는 안내.</summary>
     void ShowFirstHint();
 }

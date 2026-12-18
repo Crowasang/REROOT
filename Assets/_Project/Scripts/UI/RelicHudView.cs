@@ -9,7 +9,7 @@ using VContainer;
 public class RelicHudView : MonoBehaviour, IRelicHudView
 {
     public const string FOUND_FORMAT = "Relic found! +{0} seeds";
-    public const string FIRST_HINT = "Press Tab: buy permanent upgrades with seeds in the Seeds tab";
+    public const string FIRST_HINT = "Press Tab: buy seed upgrades in the Seeds tab";
 
     [SerializeField] private GameObject _seedSlot;
     [SerializeField] private TMP_Text _seedText;
