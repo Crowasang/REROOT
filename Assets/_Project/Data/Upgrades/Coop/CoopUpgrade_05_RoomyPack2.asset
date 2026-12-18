@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_roomy_pack_2
   _displayName: Large Pack II
-  _description: Backpack +60%
+  _description: Backpack +250%
   _icon: {fileID: 21300000, guid: 25dd57b72aaa3e9408620f84c7895f43, type: 3}
   _category: 3
   _currency: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 19
     _modifierType: 0
-    _valuePerLevel: 120
+    _valuePerLevel: 500
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 7e2ce28822bd4056abc55d80ac4149a0, type: 2}

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_bountiful_harvest_1
   _displayName: Rich Harvest I
-  _description: +20% wood
+  _description: +25% wood
   _icon: {fileID: 21300000, guid: f1e884f3ab863134ea793022219614e9, type: 3}
   _category: 4
   _currency: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 7
     _modifierType: 1
-    _valuePerLevel: 0.2
+    _valuePerLevel: 0.25
     _startLevel: 0
   _prerequisites: []
   _requiredPrestiges: 0

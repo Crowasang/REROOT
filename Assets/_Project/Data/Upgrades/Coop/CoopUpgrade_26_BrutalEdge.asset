@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_brutal_edge
   _displayName: Lethal Blow
-  _description: +25% critical damage
+  _description: +50% critical damage
   _icon: {fileID: 21300000, guid: 3b0bada6ace7bdf48ab8d290d88c1bbd, type: 3}
   _category: 1
   _currency: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 13
     _modifierType: 0
-    _valuePerLevel: 0.5
+    _valuePerLevel: 1
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 760f6f9f4c539de44a8287f306c1f18e, type: 2}

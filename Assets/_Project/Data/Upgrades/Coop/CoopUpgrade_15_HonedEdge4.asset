@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_honed_edge_4
   _displayName: Steel Edge IV
-  _description: +100% damage
+  _description: +800% damage
   _icon: {fileID: 21300000, guid: adf05e937bc1069469f71c3a2a5067fd, type: 3}
   _category: 1
   _currency: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 1
     _modifierType: 0
-    _valuePerLevel: 1
+    _valuePerLevel: 8
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 4565972d258c4fb5be3b1cc8eae1d35a, type: 2}

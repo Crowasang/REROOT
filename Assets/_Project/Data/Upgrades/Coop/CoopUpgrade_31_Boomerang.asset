@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_boomerang
   _displayName: Boomerang Axe
-  _description: +5% chance to throw your axe
+  _description: +8% chance to throw your axe
   _icon: {fileID: 21300000, guid: db0041657ed5dbe4c84e4d81c2d81246, type: 3}
   _category: 2
   _currency: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 9
     _modifierType: 0
-    _valuePerLevel: 0.05
+    _valuePerLevel: 0.08
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: f528e7b31306e5f4385b165c0ba36103, type: 2}
