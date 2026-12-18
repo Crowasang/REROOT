@@ -197,6 +197,16 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 - 언어: 고정 글자(버튼·제목)는 `LocalizedText`(영어 원문을 들고 있음)를 붙이고, 그 화면 뷰가 `[Inject] Construct(ILocalizationService)`에서 `LocalizedText.BindAll(this, ...)`로 묶는다. 코드가 쓰는 글자(비용, 강화 이름·설명, 안내 문구)는 뷰가 `ILocalizationService.Text`/`Format`으로 직접 바꾼다. 한글은 `Art/Varco/Fonts/NotoSansKR/`의 Noto Sans KR(OFL, 동적 TMP 글꼴)을 Cinzel·Nunito의 대체 글꼴로 걸어 나온다(외부 글꼴이라 깃 제외, 따로 공유).
 - UI 스타일: 어두운 카드 + 상태별 색 테두리 + 금색 강조. 스프라이트는 `Art/UI/`(직접 그린 것이라 깃에 올린다), 글꼴은 제목 Cinzel·본문 Nunito(Google Fonts, OFL)로 `Art/Varco/Fonts/`에 둔다(외부 에셋이라 깃 제외, 따로 공유). 강화 노드는 `UpgradeNodeView`가 테두리 색·레벨 점·비용을 그리고, 선행 강화를 산 연결선은 금색으로 칠한다. 에디터 메뉴가 만드는 UI는 `EditorUiFactory`로 같은 모양을 맞춘다.
 
+## 개발용 메뉴 (에디터 전용, 빌드에 없음)
+
+| 메뉴 | 하는 일 |
+|---|---|
+| `REROOT/Dev/Save/Forest 10~95%` | 플레이 모드가 아닐 때 호스트 세이브(`save.json`)의 숲을 가운데에서 가까운 나무부터 그만큼 쓰러진 상태로 바꾼다(`DevForestCut`, 새로 쓰러진 유물 씨앗은 더함). 고치기 전 세이브는 `persistentDataPath/dev-backup/`에 남는다. 그 뒤 호스트로 이어하기 |
+| `REROOT/Dev/Save/Reset Gold Upgrades` | 세이브의 골드 강화만 0으로(씨앗 강화·골드는 그대로) |
+| `REROOT/Dev/Gold x10` | 플레이 중 호스트 팀 골드를 10배로(적어도 +10,000, `TeamMoneySync`) |
+| `REROOT/Dev/Crew +1` / `-1` | 플레이 중 일꾼 수 조절(`CrewDirector`) |
+| `CoopRunSync`·`WorldTreeSync` 컴포넌트 오른쪽 클릭 `Dev/...` | 판 상태 바꾸기·심기 연출 다시·세계수로 순간이동 |
+
 ## 새 기능을 붙이는 법
 
 - **새 강화:** `Data/Upgrades/Coop/`(씨앗 강화는 `Seed/`)에 `UpgradeData`를 만들어 `UpgradeCatalog_02_Coop`에 넣고(같은 종류의 다음 단계는 앞 단계를 선행으로), `REROOT/Coop/Build Upgrade Panel`(씨앗 탭도 같이)로 창을 다시 만든 뒤 `REROOT/Validate Upgrade Tree`로 확인한다. 코드는 안 바꾼다.
