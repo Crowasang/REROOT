@@ -55,12 +55,12 @@ public class TutorialSync : NetworkBehaviour, ITutorial
             Write();
             IsRestored = true;
 
-            // 분쇄기 안 목재가 늘어난 양만 넣기로 센다(갈리거나 REROOT로 비워져 줄어드는 건 세지 않는다).
+            // 분쇄기에 넣은 총량이 늘어난 만큼 넣기로 센다(안에 든 양은 갈기가 빠르면 안 늘어서 쓰지 않는다).
             _serverSubscriptions = Disposable.Combine(
                 _networkForest.OnTreeFelledOnServer.Subscribe(_ => Record(TutorialGoal.FellTrees, 1)),
-                _grindZone.StoredView.Pairwise()
+                _grindZone.FedTotalView.Pairwise()
                     .Where(_pair => _pair.Current > _pair.Previous)
-                    .Subscribe(_pair => Record(TutorialGoal.FeedWood, _pair.Current - _pair.Previous)),
+                    .Subscribe(_pair => Record(TutorialGoal.FeedWood, (int)System.Math.Min(int.MaxValue, _pair.Current - _pair.Previous))),
                 _upgrades.OnLevelChanged
                     .Where(_upgrade => _upgrades.GetLevel(_upgrade) > 0)
                     .Subscribe(_ => Record(TutorialGoal.BuyUpgrade, 1)));

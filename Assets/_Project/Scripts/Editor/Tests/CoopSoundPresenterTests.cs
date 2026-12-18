@@ -69,8 +69,10 @@ public class CoopSoundPresenterTests
     private sealed class FakeGrindZone : IGrindZone
     {
         public readonly ReactiveProperty<int> Stored = new(0);
+        public readonly ReactiveProperty<long> Fed = new(0);
         public ReadOnlyReactiveProperty<bool> IsLocalPlayerInRange { get; } = new ReactiveProperty<bool>(false);
         public ReadOnlyReactiveProperty<int> StoredView => Stored;
+        public ReadOnlyReactiveProperty<long> FedTotalView => Fed;
         public Vector3 DropPoint => new(1f, 2f, 3f);
         public int ServerFreeSpace => int.MaxValue;
 
@@ -184,10 +186,12 @@ public class CoopSoundPresenterTests
     }
 
     [Test]
-    public void GrinderStoredUp_PlaysFeedAtDropPoint()
+    public void FedTotalUp_PlaysFeedAtDropPoint_EvenIfStoredNeverRises()
     {
-        _grinder.Stored.Value = 5;
-        _grinder.Stored.Value = 0;
+        // 갈기가 넣기보다 빨라 안에 든 양은 0 그대로여도 넣은 총량이 늘면 소리가 나야 한다.
+        _grinder.Fed.Value = 5;
+        _grinder.Fed.Value = 5;
+        _grinder.Stored.Value = 3;
 
         Assert.AreEqual(1, _audio.PlayedAt.Count);
         Assert.AreEqual(SoundId.Feed, _audio.PlayedAt[0].Id);

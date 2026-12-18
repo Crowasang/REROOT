@@ -4,8 +4,12 @@ using UnityEngine;
 public sealed class GrinderHopper
 {
     private int _stored;
+    private long _totalAdded;
 
     public int Stored => _stored;
+
+    /// <summary>지금까지 넣은 총량. 갈거나 비워도 줄지 않는다(갈기가 빨라 안에 든 양이 안 늘어도 넣은 걸 알 수 있게).</summary>
+    public long TotalAdded => _totalAdded;
 
     /// <summary>_amount만큼 넣고, 실제로 받은 양을 돌려준다(음수·0은 무시).</summary>
     public int Add(int _amount)
@@ -16,6 +20,7 @@ public sealed class GrinderHopper
         }
 
         _stored += _amount;
+        _totalAdded += _amount;
         return _amount;
     }
 
