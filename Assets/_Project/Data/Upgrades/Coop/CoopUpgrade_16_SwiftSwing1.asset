@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_swift_swing_1
   _displayName: Gale Swing I
-  _description: +8% swing speed
+  _description: +12% swing speed
   _icon: {fileID: 21300000, guid: 21537fb1f0797c6459e2cde50dd8d515, type: 3}
   _category: 1
   _currency: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 2
     _modifierType: 1
-    _valuePerLevel: 0.08
+    _valuePerLevel: 0.12
     _startLevel: 0
   _prerequisites: []
   _requiredPrestiges: 0

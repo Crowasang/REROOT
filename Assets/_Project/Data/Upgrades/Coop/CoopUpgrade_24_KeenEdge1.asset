@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_keen_edge_1
   _displayName: Weak Spot I
-  _description: +5% critical chance
+  _description: +10% critical chance
   _icon: {fileID: 21300000, guid: b89e04d6e98f6b242a036779745310a8, type: 3}
   _category: 1
   _currency: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 8
     _modifierType: 0
-    _valuePerLevel: 0.05
+    _valuePerLevel: 0.1
     _startLevel: 0
   _prerequisites: []
   _requiredPrestiges: 0

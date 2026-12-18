@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_quick_feed_3
   _displayName: Rapid Feed III
-  _description: Feed speed +40%
+  _description: Feed speed +80%
   _icon: {fileID: 21300000, guid: 0f612d37190e0c24f9da5c31607ce4a9, type: 3}
   _category: 3
   _currency: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 22
     _modifierType: 1
-    _valuePerLevel: 0.4
+    _valuePerLevel: 0.8
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 6dfafe3e39f787946ad6f120dbe61999, type: 2}
