@@ -218,12 +218,10 @@ public static class TitleSceneBuilder
         EditorUiFactory.Stretch((RectTransform)_confirm.transform);
         _confirm.AddComponent<Image>().color = DIM_COLOR;
         GameObject _confirmCard = EditorUiFactory.CreateChild("Card", _confirm.transform);
-        EditorUiFactory.Place((RectTransform)_confirmCard.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 320f));
+        EditorUiFactory.Place((RectTransform)_confirmCard.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 260f));
         _confirmCard.AddComponent<Image>().color = CARD_COLOR;
-        TMP_Text _confirmTitle = EditorUiFactory.CreateText("Title", _confirmCard.transform, "Start a new game?", _titleFont, 40f, GOLD_COLOR, true);
-        EditorUiFactory.Place(_confirmTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -55f), new Vector2(620f, 60f));
-        TMP_Text _confirmBody = EditorUiFactory.CreateText("Body", _confirmCard.transform, "Team gold, upgrades, seeds and the forest will be erased.", _bodyFont, 26f, TEXT_COLOR, true);
-        EditorUiFactory.Place(_confirmBody.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 15f), new Vector2(620f, 80f));
+        TMP_Text _confirmTitle = EditorUiFactory.CreateText("Title", _confirmCard.transform, "Really start over?", _titleFont, 40f, GOLD_COLOR, true);
+        EditorUiFactory.Place(_confirmTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(620f, 60f));
         Button _confirmStart = EditorUiFactory.CreateButton("StartButton", _confirmCard.transform, "Start", _bodyFont, 30f, BUTTON_COLOR, TEXT_COLOR, true);
         EditorUiFactory.Place((RectTransform)_confirmStart.transform, new Vector2(0.5f, 0f), new Vector2(-130f, 60f), new Vector2(220f, 68f));
         Button _confirmCancel = EditorUiFactory.CreateButton("CancelButton", _confirmCard.transform, "Cancel", _bodyFont, 30f, BUTTON_COLOR, TEXT_COLOR, true);

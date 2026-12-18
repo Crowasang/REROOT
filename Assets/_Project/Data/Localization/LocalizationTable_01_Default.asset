@@ -189,10 +189,6 @@ MonoBehaviour:
     _korean: "\uBD84\uC1C4\uAE30\uC5D0 \uBAA9\uC7AC \uB123\uAE30 (E)"
   - _english: "Buy an upgrade (Tab)"
     _korean: "\uAC15\uD654 \uC0AC\uAE30 (Tab)"
-  - _english: Q Warp
-    _korean: "Q \uC21C\uAC04\uC774\uB3D9"
-  - _english: Q {0}s
-    _korean: "Q {0}\uCD08"
   - _english: Steel Edge IV
     _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 IV"
   - _english: Gale Swing I
@@ -460,10 +456,8 @@ MonoBehaviour:
     _korean: "\uC232\uC740 \uB2F9\uC2E0\uC744 \uAE30\uC5B5\uD560 \uAC70\uC608\uC694."
   - _english: New Game
     _korean: "\uCC98\uC74C\uBD80\uD130"
-  - _english: Start a new game?
-    _korean: "\uCC98\uC74C\uBD80\uD130 \uC2DC\uC791\uD560\uAE4C\uC694?"
-  - _english: Team gold, upgrades, seeds and the forest will be erased.
-    _korean: "\uD300 \uACE8\uB4DC, \uAC15\uD654, \uC528\uC557, \uC232\uC774 \uBAA8\uB450 \uC9C0\uC6CC\uC838\uC694."
+  - _english: Really start over?
+    _korean: "\uC815\uB9D0 \uCC98\uC74C\uBD80\uD130 \uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
   - _english: Crew
     _korean: "\uC77C\uAFBC"
   - _english: Hire 1 crew member
@@ -506,3 +500,21 @@ MonoBehaviour:
     _korean: "\uC138\uACC4\uC218 \uB3C4\uB07C"
   - _english: Axe damage +50%, swing speed +10%, range +15%
     _korean: "\uB3C4\uB07C \uD53C\uD574 +50%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +10%, \uACF5\uACA9 \uBC94\uC704 +15%"
+  - _english: Loading...
+    _korean: "\uBD88\uB7EC\uC624\uB294 \uC911..."
+  - _english: Move
+    _korean: "\uC774\uB3D9"
+  - _english: Look
+    _korean: "\uB458\uB7EC\uBCF4\uAE30"
+  - _english: Chop
+    _korean: "\uBCA0\uAE30"
+  - _english: Jump
+    _korean: "\uC810\uD504"
+  - _english: Upgrades
+    _korean: "\uAC15\uD654"
+  - _english: Mouse
+    _korean: "\uB9C8\uC6B0\uC2A4"
+  - _english: Left Click
+    _korean: "\uC67C\uCABD \uD074\uB9AD"
+  - _english: Space
+    _korean: "\uC2A4\uD398\uC774\uC2A4"

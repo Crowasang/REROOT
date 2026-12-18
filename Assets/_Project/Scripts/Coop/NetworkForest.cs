@@ -8,7 +8,7 @@ using VContainer;
 // 같은 seed면 나무 자리와 번호가 같아서 나무를 번호로 주고받을 수 있다.
 // 피해 판정은 서버(호스트)만 하고, 결과(번호·피해)를 참가자에게 보내 같은 나무에 같은 피해를 준다.
 // 중간에 들어온 사람은 숲을 깐 뒤 서버에 지금 상태(쓰러짐 비트 압축 + 맞은 나무 체력)를 달라고 해서 맞춘다.
-public class NetworkForest : NetworkBehaviour
+public class NetworkForest : NetworkBehaviour, IForestSync
 {
     // 스냅샷 조각 크기. Unity Transport 기본 최대 메시지(6KB)보다 작게 둔다.
     private const int SNAPSHOT_PART_BYTES = 4096;
@@ -19,6 +19,8 @@ public class NetworkForest : NetworkBehaviour
     private readonly HashSet<ulong> _snapshotSentTo = new();
     // 참가자 전용. 조각으로 오는 스냅샷을 모으고, 모이는 동안 온 타격을 보관한다.
     private readonly ForestSnapshotAssembler _assembler = new();
+    // 이 컴퓨터의 숲이 서버와 맞춰졌는지(로딩 화면이 닫히는 신호). 호스트는 숲을 깔면, 참가자는 스냅샷을 받으면(깨져도) true.
+    private readonly ReactiveProperty<bool> _isSynced = new(false);
     // 서버 전용. 한 네트워크 틱 동안 준 타격을 모아 틱마다 덩어리로 보낸다(연쇄로 수백 그루가 맞아도 RPC가 폭증하지 않게).
     private ForestHitBatch _hitBatch;
     private bool _isTickSubscribed;
@@ -31,6 +33,8 @@ public class NetworkForest : NetworkBehaviour
 
     /// <summary>서버에서만 발행한다. 나무가 쓰러지는 순간 그 나무 번호를 한 번만 알린다.</summary>
     public Observable<int> OnTreeFelledOnServer => _onTreeFelledOnServer;
+
+    public ReadOnlyReactiveProperty<bool> IsSynced => _isSynced;
 
     [Inject]
     public void Construct(IForest _forest, CoopSettings _settings, ICoopWorldStore _worldStore)
@@ -82,10 +86,15 @@ public class NetworkForest : NetworkBehaviour
         {
             RequestSnapshotRpc();
         }
+        else
+        {
+            _isSynced.Value = true;
+        }
     }
 
     public override void OnNetworkDespawn()
     {
+        _isSynced.Value = false;
         _seed.OnValueChanged -= HandleSeedChanged;
         _felledSubscription?.Dispose();
         _felledSubscription = null;
@@ -99,6 +108,7 @@ public class NetworkForest : NetworkBehaviour
         UnsubscribeTick();
         UnsubscribeDisconnect();
         _onTreeFelledOnServer.Dispose();
+        _isSynced.Dispose();
         base.OnDestroy();
     }
 
@@ -180,6 +190,8 @@ public class NetworkForest : NetworkBehaviour
             _assembler.Reset();
             _assembler.ClearQueuedHits();
             SpawnForest(_current);
+            // 새 숲은 모두 서 있어서 스냅샷 없이도 서버와 같다. 받던 옛 스냅샷은 버려지므로 여기서 맞춘 것으로 친다(로딩 화면이 남지 않게).
+            _isSynced.Value = true;
         }
     }
 
@@ -259,6 +271,8 @@ public class NetworkForest : NetworkBehaviour
         {
             UnityEngine.Debug.LogWarning("[NetworkForest] 숲 스냅샷이 깨져 서버 상태를 맞추지 못했다.");
             _assembler.ClearQueuedHits();
+            // 깨진 스냅샷이어도 로딩 화면은 닫는다(숲은 seed대로 깔려 있고, 다음 타격부터 맞춰진다).
+            _isSynced.Value = true;
             return;
         }
 
@@ -270,6 +284,8 @@ public class NetworkForest : NetworkBehaviour
         {
             _forest.Hit(_index, _damage, _isCritical);
         }
+
+        _isSynced.Value = true;
     }
 
     private void HandleTreeFelledOnServer(int _index)

@@ -28,7 +28,7 @@ MonoBehaviour:
   _moneyPerWood: 1
   _grindRange: 7
   _recallIntervalSeconds: 30
-  _warpCooldownSeconds: 60
+  _warpCooldownSeconds: 30
   _maxEyeDistance: 3
   _hitRateTolerance: 0.8
   _lookSensitivity: 0.1

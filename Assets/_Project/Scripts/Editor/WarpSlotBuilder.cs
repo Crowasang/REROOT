@@ -1,0 +1,120 @@
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 메뉴 REROOT/Coop/Build Warp Slot: 열린 CoopScene의 HUD 왼쪽 아래 모서리에 목재 순간이동(Q) 칸을 만들고
+// CoopLifetimeScope에 연결한다. 옛 "Q Warp" 글자(WarpText)는 지운다. 다시 돌리면 칸을 새로 만든다. 씬 저장은 직접 한다.
+public static class WarpSlotBuilder
+{
+    private const string SLOT_NAME = "WarpSlot";
+    private const string OLD_TEXT_NAME = "WarpText";
+    private const string ICON_PATH = "Assets/_Project/Art/Varco/Icons/Icon_41_WoodWarp.png";
+    private const float SLOT_SIZE = 96f;
+    private const float ICON_INSET = 8f;
+
+    private static readonly Vector2 SLOT_POSITION = new(40f, 30f);
+    private static readonly Color FRAME_COLOR = new(0f, 0f, 0f, 0.45f);
+    private static readonly Color SHADE_COLOR = new(0f, 0f, 0f, 0.65f);
+    private static readonly Color TEXT_COLOR = new(0.95f, 0.94f, 0.88f);
+    private static readonly Color KEY_COLOR = new(0.95f, 0.78f, 0.4f);
+
+    [MenuItem("REROOT/Coop/Build Warp Slot")]
+    public static void Build()
+    {
+        CoopHud _hud = Object.FindFirstObjectByType<CoopHud>(FindObjectsInactive.Include);
+        CoopLifetimeScope _scope = Object.FindFirstObjectByType<CoopLifetimeScope>(FindObjectsInactive.Include);
+        TMP_FontAsset _font = EditorUiFactory.LoadFont(EditorUiFactory.BODY_FONT_GUID);
+        Sprite _icon = AssetDatabase.LoadAssetAtPath<Sprite>(ICON_PATH);
+        if (_hud == null || _scope == null || _font == null || _icon == null)
+        {
+            Debug.LogError("[순간이동 칸] CoopScene을 열고 돌린다(HUD·LifetimeScope·글꼴·아이콘 중 없는 것이 있음)");
+            return;
+        }
+
+        Transform _content = ((GameObject)new SerializedObject(_hud).FindProperty("_root").objectReferenceValue).transform;
+        DestroyChild(_content, OLD_TEXT_NAME);
+        DestroyChild(_content, SLOT_NAME);
+
+        WarpSlotView _view = CreateSlot(_content, _font, _icon);
+
+        SerializedObject _serializedScope = new(_scope);
+        _serializedScope.FindProperty("_warpSlotView").objectReferenceValue = _view;
+        _serializedScope.ApplyModifiedPropertiesWithoutUndo();
+        EditorSceneManager.MarkSceneDirty(_scope.gameObject.scene);
+        Debug.Log("[순간이동 칸] 만들고 CoopLifetimeScope에 연결");
+    }
+
+    private static WarpSlotView CreateSlot(Transform _content, TMP_FontAsset _font, Sprite _icon)
+    {
+        Sprite _roundSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+
+        GameObject _slot = EditorUiFactory.CreateChild(SLOT_NAME, _content);
+        RectTransform _slotRect = (RectTransform)_slot.transform;
+        _slotRect.pivot = Vector2.zero;
+        EditorUiFactory.Place(_slotRect, Vector2.zero, SLOT_POSITION, new Vector2(SLOT_SIZE, SLOT_SIZE));
+        Image _frame = _slot.AddComponent<Image>();
+        _frame.sprite = _roundSprite;
+        _frame.type = Image.Type.Sliced;
+        _frame.color = FRAME_COLOR;
+        _frame.raycastTarget = false;
+
+        Image _iconImage = CreateInsetImage("Icon", _slot.transform, _icon, Color.white);
+        _iconImage.preserveAspect = true;
+
+        // 덮개: 위에서 시작해 반시계로 채운다. 줄어들면 밝은 부분이 시계 방향으로 넓어진다. Filled는 스프라이트가 있어야 모양대로 잘린다.
+        Image _shade = CreateInsetImage("Shade", _slot.transform, _roundSprite, SHADE_COLOR);
+        _shade.type = Image.Type.Filled;
+        _shade.fillMethod = Image.FillMethod.Radial360;
+        _shade.fillOrigin = (int)Image.Origin360.Top;
+        _shade.fillClockwise = false;
+        _shade.fillAmount = 0f;
+
+        TMP_Text _seconds = EditorUiFactory.CreateText("Seconds", _slot.transform, "0", _font, 40f, TEXT_COLOR, false);
+        _seconds.fontStyle = FontStyles.Bold;
+        EditorUiFactory.Stretch(_seconds.rectTransform);
+
+        TMP_Text _key = EditorUiFactory.CreateText("Key", _slot.transform, "Q", _font, 26f, KEY_COLOR, false);
+        _key.fontStyle = FontStyles.Bold;
+        _key.alignment = TextAlignmentOptions.BottomRight;
+        RectTransform _keyRect = _key.rectTransform;
+        EditorUiFactory.Stretch(_keyRect);
+        _keyRect.offsetMax = new Vector2(-6f, 0f);
+        _keyRect.offsetMin = new Vector2(0f, 2f);
+
+        WarpSlotView _view = _slot.AddComponent<WarpSlotView>();
+        SerializedObject _serialized = new(_view);
+        _serialized.FindProperty("_slot").objectReferenceValue = _slot;
+        _serialized.FindProperty("_shadeImage").objectReferenceValue = _shade;
+        _serialized.FindProperty("_secondsText").objectReferenceValue = _seconds;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+
+        _seconds.gameObject.SetActive(false);
+        _slot.SetActive(false);
+        return _view;
+    }
+
+    private static Image CreateInsetImage(string _name, Transform _parent, Sprite _sprite, Color _color)
+    {
+        GameObject _object = EditorUiFactory.CreateChild(_name, _parent);
+        RectTransform _rect = (RectTransform)_object.transform;
+        EditorUiFactory.Stretch(_rect);
+        _rect.offsetMin = new Vector2(ICON_INSET, ICON_INSET);
+        _rect.offsetMax = new Vector2(-ICON_INSET, -ICON_INSET);
+        Image _image = _object.AddComponent<Image>();
+        _image.sprite = _sprite;
+        _image.color = _color;
+        _image.raycastTarget = false;
+        return _image;
+    }
+
+    private static void DestroyChild(Transform _parent, string _name)
+    {
+        Transform _child = _parent.Find(_name);
+        if (_child != null)
+        {
+            Object.DestroyImmediate(_child.gameObject);
+        }
+    }
+}
