@@ -58,7 +58,7 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private GrinderMachine _grinderMachine;
     [Tooltip("팀 돈을 나누는 씬 NetworkObject")]
     [SerializeField] private TeamMoneySync _teamMoneySync;
-    [Tooltip("판 흐름(REROOT·다음 판 시작)을 나누는 씬 NetworkObject")]
+    [Tooltip("판 흐름(베기·다 벴음·심기 연출·엔딩)을 나누는 씬 NetworkObject")]
     [SerializeField] private CoopRunSync _coopRunSync;
     [Tooltip("엔딩 크레딧 건너뛰기 표를 모으는 씬 NetworkObject")]
     [SerializeField] private CreditsSkipSync _creditsSkipSync;

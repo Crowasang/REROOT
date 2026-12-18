@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 메뉴 REROOT/Coop/Build Upgrade Panel: 협동 강화 카탈로그로 Tab 강화창 프리팹(CoopUpgradePanel)을 만든다.
-// 목재 강화를 분류(UpgradeData.Category)별 탭에 카드로 놓는다(카탈로그 순서). 다시 돌리면 프리팹을 새로 만든다. 트리 배치 함수(PlaceNodes 등)는 REROOT 화면 빌더가 쓴다.
+// 목재 강화를 분류(UpgradeData.Category)별 탭에 카드로 놓는다(카탈로그 순서). 다시 돌리면 프리팹을 새로 만든다. 트리 배치 함수(PlaceNodes 등)는 지금 쓰는 창이 없다(트리형 창을 다시 쓸 때를 위해 남김).
 // 지금 열린 씬이 CoopScene이면 강화창·TeamUpgradeSync를 씬에 놓고 CoopLifetimeScope에 연결한다(이미 있으면 건너뛴다). 씬 저장은 직접 한다.
 public static class CoopUpgradePanelBuilder
 {
@@ -368,7 +368,7 @@ public static class CoopUpgradePanelBuilder
         _text.fontSizeMin = _minSize;
     }
 
-    /// <summary>트리 뷰를 _content에 붙이고 툴팁(창의 마지막 자식, 맨 위에 그림)을 만든다. REROOT 화면 빌더도 쓴다.</summary>
+    /// <summary>트리 뷰를 _content에 붙이고 툴팁(창의 마지막 자식, 맨 위에 그림)을 만든다. (지금은 쓰는 창 없음, 트리형 창을 다시 쓸 때를 위해 남김)</summary>
     public static UpgradeTreeView CreateTreeView(GameObject _content, RectTransform _contentRect, GameObject _lineRoot, GameObject _lineTemplate,
         Transform _window, TMP_FontAsset _bodyFont)
     {
@@ -398,7 +398,7 @@ public static class CoopUpgradePanelBuilder
         return _tree;
     }
 
-    /// <summary>카탈로그에서 한 화폐(돈 = Tab 창, 씨앗 = REROOT 화면)로 사는 강화만 순서대로 고른다.</summary>
+    /// <summary>카탈로그에서 한 화폐(돈 = 골드 탭들, 씨앗 = 씨앗 탭)로 사는 강화만 순서대로 고른다.</summary>
     public static List<UpgradeData> Filter(UpgradeCatalog _catalog, UpgradeCurrency _currency)
     {
         List<UpgradeData> _result = new();
@@ -415,7 +415,7 @@ public static class CoopUpgradePanelBuilder
 
     /// <summary>
     /// 창 안에 트리용 가로 스크롤 칸(가장자리에서 띄운 거리, 기준 해상도 1920x1080)을 만들고 그 안의 Content를 돌려준다.
-    /// REROOT 화면 빌더도 쓴다. 노드를 놓은 뒤 FitTree로 크기를 맞춘다.
+    /// (지금은 쓰는 창 없음, 트리형 창을 다시 쓸 때를 위해 남김) 노드를 놓은 뒤 FitTree로 크기를 맞춘다.
     /// </summary>
     public static ScrollRect CreateTreeArea(Transform _window, float _left, float _right, float _top, float _bottom, out RectTransform _contentRect)
     {
@@ -460,7 +460,7 @@ public static class CoopUpgradePanelBuilder
         _scroll.horizontal = _needsScroll;
     }
 
-    /// <summary>노드를 갈래마다 밑에서 위로 한 칸씩 놓고 트리 크기(여백 포함)를 돌려준다. REROOT 화면 빌더도 쓴다.</summary>
+    /// <summary>노드를 갈래마다 밑에서 위로 한 칸씩 놓고 트리 크기(여백 포함)를 돌려준다. (지금은 쓰는 창 없음, 트리형 창을 다시 쓸 때를 위해 남김)</summary>
     public static Vector2 PlaceNodes(IReadOnlyList<UpgradeData> _upgrades, GameObject _nodePrefab, Transform _parent)
     {
         Dictionary<UpgradeData, Vector2Int> _cells = UpgradeTreeLayout.Compute(_upgrades);

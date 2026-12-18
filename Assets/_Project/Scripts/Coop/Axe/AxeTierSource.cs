@@ -1,7 +1,7 @@
 using System;
 using R3;
 
-// AxeTier 스탯이 바뀔 때마다(구매·REROOT 초기화·접속 때 레벨 불러오기) 도끼 모델 번호를 다시 계산한다.
+// AxeTier 스탯이 바뀔 때마다(구매·처음부터·접속 때 레벨 불러오기) 도끼 모델 번호를 다시 계산한다.
 public sealed class AxeTierSource : IAxeTier, IDisposable
 {
     private readonly ReactiveProperty<int> _index = new();

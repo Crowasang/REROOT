@@ -101,7 +101,7 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(1)] private int _hitBatchSize = 480;
 
     [Header("호스트 세이브")]
-    [Tooltip("호스트가 협동 세계를 자동 저장하는 간격(초). 강화 구매·REROOT·나가기·게임 종료 때도 저장한다.")]
+    [Tooltip("호스트가 협동 세계를 자동 저장하는 간격(초). 강화 구매·나가기·게임 종료 때도 저장한다.")]
     [SerializeField, Min(5f)] private float _autoSaveSeconds = 30f;
 
     public int MaxPlayers => _maxPlayers;

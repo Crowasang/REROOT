@@ -10,7 +10,7 @@ using UnityEngine.UI;
 // 어두운 카드 위에 상태별 색 테두리, 이름, 레벨 점, 목재 비용을 그린다.
 public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    // 환생 횟수가 모자란 노드에 비용 대신 보이는 글(필요한 환생 횟수)
+    // 찾은 유물이 모자란 노드에 비용 대신 보이는 글(필요한 유물 수)
     private const string NEEDS_RELICS_FORMAT = "Needs {0} relics";
 
     [SerializeField] private UpgradeData _data;
@@ -39,7 +39,7 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
     [SerializeField] private Color _tooExpensiveColor = new(0.32f, 0.35f, 0.33f);
     [SerializeField] private Color _ownedColor = new(0.8f, 0.68f, 0.4f);
     [SerializeField] private Color _maxedColor = new(1f, 0.78f, 0.25f);
-    [Tooltip("환생 횟수가 모자라 아직 못 사는 노드의 테두리·글자 색(REROOT 버튼 색)")]
+    [Tooltip("찾은 유물이 모자라 아직 못 사는 노드의 테두리·글자 색")]
     [SerializeField] private Color _needsRelicsColor = new(0.35f, 0.8f, 0.72f);
 
     [Header("카드·글자 색")]
@@ -194,7 +194,7 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
             return;
         }
 
-        // 비용 대신 필요한 환생 횟수를 보여준다.
+        // 비용 대신 필요한 유물 수를 보여준다.
         if (_state == UpgradeNodeState.NeedsRelics)
         {
             _infoText.text = _localization != null ? _localization.Format(NEEDS_RELICS_FORMAT, _data.RequiredRelics) : string.Format(NEEDS_RELICS_FORMAT, _data.RequiredRelics);

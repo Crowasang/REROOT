@@ -4,7 +4,7 @@ using System.IO;
 
 // 중간 참가 스냅샷(seed + 압축한 쓰러짐 비트 + 맞은 나무 체력)을 조각으로 나누고 받는 쪽에서 다시 모은다.
 // 조각이 모이는 동안 온 타격은 보관했다가 스냅샷을 적용한 뒤 순서대로 적용한다.
-// REROOT로 seed가 바뀌면 옛 seed 조각은 버린다.
+// 숲 seed가 바뀌면 옛 seed 조각은 버린다.
 public sealed class ForestSnapshotAssembler
 {
     private readonly List<(int Index, int Damage, bool IsCritical)> _queuedHits = new();

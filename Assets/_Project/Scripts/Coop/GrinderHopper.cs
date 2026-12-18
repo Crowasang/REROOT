@@ -37,7 +37,7 @@ public sealed class GrinderHopper
         return _taken;
     }
 
-    /// <summary>투입구를 비운다(REROOT).</summary>
+    /// <summary>투입구를 비운다(판 초기화용).</summary>
     public void Clear()
     {
         _stored = 0;

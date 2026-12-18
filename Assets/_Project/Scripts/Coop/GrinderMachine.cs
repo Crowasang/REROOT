@@ -7,7 +7,7 @@ using VContainer;
 // 가운데 분쇄기(씬 NetworkBehaviour). 넣기와 갈기가 나뉜다.
 // 넣기: 범위 안에서 E를 누르고 있는 사람의 가방 목재를 서버가 투입구(GrinderHopper)에 옮긴다(FeedSpeed, 투입구에 제한 없음).
 // 갈기: 분쇄기가 투입구의 목재를 혼자 조금씩 갈아 팀 돈(협동 팀 지갑 IWallet.Wood)으로 바꾼다(GrindSpeed·MoneyPerWood).
-// 드론·순간이동은 ServerAdd로, REROOT는 ServerClear로 쓴다.
+// 드론·순간이동은 ServerAdd로, 비우기는 ServerClear로 쓴다.
 // 범위는 SphereCollider 트리거다. 서버는 들어온 플레이어를 모으고, 내 화면은 내 플레이어가 들어 있는지만 HUD 안내용으로 알린다.
 // 안에 든 양(_stored)·갈리는 중(_isGrinding)·넣는 중(_isFeeding)은 모든 화면이 본다(앞면 숫자·더미·연출).
 [RequireComponent(typeof(SphereCollider))]

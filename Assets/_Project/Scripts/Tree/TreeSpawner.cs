@@ -96,7 +96,7 @@ public class TreeSpawner : MonoBehaviour
 
     private void HandleForestSpawned()
     {
-        // 새 숲(REROOT·스냅샷): 지금 꺼내 둔 나무는 번호가 다른 나무일 수 있으므로 모두 돌려주고 다시 고른다.
+        // 새 숲(스냅샷·처음부터): 지금 꺼내 둔 나무는 번호가 다른 나무일 수 있으므로 모두 돌려주고 다시 고른다.
         foreach (Trees _tree in _active.Values)
         {
             _pool.Release(_tree);

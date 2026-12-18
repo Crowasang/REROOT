@@ -3,7 +3,7 @@ using R3;
 using VContainer.Unity;
 
 // 이번 판에 벤 나무 수를 최종 목표(100만 그루) 대비로 HUD에 보여 준다.
-// 벤 수는 호스트 세이브(ICoopRun.TreesFelled)라 플레이를 껐다 켜도 이어지고, REROOT하면 0으로 돌아간다.
+// 벤 수는 호스트 세이브(ICoopRun.TreesFelled)라 플레이를 껐다 켜도 이어진다(처음부터를 누르면 0).
 public sealed class ForestCountPresenter : IStartable, IDisposable
 {
     private readonly ITreeCountView _view;

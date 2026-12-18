@@ -5,7 +5,7 @@ using R3;
 // - ESC: 메뉴를 열고(커서 풀기) 다시 누르면 닫는다(커서 잠그기).
 // - Tab 강화창 같은 창: 열면 커서만 풀고 메뉴는 닫는다. 창이 열려 있는 동안의 ESC는 창이 닫기로 쓴다.
 //   창과 이 클래스가 같은 ESC를 받는 순서는 정해져 있지 않으므로, 창이 닫힌 그 프레임의 ESC도 무시한다.
-// - REROOT 화면처럼 스스로 닫을 수 없는 창(OpenFixedWindow): 그 위에서도 ESC로 메뉴를 열고 닫는다(나가기·설정). 메뉴를 닫으면 창으로 돌아갈 뿐 잠그지 않는다.
+// - 스스로 닫을 수 없는 창(OpenFixedWindow): 그 위에서도 ESC로 메뉴를 열고 닫는다(나가기·설정). 메뉴를 닫으면 창으로 돌아갈 뿐 잠그지 않는다.
 // - 메뉴 막기(엔딩 크레딧 중): ESC가 메뉴를 열지 않고 OnBlockedEscape만 낸다(건너뛰기 표).
 public sealed class CoopCursorState : IDisposable
 {
@@ -95,7 +95,7 @@ public sealed class CoopCursorState : IDisposable
         Set(false, false);
     }
 
-    /// <summary>스스로 닫을 수 없는 창(REROOT 화면). 커서를 풀고, ESC 메뉴는 그 위에서 계속 열 수 있다.</summary>
+    /// <summary>스스로 닫을 수 없는 창. 커서를 풀고, ESC 메뉴는 그 위에서 계속 열 수 있다.</summary>
     public void OpenFixedWindow()
     {
         if (!_hasPlayer)

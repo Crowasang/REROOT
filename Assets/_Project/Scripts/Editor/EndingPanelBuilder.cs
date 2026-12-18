@@ -10,7 +10,7 @@ public static class EndingPanelBuilder
 {
     private const string PANEL_PREFAB_PATH = "Assets/_Project/Prefabs/UI/EndingPanel.prefab";
     private const string SCENE_NAME = "CoopScene";
-    // REROOT 화면(25)보다 위에 그린다.
+    // 강화창(25)보다 위에 그린다.
     private const int SORTING_ORDER = 28;
 
     private static readonly Color BACKGROUND_COLOR = new(0.01f, 0.02f, 0.01f, 0.9f);

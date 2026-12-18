@@ -16,7 +16,7 @@ public class UpgradeData : ScriptableObject
     [SerializeField] private UpgradeCategory _category;
 
     [Header("단계와 비용")]
-    [Tooltip("사는 재화. Wood는 환생하면 초기화되는 일반 강화, Seed는 남는 영구 강화.")]
+    [Tooltip("사는 재화. Wood는 골드로 사는 일반 강화, Seed는 씨앗으로 사는 영구 강화.")]
     [SerializeField] private UpgradeCurrency _currency = UpgradeCurrency.Wood;
     [SerializeField, Min(1)] private int _maxLevel = 10;
     [Tooltip("1단계를 살 때의 비용")]

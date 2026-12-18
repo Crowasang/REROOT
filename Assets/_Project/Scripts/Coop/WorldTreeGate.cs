@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 안개 경계 알림을 띄울 때인지 정한다. 다가오는 순간에만 true라 벽에 붙어 있어도 알림이 계속 뜨지 않는다.
-// 남은 나무가 없거나 판이 진행 중이 아니면(엔딩 뒤 숲이 새로 깔린 세이브, 환생 중) 띄우지 않는다.
+// 남은 나무가 없거나 판이 진행 중이 아니면(엔딩 뒤 숲이 새로 깔린 세이브) 띄우지 않는다.
 public sealed class WorldTreeGate
 {
     private readonly float _mistRadius;
