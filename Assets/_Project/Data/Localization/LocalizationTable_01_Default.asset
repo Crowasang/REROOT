@@ -456,10 +456,8 @@ MonoBehaviour:
     _korean: "\uC232\uC740 \uB2F9\uC2E0\uC744 \uAE30\uC5B5\uD560 \uAC70\uC608\uC694."
   - _english: New Game
     _korean: "\uCC98\uC74C\uBD80\uD130"
-  - _english: Start a new game?
-    _korean: "\uCC98\uC74C\uBD80\uD130 \uC2DC\uC791\uD560\uAE4C\uC694?"
-  - _english: Team gold, upgrades, seeds and the forest will be erased.
-    _korean: "\uD300 \uACE8\uB4DC, \uAC15\uD654, \uC528\uC557, \uC232\uC774 \uBAA8\uB450 \uC9C0\uC6CC\uC838\uC694."
+  - _english: Really start over?
+    _korean: "\uC815\uB9D0 \uCC98\uC74C\uBD80\uD130 \uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
   - _english: Crew
     _korean: "\uC77C\uAFBC"
   - _english: Hire 1 crew member
