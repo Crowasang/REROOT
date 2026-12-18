@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Pool;
 
-// 번개 연출(모든 화면). 하늘에서 떨어지는 줄기와 옆 나무로 튀는 줄기를 풀에서 꺼낸 LineRenderer로 그리고, 섬광 빛을 한 번 켠다.
+// 번개 연출(모든 화면). 하늘에서 떨어지는 줄기와 옆 나무로 튀는 줄기를 풀에서 꺼낸 LineRenderer로 그리고, 섬광 빛을 한 번 켠다(섬광은 FlashLimiter로 최소 간격을 둔다).
 // 판정은 서버의 LightningSkill이 하고, SkillEffects가 RPC로 받은 자리만 넘겨준다.
 public class LightningBoltView : MonoBehaviour
 {
@@ -31,14 +31,18 @@ public class LightningBoltView : MonoBehaviour
     [SerializeField] private Color _flashColor = new(0.7f, 0.85f, 1f, 1f);
     [SerializeField, Min(0f)] private float _flashIntensity = 8f;
     [SerializeField, Min(0.5f)] private float _flashRange = 7f;
+    [Tooltip("섬광을 다시 켜기까지 최소 간격(초). 광과민성 기준(1초 3번 넘게)을 넘지 않게 한다. 번개 줄기는 매번 그린다.")]
+    [SerializeField, Min(0f)] private float _minFlashInterval = 0.5f;
 
     private ObjectPool<LineRenderer> _boltPool;
     private Light _flash;
+    private FlashLimiter _flashLimiter;
 
     private void Awake()
     {
         _boltPool = new ObjectPool<LineRenderer>(CreateBolt, _bolt => _bolt.gameObject.SetActive(true), ReleaseBolt, DestroyBolt);
         _flash = CreateFlash();
+        _flashLimiter = new FlashLimiter(_minFlashInterval);
     }
 
     private void OnDestroy()
@@ -59,7 +63,10 @@ public class LightningBoltView : MonoBehaviour
             ShowBolt(_ground + Vector3.up * _boltHeight, _ground);
         }
 
-        Flash(_strikes[0]);
+        if (_flashLimiter.TryFlash(Time.time))
+        {
+            Flash(_strikes[0]);
+        }
 
         int _chainCount = Mathf.Min(_chainFrom?.Length ?? 0, _chainTo?.Length ?? 0);
         for (int i = 0; i < _chainCount; i++)
