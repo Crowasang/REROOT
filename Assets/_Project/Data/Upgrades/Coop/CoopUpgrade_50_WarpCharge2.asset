@@ -28,4 +28,4 @@ MonoBehaviour:
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 10a4bb3ee5f4fc64981d12d99cd8c093, type: 2}
-  _requiredPrestiges: 0
+  _requiredRelics: 0

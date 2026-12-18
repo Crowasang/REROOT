@@ -3,19 +3,18 @@ using UnityEditor;
 using UnityEngine;
 
 // 메뉴 REROOT/Validate Upgrade Tree: 카탈로그와 트리 프리팹을 검사해 콘솔에 결과를 남긴다.
-// 협동 카탈로그와 Tab 강화창(CoopUpgradePanel)의 카드·REROOT 화면(RerootPanel)의 노드를 맞춰 본다.
+// 협동 카탈로그와 Tab 강화창(CoopUpgradePanel)의 카드(골드 탭·씨앗 탭)를 맞춰 본다.
 // 강화를 추가하거나 노드를 옮긴 뒤 한 번 돌린다.
 public static class UpgradeTreeValidatorMenu
 {
     private const string COOP_CATALOG_PATH = "Assets/_Project/Data/Upgrades/UpgradeCatalog_02_Coop.asset";
     private const string COOP_PANEL_PREFAB_PATH = "Assets/_Project/Prefabs/UI/CoopUpgradePanel.prefab";
-    private const string REROOT_PANEL_PREFAB_PATH = "Assets/_Project/Prefabs/UI/RerootPanel.prefab";
 
-    // 돈 강화는 Tab 강화창, 씨앗 강화는 REROOT 화면에 있으므로 두 프리팹의 노드를 합쳐 카탈로그와 맞춘다.
+    // 골드 강화와 씨앗 강화 모두 Tab 강화창 카드로 있으므로 그 카드를 카탈로그와 맞춘다.
     [MenuItem("REROOT/Validate Upgrade Tree")]
     public static void Validate()
     {
-        Check("협동 강화창", COOP_CATALOG_PATH, COOP_PANEL_PREFAB_PATH, REROOT_PANEL_PREFAB_PATH);
+        Check("협동 강화창", COOP_CATALOG_PATH, COOP_PANEL_PREFAB_PATH);
     }
 
     private static void Check(string _label, string _catalogPath, params string[] _prefabPaths)
@@ -30,9 +29,7 @@ public static class UpgradeTreeValidatorMenu
 
         UpgradeData[] _nodes = _prefabs
             .SelectMany(_prefab => _prefab.GetComponentsInChildren<UpgradeNodeView>(true).Select(_node => _node.Data)
-                .Concat(_prefab.GetComponentsInChildren<UpgradeCardView>(true).Select(_card => _card.Data)
-                    // Tab 창 씨앗 탭은 보기용 사본이다. 씨앗 강화는 REROOT 화면 노드로만 센다.
-                    .Where(_data => _data == null || _data.Currency == UpgradeCurrency.Wood)))
+                .Concat(_prefab.GetComponentsInChildren<UpgradeCardView>(true).Select(_card => _card.Data)))
             .ToArray();
         var _warnings = UpgradeTreeValidator.Validate(_catalog, _nodes);
         if (_warnings.Count == 0)

@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: SeedUpgrade_13_HeadStart1
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_head_start_1
-  _displayName: Starting Funds I
-  _description: Starting gold +200
-  _icon: {fileID: 21300000, guid: f9257c0e3aa9e824989034e6b0456efd, type: 3}
+  _displayName: Sharp Roots I
+  _description: +10% critical chance
+  _icon: {fileID: 21300000, guid: b89e04d6e98f6b242a036779745310a8, type: 3}
   _category: 0
   _currency: 1
   _maxLevel: 1
   _baseCost: 1
   _costGrowth: 1
   _effects:
-  - _stat: 12
+  - _stat: 8
     _modifierType: 0
-    _valuePerLevel: 200
+    _valuePerLevel: 0.1
     _startLevel: 0
   _prerequisites: []
-  _requiredPrestiges: 0
+  _requiredRelics: 0

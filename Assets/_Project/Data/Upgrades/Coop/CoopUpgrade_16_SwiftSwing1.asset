@@ -27,4 +27,4 @@ MonoBehaviour:
     _valuePerLevel: 0.12
     _startLevel: 0
   _prerequisites: []
-  _requiredPrestiges: 0
+  _requiredRelics: 0

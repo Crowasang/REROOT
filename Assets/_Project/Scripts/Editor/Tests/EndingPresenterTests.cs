@@ -11,7 +11,7 @@ public class EndingPresenterTests
         public readonly Subject<Unit> TitleClicks = new();
         public readonly Subject<Unit> ContinueClicks = new();
         public bool IsShown;
-        public (double seconds, int reroots)? Stats;
+        public double? Stats;
 
         public Observable<Unit> OnTitleClicked => TitleClicks;
         public Observable<Unit> OnContinueClicked => ContinueClicks;
@@ -20,7 +20,7 @@ public class EndingPresenterTests
 
         public void Hide() => IsShown = false;
 
-        public void SetStats(double _playSeconds, int _rerootCount) => Stats = (_playSeconds, _rerootCount);
+        public void SetStats(double _playSeconds) => Stats = _playSeconds;
     }
 
     private sealed class FakeConnection : IConnectionService
@@ -155,16 +155,15 @@ public class EndingPresenterTests
     }
 
     [Test]
-    public void Ended_FromPlanting_ShowsWithStats()
+    public void Ending_ShowsPlayTimeOnly()
     {
         CreatePresenter();
-        _run.PrestigeValue.Value = 5;
         _run.EndingPlaySecondsValue.Value = 9000;
 
         EndRun();
 
         Assert.IsTrue(_view.IsShown);
-        Assert.AreEqual((9000d, 5), _view.Stats);
+        Assert.AreEqual(9000d, _view.Stats);
         Assert.IsFalse(_cursor.Locked.Value);
     }
 
@@ -186,7 +185,7 @@ public class EndingPresenterTests
 
         _run.EndingPlaySecondsValue.Value = 7200;
 
-        Assert.AreEqual(7200d, _view.Stats.Value.seconds);
+        Assert.AreEqual(7200d, _view.Stats);
     }
 
     [Test]

@@ -37,14 +37,15 @@ public class CoopWorldDataTests
         SaveData _team = new() { UpgradeLevels = new Dictionary<string, int> { { "b", 1 } } };
         _wallet.Write(_team);
 
-        CoopWorldData _world = CoopWorldData.From(_team, 3, 11, true);
+        CoopWorldData _world = CoopWorldData.From(_team, 11);
 
         Assert.AreEqual(25, _world.Money);
         Assert.AreEqual(4, _world.Seeds);
         Assert.AreEqual(1, _world.UpgradeLevels["b"]);
-        Assert.AreEqual(3, _world.PrestigeCount);
         Assert.AreEqual(11, _world.TreesFelled);
-        Assert.IsTrue(_world.IsRerooting);
+        // 환생은 없어져서 새로 쓰지 않는다(옛 세이브는 읽기만).
+        Assert.AreEqual(0, _world.PrestigeCount);
+        Assert.IsFalse(_world.IsRerooting);
         _wallet.Dispose();
     }
 
@@ -93,11 +94,10 @@ public class CoopWorldDataTests
     [Test]
     public void From_NegativeValues_ClampedToZero()
     {
-        CoopWorldData _world = CoopWorldData.From(new SaveData { Wood = -5, Seeds = -1 }, -2, -3, false);
+        CoopWorldData _world = CoopWorldData.From(new SaveData { Wood = -5, Seeds = -1 }, -3);
 
         Assert.AreEqual(0, _world.Money);
         Assert.AreEqual(0, _world.Seeds);
-        Assert.AreEqual(0, _world.PrestigeCount);
         Assert.AreEqual(0, _world.TreesFelled);
     }
 

@@ -34,10 +34,10 @@ internal static class UpgradeTestUtil
     }
 
     // 환생을 이만큼 해야 살 수 있게 한다(4·6·8스테이지 해금).
-    public static void SetRequiredPrestiges(UpgradeData _upgrade, int _count)
+    public static void SetRequiredRelics(UpgradeData _upgrade, int _count)
     {
         SerializedObject _serialized = new(_upgrade);
-        _serialized.FindProperty("_requiredPrestiges").intValue = _count;
+        _serialized.FindProperty("_requiredRelics").intValue = _count;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 

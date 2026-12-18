@@ -87,11 +87,11 @@ public static class CoopUpgradePanelBuilder
         (UpgradeCategory.Carry, "Carry", new Color(0.4f, 0.75f, 0.45f)),
         (UpgradeCategory.Grinder, "Grinder", new Color(0.95f, 0.75f, 0.3f)),
         (UpgradeCategory.Crew, "Crew", new Color(1f, 0.62f, 0.35f)),
-        // 씨앗 강화(분류 None)는 보기만 하는 씨앗 탭. 사는 곳은 REROOT 화면.
+        // 씨앗 강화(분류 None)는 씨앗으로 사는 마지막 씨앗 탭.
         (UpgradeCategory.None, "Seeds", new Color(0.5f, 0.85f, 0.55f)),
     };
 
-    // 화면 배치(기준 1920x1080): 왼쪽 칸(상세·REROOT 카드) 폭, 오른쪽 카드 칸이 시작하는 x, 카드 크기
+    // 화면 배치(기준 1920x1080): 왼쪽 칸(상세) 폭, 오른쪽 카드 칸이 시작하는 x, 카드 크기
     private const float LEFT_COLUMN_X = 240f;
     private const float LEFT_COLUMN_WIDTH = 400f;
     private const float CARD_AREA_LEFT = 480f;
@@ -217,42 +217,6 @@ public static class CoopUpgradePanelBuilder
         _gridSerialized.FindProperty("_buyText").objectReferenceValue = _buyButton.GetComponentInChildren<TMP_Text>();
         _gridSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-        // REROOT 카드(왼쪽 아래, 상세 칸 밑): 값은 모두에게, 버튼은 호스트에게만.
-        GameObject _card = EditorUiFactory.CreateChild("RerootCard", _window.transform);
-        EditorUiFactory.Place((RectTransform)_card.transform, new Vector2(0f, 0f), new Vector2(LEFT_COLUMN_X, 210f), new Vector2(LEFT_COLUMN_WIDTH, 250f));
-        _card.AddComponent<Image>().color = CARD_COLOR;
-        TMP_Text _cardTitle = EditorUiFactory.CreateText("Title", _card.transform, "REBIRTH", _titleFont, 34f, GOLD_COLOR, true);
-        EditorUiFactory.Place(_cardTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -32f), new Vector2(360f, 52f));
-        TMP_Text _costLabel = EditorUiFactory.CreateText("CostLabel", _card.transform, "Cost", _bodyFont, 20f, DIM_TEXT_COLOR, true);
-        EditorUiFactory.Place(_costLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(360f, 28f));
-        TMP_Text _costText = EditorUiFactory.CreateText("CostText", _card.transform, "0", _bodyFont, 30f, TEXT_COLOR, false);
-        EditorUiFactory.Place(_costText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -102f), new Vector2(360f, 38f));
-        TMP_Text _seedsText = EditorUiFactory.CreateIconText("SeedsText", _card.transform, AssetDatabase.LoadAssetAtPath<Sprite>(EditorUiFactory.SEED_ICON_PATH), 28f,
-            "+0 seeds", _bodyFont, 24f, GOLD_COLOR, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -140f), 32f);
-        Button _rerootButton = EditorUiFactory.CreateButton("RerootButton", _card.transform, "Rebirth", _bodyFont, 26f, GOLD_COLOR, CARD_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_rerootButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(240f, 56f));
-        TMP_Text _hostOnly = EditorUiFactory.CreateText("HostOnlyNotice", _card.transform, "Only the host can start a rebirth", _bodyFont, 20f, DIM_TEXT_COLOR, true);
-        EditorUiFactory.Place(_hostOnly.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(360f, 56f));
-        // 마지막 숲(환생 스킬을 다 삼): 비용·버튼 대신 이 안내만 보인다.
-        TMP_Text _finalNotice = EditorUiFactory.CreateText("FinalForestNotice", _card.transform, "Final forest: fell all 1,000,000 trees", _bodyFont, 24f, GOLD_COLOR, true);
-        EditorUiFactory.Place(_finalNotice.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(370f, 50f));
-        FitOneLine(_finalNotice, 16f);
-        _finalNotice.gameObject.SetActive(false);
-
-        // 확인 창: 화면 가운데, 맨 위에 그리도록 마지막에 둔다.
-        GameObject _confirm = EditorUiFactory.CreateChild("RerootConfirm", _window.transform);
-        EditorUiFactory.Stretch((RectTransform)_confirm.transform);
-        _confirm.AddComponent<Image>().color = DIM_COLOR;
-        GameObject _confirmBox = EditorUiFactory.CreateChild("Box", _confirm.transform);
-        EditorUiFactory.Place((RectTransform)_confirmBox.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 260f));
-        _confirmBox.AddComponent<Image>().color = CARD_COLOR;
-        TMP_Text _confirmText = EditorUiFactory.CreateText("Message", _confirmBox.transform, "Start a rebirth? Gold and upgrades reset.", _bodyFont, 28f, TEXT_COLOR, true);
-        EditorUiFactory.Place(_confirmText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(560f, 110f));
-        Button _confirmButton = EditorUiFactory.CreateButton("ConfirmButton", _confirmBox.transform, "Rebirth", _bodyFont, 26f, GOLD_COLOR, CARD_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_confirmButton.transform, new Vector2(0.5f, 0f), new Vector2(-130f, 55f), new Vector2(220f, 60f));
-        Button _confirmCancel = EditorUiFactory.CreateButton("CancelButton", _confirmBox.transform, "Cancel", _bodyFont, 26f, DIM_COLOR, TEXT_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_confirmCancel.transform, new Vector2(0.5f, 0f), new Vector2(130f, 55f), new Vector2(220f, 60f));
-
         SerializedObject _serialized = new(_panel);
         _serialized.FindProperty("_window").objectReferenceValue = _window;
         _serialized.FindProperty("_canvasGroup").objectReferenceValue = _canvasGroup;
@@ -261,21 +225,6 @@ public static class CoopUpgradePanelBuilder
         _serialized.FindProperty("_closeButton").objectReferenceValue = _closeButton;
         _serialized.FindProperty("_cards").objectReferenceValue = _grid;
         _serialized.FindProperty("_forestProgressText").objectReferenceValue = _forest;
-        _serialized.FindProperty("_rerootCostText").objectReferenceValue = _costText;
-        _serialized.FindProperty("_rerootSeedsText").objectReferenceValue = _seedsText;
-        _serialized.FindProperty("_rerootButton").objectReferenceValue = _rerootButton;
-        _serialized.FindProperty("_hostOnlyNotice").objectReferenceValue = _hostOnly.gameObject;
-        _serialized.FindProperty("_finalForestNotice").objectReferenceValue = _finalNotice.gameObject;
-        SerializedProperty _details = _serialized.FindProperty("_rerootDetails");
-        GameObject[] _detailObjects = { _costLabel.gameObject, _costText.gameObject, _seedsText.transform.parent.gameObject };
-        _details.arraySize = _detailObjects.Length;
-        for (int i = 0; i < _detailObjects.Length; i++)
-        {
-            _details.GetArrayElementAtIndex(i).objectReferenceValue = _detailObjects[i];
-        }
-        _serialized.FindProperty("_confirmDialog").objectReferenceValue = _confirm;
-        _serialized.FindProperty("_confirmButton").objectReferenceValue = _confirmButton;
-        _serialized.FindProperty("_confirmCancelButton").objectReferenceValue = _confirmCancel;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
 
         _window.SetActive(false);

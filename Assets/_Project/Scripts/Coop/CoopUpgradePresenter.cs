@@ -16,13 +16,13 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
     private readonly ITeamUpgrades _teamUpgrades;
     private readonly ILocalPlayer _localPlayer;
     private readonly ICoopCursor _cursor;
-    private readonly ICoopRun _run;
+    private readonly IRelics _relics;
     private readonly IForest _forest;
     private readonly CompositeDisposable _disposables = new();
     private bool _isOpen;
 
     public CoopUpgradePresenter(ICoopUpgradeView _view, IUpgradeService _upgrades, UpgradeCatalog _catalog, ITeamMoney _teamMoney,
-        ITeamUpgrades _teamUpgrades, ILocalPlayer _localPlayer, ICoopCursor _cursor, ICoopRun _run, IForest _forest)
+        ITeamUpgrades _teamUpgrades, ILocalPlayer _localPlayer, ICoopCursor _cursor, IRelics _relics, IForest _forest)
     {
         this._view = _view;
         this._upgrades = _upgrades;
@@ -31,7 +31,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         this._teamUpgrades = _teamUpgrades;
         this._localPlayer = _localPlayer;
         this._cursor = _cursor;
-        this._run = _run;
+        this._relics = _relics;
         this._forest = _forest;
     }
 
@@ -50,14 +50,8 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         _teamMoney.Money.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
         _teamMoney.Seeds.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
 
-        // REROOT 카드: 비용·받을 씨앗이 바뀌면 다시 그리고, 확인하면 호스트에게 요청한다(서버가 다시 검사).
-        _view.OnRerootConfirmed.Subscribe(_ => _run.RequestReroot()).AddTo(_disposables);
-        _run.RerootCost.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
-        _run.SeedsPreview.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
-        _run.IsFinalForest.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
-        // REROOT 화면이 열리면 Tab 창은 숨기기만 한다. 커서 창 상태는 REROOT 화면이 이어받는다
-        // (여기서 CloseWindow를 부르면 먼저 열린 REROOT 화면의 창 상태를 지울 수 있다).
-        _run.State.Where(_state => _state == CoopRunState.Rerooting).Subscribe(_ => HideForReroot()).AddTo(_disposables);
+        // 유물을 찾으면 유물 수 조건이 걸린 씨앗 강화가 열린다.
+        _relics.Found.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
 
         // 벤 나무 %: 후반엔 1초에 수만 그루가 쓰러지므로 모아서 0.25초마다 한 번만 그린다.
         Observable.Merge(_forest.OnTreeFelled.AsUnitObservable(), _forest.OnSpawned)
@@ -81,7 +75,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
             return;
         }
 
-        if (_localPlayer.Player.CurrentValue == null || _run.State.CurrentValue == CoopRunState.Rerooting)
+        if (_localPlayer.Player.CurrentValue == null)
         {
             return;
         }
@@ -105,17 +99,6 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         _cursor.CloseWindow(_relockCursor);
     }
 
-    private void HideForReroot()
-    {
-        if (!_isOpen)
-        {
-            return;
-        }
-
-        _isOpen = false;
-        _view.Hide();
-    }
-
     private void RefreshIfOpen()
     {
         if (_isOpen)
@@ -129,7 +112,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         long _money = _teamMoney.Money.CurrentValue;
         _view.SetMoney(_money);
         _view.SetForestProgress(_forest.FelledCount, _forest.TreeCount);
-        int _prestigeCount = _run.PrestigeCount.CurrentValue;
+        int _relicsFound = _relics.Found.CurrentValue;
         int _seeds = _teamMoney.Seeds.CurrentValue;
         _view.SetSeeds(_seeds);
         foreach (UpgradeData _upgrade in _catalog.Upgrades)
@@ -139,20 +122,15 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
                 continue;
             }
 
-            // 씨앗 강화는 씨앗 탭에서 보기만 한다(사는 곳은 REROOT 화면). 살 수 있는지는 그 재화로 본다.
+            // 씨앗 강화는 씨앗 탭에서 씨앗으로 산다. 살 수 있는지는 그 재화로 본다.
             long _balance = _upgrade.Currency == UpgradeCurrency.Seed ? _seeds : _money;
             long _nextCost = _upgrades.GetNextCost(_upgrade);
             bool _affordable = _nextCost >= 0 && _nextCost <= _balance;
             // 한 번 산 카드도 다 살 때까지 돈이 되면 다시 살 수 있게 보인다(전에는 1단계에서 버튼이 꺼졌다).
             UpgradeNodeState _state = UpgradeNodeStateResolver.ForCard(
-                UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _balance, _prestigeCount), _affordable);
+                UpgradeNodeStateResolver.Resolve(_upgrades, _upgrade, _balance, _relicsFound), _affordable);
             _view.SetNode(_upgrade, _state, _upgrades.GetLevel(_upgrade), _nextCost, _affordable);
         }
-
-        long _cost = _run.RerootCost.CurrentValue;
-        bool _isFinal = _run.IsFinalForest.CurrentValue;
-        bool _canAfford = !_isFinal && _run.State.CurrentValue == CoopRunState.Playing && _money >= _cost;
-        _view.SetReroot(_cost, _run.SeedsPreview.CurrentValue, _canAfford, _run.IsHost, _isFinal);
     }
 
     private void RefreshForestProgressIfOpen()

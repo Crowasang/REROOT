@@ -15,8 +15,6 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private PlayerStatsData _playerStatsData;
     [Tooltip("협동 팀 강화 목록(Tab 강화창). 쿼터뷰 카탈로그와 따로 둔다.")]
     [SerializeField] private UpgradeCatalog _upgradeCatalog;
-    [Tooltip("REROOT 비용·씨앗 수치")]
-    [SerializeField] private RerootSettings _rerootSettings;
     [Tooltip("100만 그루 숲 그리기 수치(근처 나무 반지름·보이는 거리·안개)")]
     [SerializeField] private ForestRenderSettings _forestRenderSettings;
     [Tooltip("숲 정화 수치(보라 오염 색·거리·정화 정도)")]
@@ -85,8 +83,6 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private LeavePanel _leavePanel;
     [Tooltip("Tab으로 여는 팀 강화창")]
     [SerializeField] private CoopUpgradePanel _upgradePanel;
-    [Tooltip("판이 끝나면 모두에게 보이는 REROOT 화면(씨앗 강화창)")]
-    [SerializeField] private RerootPanel _rerootPanel;
     [Tooltip("100만 그루를 다 베면 모두에게 보이는 엔딩 창(메뉴 REROOT/Coop/Build Ending Panel)")]
     [SerializeField] private EndingPanel _endingPanel;
     [Tooltip("엔딩 연출 뒤에 올라가는 크레딧 화면(메뉴 REROOT/Coop/Build Credits Panel)")]
@@ -116,11 +112,11 @@ public class CoopLifetimeScope : LifetimeScope
                 "CoopScene을 연 채로 메뉴 REROOT/Coop/Build Upgrade Panel을 실행하고 씬을 저장한다.");
         }
 
-        if (_coopRunSync == null || _rerootSettings == null || _rerootPanel == null)
+        if (_coopRunSync == null || _relicSettings == null)
         {
             throw new System.InvalidOperationException(
-                "[CoopLifetimeScope] REROOT 연결이 비어 있다(_coopRunSync, _rerootSettings, _rerootPanel). " +
-                "CoopScene의 CoopRunSync 오브젝트, Data/Coop/RerootSettings_01_Default, 메뉴 REROOT/Coop/Build Reroot Panel로 만든 RerootPanel을 넣는다.");
+                "[CoopLifetimeScope] 판 흐름 연결이 비어 있다(_coopRunSync, _relicSettings). " +
+                "CoopScene의 CoopRunSync 오브젝트와 Data/Coop/RelicSettings_01_Default를 넣는다.");
         }
 
         if (_endingPanel == null)
@@ -146,7 +142,6 @@ public class CoopLifetimeScope : LifetimeScope
 
         // 데이터
         _builder.RegisterInstance(_playerStatsData);
-        _builder.RegisterInstance(_rerootSettings);
         _builder.RegisterInstance(_forestRenderSettings);
         _builder.RegisterInstance(_purifySettings);
         _builder.RegisterInstance(_worldTreeSettings);
@@ -236,7 +231,6 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_controlsHintView).As<IControlsHintView>();
         _builder.RegisterComponent(_leavePanel).As<ILeaveView>();
         _builder.RegisterComponent(_upgradePanel).As<ICoopUpgradeView>();
-        _builder.RegisterComponent(_rerootPanel).As<IRerootView>();
         _builder.RegisterComponent(_endingPanel).As<IEndingView>();
         _builder.RegisterComponent(_creditsView).As<ICreditsView>();
         _builder.RegisterComponent(_screenFade).As<IScreenFadeView>();
@@ -253,7 +247,6 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<SettingsPresenter>();
         _builder.RegisterEntryPoint<CoopSoundPresenter>();
         _builder.RegisterEntryPoint<CoopUpgradePresenter>();
-        _builder.RegisterEntryPoint<RerootPresenter>();
         _builder.RegisterEntryPoint<EndingPresenter>();
         // 세계수가 쓰러지면 씨앗 심기 연출(끝나면 호스트가 판을 끝내 엔딩 창이 열린다)
         _builder.RegisterEntryPoint<EndingCinematicPresenter>();

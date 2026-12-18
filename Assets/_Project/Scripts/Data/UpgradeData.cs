@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 강화 하나의 정의. 새 강화는 이 에셋을 하나 만들어 UpgradeCatalog에 넣으면 끝난다.
 [CreateAssetMenu(fileName = "Upgrade", menuName = "REROOT/Upgrade Data")]
@@ -29,8 +30,8 @@ public class UpgradeData : ScriptableObject
     [Header("스킬트리")]
     [Tooltip("이 강화가 열리려면 모두 1레벨 이상 사야 하는 강화. 비어 있으면 처음부터 열려 있다.")]
     [SerializeField] private UpgradeData[] _prerequisites;
-    [Tooltip("환생을 이만큼 해야 살 수 있다(4·6·8스테이지 해금). 0이면 조건 없음.")]
-    [SerializeField, Min(0)] private int _requiredPrestiges;
+    [Tooltip("유물 나무를 이만큼 찾아야 살 수 있다(씨앗 강화). 0이면 조건 없음.")]
+    [SerializeField, Min(0), FormerlySerializedAs("_requiredPrestiges")] private int _requiredRelics;
 
     public string Id => _id;
     public string DisplayName => _displayName;
@@ -41,7 +42,7 @@ public class UpgradeData : ScriptableObject
     public int MaxLevel => _maxLevel;
     public IReadOnlyList<UpgradeEffect> Effects => _effects;
     public IReadOnlyList<UpgradeData> Prerequisites => _prerequisites ?? System.Array.Empty<UpgradeData>();
-    public int RequiredPrestiges => _requiredPrestiges;
+    public int RequiredRelics => _requiredRelics;
 
     // currentLevel에서 다음 단계로 올리는 비용
     public long GetCost(int _currentLevel)

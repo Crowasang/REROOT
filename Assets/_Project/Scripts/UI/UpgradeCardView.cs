@@ -60,7 +60,7 @@ public class UpgradeCardView : MonoBehaviour
     // 상세 칸이 같은 그림(데이터 아이콘이 없으면 탭 색 동그라미)을 크게 그릴 때 쓴다.
     public Sprite IconSprite => _icon.sprite;
     public Color IconColor => _icon.color;
-    public bool IsLocked => State is UpgradeNodeState.Hidden or UpgradeNodeState.NeedsPrestige or UpgradeNodeState.NeedsPreviousStage;
+    public bool IsLocked => State is UpgradeNodeState.Hidden or UpgradeNodeState.NeedsRelics or UpgradeNodeState.NeedsPreviousStage;
     public Observable<UpgradeCardView> OnClicked => _onClicked;
 
     private void Awake()
