@@ -9,8 +9,11 @@ using VContainer;
 // 근처 나무 담당. 숲(IForest)은 번호로만 돌아가고, 이 컴포넌트는 보는 위치 둘레(NearRadius)의 서 있는 나무만
 // 풀 오브젝트로 꺼내 맞음 흔들림·쓰러짐 연출과 길 막기를 맡긴다. 그 너머는 인스턴싱(ForestInstanceRenderer)이 그린다.
 // 보는 위치는 내 플레이어, 없으면 로비 카메라다. 다른 칸으로 옮겼거나 숲이 바뀌었을 때만 근처 나무를 다시 고른다.
-public class TreeSpawner : MonoBehaviour
+public class TreeSpawner : MonoBehaviour, INearTrees
 {
+    // 꺼낸 나무가 실제로 한 번 그려질 때까지 기다리는 프레임 수
+    private const int SHOWN_FRAMES = 2;
+
     [SerializeField] private Transform _treeRoot;
 
     [Tooltip("쓰러짐 연출. 비우면 기존 연출(회색으로 물들고 사라짐), 넣으면 제자리에서 와르르 무너진다.")]
@@ -194,6 +197,18 @@ public class TreeSpawner : MonoBehaviour
             _onNearSetChanged.OnNext(_index);
             _budget--;
         }
+    }
+
+    public async UniTask WaitShownAsync(CancellationToken _token)
+    {
+        // 다음 확인 주기를 기다리지 않고 지금 플레이어 자리 둘레를 바로 고른다.
+        CheckViewer();
+        await UniTask.WaitUntil(() => _pending.Count == 0, cancellationToken: _token);
+        await UniTask.DelayFrame(SHOWN_FRAMES, cancellationToken: _token);
+#if UNITY_EDITOR
+        // 에디터는 처음 쓰는 셰이더를 뒤에서 준비하는 동안 하늘색으로 그린다(빌드에는 없음). 그동안 로딩 화면이 가린다.
+        await UniTask.WaitUntil(() => !UnityEditor.ShaderUtil.anythingCompiling, cancellationToken: _token);
+#endif
     }
 
     /// <summary>이 번호의 나무가 지금 근처 오브젝트로 서 있으면 true.</summary>

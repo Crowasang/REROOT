@@ -207,7 +207,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<RelicSeedRewarder>();
         // 숲 재질의 정화 복제본. 가까운 나무·먼 나무·바닥이 같은 복제본을 쓴다.
         _builder.Register<PurifyMaterials>(Lifetime.Singleton);
-        _builder.RegisterComponent(_treeSpawner);
+        _builder.RegisterComponent(_treeSpawner).AsSelf().As<INearTrees>();
         _builder.RegisterComponent(_forestInstanceRenderer);
         _builder.RegisterComponent(_spawnPoint).AsImplementedInterfaces();
         _builder.RegisterComponent(_lobbyCamera);

@@ -1,8 +1,10 @@
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using NUnit.Framework;
 using R3;
 using UnityEngine;
 
-// 협동 씬 준비 알림: 내 플레이어가 생기고 숲이 서버와 맞춰지면 로딩 화면에 알린다(순서 상관없음).
+// 협동 씬 준비 알림: 내 플레이어가 생기고 숲이 서버와 맞춰진 뒤 둘레 나무까지 보이면 로딩 화면에 알린다(순서 상관없음).
 public class CoopLoadingReporterTests
 {
     private sealed class FakeLocalPlayer : ILocalPlayer
@@ -17,6 +19,19 @@ public class CoopLoadingReporterTests
         public ReadOnlyReactiveProperty<bool> IsSynced => Value;
     }
 
+    private sealed class FakeNearTrees : INearTrees
+    {
+        public UniTaskCompletionSource Shown;
+        public int Calls;
+
+        public UniTask WaitShownAsync(CancellationToken _token)
+        {
+            Calls++;
+            return Shown != null ? Shown.Task.AttachExternalCancellation(_token) : UniTask.CompletedTask;
+        }
+    }
+
+    private FakeNearTrees _nearTrees;
     private LoadingGate _gate;
     private FakeLocalPlayer _localPlayer;
     private FakeForestSync _forestSync;
@@ -30,7 +45,8 @@ public class CoopLoadingReporterTests
         _gate.Begin();
         _localPlayer = new FakeLocalPlayer();
         _forestSync = new FakeForestSync();
-        _reporter = new CoopLoadingReporter(_gate, _localPlayer, _forestSync);
+        _nearTrees = new FakeNearTrees();
+        _reporter = new CoopLoadingReporter(_gate, _localPlayer, _forestSync, _nearTrees);
         _reporter.Start();
     }
 
@@ -68,6 +84,20 @@ public class CoopLoadingReporterTests
         Assert.IsTrue(_gate.IsVisible.CurrentValue);
 
         SpawnPlayer();
+        Assert.IsFalse(_gate.IsVisible.CurrentValue);
+    }
+
+    [Test]
+    public void TreesNotShownYet_StaysVisible_UntilShown()
+    {
+        _nearTrees.Shown = new UniTaskCompletionSource();
+        _forestSync.Value.Value = true;
+        Assert.AreEqual(0, _nearTrees.Calls, "플레이어가 생기기 전에는 어디 둘레인지 몰라요");
+
+        SpawnPlayer();
+        Assert.IsTrue(_gate.IsVisible.CurrentValue);
+
+        _nearTrees.Shown.TrySetResult();
         Assert.IsFalse(_gate.IsVisible.CurrentValue);
     }
 
