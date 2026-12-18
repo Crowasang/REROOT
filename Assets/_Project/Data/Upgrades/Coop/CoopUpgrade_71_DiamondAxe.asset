@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CoopUpgrade_71_DiamondAxe
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_axe_diamond
-  _displayName: Diamond Axe
+  _displayName: Glacier Axe
   _description: Axe damage +40%, swing speed +10%, range +10%
   _icon: {fileID: 21300000, guid: 08b4825a9020489795f7ce5bd164aaed, type: 3}
   _category: 1

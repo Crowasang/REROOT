@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CoopUpgrade_72_FantasyAxe
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_axe_fantasy
-  _displayName: Fantasy Axe
+  _displayName: Worldroot Axe
   _description: Axe damage +50%, swing speed +10%, range +15%
   _icon: {fileID: 21300000, guid: 448feb7f4bd9457a82bab51125969c24, type: 3}
   _category: 1
