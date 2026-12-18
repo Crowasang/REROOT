@@ -14,6 +14,23 @@ public class TeamMoneySync : NetworkBehaviour, ITeamMoney
 
     private IWallet _wallet;
 
+#if UNITY_EDITOR
+    // 개발용(에디터 전용, 빌드에 없음): 메뉴 REROOT/Dev/Gold ×10이 플레이 중 호스트의 팀 골드를 늘린다.
+    private const long DEV_MIN_GOLD = 10_000;
+    private static event Action DevGoldTimesTen;
+
+    public static void DevTimesTenGold()
+    {
+        DevGoldTimesTen?.Invoke();
+    }
+
+    private void HandleDevGoldTimesTen()
+    {
+        long _gold = _wallet.Wood.CurrentValue;
+        _wallet.AddWood(Math.Max(DEV_MIN_GOLD, _gold * 9));
+    }
+#endif
+
     public ReadOnlyReactiveProperty<long> Money => _moneyView;
     public ReadOnlyReactiveProperty<int> Seeds => _seedsView;
 
@@ -33,6 +50,10 @@ public class TeamMoneySync : NetworkBehaviour, ITeamMoney
             _walletSubscriptions.Clear();
             _wallet.Wood.Subscribe(_wood => _money.Value = _wood).AddTo(_walletSubscriptions);
             _wallet.Seeds.Subscribe(_value => _seeds.Value = _value).AddTo(_walletSubscriptions);
+#if UNITY_EDITOR
+            DevGoldTimesTen -= HandleDevGoldTimesTen;
+            DevGoldTimesTen += HandleDevGoldTimesTen;
+#endif
         }
 
         _moneyView.Value = _money.Value;
@@ -44,6 +65,9 @@ public class TeamMoneySync : NetworkBehaviour, ITeamMoney
         _money.OnValueChanged -= HandleMoneyChanged;
         _seeds.OnValueChanged -= HandleSeedsChanged;
         _walletSubscriptions.Clear();
+#if UNITY_EDITOR
+        DevGoldTimesTen -= HandleDevGoldTimesTen;
+#endif
     }
 
     public override void OnDestroy()
