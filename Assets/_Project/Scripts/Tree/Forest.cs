@@ -8,6 +8,10 @@ using UnityEngine;
 public sealed class Forest : IForest, IDisposable
 {
     private readonly CoopSettings _settings;
+    private readonly RelicSettings _relics;
+    // 유물 자리 → 유물 번호(RelicSettings 순서)
+    private readonly Dictionary<int, int> _relicOrder = new();
+    private int[] _relicSlots = Array.Empty<int>();
     private readonly Subject<ForestHit> _onTreeHit = new();
     private readonly Subject<ForestHit> _onTreeFelled = new();
     private readonly Subject<Unit> _onSpawned = new();
@@ -24,9 +28,13 @@ public sealed class Forest : IForest, IDisposable
     public Observable<ForestHit> OnTreeFelled => _onTreeFelled;
     public Observable<Unit> OnSpawned => _onSpawned;
 
-    public Forest(CoopSettings _settings)
+    public IReadOnlyList<int> RelicSlots => _relicSlots;
+
+    /// <summary>_relics가 null이면 유물 나무가 없는 숲(테스트·옛 씬).</summary>
+    public Forest(CoopSettings _settings, RelicSettings _relics)
     {
         this._settings = _settings;
+        this._relics = _relics;
         Grid = new ForestGrid(_settings.ForestTreeCount, _settings.TreeSpacing, _settings.TreeChunkCells, _settings.TreeClearRadius, Vector2.zero);
         State = new ForestState(Grid.SlotCount);
     }
@@ -37,6 +45,7 @@ public sealed class Forest : IForest, IDisposable
         this._stage = _stage;
         Seed = _seed;
         State.Clear();
+        PlaceRelics();
         _onSpawned.OnNext(Unit.Default);
     }
 
@@ -55,7 +64,35 @@ public sealed class Forest : IForest, IDisposable
             }
         }
 
+        PlaceRelics();
         _onSpawned.OnNext(Unit.Default);
+    }
+
+    public bool IsRelic(int _index)
+    {
+        return _relicOrder.ContainsKey(_index);
+    }
+
+    public int RelicSeedsOf(int _index)
+    {
+        return _relicOrder.TryGetValue(_index, out int _order) ? _relics.Relics[_order].Seeds : 0;
+    }
+
+    public int MaxHpOf(int _index)
+    {
+        int _maxHp = MaxHpFor(PlacementOf(_index));
+        return IsRelic(_index) ? _maxHp * _relics.HpMultiplier : _maxHp;
+    }
+
+    // 유물 자리는 시드로 정해지므로 숲을 깔거나 맞출 때마다 다시 계산한다.
+    private void PlaceRelics()
+    {
+        _relicSlots = RelicLayout.Compute(Grid, Seed, _relics);
+        _relicOrder.Clear();
+        for (int i = 0; i < _relicSlots.Length; i++)
+        {
+            _relicOrder[_relicSlots[i]] = i;
+        }
     }
 
     public bool IsStanding(int _index)
@@ -164,7 +201,7 @@ public sealed class Forest : IForest, IDisposable
         }
 
         TreePlacement _placement = PlacementOf(_index);
-        int _maxHp = MaxHpFor(_placement);
+        int _maxHp = MaxHpOf(_index);
         bool _isFelled = State.ApplyDamage(_index, _damage, _maxHp);
 
         var _hit = new ForestHit(_index, _placement.Position, _damage, _isCritical, _isFelled);

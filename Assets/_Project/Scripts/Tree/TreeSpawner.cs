@@ -188,7 +188,7 @@ public class TreeSpawner : MonoBehaviour
             _tree.transform.SetPositionAndRotation(_placement.Position, Quaternion.Euler(0f, _placement.Yaw, 0f));
             _tree.transform.localScale = Vector3.one * _placement.Scale;
             _tree.SetFellEffect(_fellEffect);
-            int _maxHp = _forest.MaxHpFor(_placement);
+            int _maxHp = _forest.MaxHpOf(_index);
             _tree.Bind(_index, _data, _forest.State.GetHp(_index, _maxHp), _maxHp);
             _active[_index] = _tree;
             _onNearSetChanged.OnNext(_index);

@@ -30,20 +30,7 @@ public class RelicLayoutTests
 
     private RelicSettings Make(params (float distance, int seeds)[] _entries)
     {
-        RelicSettings _settings = ScriptableObject.CreateInstance<RelicSettings>();
-        var _serialized = new SerializedObject(_settings);
-        SerializedProperty _relics = _serialized.FindProperty("_relics");
-        _relics.arraySize = _entries.Length;
-        for (int i = 0; i < _entries.Length; i++)
-        {
-            SerializedProperty _element = _relics.GetArrayElementAtIndex(i);
-            _element.FindPropertyRelative("_distance").floatValue = _entries[i].distance;
-            _element.FindPropertyRelative("_seeds").intValue = _entries[i].seeds;
-        }
-
-        _serialized.ApplyModifiedPropertiesWithoutUndo();
-        _created.Add(_settings);
-        return _settings;
+        return TestRelics.Make(_created, 30, _entries);
     }
 
     [Test]

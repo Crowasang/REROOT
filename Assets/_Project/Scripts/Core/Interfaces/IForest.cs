@@ -42,6 +42,15 @@ public interface IForest
     int MaxHpFor(TreePlacement _placement);
     int RewardFor(TreePlacement _placement);
 
+    // 이 번호 나무의 최대 체력. 유물 나무면 MaxHpFor × 유물 체력 배율(RelicSettings).
+    int MaxHpOf(int _index);
+
+    // 이번 숲의 유물 나무 자리(RelicSettings 순서). 숲을 깔거나 맞출 때 시드로 다시 계산한다.
+    IReadOnlyList<int> RelicSlots { get; }
+    bool IsRelic(int _index);
+    // 유물 나무를 찾으면 받는 씨앗. 유물이 아니면 0.
+    int RelicSeedsOf(int _index);
+
     // 줄기 반지름(m). 크기에 따라 다르다.
     float TrunkRadiusOf(int _index);
 

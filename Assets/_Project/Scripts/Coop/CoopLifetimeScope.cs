@@ -22,6 +22,7 @@ public class CoopLifetimeScope : LifetimeScope
     [Tooltip("숲 정화 수치(보라 오염 색·거리·정화 정도)")]
     [SerializeField] private PurifySettings _purifySettings;
     [SerializeField] private WorldTreeSettings _worldTreeSettings;
+    [SerializeField] private RelicSettings _relicSettings;
 
     [Header("네트워크")]
     [Tooltip("협동 플레이어 프리팹. 서버가 씬을 연 뒤 만든다(CoopPlayerSpawner). _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
@@ -149,6 +150,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterInstance(_forestRenderSettings);
         _builder.RegisterInstance(_purifySettings);
         _builder.RegisterInstance(_worldTreeSettings);
+        _builder.RegisterInstance(_relicSettings);
         _builder.RegisterInstance(_upgradeCatalog);
 
         // 팀 지갑·팀 강화·스탯(협동 씬 전용 인스턴스. ISaveable로 등록하지 않고, 호스트 세이브는 CoopWorldSaver가 모아 ICoopWorldStore에 넣는다)

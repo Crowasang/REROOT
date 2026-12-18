@@ -30,6 +30,10 @@ internal sealed class FakeForest : IForest
     public TreeData DataFor(TreePlacement _placement) => null;
     public int MaxHpFor(TreePlacement _placement) => 0;
     public int RewardFor(TreePlacement _placement) => 0;
+    public int MaxHpOf(int _index) => 0;
+    public IReadOnlyList<int> RelicSlots => System.Array.Empty<int>();
+    public bool IsRelic(int _index) => false;
+    public int RelicSeedsOf(int _index) => 0;
     public float TrunkRadiusOf(int _index) => 0f;
     public void QueryStanding(Vector3 _center, float _radius, List<int> _results) => _results.Clear();
     public void QueryHittable(Vector3 _center, float _radius, List<int> _results) => _results.Clear();
