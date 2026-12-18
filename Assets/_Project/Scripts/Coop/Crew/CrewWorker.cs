@@ -328,9 +328,10 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
         _moveSpeed = _stats.Evaluate(StatType.MoveSpeed, _playerStats.MoveSpeed);
         float _attacksPerSecond = _stats.Evaluate(StatType.AttacksPerSecond, _playerStats.AttacksPerSecond);
         float _efficiency = _stats.Evaluate(StatType.CrewEfficiency, _settings.BaseEfficiency);
-        // 보이는 휘두르기는 공격 속도 × 비율로 빠르게, 한 번의 피해를 효율 / 비율로 나눠 초당 피해는 효율대로.
-        _swingsPerSecond = 1f / CrewMath.SwingInterval(_attacksPerSecond, _settings.SwingSpeedRatio);
-        _damageShare = CrewMath.DamageShare(_efficiency, _settings.SwingSpeedRatio);
+        // 한 번의 피해는 기본 효율 / 기본 비율로 고정(플레이어의 절반), 작업 속도 강화는 휘두르기만 빠르게 한다. 초당 피해 = 효율.
+        float _swingRatio = CrewMath.SwingRatio(_settings.SwingSpeedRatio, _efficiency, _settings.BaseEfficiency);
+        _swingsPerSecond = 1f / CrewMath.SwingInterval(_attacksPerSecond, _swingRatio);
+        _damageShare = CrewMath.DamageShare(_settings.BaseEfficiency, _settings.SwingSpeedRatio);
         _damage = Mathf.Max(1, Mathf.RoundToInt(_stats.Evaluate(StatType.AttackDamage, _playerStats.Damage)));
         _attackRadius = _stats.Evaluate(StatType.AttackRadius, _playerStats.AttackRadius);
         _feedMultiplier = _stats.Evaluate(StatType.FeedSpeed, 1f);

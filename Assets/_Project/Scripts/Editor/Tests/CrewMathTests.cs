@@ -10,6 +10,16 @@ public class CrewMathTests
     }
 
     [Test]
+    public void WorkSpeed_UpgradeSpeedsSwings_DamagePerSwingStays()
+    {
+        // 기본 효율 0.5, 일꾼 도끼로 0.6(+20%): 휘두르기 비율 0.8 × 1.2, 한 번의 피해는 0.5 / 0.8 그대로.
+        Assert.AreEqual(0.96f, CrewMath.SwingRatio(0.8f, 0.6f, 0.5f), 0.0001f);
+        Assert.AreEqual(0.625f, CrewMath.DamageShare(0.5f, 0.8f), 0.0001f);
+        // 초당 피해 = 공격 속도 × 비율 × 몫 = 효율.
+        Assert.AreEqual(0.6f, CrewMath.SwingRatio(0.8f, 0.6f, 0.5f) * CrewMath.DamageShare(0.5f, 0.8f), 0.0001f);
+    }
+
+    [Test]
     public void SwingInterval_ZeroEfficiency_IsClampedNotInfinite()
     {
         // 공격 속도 × 효율이 0.01보다 작으면 0.01로 본다.
