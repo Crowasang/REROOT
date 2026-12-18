@@ -214,12 +214,8 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
             _hitPending = false;
             // 공격 범위는 플레이어와 같이 받는다(스킬·치명타·두 번 치기는 없다). 노린 나무를 가운데 두고 둘레를 함께 친다.
             int _scaled = PlayerCountScaling.ScaleDamage(_damage, NetworkManager.ConnectedClientsIds.Count, _coopSettings.HpPerExtraPlayer);
+            // 피해가 모자란 휘두르기(0)도 쳐서 매번 나무가 흔들리고 소리가 난다. 체력은 모인 만큼만 준다.
             int _dealt = CrewMath.TakeDamage(_scaled, _damageShare, ref _damageCarry);
-            if (_dealt <= 0)
-            {
-                return;
-            }
-
             _forest.QueryHittable(_treePosition, _attackRadius, _hitTargets);
             foreach (int _index in _hitTargets)
             {
