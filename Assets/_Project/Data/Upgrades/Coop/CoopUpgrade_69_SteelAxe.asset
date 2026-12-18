@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_axe_steel
   _displayName: Tempered Axe
-  _description: Axe damage +20%, swing speed +5%, range +10%
+  _description: Axe damage +30%, swing speed +15%, range +15%
   _icon: {fileID: 21300000, guid: 883ea3061dc047e3917c0aa5efcab034, type: 3}
   _category: 1
   _currency: 0
@@ -24,15 +24,15 @@ MonoBehaviour:
   _effects:
   - _stat: 1
     _modifierType: 1
-    _valuePerLevel: 0.2
+    _valuePerLevel: 0.3
     _startLevel: 0
   - _stat: 2
     _modifierType: 1
-    _valuePerLevel: 0.05
+    _valuePerLevel: 0.15
     _startLevel: 0
   - _stat: 3
     _modifierType: 1
-    _valuePerLevel: 0.1
+    _valuePerLevel: 0.15
     _startLevel: 0
   - _stat: 38
     _modifierType: 0
