@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 메뉴 REROOT/Build Loading Screen: 접속 중 로딩 화면 프리팹(LoadingScreen)을 만들고 RootLifetimeScope 프리팹에 넣는다.
-// 다시 돌리면 프리팹을 새로 만든다. 조작키 안내는 로딩이 끝난 뒤 HUD 아래에 뜬다(ControlsHintBuilder).
+// 다시 돌리면 프리팹을 새로 만든다. 조작키는 로딩이 끝난 뒤 퀘스트 칸이 알려 준다(QuestBarBuilder).
 public static class LoadingScreenBuilder
 {
     private const string PREFAB_PATH = "Assets/_Project/Prefabs/UI/LoadingScreen.prefab";

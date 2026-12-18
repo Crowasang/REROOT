@@ -171,16 +171,16 @@ MonoBehaviour:
     _korean: "\uC528\uC557 {0}"
   - _english: Start
     _korean: "\uC2DC\uC791"
-  - _english: "{0} / {1}   Reward: {2} gold"
-    _korean: "{0} / {1}   \uBCF4\uC0C1: {2} \uACE8\uB4DC"
   - _english: "+{0} gold"
     _korean: "+{0} \uACE8\uB4DC"
+  - _english: "Try moving around"
+    _korean: "\uC6C0\uC9C1\uC5EC \uBCF4\uC138\uC694"
   - _english: "Chop down trees"
-    _korean: "\uB098\uBB34 \uBCA0\uAE30"
-  - _english: "Feed wood into the grinder (E)"
-    _korean: "\uBD84\uC1C4\uAE30\uC5D0 \uBAA9\uC7AC \uB123\uAE30 (E)"
-  - _english: "Buy an upgrade (Tab)"
-    _korean: "\uAC15\uD654 \uC0AC\uAE30 (Tab)"
+    _korean: "\uB098\uBB34\uB97C \uBCA0\uC5B4 \uBCF4\uC138\uC694"
+  - _english: "Put wood into the grinder"
+    _korean: "\uBD84\uC1C4\uAE30\uC5D0 \uB098\uBB34\uB97C \uB123\uC5B4 \uBCF4\uC138\uC694"
+  - _english: "Spend your gold on an upgrade"
+    _korean: "\uBAA8\uC740 \uACE8\uB4DC\uB85C \uAC15\uD654\uD574 \uBCF4\uC138\uC694"
   - _english: Steel Edge IV
     _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 IV"
   - _english: Gale Swing I
@@ -500,22 +500,6 @@ MonoBehaviour:
     _korean: "\uB3C4\uB07C \uD53C\uD574 +50%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +10%, \uACF5\uACA9 \uBC94\uC704 +15%"
   - _english: Loading...
     _korean: "\uBD88\uB7EC\uC624\uB294 \uC911..."
-  - _english: Move
-    _korean: "\uC774\uB3D9"
-  - _english: Look
-    _korean: "\uB458\uB7EC\uBCF4\uAE30"
-  - _english: Chop
-    _korean: "\uBCA0\uAE30"
-  - _english: Jump
-    _korean: "\uC810\uD504"
-  - _english: Upgrades
-    _korean: "\uAC15\uD654"
-  - _english: Mouse
-    _korean: "\uB9C8\uC6B0\uC2A4"
-  - _english: Left Click
-    _korean: "\uC67C\uCABD \uD074\uB9AD"
-  - _english: Space
-    _korean: "\uC2A4\uD398\uC774\uC2A4"
   - _english: Relic found! +{0} seeds
     _korean: "\uC720\uBB3C \uBC1C\uACAC! \uC528\uC557 +{0}"
   - _english: "Press Tab: buy seed upgrades in the Seeds tab"

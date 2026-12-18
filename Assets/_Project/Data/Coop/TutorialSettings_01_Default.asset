@@ -20,8 +20,8 @@ MonoBehaviour:
   - _goal: 1
     _target: 20
     _reward: 50
-    _text: Feed wood into the grinder (E)
+    _text: Put wood into the grinder
   - _goal: 2
     _target: 1
     _reward: 100
-    _text: Buy an upgrade (Tab)
+    _text: Spend your gold on an upgrade

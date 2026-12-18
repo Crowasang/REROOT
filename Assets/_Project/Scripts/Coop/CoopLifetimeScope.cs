@@ -81,8 +81,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private WarpSlotView _warpSlotView;
     [Tooltip("골드 옆 씨앗 칸·유물 발견 알림(메뉴 REROOT/Coop/Build Relic Hud)")]
     [SerializeField] private RelicHudView _relicHudView;
-    [Tooltip("화면 아래 조작키 안내 한 줄(로딩이 끝나면 잠깐 보인다)")]
-    [SerializeField] private ControlsHintView _controlsHintView;
+    [Tooltip("화면 위 가운데 퀘스트 칸: 키 그림 + 할 일(메뉴 REROOT/Coop/Build Quest Bar)")]
+    [SerializeField] private QuestBarView _questBarView;
     [Tooltip("나가기 버튼. 내 플레이어가 있고 커서가 풀렸을 때만 보인다.")]
     [SerializeField] private LeavePanel _leavePanel;
     [Tooltip("Tab으로 여는 팀 강화창")]
@@ -234,7 +234,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();
         _builder.RegisterComponent(_warpSlotView).As<IWarpSlotView>();
         _builder.RegisterComponent(_relicHudView).As<IRelicHudView>();
-        _builder.RegisterComponent(_controlsHintView).As<IControlsHintView>();
+        _builder.RegisterComponent(_questBarView).As<IQuestBarView>();
         _builder.RegisterComponent(_leavePanel).As<ILeaveView>();
         _builder.RegisterComponent(_upgradePanel).As<ICoopUpgradeView>();
         _builder.RegisterComponent(_endingPanel).As<IEndingView>();
@@ -245,8 +245,7 @@ public class CoopLifetimeScope : LifetimeScope
         // 흐름
         _builder.RegisterEntryPoint<CoopHudPresenter>();
         _builder.RegisterEntryPoint<WarpSlotPresenter>();
-        _builder.RegisterEntryPoint<ControlsHintPresenter>();
-        _builder.RegisterEntryPoint<TutorialPresenter>();
+        _builder.RegisterEntryPoint<QuestPresenter>();
         _builder.RegisterEntryPoint<ForestCountPresenter>();
         _builder.RegisterEntryPoint<CoopCursorLock>().As<ICoopCursor>();
         _builder.RegisterEntryPoint<LeavePresenter>();
