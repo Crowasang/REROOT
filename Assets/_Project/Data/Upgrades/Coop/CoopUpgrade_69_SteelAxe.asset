@@ -15,7 +15,7 @@ MonoBehaviour:
   _id: coop_axe_steel
   _displayName: Steel Axe
   _description: Axe damage +20%, swing speed +5%, range +10%
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 883ea3061dc047e3917c0aa5efcab034, type: 3}
   _category: 1
   _currency: 0
   _maxLevel: 1

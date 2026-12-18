@@ -15,7 +15,7 @@ MonoBehaviour:
   _id: coop_axe_double
   _displayName: Double Axe
   _description: Axe damage +30%, swing speed +5%, range +10%
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: e1f1f87d11174135aa84430a3f261065, type: 3}
   _category: 1
   _currency: 0
   _maxLevel: 1
