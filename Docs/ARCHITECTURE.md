@@ -51,7 +51,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
 ## 메인 화면 (TitleScene)
 
-게임을 켜면 처음 뜨는 씬(Build Settings 맨 앞). 씬은 메뉴 `REROOT/Build Title Scene`이 만든다(다시 돌리면 새로 만든다). 코드는 `Scripts/Title/`, 화면은 `Scripts/UI/`.
+게임을 켜면 처음 뜨는 씬(Build Settings 맨 앞). 씬은 메뉴 `REROOT/Build Title Scene`이 만든다(다시 돌리면 새로 만든다). 메인 화면과 로딩 화면 배경은 같은 대표 그림(`Art/Varco/UI/KeyArt_01_Forest`, `KeyArtBuilder`, 메뉴 `REROOT/Build Title Key Art`)이고, 앱 아이콘은 메뉴 `REROOT/Set App Icon`이 넣는다. 코드는 `Scripts/Title/`, 화면은 `Scripts/UI/`.
 
 | 클래스 | 맡는 일 | 의존 |
 |---|---|---|
