@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrewSettings
   _baseEfficiency: 0.4
   _swingSpeedRatio: 0.8
+  _attackRadiusShare: 0.5
   _chopDistance: 1.6
   _unloadDistance: 2
   _grinderStandRadius: 3
