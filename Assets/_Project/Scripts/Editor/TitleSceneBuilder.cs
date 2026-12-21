@@ -111,9 +111,12 @@ public static class TitleSceneBuilder
         EditorUiFactory.Stretch((RectTransform)_root.transform);
         _root.AddComponent<Image>().color = BACKGROUND_COLOR;
 
+        KeyArtBuilder.Create(_root.transform, KeyArtBuilder.TITLE_DIM);
+
         // 게임 이름은 번역하지 않는다.
         TMP_Text _logo = EditorUiFactory.CreateText("Logo", _root.transform, "REROOT", _titleFont, 150f, GOLD_COLOR, false);
         EditorUiFactory.Place(_logo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 250f), new Vector2(1200f, 200f));
+        KeyArtBuilder.MakeReadable(_logo);
 
         Button _coop = CreateMenuButton("CoopButton", _root.transform, "Play", _bodyFont, 0f);
         Button _settings = CreateMenuButton("SettingsButton", _root.transform, "Settings", _bodyFont, -110f);

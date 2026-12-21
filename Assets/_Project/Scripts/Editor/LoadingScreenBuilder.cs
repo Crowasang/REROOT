@@ -52,9 +52,11 @@ public static class LoadingScreenBuilder
         GameObject _window = EditorUiFactory.CreateChild("Window", _root.transform);
         EditorUiFactory.Stretch((RectTransform)_window.transform);
         _window.AddComponent<Image>().color = BACKGROUND_COLOR;
+        KeyArtBuilder.Create(_window.transform, KeyArtBuilder.LOADING_DIM);
 
         TMP_Text _title = EditorUiFactory.CreateText("Title", _window.transform, "Loading...", _titleFont, 72f, GOLD_COLOR, true);
-        EditorUiFactory.Place(_title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(1200f, 110f));
+        EditorUiFactory.Place(_title.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 170f), new Vector2(1200f, 110f));
+        KeyArtBuilder.MakeReadable(_title);
 
         _window.SetActive(false);
 
