@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 마지막 강화(정화의 물결, 다른 골드 강화를 다 사야 열림)의 상시 규칙: 목재가 가방 대신 분쇄기로 바로 간다(WoodToGrinder 스탯).
+// 가장 비싼 강화(정화의 물결, 선행 없이 골드만 모으면 산다)의 상시 규칙: 목재가 가방 대신 분쇄기로 바로 간다(WoodToGrinder 스탯).
 // 숲을 쓸어버리는 힘은 R 스킬(PlayerCleansingWave)이 맡는다. MaxHits는 파편이 한 번에 넘기는 나무 한도를 정수로 맞춘다.
 public static class FinalSweep
 {
