@@ -9,9 +9,9 @@
 
 | 항목 | 목표 | 계산값(아래 가격) |
 |---|---|---|
-| 엔딩(4명) | 1.9시간쯤 | 1.7시간 |
-| 강화를 다 사는 때(4명) | 처음엔 나무 50%쯤 → 쓸어버리는 시간이 짧아 더 앞으로 | 나무 24% |
-| 엔딩(3명 / 2명 / 1명) | 한 명 줄 때마다 약 50% 늘어남 | 2.3 / 3.3 / 5.4시간 |
+| 엔딩(4명) | 1.9시간쯤 | 1.9시간 |
+| 강화를 다 사는 때(4명) | 처음엔 나무 50%쯤 → 쓸어버리는 시간이 짧아 더 앞으로 | 나무 14% |
+| 엔딩(3명 / 2명 / 1명) | 한 명 줄 때마다 약 50% 늘어남 | 2.5 / 3.7 / 6.2시간 |
 | 골드 강화를 못 사고 기다리는 시간(4명) | 짧게 | 가장 길 때 3분 |
 
 계산은 살 수 있는 것 중 가장 싼 강화를 바로 사고 쉬지 않고 벤다고 본다. 실제 플레이는 더 오래 걸린다.
@@ -36,10 +36,10 @@
 | 도끼 | 범위 강화 | 사는 때(4명) | 베는 반지름 | 빽빽한 숲에서 한 번에(플레이로 잰 값) |
 |---|---|---|---|---|
 | 처음 도끼 | — | 0분 | 0.4m | 1그루 |
-| Tempered Axe | +500% | 15분 | 2.7m | 4그루 |
-| Double-Bit Axe | +600% | 53분 | 6.7m | 30그루 |
-| Glacier Axe | +700% | 83분 | 12.6m | 92그루 |
-| Worldroot Axe | +800% | 93분 | 18m | 171그루 |
+| Tempered Axe | +500% | 17분 | 2.7m | 4그루 |
+| Double-Bit Axe | +600% | 66분 | 6.7m | 30그루 |
+| Glacier Axe | +700% | 100분 | 12.6m | 92그루 |
+| Worldroot Axe | +800% | 105분 | 18m | 171그루 |
 
 - Long Handle I~III은 한 칸에 +10%(3칸씩), 씨앗 강화 Wide Cut은 +5%씩.
 - 이어서 휘두르면 앞으로 나아간 만큼만 새 나무가 닿아 한 번에 10~35그루쯤이다.
@@ -73,11 +73,11 @@
 
 | 가격대(골드) | 강화와 첫 칸 값 |
 |---|---|
-| ~1만 | Steel Edge I 260 · Grinder Overdrive I 260 · Large Pack I 270 · Sprint Boots I 270 · Bigger Logs 270 · Prime Timber I 370 · Gale Swing I 370 · Long Handle I 810 · Big Swing I 1,100 · Steel Edge II 2,700 · Grinder Overdrive II 5,700 |
-| 1만~50만 | Tempered Axe 2.8만 · Prime Timber II 4.6만 · Lucky Lumberjack I 4.6만 · Rapid Feed 8.9만 · Large Pack II 13만 · Crew I 13만 · Sprint Boots II 14만 · Splinter Burst I 18만 · Grinder Overdrive III 20만 · Prime Timber III 21만 · Gale Swing II 24만 · Double-Bit Axe 30만 · Root Recall 32만 · Long Handle II 44만 |
-| 50만~175만 | Crew Axe I 76만 · Boomerang Axe 110만 · Large Pack III 120만 · Big Swing II 120만 · Storm Call 120만 · Warp Boost I 120만 · Grinder Overdrive IV 120만 · Prime Timber IV 130만 · Crew II 130만 · Sprint Boots III 140만 · Lucky Lumberjack II 150만 · Crew Axe II 150만 · Giant Swing 160만 |
-| 175만~205만 | Thick Roots 180만 · Crew III 180만 · Glacier Axe 180만 · Grinder Overdrive V 180만 · Prime Timber V 190만 · Gale Swing III 190만 · Long Handle III 190만 · Splinter Burst II 190만 · Quick Roots I 190만 · Quick Roots II 190만 · Warp Boost II 190만 · Crew IV 190만 · Crew Axe III 190만 · Crew Axe IV 190만 · Grinder Overdrive VI 190만 · Giant Pack 200만 |
-| 그 위 | Full Recall 260만 · Splinter Spread 300만 · Crew V 300만 · Worldroot Axe 330만 · Quick Roots III 350만 · Crew Axe V 350만 · Cleansing Wave 2,500만 |
+| ~1만 | Steel Edge I 260 · Grinder Overdrive I 260 · Large Pack I 270 · Sprint Boots I 270 · Bigger Logs 270 · Prime Timber I 370 · Gale Swing I 370 · Long Handle I 810 · Big Swing I 1,100 · Steel Edge II 2,700 · Grinder Overdrive II 8,600 |
+| 1만~55만 | Tempered Axe 4.2만 · Prime Timber II 6.9만 · Lucky Lumberjack I 6.9만 · Rapid Feed 13만 · Large Pack II 20만 · Crew I 20만 · Sprint Boots II 21만 · Splinter Burst I 27만 · Grinder Overdrive III 30만 · Double-Bit Axe 30만 · Prime Timber III 32만 · Gale Swing II 36만 · Root Recall 48만 · Long Handle II 50만 |
+| 55만~85만 | Crew Axe I 58만 · Boomerang Axe 68만 · Large Pack III 71만 · Big Swing II 71만 · Storm Call 71만 · Warp Boost I 71만 · Grinder Overdrive IV 71만 · Prime Timber IV 74만 · Crew II 74만 · Sprint Boots III 77만 · Lucky Lumberjack II 80만 · Crew Axe II 80만 · Giant Swing 83만 |
+| 85만~100만 | Thick Roots 89만 · Crew III 89만 · Glacier Axe 89만 · Grinder Overdrive V 89만 · Prime Timber V 92만 · Gale Swing III 92만 · Long Handle III 92만 · Splinter Burst II 92만 · Quick Roots I 92만 · Quick Roots II 92만 · Warp Boost II 92만 · Crew IV 92만 · Crew Axe III 92만 · Crew Axe IV 92만 · Grinder Overdrive VI 92만 · Giant Pack 95만 |
+| 그 위 | Full Recall 110만 · Splinter Spread 120만 · Crew V 120만 · Worldroot Axe 130만 · Quick Roots III 140만 · Crew Axe V 140만 · Cleansing Wave 1,000만 |
 
 ## 바뀌는 곳
 
@@ -96,6 +96,6 @@
 
 ## 알아둘 점
 
-- **쓸어버리는 시간(2026-12-21 사용자 의견으로 고침).** 처음 값은 다 산 뒤 2분 만에 끝났다. 한 번에 쓰러지는 수는 그대로 두고, 강화를 나무 24%에서 다 사게 후반 가격을 낮추고, 파편 한도를 200 → 120그루, 일꾼의 공격 범위를 절반(`CrewSettings.AttackRadiusShare`)으로 줄였다. 계산으로 4명 4.2분, 3명 5.5분, 2명 8분, 1명 14분. 정화의 물결 쿨타임은 10초 그대로 둔다(사용자 결정: 자주 쓸어버리는 게 더 시원하다). 에디터에서 잰 값은 쿨타임 20초로 혼자 쉬지 않고 베면 1초에 884그루였다.
-- 정화의 물결은 잠금이 없다. 2,500만이면 이것만 모아도 엔딩이 빨라지지 않는다(1,500만이면 10분 빨라짐).
+- **쓸어버리는 시간(2026-12-21 사용자 의견으로 고침).** 처음 값은 다 산 뒤 2분 만에 끝났다. 한 번에 쓰러지는 수는 그대로 두고, 강화를 나무 14%에서 다 사게 초중반 가격은 올리고 후반 가격은 낮추고, 파편 한도를 200 → 60그루, 일꾼의 공격 범위를 절반(`CrewSettings.AttackRadiusShare`)으로 줄였다. 계산으로 4명 4.9분, 3명 6.4분, 2명 9분, 1명 16분. 정화의 물결은 범위 120m와 쿨타임 10초 그대로 둔다(사용자 결정: 자주 쓸어버리는 게 더 시원하다). 4명이면 물결이 속도의 절반이라 물결을 그대로 두면 5분쯤이 한계다. 에디터에서 잰 값은 쿨타임 20초로 혼자 쉬지 않고 베면 1초에 884그루였다.
+- 정화의 물결은 잠금이 없다. 1,000만이면 이것만 모아도 엔딩이 2분쯤 빨라지는 정도다.
 - 가격은 계산으로 잡은 출발점이다. 플레이해 보고 고친다.
