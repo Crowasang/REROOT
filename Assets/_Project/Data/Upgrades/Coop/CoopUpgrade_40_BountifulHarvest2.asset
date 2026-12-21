@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_bountiful_harvest_2
   _displayName: Rich Harvest II
-  _description: +25% gold per wood
+  _description: +400% gold per wood
   _icon: {fileID: 21300000, guid: f9257c0e3aa9e824989034e6b0456efd, type: 3}
   _category: 4
   _currency: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 21
     _modifierType: 1
-    _valuePerLevel: 0.25
+    _valuePerLevel: 4
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: f01ea9265f3b3cf4d82a9c2b1781d1e3, type: 2}
