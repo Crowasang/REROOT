@@ -27,8 +27,8 @@ public enum StatType
     DoubleStrikeChance,
     // 휘두르기로 나무를 쓰러뜨리면 그 피해의 이 비율만큼 주변 나무에도 준다(0.25 = 25%). Splinter.
     SplinterDamage,
-    // 나무를 베었을 때 목재를 두 배로 받을 확률(0~1). Lucky Harvest.
-    DoubleWoodChance,
+    // 목재를 갈 때 골드를 두 배로 받을 확률(0~1). Lucky Lumberjack.
+    DoubleGoldChance,
     // 세션 마지막 몇 초(SessionSettings.FinaleSeconds) 동안 공격력에 더하는 비율(0.25 = +25%). Second Wind.
     FinaleDamage,
     // 세션 마지막 몇 초 동안 벤 나무의 목재에 더하는 비율. Final Harvest.

@@ -19,7 +19,7 @@ MonoBehaviour:
   _category: 2
   _currency: 0
   _maxLevel: 1
-  _baseCost: 15000000
+  _baseCost: 40000000
   _costGrowth: 1
   _effects:
   - _stat: 34
@@ -42,8 +42,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a039f0adb3b6a3b4b926821a0a7f2bfe, type: 2}
   - {fileID: 11400000, guid: 1c9bd0baefafac944944e3621065fd61, type: 2}
   - {fileID: 11400000, guid: da0c0ebd97d6f5f40b9205faa205424a, type: 2}
-  - {fileID: 11400000, guid: a52a95cfae814049afc52ed27630a595, type: 2}
-  - {fileID: 11400000, guid: 77c0749efbeb4f84bad090bb449ee19f, type: 2}
+  - {fileID: 11400000, guid: aff7d78307854da4a1e4c3ea6ff08068, type: 2}
+  - {fileID: 11400000, guid: ba9a1303287d4037b14a0d6b9d28dc0f, type: 2}
+  - {fileID: 11400000, guid: c483d946fef210c4c86548d75aa63be5, type: 2}
   - {fileID: 11400000, guid: fcdc1d20967846698dbf008db9555557, type: 2}
   - {fileID: 11400000, guid: 0bb0f35e390f86e4995d95eed0660e24, type: 2}
   - {fileID: 11400000, guid: 33ec5f9662ec8d34990ace0c6ae33627, type: 2}

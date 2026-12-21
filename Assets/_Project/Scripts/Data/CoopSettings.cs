@@ -34,7 +34,7 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(0.05f)] private float _feedEmptySeconds = 2f;
     [Tooltip("분쇄기가 안에 든 목재를 1초에 갈아 돈으로 바꾸는 양(최대 인원 기준. 인원이 적으면 아래 배율만큼 느리다)")]
     [SerializeField, Min(0f)] private float _grindWoodPerSecond = 1f;
-    [Tooltip("접속 인원(1명, 2명, …)마다 분쇄 속도 배율. 엔딩까지 시간을 이 값으로 맞춘다(한 명 줄 때마다 약 50% 길게). 비우면 늘 1.")]
+    [Tooltip("접속 인원(1명, 2명, …)마다 분쇄 속도 배율. 전체 속도에 곱한다(혼자 1, 사람이 많으면 베는 양도 늘어 처음부터 더 빨리 간다). 엔딩까지 시간을 이 값으로 맞춘다(한 명 줄 때마다 약 50% 길게). 비우면 늘 1.")]
     [SerializeField] private float[] _grindSpeedByPlayers = { };
     [Tooltip("넣은 목재 하나가 플레이어 손에서 투입구까지 날아가는 시간(초). 날아가는 동안은 투입구에 들어가지 않는다.")]
     [SerializeField, Min(0.05f)] private float _feedFlightSeconds = 0.6f;
@@ -98,6 +98,8 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(1f)] private float _treeHardnessDistance = 100f;
     [Tooltip("기준 거리마다 늘어나는 체력·보상 배율(0.5 = 100m마다 +50%, 0 = 어디서나 같음)")]
     [SerializeField, Min(0f)] private float _treeHardnessPerDistance = 0.5f;
+    [Tooltip("체력에만 더하는 거리 제곱 몫(0.15 = 100m에서 +0.15배, 500m에서 +3.75배, 1000m에서 +15배). 너무 크면 한 방에 넘어가던 나무가 후반에 다시 여러 대가 된다. 보상에는 곱하지 않는다.")]
+    [SerializeField, Min(0f)] private float _treeHealthSquaredGrowth;
     [Tooltip("배치 규칙 버전. 배치 값이나 계산을 바꾸면 올린다. 세이브의 버전과 다르면 숲만 새로 깐다(돈·강화는 그대로).")]
     [SerializeField, Min(1)] private int _forestLayoutVersion = 1;
     [Tooltip("나무 타격을 네트워크 틱마다 묶어 보낼 때 RPC 하나에 담는 최대 타격 수. 타격 하나는 8바이트라 480이면 약 3.8KB(Transport 기본 최대 6KB 아래).")]
@@ -147,6 +149,7 @@ public class CoopSettings : ScriptableObject
     public float TreeTrunkRadius => _treeTrunkRadius;
     public float TreeHardnessDistance => _treeHardnessDistance;
     public float TreeHardnessPerDistance => _treeHardnessPerDistance;
+    public float TreeHealthSquaredGrowth => _treeHealthSquaredGrowth;
     public int ForestLayoutVersion => _forestLayoutVersion;
     public float AutoSaveSeconds => _autoSaveSeconds;
     public int HitBatchSize => _hitBatchSize;

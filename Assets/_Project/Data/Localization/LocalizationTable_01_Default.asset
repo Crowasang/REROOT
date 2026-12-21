@@ -100,6 +100,8 @@ MonoBehaviour:
     _korean: "\uACF5\uACA9\uB825 +400%"
   - _english: +200% damage
     _korean: "\uACF5\uACA9\uB825 +200%"
+  - _english: +300% damage
+    _korean: "\uACF5\uACA9\uB825 +300%"
   - _english: +2 damage per swing
     _korean: "\uB3C4\uB07C\uC9C8 \uD55C \uBC88\uC5D0 \uD53C\uD574 +2"
   - _english: +4 damage per swing
@@ -112,22 +114,32 @@ MonoBehaviour:
     _korean: "\uB300\uD615 \uBC30\uB0AD III"
   - _english: Backpack +250%
     _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +250%"
-  - _english: Backpack +500%
-    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +500%"
-  - _english: Backpack +75%
-    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +75%"
+  - _english: Backpack +1,200%
+    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +1,200%"
+  - _english: Backpack +60%
+    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +60%"
+  - _english: Backpack +150%
+    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +150%"
   - _english: Grinder Overdrive I
     _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 I"
   - _english: Grinder Overdrive II
     _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 II"
   - _english: Grinder Overdrive III
     _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 III"
-  - _english: Grind speed +100%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +100%"
-  - _english: Grind speed +250%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +250%"
-  - _english: Grind speed +7,000%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +7,000%"
+  - _english: Grinder Overdrive IV
+    _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 IV"
+  - _english: Bigger Logs
+    _korean: "\uAD75\uC740 \uD1B5\uB098\uBB34"
+  - _english: +20% wood
+    _korean: "\uBAA9\uC7AC \uD68D\uB4DD +20%"
+  - _english: Grind speed +50%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +50%"
+  - _english: Grind speed +200%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +200%"
+  - _english: Grind speed +2,000%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +2,000%"
+  - _english: Grind speed +15,000%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +15,000%"
   - _english: Prime Timber I
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC I"
   - _english: Prime Timber II
@@ -214,12 +226,8 @@ MonoBehaviour:
     _korean: "\uBD80\uBA54\uB791 \uB3C4\uB07C"
   - _english: Storm Call
     _korean: "\uB1CC\uC6B4 \uC18C\uD658"
-  - _english: Rapid Feed I
-    _korean: "\uC2E0\uC18D \uD22C\uC785 I"
-  - _english: Rapid Feed II
-    _korean: "\uC2E0\uC18D \uD22C\uC785 II"
-  - _english: Rapid Feed III
-    _korean: "\uC2E0\uC18D \uD22C\uC785 III"
+  - _english: Rapid Feed
+    _korean: "\uC2E0\uC18D \uD22C\uC785"
   - _english: Rich Harvest I
     _korean: "\uD48D\uC791 I"
   - _english: Rich Harvest II
@@ -320,18 +328,14 @@ MonoBehaviour:
     _korean: "\uB3C4\uB07C\uB97C \uB358\uC9C8 \uD655\uB960 +8%"
   - _english: +6% chance for lightning to strike
     _korean: "\uBC88\uAC1C\uAC00 \uCE60 \uD655\uB960 +6%"
-  - _english: Feed speed +20%
-    _korean: "\uB123\uAE30 \uC18D\uB3C4 +20%"
-  - _english: Feed speed +80%
-    _korean: "\uB123\uAE30 \uC18D\uB3C4 +80%"
-  - _english: Feed speed +40%
-    _korean: "\uB123\uAE30 \uC18D\uB3C4 +40%"
-  - _english: +40% wood
-    _korean: "\uBAA9\uC7AC \uD68D\uB4DD +40%"
-  - _english: +25% wood
-    _korean: "\uBAA9\uC7AC \uD68D\uB4DD +25%"
-  - _english: +10% chance for double wood
-    _korean: "\uBAA9\uC7AC \uB450 \uBC30 \uD655\uB960 +10%"
+  - _english: Feed speed +50%
+    _korean: "\uB123\uAE30 \uC18D\uB3C4 +50%"
+  - _english: +40% gold per wood
+    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +40%"
+  - _english: +25% gold per wood
+    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +25%"
+  - _english: +10% chance for double gold
+    _korean: "\uACE8\uB4DC \uB450 \uBC30 \uD655\uB960 +10%"
   - _english: -20% warp cooldown
     _korean: "\uC21C\uAC04\uC774\uB3D9 \uB300\uAE30 \uC2DC\uAC04 -20%"
   - _english: +10% chance to throw your axe
@@ -340,34 +344,34 @@ MonoBehaviour:
     _korean: "\uBC88\uAC1C\uAC00 \uCE60 \uD655\uB960 +10%"
   - _english: Lightning jumps to a nearby tree
     _korean: "\uBC88\uAC1C\uAC00 \uC606 \uB098\uBB34\uB85C \uD290"
-  - _english: Grinds 200% faster
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +200%"
+  - _english: Grinds 100% faster
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +100%"
   - _english: Press Q to warp wood to the grinder
     _korean: "Q\uB85C \uAC00\uBC29 \uBAA9\uC7AC\uB97C \uBD84\uC1C4\uAE30\uB85C \uC21C\uAC04\uC774\uB3D9"
   - _english: Shockwave I
     _korean: "\uCDA9\uACA9\uD30C I"
   - _english: Shockwave II
     _korean: "\uCDA9\uACA9\uD30C II"
-  - _english: Attack range +143%
-    _korean: "\uACF5\uACA9 \uBC94\uC704 +143%"
-  - _english: Attack range +286%
-    _korean: "\uACF5\uACA9 \uBC94\uC704 +286%"
+  - _english: Attack range +43%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +43%"
+  - _english: Attack range +86%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +86%"
   - _english: Giant's Axe I
     _korean: "\uAC70\uC778\uC758 \uB3C4\uB07C I"
   - _english: Giant's Axe II
     _korean: "\uAC70\uC778\uC758 \uB3C4\uB07C II"
   - _english: Axe damage +50%
     _korean: "\uB3C4\uB07C \uD53C\uD574 +50%"
-  - _english: Axe damage +100%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +100%"
+  - _english: Axe damage +200%
+    _korean: "\uB3C4\uB07C \uD53C\uD574 +200%"
   - _english: Splinter Spread
     _korean: "\uD30C\uD3B8 \uD655\uC0B0"
-  - _english: Splinter radius +33%
-    _korean: "\uD30C\uD3B8 \uBC18\uC9C0\uB984 +33%"
+  - _english: Splinter radius +13%
+    _korean: "\uD30C\uD3B8 \uBC18\uC9C0\uB984 +13%"
   - _english: Giant Pack
     _korean: "\uAC70\uB300 \uBC30\uB0AD"
-  - _english: Backpack +7500%
-    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +7500%"
+  - _english: Backpack +8,000%
+    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +8,000%"
   - _english: Quick Roots III
     _korean: "\uBE60\uB978 \uBFCC\uB9AC III"
   - _english: Wood recall comes 30% sooner

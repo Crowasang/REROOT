@@ -104,7 +104,8 @@ public class CoopUpgradePresenterTests
     private CoopPlayer _player;
     private CoopUpgradePresenter _presenter;
     private FakeRelics _relics;
-    private FakeForest _forest;
+    private FakeCoopRun _run;
+    private CoopSettings _settings;
     private UpgradeData _seedUpgrade;
 
     [SetUp]
@@ -116,7 +117,8 @@ public class CoopUpgradePresenterTests
         UpgradeTestUtil.SetCurrency(_seedUpgrade, UpgradeCurrency.Seed);
         _catalog = UpgradeTestUtil.CreateCatalog(null, _bag, _bag2, _seedUpgrade);
         _relics = new FakeRelics();
-        _forest = new FakeForest();
+        _run = new FakeCoopRun();
+        _settings = ScriptableObject.CreateInstance<CoopSettings>();
         _wallet = new Wallet();
         _upgrades = new UpgradeService(_catalog, _wallet);
         _view = new FakeView();
@@ -126,7 +128,7 @@ public class CoopUpgradePresenterTests
         _registry = new LocalPlayerRegistry();
         _playerObject = new GameObject("Player");
         _player = _playerObject.AddComponent<CoopPlayer>();
-        _presenter = new CoopUpgradePresenter(_view, _upgrades, _catalog, _money, _team, _registry, _cursor, _relics, _forest);
+        _presenter = new CoopUpgradePresenter(_view, _upgrades, _catalog, _money, _team, _registry, _cursor, _relics, _run, _settings);
         _presenter.Start();
     }
 
@@ -137,6 +139,7 @@ public class CoopUpgradePresenterTests
         _upgrades.Dispose();
         _wallet.Dispose();
         Object.DestroyImmediate(_playerObject);
+        Object.DestroyImmediate(_settings);
         Object.DestroyImmediate(_bag);
         Object.DestroyImmediate(_bag2);
         Object.DestroyImmediate(_seedUpgrade);
@@ -206,15 +209,15 @@ public class CoopUpgradePresenterTests
         Assert.AreEqual(7, _view.Seeds);
     }
 
+    // 세계수까지 베어야 끝나므로 전체는 숲 나무 수(999,999)가 아니라 목표(1,000,000)다.
     [Test]
-    public void Open_SetsForestProgress()
+    public void Open_SetsProgressAgainstTreeGoal()
     {
-        _forest.TreeCountValue = 1000;
-        _forest.FelledCountValue = 250;
+        _run.TreesFelledValue.Value = 250;
 
         Open();
 
-        Assert.AreEqual((250L, 1000L), _view.Progress);
+        Assert.AreEqual((250L, (long)_settings.TreeGoal), _view.Progress);
     }
 
     [Test]

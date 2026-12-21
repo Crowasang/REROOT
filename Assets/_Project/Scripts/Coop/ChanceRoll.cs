@@ -8,10 +8,4 @@ public static class ChanceRoll
     {
         return _chance > 0f && _roll < Mathf.Clamp01(_chance);
     }
-
-    /// <summary>맞으면 두 배, 아니면 그대로.</summary>
-    public static int DoubleIf(int _amount, float _chance, float _roll)
-    {
-        return Hit(_chance, _roll) ? _amount * 2 : _amount;
-    }
 }

@@ -19,12 +19,12 @@ MonoBehaviour:
   _category: 3
   _currency: 0
   _maxLevel: 5
-  _baseCost: 1225
+  _baseCost: 1500
   _costGrowth: 1.5
   _effects:
   - _stat: 19
     _modifierType: 0
-    _valuePerLevel: 500
+    _valuePerLevel: 250
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 7e2ce28822bd4056abc55d80ac4149a0, type: 2}

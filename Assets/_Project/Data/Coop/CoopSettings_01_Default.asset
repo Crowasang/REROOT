@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CoopSettings_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::CoopSettings
   _maxPlayers: 4
-  _backpackCapacity: 200
+  _backpackCapacity: 100
   _woodPerChunk: 5
   _floorChunkLimit: 300
   _pickupRadius: 1
@@ -25,10 +25,10 @@ MonoBehaviour:
   _feedEmptySeconds: 4
   _grindWoodPerSecond: 2
   _grindSpeedByPlayers:
-  - 0.3
-  - 0.44
-  - 0.67
   - 1
+  - 1.6
+  - 2.35
+  - 3.3
   _feedFlightSeconds: 0.6
   _moneyPerWood: 1
   _grindRange: 7
@@ -53,6 +53,7 @@ MonoBehaviour:
   _treeTrunkRadius: 0.3
   _treeHardnessDistance: 100
   _treeHardnessPerDistance: 0.5
+  _treeHealthSquaredGrowth: 0.15
   _forestLayoutVersion: 3
   _hitBatchSize: 480
   _autoSaveSeconds: 30
