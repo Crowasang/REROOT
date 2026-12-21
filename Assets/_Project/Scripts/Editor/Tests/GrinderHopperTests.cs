@@ -77,4 +77,26 @@ public class GrinderHopperTests
 
         Assert.AreEqual((long)int.MaxValue + 10L, _hopper.TotalAdded);
     }
+
+    [Test]
+    public void Restore_SetsStoredWithoutCountingAsAdded()
+    {
+        GrinderHopper _hopper = new();
+
+        _hopper.Restore(50);
+
+        Assert.AreEqual(50, _hopper.Stored);
+        Assert.AreEqual(0, _hopper.TotalAdded);
+    }
+
+    [Test]
+    public void Restore_Negative_StoresZero()
+    {
+        GrinderHopper _hopper = new();
+        _hopper.Add(5);
+
+        _hopper.Restore(-3);
+
+        Assert.AreEqual(0, _hopper.Stored);
+    }
 }

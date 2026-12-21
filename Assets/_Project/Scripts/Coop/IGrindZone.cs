@@ -27,6 +27,9 @@ public interface IGrindZone
     /// <summary>서버 전용. 플레이어가 아닌 넣는 쪽(일꾼)이 가방에서 이미 뺀 양을 넣는다. 플레이어 E 넣기처럼 통나무가 날아가 닿은 뒤 투입구에 들어간다.</summary>
     void ServerFeed(NetworkObject _source, int _amount);
 
+    /// <summary>서버 전용. 세이브에 남길 안에 든 목재 양. 서버가 돌지 않으면(되살리기 전·끝난 뒤) null.</summary>
+    int? ServerSavedStored { get; }
+
     /// <summary>서버 전용. 안에 든 목재를 모두 버린다(판 초기화용).</summary>
     void ServerClear();
 }

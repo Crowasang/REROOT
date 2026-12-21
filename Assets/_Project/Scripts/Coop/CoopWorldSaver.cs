@@ -23,6 +23,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
     private readonly CoopSettings _settings;
     private readonly IForest _forest;
     private readonly ITutorial _tutorial;
+    private readonly IGrindZone _grindZone;
     private readonly NetworkManager _networkManager;
     private readonly CompositeDisposable _disposables = new();
 
@@ -36,6 +37,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         CoopSettings _settings,
         IForest _forest,
         ITutorial _tutorial,
+        IGrindZone _grindZone,
         NetworkManager _networkManager)
     {
         this._store = _store;
@@ -47,6 +49,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         this._settings = _settings;
         this._forest = _forest;
         this._tutorial = _tutorial;
+        this._grindZone = _grindZone;
         this._networkManager = _networkManager;
     }
 
@@ -111,6 +114,7 @@ public sealed class CoopWorldSaver : IStartable, IDisposable
         _world.TutorialStep = _tutorial.IsRestored ? _tutorial.StepIndex.CurrentValue : _store.Snapshot?.TutorialStep ?? 0;
         _world.TutorialProgress = _tutorial.IsRestored ? _tutorial.Progress.CurrentValue : _store.Snapshot?.TutorialProgress ?? 0;
         // 숲을 아직 깔기 전이면 마지막 저장 숲을 그대로 둔다.
+        _world.GrinderWood = _grindZone.ServerSavedStored ?? _store.Snapshot?.GrinderWood ?? 0;
         _world.Forest = _forest.Stage != null ? ForestSaveData.From(_forest, _settings.ForestLayoutVersion) : _store.Snapshot?.Forest;
         return _world;
     }

@@ -75,6 +75,7 @@ public class CoopSoundPresenterTests
         public ReadOnlyReactiveProperty<long> FedTotalView => Fed;
         public Vector3 DropPoint => new(1f, 2f, 3f);
         public int ServerFreeSpace => int.MaxValue;
+        public int? ServerSavedStored => null;
 
         public int ServerAdd(int _amount) => _amount;
         public void ServerFeed(Unity.Netcode.NetworkObject _source, int _amount) { }

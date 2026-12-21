@@ -42,6 +42,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     private IStatService _stats;
     private NetworkTickSystem _tickSystem;
     private GrinderHopper _hopper;
+    private ICoopWorldStore _worldStore;
     // E로 넣어 투입구로 날아가는 중인 목재. 도착해야 투입구에 들어가고, 날아가는 동안에도 자리는 맡아 둔다.
     private GrinderFeedQueue _feedQueue;
     private Grinder _machineGrinder;
@@ -60,10 +61,13 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     // 투입구에 제한이 없으므로 서버가 돌고 있으면 늘 받을 수 있다.
     public int ServerFreeSpace => _hopper == null ? 0 : int.MaxValue;
 
+    public int? ServerSavedStored => _hopper == null ? null : _hopper.Stored;
+
     [Inject]
-    public void Construct(CoopSettings _settings, IWallet _wallet, IStatService _stats, ILocalPlayer _localPlayer)
+    public void Construct(CoopSettings _settings, IWallet _wallet, IStatService _stats, ILocalPlayer _localPlayer, ICoopWorldStore _worldStore)
     {
         this._settings = _settings;
+        this._worldStore = _worldStore;
         this._wallet = _wallet;
         this._stats = _stats;
         GetComponent<SphereCollider>().radius = _settings.GrindRange;
@@ -82,9 +86,11 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         if (IsServer)
         {
             _hopper = new GrinderHopper();
+            // 호스트 세이브에 남은 분쇄기 안 목재를 되살린다(처음부터면 0).
+            _hopper.Restore(_worldStore?.Snapshot?.GrinderWood ?? 0);
             _feedQueue = new GrinderFeedQueue();
             _machineGrinder = new Grinder(EvaluateGrindSpeed());
-            _stored.Value = 0;
+            _stored.Value = _hopper.Stored;
             _tickSystem = NetworkManager.NetworkTickSystem;
             _tickSystem.Tick += HandleTick;
         }

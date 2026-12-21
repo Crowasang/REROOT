@@ -37,6 +37,12 @@ public sealed class GrinderHopper
         return _taken;
     }
 
+    /// <summary>세이브에서 되살린다: 안에 든 양만 _amount로 맞추고 넣은 총량은 늘리지 않는다(넣기 소리·튜토리얼이 반응하지 않게).</summary>
+    public void Restore(int _amount)
+    {
+        _stored = Mathf.Max(0, _amount);
+    }
+
     /// <summary>투입구를 비운다(판 초기화용).</summary>
     public void Clear()
     {
