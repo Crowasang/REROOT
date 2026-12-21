@@ -134,11 +134,11 @@ public class CoopHudTests
     }
 
     [Test]
-    public void SetTrees_ShowsTreesLeftInFull_WithIconBeforeNumber()
+    public void SetTrees_ShowsFelledOverGoal_Shortened_WithIconBeforeNumber()
     {
         _hud.SetTrees(1234, 1000000);
 
-        Assert.AreEqual("Trees left 998,766", _treesText.text);
+        Assert.AreEqual("1,234 / 1M", _treesText.text);
         Assert.AreEqual(-(_treesText.preferredWidth + 10f), _treesIcon.anchoredPosition.x, 0.01f);
     }
 

@@ -3,6 +3,7 @@ using R3;
 using VContainer.Unity;
 
 // 협동 강화창(Tab)과 팀 강화를 잇는다. 어디서든 Tab으로 열고 닫으며, 열려 있어도 게임은 멈추지 않는다(멀티).
+// 숲 지도(M)와는 하나만 켜진다: M을 누르면 강화창은 커서를 건드리지 않고 조용히 닫힌다(커서는 지도가 이어 쓴다).
 // 열면 커서를 풀고, 닫기 버튼·Tab으로 닫으면 다시 잠근다. ESC로 닫으면 커서는 풀린 채로 둔다(ESC는 원래 커서를 푸는 키).
 // 노드 상태는 팀 돈(ITeamMoney)과 이 컴퓨터의 협동 강화 레벨(IUpgradeService, 호스트 값으로 맞춰짐)로 그린다.
 public sealed class CoopUpgradePresenter : IStartable, IDisposable
@@ -10,6 +11,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
     private const double FOREST_PROGRESS_INTERVAL = 0.25;
 
     private readonly ICoopUpgradeView _view;
+    private readonly IForestMapView _mapView;
     private readonly IUpgradeService _upgrades;
     private readonly UpgradeCatalog _catalog;
     private readonly ITeamMoney _teamMoney;
@@ -22,10 +24,11 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
     private readonly CompositeDisposable _disposables = new();
     private bool _isOpen;
 
-    public CoopUpgradePresenter(ICoopUpgradeView _view, IUpgradeService _upgrades, UpgradeCatalog _catalog, ITeamMoney _teamMoney,
+    public CoopUpgradePresenter(ICoopUpgradeView _view, IForestMapView _mapView, IUpgradeService _upgrades, UpgradeCatalog _catalog, ITeamMoney _teamMoney,
         ITeamUpgrades _teamUpgrades, ILocalPlayer _localPlayer, ICoopCursor _cursor, IRelics _relics, ICoopRun _run, CoopSettings _settings)
     {
         this._view = _view;
+        this._mapView = _mapView;
         this._upgrades = _upgrades;
         this._catalog = _catalog;
         this._teamMoney = _teamMoney;
@@ -45,6 +48,7 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         _view.OnCloseRequested.Subscribe(_ => Close(true)).AddTo(_disposables);
         // ESC로 닫으면 Tab으로 닫을 때처럼 커서를 다시 잠근다(안 그러면 커서가 창 밖으로 나간다).
         _view.OnCancelRequested.Subscribe(_ => Close(true)).AddTo(_disposables);
+        _mapView.OnToggleRequested.Subscribe(_ => HideForOtherWindow()).AddTo(_disposables);
         _view.OnNodeClicked.Subscribe(_teamUpgrades.RequestPurchase).AddTo(_disposables);
 
         _teamUpgrades.OnPurchaseResult.Subscribe(HandlePurchaseResult).AddTo(_disposables);
@@ -99,6 +103,18 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
         _isOpen = false;
         _view.Hide();
         _cursor.CloseWindow(_relockCursor);
+    }
+
+    // 다른 창(숲 지도)이 이어 열린다. 커서 창 상태는 그 창이 OpenWindow로 이어 쓰니 건드리지 않는다.
+    private void HideForOtherWindow()
+    {
+        if (!_isOpen)
+        {
+            return;
+        }
+
+        _isOpen = false;
+        _view.Hide();
     }
 
     private void RefreshIfOpen()
