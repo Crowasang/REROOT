@@ -10,6 +10,9 @@ public class CrewSettings : ScriptableObject
     [Tooltip("강화 없는 휘두르기 빠르기 = 공격 속도 × 이 비율. 작업 속도 강화(효율)는 휘두르기만 빠르게 한다.")]
     [SerializeField, Range(0.05f, 1f)] private float _swingSpeedRatio = 0.5f;
 
+    [Tooltip("일꾼이 받는 공격 범위 몫(팀 공격 반지름 × 이 값). 일꾼은 늘 녹슨 도끼를 들고, 마지막에 숲을 쓸어버리는 건 플레이어 몫이라 줄여 둔다.")]
+    [SerializeField, Range(0.05f, 1f)] private float _attackRadiusShare = 0.5f;
+
     [Tooltip("나무 앞 이 거리(m)에서 멈춰 벤다.")]
     [SerializeField, Min(0.1f)] private float _chopDistance = 1.6f;
 
@@ -33,6 +36,7 @@ public class CrewSettings : ScriptableObject
 
     public float BaseEfficiency => _baseEfficiency;
     public float SwingSpeedRatio => _swingSpeedRatio;
+    public float AttackRadiusShare => _attackRadiusShare;
     public float ChopDistance => _chopDistance;
     public float UnloadDistance => _unloadDistance;
     public float GrinderStandRadius => _grinderStandRadius;

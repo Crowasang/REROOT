@@ -333,7 +333,7 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
         _swingsPerSecond = 1f / CrewMath.SwingInterval(_attacksPerSecond, _swingRatio);
         _damageShare = CrewMath.DamageShare(_settings.BaseEfficiency, _settings.SwingSpeedRatio);
         _damage = Mathf.Max(1, Mathf.RoundToInt(_stats.Evaluate(StatType.AttackDamage, _playerStats.Damage)));
-        _attackRadius = _stats.Evaluate(StatType.AttackRadius, _playerStats.AttackRadius);
+        _attackRadius = _stats.Evaluate(StatType.AttackRadius, _playerStats.AttackRadius) * _settings.AttackRadiusShare;
         _feedMultiplier = _stats.Evaluate(StatType.FeedSpeed, 1f);
         _animator.ServerSetMoveSpeed(_moveSpeed);
     }
