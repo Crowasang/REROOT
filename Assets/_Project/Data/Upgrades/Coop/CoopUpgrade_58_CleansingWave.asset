@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_cleansing_wave
   _displayName: Cleansing Wave
-  _description: 'Unlocks Cleansing Wave (R): a green wave fells every tree around you. Wood goes straight to the grinder.'
+  _description: 'Unlocks Cleansing Wave (R): a green wave fells every tree around you. Wood goes straight to the grinder and is ground at once.'
   _icon: {fileID: 21300000, guid: 4f00d8c050c3f544e83fe19111cfc548, type: 3}
   _category: 2
   _currency: 0
   _maxLevel: 1
-  _baseCost: 23200000
+  _baseCost: 93000000
   _costGrowth: 1
   _firstLevelCost: 0
   _effects:
@@ -30,6 +30,10 @@ MonoBehaviour:
   - _stat: 39
     _modifierType: 0
     _valuePerLevel: 1
+    _startLevel: 0
+  - _stat: 20
+    _modifierType: 1
+    _valuePerLevel: 50000
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 6712fe32b13346ba811d97b1f71809c7, type: 2}
@@ -56,6 +60,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2def869d4c044a00960bb3d1f3889a1d, type: 2}
   - {fileID: 11400000, guid: a52a95cfae814049afc52ed27630a595, type: 2}
   - {fileID: 11400000, guid: aff7d78307854da4a1e4c3ea6ff08068, type: 2}
+  - {fileID: 11400000, guid: 6df729d3bc88432a88b50e4835ad6961, type: 2}
+  - {fileID: 11400000, guid: 7d194a5a39c9429a9d564f439bda412f, type: 2}
   - {fileID: 11400000, guid: c483d946fef210c4c86548d75aa63be5, type: 2}
   - {fileID: 11400000, guid: ba9a1303287d4037b14a0d6b9d28dc0f, type: 2}
   - {fileID: 11400000, guid: 2cf0fc15959943c4b3ad927f2481dd5e, type: 2}
