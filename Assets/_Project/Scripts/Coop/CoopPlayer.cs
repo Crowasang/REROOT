@@ -30,6 +30,8 @@ public class CoopPlayer : NetworkBehaviour
     [SerializeField] private FirstPersonAttack _attack;
     [Tooltip("목재 순간이동(Q). 씨앗 강화로 열린다.")]
     [SerializeField] private PlayerWarp _warp;
+    [Tooltip("정화의 물결(R). 마지막 골드 강화로 열린다.")]
+    [SerializeField] private PlayerCleansingWave _cleansingWave;
     [Tooltip("루트 위치를 보내는 NetworkTransform(소유자 권한). 처음 자리로 순간이동할 때 쓴다.")]
     [SerializeField] private NetworkTransform _networkTransform;
 
@@ -67,6 +69,9 @@ public class CoopPlayer : NetworkBehaviour
 
     /// <summary>이 플레이어의 목재 순간이동(HUD가 남은 초를 읽는다)</summary>
     public PlayerWarp Warp => _warp;
+
+    /// <summary>이 플레이어의 정화의 물결(HUD가 남은 초를 읽는다)</summary>
+    public PlayerCleansingWave CleansingWave => _cleansingWave;
 
     // 내 플레이어의 시점 카메라(인스턴싱 숲의 시야 판정에 쓴다). 엔딩 연출 중에는 연출 카메라.
     public Camera Camera => _viewOverride != null ? _viewOverride : _camera;
@@ -135,6 +140,7 @@ public class CoopPlayer : NetworkBehaviour
         _movement.Bind(_input.Player.Move, _input.Player.Jump, () => _moveSpeed.Value, _statsData);
         _attack.Bind(_input.Player.Attack);
         _warp.Bind(_input.Player.Warp);
+        _cleansingWave.Bind(_input.Player.CleansingWave);
         _input.Player.Interact.performed += HandleInteractPressed;
         _input.Player.Enable();
     }
@@ -151,6 +157,7 @@ public class CoopPlayer : NetworkBehaviour
         _movement.Unbind();
         _attack.Unbind();
         _warp.Unbind();
+        _cleansingWave.Unbind();
     }
 
     private void ShowBody(bool _isVisible)
