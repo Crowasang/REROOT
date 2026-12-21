@@ -150,8 +150,6 @@ MonoBehaviour:
     _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +100%"
   - _english: +200% gold per wood
     _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +200%"
-  - _english: +400% gold per wood
-    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +400%"
   - _english: Sprint Boots I
     _korean: "\uC9C8\uC8FC \uC7A5\uD654 I"
   - _english: Sprint Boots II
@@ -328,10 +326,8 @@ MonoBehaviour:
     _korean: "\uB3C4\uB07C\uB97C \uB358\uC9C8 \uD655\uB960 +8%"
   - _english: +6% chance for lightning to strike
     _korean: "\uBC88\uAC1C\uAC00 \uCE60 \uD655\uB960 +6%"
-  - _english: Feed speed +50%
-    _korean: "\uB123\uAE30 \uC18D\uB3C4 +50%"
-  - _english: +40% gold per wood
-    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +40%"
+  - _english: Feed speed +100%
+    _korean: "\uB123\uAE30 \uC18D\uB3C4 +100%"
   - _english: +25% gold per wood
     _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +25%"
   - _english: +10% chance for double gold
