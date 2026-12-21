@@ -50,6 +50,8 @@ public sealed class ForestMapPresenter : IStartable, IDisposable
         _view.OnCancelRequested.Subscribe(_ => Close(true)).AddTo(_disposables);
         // 나가거나 연결이 끊겨 내 플레이어가 없어지면 닫는다.
         _localPlayer.Player.Where(_player => _player == null).Subscribe(_ => Close(false)).AddTo(_disposables);
+        // 지도 위에서 Tab 창을 열고 닫으면 커서가 다시 잠긴다(창 상태는 하나). 그러면 지도도 닫는다(안 그러면 어두운 지도 밑에서 게임이 움직인다).
+        _cursor.IsLocked.Where(_isLocked => _isLocked && _isOpen).Subscribe(_ => Close(false)).AddTo(_disposables);
     }
 
     public void Dispose()
@@ -75,6 +77,7 @@ public sealed class ForestMapPresenter : IStartable, IDisposable
         _view.SetMap(_painter.Texture);
         _view.Show();
         Refresh();
+        // 열기를 마친 뒤 커서를 푼다(위의 잠김 감시가 여는 도중에 닫지 않게).
         _cursor.OpenWindow();
         _refreshLoop = Observable.Interval(TimeSpan.FromSeconds(_mapSettings.RefreshSeconds)).Subscribe(_ => Refresh());
     }
@@ -129,7 +132,8 @@ public sealed class ForestMapPresenter : IStartable, IDisposable
             ForestMapCoords.NormalizedOf(GRINDER_POSITION, _area),
             ForestMapCoords.NormalizedOf(_worldTree.transform.position, _area),
             ForestMapCoords.NormalizedOf(_me.transform.position, _area),
-            ForestMapCoords.YawToMap(_me.transform.eulerAngles.y),
+            // 몸 루트(물리)는 돌지 않고 카메라·몸 모델만 돈다. 바라보는 쪽은 카메라로 읽는다.
+            ForestMapCoords.YawToMap(_me.Camera.transform.eulerAngles.y),
             _others,
             _relics);
     }
