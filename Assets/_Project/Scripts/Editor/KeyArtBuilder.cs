@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // 게임 대표 그림(KeyArt)과 앱 아이콘을 넣는다. 그림은 VARCO로 뽑아 Art/Varco/UI에 있다(git 밖).
 // 메뉴 REROOT/Build Title Key Art: 열린 TitleScene의 메인 화면 뒤에 그림을 깐다. 다시 돌리면 새로 만든다. 씬 저장은 직접 한다.
 // 메뉴 REROOT/Set App Icon: 빌드한 게임의 아이콘을 바꾼다(ProjectSettings가 바뀐다).
-// 메뉴 REROOT/Set Splash Screen: 켤 때 Unity 로고 대신 대표 그림 위에 앱 아이콘을 보인다(ProjectSettings가 바뀐다).
+// 메뉴 REROOT/Set Splash Screen: 켤 때 Unity 로고·로고 그림 없이 번쩍임 경고와 같은 어두운 색만 잠깐 보이게 한다(ProjectSettings가 바뀐다).
 // 로딩 화면(LoadingScreenBuilder)과 메인 화면(TitleSceneBuilder)도 Create로 같은 그림을 깐다.
 public static class KeyArtBuilder
 {
@@ -20,6 +20,8 @@ public static class KeyArtBuilder
     private const string TEXT_MATERIAL_PATH = "Assets/_Project/Art/UI/M_Text_01_KeyArt.mat";
     private const string ROOT_NAME = "KeyArt";
     private static readonly Color DIM_COLOR = new(0.02f, 0.05f, 0.03f);
+    // 켤 때 잠깐 보이는 색: 번쩍임 경고 배경(PhotosensitivityPanelBuilder)과 같다.
+    private static readonly Color LAUNCH_COLOR = new(0.02f, 0.03f, 0.02f);
 
     [MenuItem("REROOT/Build Title Key Art")]
     public static void BuildTitle()
@@ -65,32 +67,18 @@ public static class KeyArtBuilder
     [MenuItem("REROOT/Set Splash Screen")]
     public static void SetSplashScreen()
     {
-        // 시작 화면 로고는 스프라이트만 받는다. 앱 아이콘으로도 그대로 쓸 수 있다.
-        if (AssetImporter.GetAtPath(ICON_PATH) is TextureImporter _importer && _importer.textureType != TextureImporterType.Sprite)
-        {
-            _importer.textureType = TextureImporterType.Sprite;
-            _importer.spriteImportMode = SpriteImportMode.Single;
-            _importer.SaveAndReimport();
-        }
-
-        Sprite _background = LoadSprite();
-        Sprite _logo = AssetDatabase.LoadAssetAtPath<Sprite>(ICON_PATH);
-        if (_background == null || _logo == null)
-        {
-            Debug.LogError("[시작 화면] 대표 그림이나 앱 아이콘을 못 읽었다");
-            return;
-        }
-
+        // 팀 로고가 없어 로고는 넣지 않는다. 게임 이름과 대표 그림은 메인 화면이 보여 준다.
+        // 시작 화면을 아예 끄면 첫 장면을 읽는 동안 창이 하얗게 번쩍여서, 번쩍임 경고와 같은 어두운 색만 깔아 둔다.
         PlayerSettings.SplashScreen.show = true;
         PlayerSettings.SplashScreen.showUnityLogo = false;
-        PlayerSettings.SplashScreen.drawMode = PlayerSettings.SplashScreen.DrawMode.AllSequential;
-        PlayerSettings.SplashScreen.background = _background;
-        PlayerSettings.SplashScreen.backgroundColor = DIM_COLOR;
-        PlayerSettings.SplashScreen.overlayOpacity = 0.35f;
-        PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Dolly;
-        PlayerSettings.SplashScreen.logos = new[] { PlayerSettings.SplashScreenLogo.Create(2f, _logo) };
+        PlayerSettings.SplashScreen.background = null;
+        PlayerSettings.SplashScreen.backgroundPortrait = null;
+        PlayerSettings.SplashScreen.backgroundColor = LAUNCH_COLOR;
+        PlayerSettings.SplashScreen.overlayOpacity = 0f;
+        PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Static;
+        PlayerSettings.SplashScreen.logos = new PlayerSettings.SplashScreenLogo[0];
         AssetDatabase.SaveAssets();
-        Debug.Log($"[시작 화면] Unity 로고 숨김={!PlayerSettings.SplashScreen.showUnityLogo}, 대표 그림+앱 아이콘으로 바꿨다.");
+        Debug.Log($"[시작 화면] Unity 로고 숨김={!PlayerSettings.SplashScreen.showUnityLogo}, 로고 {PlayerSettings.SplashScreen.logos.Length}개");
     }
 
     /// <summary>부모 맨 뒤에 그림을 깔고 그 위를 _dim만큼 어둡게 덮는다. 화면 비율이 달라도 빈 곳 없이 채운다.</summary>
