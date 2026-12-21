@@ -5,7 +5,7 @@ using UnityEngine;
 [Serializable]
 public class GroundPropKind
 {
-    [Tooltip("메시 하나·재질 하나인 프리팹(인스턴싱으로 그린다). 콜라이더는 쓰지 않는다.")]
+    [Tooltip("메시 하나·재질 하나인 프리팹(모델 하나를 나눠 쓴다). 콜라이더는 쓰지 않는다.")]
     [SerializeField] private GameObject _prefab;
     [Tooltip("나무 자리 하나에 이 소품이 놓일 확률. 모든 종류의 합이 1을 넘지 않게 둔다.")]
     [SerializeField, Range(0f, 1f)] private float _chancePerSlot = 0.1f;

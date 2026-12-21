@@ -53,6 +53,7 @@ public class AudioPlayer : MonoBehaviour, IAudioService
     public void Construct(SoundLibrary _library)
     {
         this._library = _library;
+        _library?.PreloadSfx();
     }
 
     public void PlaySfx(SoundId _id)

@@ -55,6 +55,7 @@ public sealed class LogPullPresenter : IStartable, IDisposable
         _root = new GameObject("LogPull");
         _pool = new ObjectPool<Transform>(CreateLog, _log => _log.gameObject.SetActive(true),
             _log => _log.gameObject.SetActive(false), DestroyLog, false, 8, _settings.MaxFlying);
+        _pool.Warm(_settings.MaxFlying);
 
         _forest.OnTreeFelled.Subscribe(RecordFelled).AddTo(_disposables);
         _localPlayer.Player.Subscribe(BindPlayer).AddTo(_disposables);

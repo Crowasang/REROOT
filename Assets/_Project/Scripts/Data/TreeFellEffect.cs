@@ -1,21 +1,30 @@
 using UnityEngine;
 
-// 나무가 쓰러질 때 옆으로 눕지 않고 제자리에서 와르르 무너지는 연출의 수치와 파티클 프리팹.
-// TreeSpawner에 넣으면 그 숲의 나무가 이 연출을 쓰고, 비워 두면 기존(회색으로 물들고 사라짐) 연출이다.
+// 베인 나무가 튀어 오르며 사라지는 연출(TreePopRenderer)의 수치와 파티클 프리팹. TreeFellEffectPlayer가 쓴다.
 [CreateAssetMenu(fileName = "TreeFellEffect", menuName = "REROOT/Tree Fell Effect")]
 public class TreeFellEffect : ScriptableObject
 {
-    [Header("무너짐 모습")]
-    [Tooltip("전체 길이(초). 이 시간이 지나야 나무가 풀로 돌아가고 OnTreeFelled가 발행된다.")]
-    [SerializeField, Min(0.1f)] private float _duration = 0.7f;
-    [Tooltip("전체 중 휘청거리기만 하는 앞부분 비율(0~0.9)")]
-    [SerializeField, Range(0f, 0.9f)] private float _wobbleRatio = 0.25f;
-    [Tooltip("휘청거리는 좌우 거리(m)")]
-    [SerializeField, Min(0f)] private float _wobbleStrength = 0.08f;
-    [Tooltip("주저앉으며 가로가 커지는 정도(0.2면 20%)")]
-    [SerializeField, Min(0f)] private float _widthGrowth = 0.2f;
-    [Tooltip("무너지며 기울어지는 각도(도)")]
-    [SerializeField] private float _tiltDegrees = 8f;
+    [Header("튀는 모습")]
+    [Tooltip("튀어 오른 뒤 사라지기까지(초)")]
+    [SerializeField, Min(0.1f)] private float _duration = 0.55f;
+    [Tooltip("솟는 높이(m)")]
+    [SerializeField, Min(0f)] private float _popHeight = 3.2f;
+    [Tooltip("벤 사람 반대쪽으로 밀려나는 거리(m)")]
+    [SerializeField, Min(0f)] private float _popDistance = 3.5f;
+    [Tooltip("날아가며 구르는 각도(도)")]
+    [SerializeField] private float _popSpinDegrees = 230f;
+    [Tooltip("날아가는 방향이 좌우로 흩어지는 각도(도)")]
+    [SerializeField, Range(0f, 180f)] private float _popSpread = 35f;
+    [Tooltip("맞는 순간 위로 길쭉해지는 정도(0.3이면 30%)")]
+    [SerializeField, Range(0f, 1f)] private float _popStretch = 0.3f;
+    [Tooltip("이 비율이 지나면 작아지기 시작한다(0~1)")]
+    [SerializeField, Range(0f, 0.95f)] private float _popShrinkStart = 0.55f;
+    [Tooltip("맞는 순간 덮는 색과 세기, 길이(초)")]
+    [SerializeField] private Color _popFlashColor = new(1f, 0.93f, 0.75f);
+    [SerializeField, Range(0f, 1f)] private float _popFlashStrength = 0.18f;
+    [SerializeField, Min(0f)] private float _popFlashSeconds = 0.05f;
+    [Tooltip("한꺼번에 튀는 나무 수 상한. 넘는 나무는 그냥 사라진다.")]
+    [SerializeField, Min(0)] private int _popMaxCount = 600;
 
     [Header("파티클 프리팹")]
     [SerializeField] private ParticleSystem _leafPrefab;
@@ -33,10 +42,16 @@ public class TreeFellEffect : ScriptableObject
     [SerializeField, Min(1)] private int _poolMaxSize = 64;
 
     public float Duration => _duration;
-    public float WobbleRatio => _wobbleRatio;
-    public float WobbleStrength => _wobbleStrength;
-    public float WidthGrowth => _widthGrowth;
-    public float TiltDegrees => _tiltDegrees;
+    public float PopHeight => _popHeight;
+    public float PopDistance => _popDistance;
+    public float PopSpinDegrees => _popSpinDegrees;
+    public float PopSpread => _popSpread;
+    public float PopStretch => _popStretch;
+    public float PopShrinkStart => _popShrinkStart;
+    public Color PopFlashColor => _popFlashColor;
+    public float PopFlashStrength => _popFlashStrength;
+    public float PopFlashSeconds => _popFlashSeconds;
+    public int PopMaxCount => _popMaxCount;
     public ParticleSystem LeafPrefab => _leafPrefab;
     public ParticleSystem DustPrefab => _dustPrefab;
     public ParticleSystem DebrisPrefab => _debrisPrefab;

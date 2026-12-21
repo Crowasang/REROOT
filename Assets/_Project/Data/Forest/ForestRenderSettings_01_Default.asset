@@ -18,8 +18,8 @@ MonoBehaviour:
   _viewDistance: 150
   _fogStart: 90
   _fogEnd: 150
-  _chunkBuildsPerFrame: 8
-  _fallAnimationPoolMax: 64
+  _treesPerFrame: 300
+  _farTreeLodBias: 2
   _groundProps:
   - _prefab: {fileID: 1833920636011771096, guid: 703907a2918322349a340eacfe5cf0ae, type: 3}
     _chancePerSlot: 0.3
@@ -58,3 +58,4 @@ MonoBehaviour:
     _maxRootGap: 1
     _castShadows: 1
   _groundPropDistance: 70
+  _groundPropLodBias: 1

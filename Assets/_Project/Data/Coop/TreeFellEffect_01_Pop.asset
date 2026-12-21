@@ -10,13 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0735f11b6e6ee3340b7a3e93fd1f0e3b, type: 3}
-  m_Name: TreeFellEffect_01_Crumble
+  m_Name: TreeFellEffect_01_Pop
   m_EditorClassIdentifier: Assembly-CSharp::TreeFellEffect
-  _duration: 0.7
-  _wobbleRatio: 0.25
-  _wobbleStrength: 0.08
-  _widthGrowth: 0.2
-  _tiltDegrees: 8
+  _duration: 0.55
+  _popHeight: 3.2
+  _popDistance: 3.5
+  _popSpinDegrees: 230
+  _popSpread: 35
+  _popStretch: 0.3
+  _popShrinkStart: 0.55
+  _popFlashColor: {r: 1, g: 0.93, b: 0.75, a: 1}
+  _popFlashStrength: 0.18
+  _popFlashSeconds: 0.05
+  _popMaxCount: 600
   _leafPrefab: {fileID: 8055739547625621220, guid: 4fa32db5b689cdd42a6dbc3df12235ed, type: 3}
   _dustPrefab: {fileID: 3795065253681815862, guid: a1cee865032531a4eae0a75e69f4f311, type: 3}
   _debrisPrefab: {fileID: 8411414188444816668, guid: 3876e62a60e83e244a85e229afad771f, type: 3}

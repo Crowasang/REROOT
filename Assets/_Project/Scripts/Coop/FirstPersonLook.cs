@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer;
@@ -15,6 +16,9 @@ public class FirstPersonLook : MonoBehaviour
     private InputAction _lookAction;
     private readonly LookDeltaFilter _deltaFilter = new();
     private Vector2 _yawPitch;
+    // 타격 순간 화면이 튕기는 각도(x 위아래, y 기울기). 시점 값에는 섞지 않고 눈에만 더한다.
+    private Vector2 _kick;
+    private Tween _kickTween;
 
     /// <summary>지금 바라보는 좌우 각도(도). 이동 방향의 기준이다.</summary>
     public float Yaw => _yawPitch.x;
@@ -43,8 +47,21 @@ public class FirstPersonLook : MonoBehaviour
         ApplyRotation();
     }
 
+    /// <summary>화면을 _degrees(x 위아래, y 기울기)만큼 튕겼다가 _seconds 동안 제자리로 돌린다.</summary>
+    public void Kick(Vector2 _degrees, float _seconds)
+    {
+        _kickTween?.Kill();
+        _kickTween = DOVirtual.Float(1f, 0f, _seconds, _ratio =>
+        {
+            _kick = _degrees * _ratio;
+            ApplyRotation();
+        }).SetEase(Ease.OutQuad).SetLink(gameObject);
+    }
+
     public void Unbind()
     {
+        _kickTween?.Kill();
+        _kick = Vector2.zero;
         if (_lookAction == null)
         {
             return;
@@ -76,6 +93,6 @@ public class FirstPersonLook : MonoBehaviour
     private void ApplyRotation()
     {
         _body.localRotation = Quaternion.Euler(0f, _yawPitch.x, 0f);
-        _eye.localRotation = Quaternion.Euler(_yawPitch.y, 0f, 0f);
+        _eye.localRotation = Quaternion.Euler(_yawPitch.y + _kick.x, 0f, _kick.y);
     }
 }
