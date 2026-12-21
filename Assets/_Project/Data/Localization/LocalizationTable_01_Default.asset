@@ -411,6 +411,10 @@ MonoBehaviour:
     _korean: "{0}(\uC528\uC557) \uAD6C\uB9E4 \uC2DC \uACF5\uAC1C"
   - _english: Max out {0}
     _korean: "{0} \uB05D\uAE4C\uC9C0 \uC0AC\uAE30"
+  - _english: Forest Map (M)
+    _korean: "\uC232 \uC9C0\uB3C4 (M)"
+  - _english: Felled {0}%
+    _korean: "\uBCA4 \uB098\uBB34 {0}%"
   - _english: Trees left {0}
     _korean: "\uB0A8\uC740 \uB098\uBB34 {0}"
   - _english: The forest is {0}% cleared

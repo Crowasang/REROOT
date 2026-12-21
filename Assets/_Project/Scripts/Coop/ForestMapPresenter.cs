@@ -1,0 +1,136 @@
+using System;
+using System.Collections.Generic;
+using R3;
+using Unity.Netcode;
+using UnityEngine;
+using VContainer.Unity;
+
+// 숲 지도 창(M)과 숲을 잇는다. Tab 강화창처럼 어디서든 열고 닫으며 게임은 멈추지 않는다(멀티).
+// 다른 창·ESC 메뉴가 열려 있으면 열지 않는다(커서 창 상태는 하나라 겹치면 닫을 때 꼬인다).
+// 열려 있는 동안만 RefreshSeconds마다 지도 그림을 올리고 표시를 옮긴다(후반엔 1초에 수만 그루가 쓰러진다).
+public sealed class ForestMapPresenter : IStartable, IDisposable
+{
+    private static readonly Vector3 GRINDER_POSITION = Vector3.zero;
+
+    private readonly IForestMapView _view;
+    private readonly ForestMapPainter _painter;
+    private readonly IForest _forest;
+    private readonly ICoopRun _run;
+    private readonly CoopSettings _settings;
+    private readonly ForestMapSettings _mapSettings;
+    private readonly ILocalPlayer _localPlayer;
+    private readonly ICoopCursor _cursor;
+    private readonly NetworkManager _networkManager;
+    private readonly WorldTreeView _worldTree;
+    private readonly CompositeDisposable _disposables = new();
+    private readonly List<Vector2> _others = new();
+    private readonly List<Vector2> _relics = new();
+    private IDisposable _refreshLoop;
+    private bool _isOpen;
+
+    public ForestMapPresenter(IForestMapView _view, ForestMapPainter _painter, IForest _forest, ICoopRun _run, CoopSettings _settings,
+        ForestMapSettings _mapSettings, ILocalPlayer _localPlayer, ICoopCursor _cursor, NetworkManager _networkManager, WorldTreeView _worldTree)
+    {
+        this._view = _view;
+        this._painter = _painter;
+        this._forest = _forest;
+        this._run = _run;
+        this._settings = _settings;
+        this._mapSettings = _mapSettings;
+        this._localPlayer = _localPlayer;
+        this._cursor = _cursor;
+        this._networkManager = _networkManager;
+        this._worldTree = _worldTree;
+    }
+
+    public void Start()
+    {
+        _view.Hide();
+        _view.OnToggleRequested.Subscribe(_ => Toggle()).AddTo(_disposables);
+        _view.OnCancelRequested.Subscribe(_ => Close(true)).AddTo(_disposables);
+        // 나가거나 연결이 끊겨 내 플레이어가 없어지면 닫는다.
+        _localPlayer.Player.Where(_player => _player == null).Subscribe(_ => Close(false)).AddTo(_disposables);
+    }
+
+    public void Dispose()
+    {
+        _refreshLoop?.Dispose();
+        _disposables.Dispose();
+    }
+
+    private void Toggle()
+    {
+        if (_isOpen)
+        {
+            Close(true);
+            return;
+        }
+
+        if (_localPlayer.Player.CurrentValue == null || !_cursor.IsLocked.CurrentValue || _forest.Grid == null)
+        {
+            return;
+        }
+
+        _isOpen = true;
+        _view.SetMap(_painter.Texture);
+        _view.Show();
+        Refresh();
+        _cursor.OpenWindow();
+        _refreshLoop = Observable.Interval(TimeSpan.FromSeconds(_mapSettings.RefreshSeconds)).Subscribe(_ => Refresh());
+    }
+
+    private void Close(bool _relockCursor)
+    {
+        if (!_isOpen)
+        {
+            return;
+        }
+
+        _isOpen = false;
+        _refreshLoop?.Dispose();
+        _refreshLoop = null;
+        _view.Hide();
+        _cursor.CloseWindow(_relockCursor);
+    }
+
+    private void Refresh()
+    {
+        CoopPlayer _me = _localPlayer.Player.CurrentValue;
+        if (_me == null)
+        {
+            Close(false);
+            return;
+        }
+
+        _painter.Upload();
+
+        int _goal = Math.Max(1, _settings.TreeGoal);
+        int _felled = Math.Min(_run.TreesFelled.CurrentValue, _goal);
+        _view.SetStats(_felled * 100f / _goal, _goal - _felled);
+
+        Bounds _area = _forest.Grid.Area;
+        _others.Clear();
+        foreach (NetworkObject _object in _networkManager.SpawnManager.SpawnedObjectsList)
+        {
+            if (_object.TryGetComponent(out CoopPlayer _player) && _player != _me)
+            {
+                _others.Add(ForestMapCoords.NormalizedOf(_player.transform.position, _area));
+            }
+        }
+
+        _relics.Clear();
+        foreach (int _relic in _painter.FoundRelics)
+        {
+            Vector2 _cell = _forest.Grid.CellCenter(_relic);
+            _relics.Add(ForestMapCoords.NormalizedOf(new Vector3(_cell.x, 0f, _cell.y), _area));
+        }
+
+        _view.SetMarkers(
+            ForestMapCoords.NormalizedOf(GRINDER_POSITION, _area),
+            ForestMapCoords.NormalizedOf(_worldTree.transform.position, _area),
+            ForestMapCoords.NormalizedOf(_me.transform.position, _area),
+            ForestMapCoords.YawToMap(_me.transform.eulerAngles.y),
+            _others,
+            _relics);
+    }
+}

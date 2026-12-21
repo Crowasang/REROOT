@@ -87,6 +87,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private LeavePanel _leavePanel;
     [Tooltip("Tab으로 여는 팀 강화창")]
     [SerializeField] private CoopUpgradePanel _upgradePanel;
+    [Tooltip("숲 지도 창(M). REROOT/Coop/Build Forest Map이 만들고 연결한다.")]
+    [SerializeField] private ForestMapPanel _forestMapPanel;
     [Tooltip("100만 그루를 다 베면 모두에게 보이는 엔딩 창(메뉴 REROOT/Coop/Build Ending Panel)")]
     [SerializeField] private EndingPanel _endingPanel;
     [Tooltip("엔딩 연출 뒤에 올라가는 크레딧 화면(메뉴 REROOT/Coop/Build Credits Panel)")]
@@ -123,10 +125,11 @@ public class CoopLifetimeScope : LifetimeScope
                 "CoopScene의 CoopRunSync 오브젝트와 Data/Coop/RelicSettings_01_Default를 넣는다.");
         }
 
-        if (_forestMapSettings == null)
+        if (_forestMapSettings == null || _forestMapPanel == null)
         {
             throw new System.InvalidOperationException(
-                "[CoopLifetimeScope] 숲 지도 설정이 비어 있다(_forestMapSettings). Data/Coop/ForestMapSettings_01_Default를 넣는다.");
+                "[CoopLifetimeScope] 숲 지도 연결이 비어 있다(_forestMapSettings, _forestMapPanel). " +
+                "Data/Coop/ForestMapSettings_01_Default를 넣고, CoopScene을 연 채로 메뉴 REROOT/Coop/Build Forest Map을 실행한다.");
         }
 
         if (_endingPanel == null)
@@ -253,6 +256,9 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<WarpSlotPresenter>();
         _builder.RegisterEntryPoint<QuestPresenter>();
         _builder.RegisterEntryPoint<ForestCountPresenter>();
+        _builder.Register<ForestMapPainter>(Lifetime.Singleton);
+        _builder.RegisterComponent(_forestMapPanel).As<IForestMapView>();
+        _builder.RegisterEntryPoint<ForestMapPresenter>();
         _builder.RegisterEntryPoint<CoopCursorLock>().As<ICoopCursor>();
         _builder.RegisterEntryPoint<LeavePresenter>();
         _builder.RegisterEntryPoint<SettingsPresenter>();
