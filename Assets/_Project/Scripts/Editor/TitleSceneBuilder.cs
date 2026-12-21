@@ -59,6 +59,7 @@ public static class TitleSceneBuilder
         TitlePanel _title = CreateTitlePanel(_canvas.transform, _titleFont, _bodyFont);
         SettingsPanel _settings = CreateSettingsPanel(_canvas.transform, _titleFont, _bodyFont);
         ConnectPanel _connect = CreateConnectPanel(_canvas.transform, _titleFont, _bodyFont);
+        PhotosensitivityPanel _photosensitivity = PhotosensitivityPanelBuilder.Create(_canvas.transform, _titleFont, _bodyFont);
 
         GameObject _scopeObject = new("TitleLifetimeScope");
         TitleLifetimeScope _scope = _scopeObject.AddComponent<TitleLifetimeScope>();
@@ -66,6 +67,7 @@ public static class TitleSceneBuilder
         _scopeSerialized.FindProperty("_titlePanel").objectReferenceValue = _title;
         _scopeSerialized.FindProperty("_settingsPanel").objectReferenceValue = _settings;
         _scopeSerialized.FindProperty("_connectPanel").objectReferenceValue = _connect;
+        _scopeSerialized.FindProperty("_photosensitivityPanel").objectReferenceValue = _photosensitivity;
         _scopeSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.SaveScene(_scene, SCENE_PATH);
