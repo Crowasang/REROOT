@@ -114,10 +114,12 @@ MonoBehaviour:
     _korean: "\uB300\uD615 \uBC30\uB0AD III"
   - _english: Backpack +250%
     _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +250%"
-  - _english: Backpack +500%
-    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +500%"
-  - _english: Backpack +75%
-    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +75%"
+  - _english: Backpack +1,200%
+    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +1,200%"
+  - _english: Backpack +60%
+    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +60%"
+  - _english: Backpack +150%
+    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +150%"
   - _english: Grinder Overdrive I
     _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 I"
   - _english: Grinder Overdrive II
@@ -130,14 +132,14 @@ MonoBehaviour:
     _korean: "\uAD75\uC740 \uD1B5\uB098\uBB34"
   - _english: +20% wood
     _korean: "\uBAA9\uC7AC \uD68D\uB4DD +20%"
-  - _english: Grind speed +40%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +40%"
-  - _english: Grind speed +80%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +80%"
+  - _english: Grind speed +50%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +50%"
   - _english: Grind speed +200%
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +200%"
-  - _english: Grind speed +1,000%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +1,000%"
+  - _english: Grind speed +2,000%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +2,000%"
+  - _english: Grind speed +15,000%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +15,000%"
   - _english: Prime Timber I
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC I"
   - _english: Prime Timber II
@@ -368,8 +370,8 @@ MonoBehaviour:
     _korean: "\uD30C\uD3B8 \uBC18\uC9C0\uB984 +13%"
   - _english: Giant Pack
     _korean: "\uAC70\uB300 \uBC30\uB0AD"
-  - _english: Backpack +7500%
-    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +7500%"
+  - _english: Backpack +8,000%
+    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +8,000%"
   - _english: Quick Roots III
     _korean: "\uBE60\uB978 \uBFCC\uB9AC III"
   - _english: Wood recall comes 30% sooner
