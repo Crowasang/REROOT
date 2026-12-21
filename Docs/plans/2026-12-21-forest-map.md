@@ -29,7 +29,7 @@
 
 ---
 
-### 작업 1: 고비 판정과 HUD 큰 숫자
+### Task 1: 고비 판정과 HUD 큰 숫자
 
 **Files:**
 - Create: `Scripts/Coop/ForestMilestones.cs`, `Scripts/Data/ForestMapSettings.cs`, `Data/Coop/ForestMapSettings_01_Default.asset`
@@ -47,7 +47,7 @@
 - [ ] **5. `ForestCountPresenter`**: `ForestMilestones`로 `TreesFelled`를 보고 고비면 `ShowClearedNotice`.
 - [ ] **6. 번역 표 추가, 테스트 전체 통과 확인, 커밋** `feat: HUD에 남은 나무 수를 크게 보이고 10%마다 알림`
 
-### 작업 2: 지도 좌표 계산
+### Task 2: 지도 좌표 계산
 
 **Files:**
 - Create: `Scripts/Coop/ForestMapCoords.cs`
@@ -59,7 +59,7 @@
 - [ ] **1. 실패하는 테스트**: 가장 왼쪽 아래 칸 → (0,0), 가장 오른쪽 위 칸 → (size-1,size-1), 가운데 (0,0) → (0.5,0.5), 숲 밖 (area 너비 2배) → 1로 붙음, yaw 90 → 지도 -90(시계 방향 회전).
 - [ ] **2. 실패 확인, 3. 구현, 4. 통과 확인, 5. 커밋** `feat: 숲 지도 좌표 계산`
 
-### 작업 3: 지도 창(그림·표시·M키)
+### Task 3: 지도 창(그림·표시·M키)
 
 **Files:**
 - Create: `Scripts/UI/Views/IForestMapView.cs`, `Scripts/UI/ForestMapPanel.cs`, `Scripts/Coop/ForestMapPainter.cs`, `Scripts/Coop/ForestMapPresenter.cs`, `Scripts/Editor/ForestMapPanelBuilder.cs`(메뉴 `REROOT/Coop/Build Forest Map`, 프리팹 `Prefabs/UI/ForestMapPanel`, 씬에 놓고 `CoopLifetimeScope`에 연결)
@@ -76,7 +76,7 @@
 - [ ] **3. View + 빌더 메뉴**: 가운데 큰 정사각 `RawImage`(지도), 제목 "Forest Map (M)", 아래 "Felled {0}%"(소수 한 자리) · "Trees left {0}"(N0), 표시(분쇄기 흰 네모, 세계수 보라 별, 나 노란 화살표, 다른 사람 하늘색 점, 유물 씨앗 아이콘 `RelicHud`의 씨앗 그림). 입력은 `InputAction("ToggleForestMap", Button, "<Keyboard>/m")`·ESC(강화창 패널과 같은 방식).
 - [ ] **4. 메뉴 실행해 프리팹·씬 만들기, 번역 표, 테스트 전체·콘솔 오류 없음 확인, 커밋** `feat: M키 숲 지도`
 
-### 작업 4: 문서와 확인
+### Task 4: 문서와 확인
 
 - [ ] `Docs/ARCHITECTURE.md`(새 클래스 표, 등록), `CLAUDE.md` UI·트리 줄(숲 지도 한 줄), `Docs/GAME_DESIGN.md`(조작 M, HUD 남은 나무, 10% 알림). 커밋 `doc: 숲 지도와 남은 나무 숫자 반영`.
 - [ ] 개발 메뉴 `REROOT/Dev/Save/Forest 25%`로 세이브를 만들어 플레이 확인을 부탁한다(플레이 모드 들어가기 전에 알림).
