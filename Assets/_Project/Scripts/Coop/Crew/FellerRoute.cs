@@ -1,13 +1,13 @@
-// 쓰러진 나무 목재가 갈 곳(순수). 일꾼이 벴으면 늘 일꾼 가방(마지막 운반 강화는 일꾼에게 걸지 않는다).
+// 쓰러진 나무 목재가 갈 곳(순수). 일꾼이 벴으면 늘 일꾼 가방. 플레이어가 벤 것은 가방, 정화의 물결로 벤 것만 분쇄기.
 public static class FellerRoute
 {
-    public static FellerRouteKind For(bool _isCrew, bool _woodToGrinder)
+    public static FellerRouteKind For(bool _isCrew, bool _isWave)
     {
         if (_isCrew)
         {
             return FellerRouteKind.CrewBackpack;
         }
 
-        return _woodToGrinder ? FellerRouteKind.Grinder : FellerRouteKind.PlayerBackpack;
+        return _isWave ? FellerRouteKind.Grinder : FellerRouteKind.PlayerBackpack;
     }
 }

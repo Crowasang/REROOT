@@ -35,7 +35,7 @@ public sealed class SplinterSkill : ISwingSkill
         float _radius = _stats.Evaluate(StatType.SplinterRadius, _data.SplinterRadius);
         int _waves = Mathf.Max(0, Mathf.FloorToInt(_stats.Evaluate(StatType.SplinterChain, 0f)));
         ulong _owner = _context.OwnerClientId;
-        int _maxHits = FinalSweep.MaxHits(_stats.Evaluate(StatType.SplinterMaxHits, _data.SplinterMaxHits));
+        int _maxHits = SplinterLimit.MaxHits(_stats.Evaluate(StatType.SplinterMaxHits, _data.SplinterMaxHits));
         SplinterChain.Run(_context.FelledPositions, _waves, _maxHits,
             (_center, _results) => _forest.QueryHittable(_center, _radius, _results),
             _index =>

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51a1b85a7686e7345b4f536172165efc, type: 3}
   m_Name: PlayerStats_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStatsData
-  _moveSpeed: 5
+  _moveSpeed: 7
   _jumpHeight: 1.4
   _airGravityScale: 0.85
   _jumpBufferSeconds: 0.12

@@ -49,6 +49,21 @@ public class SoundLibrary : ScriptableObject
     public float SpatialMinDistance => _spatialMinDistance;
     public float SpatialMaxDistance => _spatialMaxDistance;
 
+    /// <summary>효과음을 미리 읽어 둔다. 처음 나는 순간 파일을 읽느라 화면이 멈칫하지 않게 게임을 켤 때 부른다.</summary>
+    public void PreloadSfx()
+    {
+        foreach (SfxEntry _entry in _sfx)
+        {
+            foreach (AudioClip _clip in _entry.Clips)
+            {
+                if (_clip != null)
+                {
+                    _clip.LoadAudioData();
+                }
+            }
+        }
+    }
+
     public bool TryGetSfx(SoundId _id, out SfxEntry _entry)
     {
         foreach (SfxEntry _candidate in _sfx)

@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ca648221d8e8394089d47c0dd0170da, type: 3}
   m_Name: CleansingWaveSettings_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::CleansingWaveSettings
-  _radius: 80
-  _expandSeconds: 2
+  _radius: 120
+  _expandSeconds: 1.8
   _cooldownSeconds: 10
-  _maxFellsPerTick: 60
+  _maxFellsPerTick: 200
   _ringColor: {r: 0.35, g: 0.85, b: 0.45, a: 0.6}
   _ringWidth: 3
   _ringHeight: 0.3

@@ -1,11 +1,9 @@
-using System.Threading;
-using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 // 내 근처에 꺼내 놓은 나무 한 그루의 겉모습. 체력·판정은 숲(IForest)이 번호로 맡고, 이 오브젝트는 보이기만 한다.
-// TreeSpawner가 풀에서 꺼내 Bind로 번호·종류·남은 체력을 맞추고, 숲이 맞았다고 알리면 PlayHit/PlayFallAsync를 부른다.
+// TreeSpawner가 풀에서 꺼내 Bind로 번호·종류·남은 체력을 맞추고, 숲이 맞았다고 알리면 PlayHit을 부른다. 쓰러지면 바로 풀로 돌아가고 튀는 모습은 TreePopRenderer가 그린다.
 // 콜라이더는 플레이어가 베지 않고 걸어서 지나가지 못하게 막는 용도로만 남는다.
-// 나무 종류를 늘릴 때는 이 클래스를 상속하고, 특별한 연출이 필요하면 OnDamaged/FallAsync를 재정의한다.
+// 나무 종류를 늘릴 때는 이 클래스를 상속하고, 특별한 연출이 필요하면 OnDamaged를 재정의한다.
 public abstract class Trees : MonoBehaviour
 {
     [SerializeField] private Collider _collider;
@@ -16,8 +14,6 @@ public abstract class Trees : MonoBehaviour
     [SerializeField, ReadOnly] private TreeData _data;
     [SerializeField, ReadOnly] private int _currentHp;
     [SerializeField, ReadOnly] private int _maxHp = 1;
-
-    private TreeFellEffect _fellEffect;
 
     public int Index => _index;
     public TreeData Data => _data;
@@ -37,12 +33,6 @@ public abstract class Trees : MonoBehaviour
         _view.ResetView();
     }
 
-    /// <summary>쓰러짐 방식을 정한다. null이면 기존 연출(회색으로 물들고 사라짐).</summary>
-    public void SetFellEffect(TreeFellEffect _effect)
-    {
-        _fellEffect = _effect;
-    }
-
     /// <summary>맞은 흔들림. 숲이 이미 체력을 깎았으므로 여기서는 보이는 체력만 맞춘다.</summary>
     public void PlayHit(int _damage)
     {
@@ -50,23 +40,9 @@ public abstract class Trees : MonoBehaviour
         OnDamaged();
     }
 
-    /// <summary>쓰러지는 연출. 그동안 길을 막지 않게 콜라이더를 끈다. 끝나면 TreeSpawner가 풀로 돌려준다.</summary>
-    public UniTask PlayFallAsync(CancellationToken _token)
-    {
-        _currentHp = 0;
-        _collider.enabled = false;
-        return FallAsync(_token);
-    }
-
     // 맞았지만 아직 서 있을 때의 반응
     protected virtual void OnDamaged()
     {
         _view.PlayHit((float)_currentHp / _maxHp);
-    }
-
-    // 쓰러지는 연출. 애니메이션이나 특수 효과가 필요한 나무는 재정의한다.
-    protected virtual UniTask FallAsync(CancellationToken _token)
-    {
-        return _fellEffect != null ? _view.PlayCrumbleAsync(_fellEffect, _token) : _view.PlayFallAsync(_token);
     }
 }

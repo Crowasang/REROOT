@@ -16,8 +16,8 @@ public sealed class ServerHitDealer
         this._fellers = _fellers;
     }
 
-    /// <summary>번호의 나무를 친다. 치명타는 나무마다 따로 굴린다. 이미 쓰러졌거나 없는 나무면 피해 0을 돌려준다.</summary>
-    public DamageHit DealTree(ulong _attackerClientId, int _index, int _damage, float _critChance, float _critMultiplier)
+    /// <summary>번호의 나무를 친다. 치명타는 나무마다 따로 굴린다. 이미 쓰러졌거나 없는 나무면 피해 0을 돌려준다. _isWave = 정화의 물결 타격(목재가 분쇄기로 바로 간다).</summary>
+    public DamageHit DealTree(ulong _attackerClientId, int _index, int _damage, float _critChance, float _critMultiplier, bool _isWave = false)
     {
         if (!_forest.IsStanding(_index))
         {
@@ -25,7 +25,7 @@ public sealed class ServerHitDealer
         }
 
         int _amount = PlayerHit.RollDamage(_damage, _critChance, _critMultiplier, out bool _isCritical);
-        _fellers.Record(_index, _attackerClientId);
+        _fellers.Record(_index, _attackerClientId, _isWave);
         ForestHit _hit = _forest.Hit(_index, _amount, _isCritical);
         _networkForest.BroadcastHit(_index, _amount, _isCritical);
         return new DamageHit(_hit.Position, _amount, _isCritical, _hit.IsFelled);

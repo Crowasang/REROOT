@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_cleansing_wave
   _displayName: Cleansing Wave
-  _description: 'Unlocks Cleansing Wave (R): a green wave fells every tree around you. Wood goes straight to the grinder and is ground at once.'
+  _description: 'Unlocks Cleansing Wave (R): a green wave fells every tree around you. Wood from the wave goes straight to the grinder and is ground at once.'
   _icon: {fileID: 21300000, guid: 4f00d8c050c3f544e83fe19111cfc548, type: 3}
   _category: 2
   _currency: 0
@@ -23,10 +23,6 @@ MonoBehaviour:
   _costGrowth: 1
   _firstLevelCost: 0
   _effects:
-  - _stat: 35
-    _modifierType: 0
-    _valuePerLevel: 1
-    _startLevel: 0
   - _stat: 39
     _modifierType: 0
     _valuePerLevel: 1

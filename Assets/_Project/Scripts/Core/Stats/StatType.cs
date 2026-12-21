@@ -65,7 +65,7 @@ public enum StatType
     LightningTargets,
     // 협동: 한 번 휘두를 때 파편으로 넘어가는 나무 한도. 기본값은 PlayerStatsData.SplinterMaxHits.
     SplinterMaxHits,
-    // 협동: 1 이상이면 쓰러진 나무의 목재가 가방 대신 분쇄기로 바로 간다(가방이 차도 휘두르기를 막지 않음). 마지막 강화.
+    // 안 쓴다(정화의 물결로 벤 나무만 분쇄기로 바로 간다, TreeFellerLedger). 에셋이 번호로 저장하므로 자리만 남긴다.
     WoodToGrinder,
     // 협동: 일꾼 수(기본 0). 일꾼 고용 강화가 1씩 올린다. CrewDirector가 이 수만큼 스폰한다.
     CrewCount,

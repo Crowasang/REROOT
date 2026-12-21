@@ -290,6 +290,7 @@ MonoBehaviour:
   _relicSettings: {fileID: 11400000, guid: 7c72569cf4e3cd243b3fa36a6389702a, type: 2}
   _forestMapSettings: {fileID: 11400000, guid: fc708d0bb62b16244b1b5fe279f078bb, type: 2}
   _logPullSettings: {fileID: 11400000, guid: 25b09742b0f1149438be4d3a8b9e8134, type: 2}
+  _hitFeelSettings: {fileID: 11400000, guid: d10f0780386304b46889368535332bd9, type: 2}
   _playerPrefab: {fileID: 8834720480570924532, guid: 92a76c6c7176199408d59ce994f07c3b, type: 3}
   _injectedPrefabs:
   - {fileID: 8834720480570924532, guid: 92a76c6c7176199408d59ce994f07c3b, type: 3}
@@ -14319,7 +14320,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreeSpawner
   _treeRoot: {fileID: 1716512677}
-  _fellEffect: {fileID: 11400000, guid: ff0d8d49f454a4b4cac72370bb533734, type: 2}
   _poolDefaultCapacity: 1100
   _poolMaxSize: 1500
 --- !u!4 &1551294574

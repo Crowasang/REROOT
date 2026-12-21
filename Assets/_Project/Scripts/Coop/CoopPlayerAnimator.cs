@@ -1,3 +1,6 @@
+using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using R3;
 using Unity.Netcode;
 using UnityEngine;
@@ -38,6 +41,7 @@ public class CoopPlayerAnimator : NetworkBehaviour
     private readonly CompositeDisposable _spawnDisposables = new();
     private Vector3 _lastPosition;
     private float _smoothedSpeed;
+    private CancellationTokenSource _hitStopCts;
 
     private void Awake()
     {
@@ -58,6 +62,7 @@ public class CoopPlayerAnimator : NetworkBehaviour
         {
             _attack.OnSwing.Subscribe(_ =>
             {
+                EndHitStop();
                 PlayChop(_armsAnimator);
                 PlayChop(_bodyAnimator);
                 _swingCount.Value++;
@@ -77,6 +82,7 @@ public class CoopPlayerAnimator : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        EndHitStop();
         _swingCount.OnValueChanged -= HandleSwingCountChanged;
         _spawnDisposables.Clear();
     }
@@ -133,6 +139,42 @@ public class CoopPlayerAnimator : NetworkBehaviour
         }
 
         _bodyAnimator.CrossFadeInFixedTime(PLANT_STATE_ID, PLANT_FADE_SECONDS, _bodyAnimator.GetLayerIndex(LOCOMOTION_LAYER), 0f);
+    }
+
+    /// <summary>도끼가 박힌 것처럼 1인칭 팔을 _seconds 동안 멈춘다(내 화면만). 다음 휘두르기가 시작되면 바로 풀린다.</summary>
+    public void HitStop(float _seconds)
+    {
+        EndHitStop();
+        if (_seconds <= 0f || !IsSpawned)
+        {
+            return;
+        }
+
+        _hitStopCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
+        HitStopAsync(_seconds, _hitStopCts.Token).Forget();
+    }
+
+    private async UniTaskVoid HitStopAsync(float _seconds, CancellationToken _token)
+    {
+        _armsAnimator.speed = 0f;
+        bool _isCanceled = await UniTask.Delay(TimeSpan.FromSeconds(_seconds), cancellationToken: _token).SuppressCancellationThrow();
+        if (!_isCanceled)
+        {
+            _armsAnimator.speed = 1f;
+        }
+    }
+
+    private void EndHitStop()
+    {
+        if (_hitStopCts == null)
+        {
+            return;
+        }
+
+        _hitStopCts.Cancel();
+        _hitStopCts.Dispose();
+        _hitStopCts = null;
+        _armsAnimator.speed = 1f;
     }
 
     private void PlayChop(Animator _animator)

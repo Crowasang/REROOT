@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_trail_boots_3
   _displayName: Sprint Boots III
-  _description: +30% move speed
+  _description: +50% move speed
   _icon: {fileID: 21300000, guid: bb8da930bb2001d44b53ade9bb1da8d2, type: 3}
   _category: 3
   _currency: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 0
     _modifierType: 0
-    _valuePerLevel: 1.5
+    _valuePerLevel: 3.5
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 709027389d0147c591448ab1a1c7a1af, type: 2}

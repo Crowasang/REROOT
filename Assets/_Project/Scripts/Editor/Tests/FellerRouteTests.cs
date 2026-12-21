@@ -1,6 +1,6 @@
 using NUnit.Framework;
 
-// 쓰러진 나무 목재가 갈 곳: 일꾼이 벴으면 늘 일꾼 가방, 플레이어는 마지막 강화가 있으면 분쇄기.
+// 쓰러진 나무 목재가 갈 곳: 일꾼이 벴으면 늘 일꾼 가방, 플레이어는 가방, 정화의 물결로 벴으면 분쇄기.
 public class FellerRouteTests
 {
     [Test]
@@ -11,7 +11,7 @@ public class FellerRouteTests
     }
 
     [Test]
-    public void Player_WithWoodToGrinder_GoesToGrinder()
+    public void Player_WithWave_GoesToGrinder()
     {
         Assert.AreEqual(FellerRouteKind.Grinder, FellerRoute.For(false, true));
     }
