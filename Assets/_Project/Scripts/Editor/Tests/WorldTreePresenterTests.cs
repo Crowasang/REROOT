@@ -18,6 +18,7 @@ public class WorldTreePresenterTests
     private WorldTreeView _view;
     private Renderer _modelRenderer;
     private Renderer _mistRenderer;
+    private Renderer _farMistRenderer;
     private BoxCollider _mistWall;
     private Renderer _markRenderer;
     private WorldTreePresenter _presenter;
@@ -45,6 +46,11 @@ public class WorldTreePresenterTests
         _mistRenderer = GameObject.CreatePrimitive(PrimitiveType.Sphere).GetComponent<Renderer>();
         _mistRenderer.transform.SetParent(_mist);
         _mistRenderer.sharedMaterial = _mistMaterial;
+        Transform _farMist = new GameObject("FarMist").transform;
+        _farMist.SetParent(_root.transform);
+        _farMistRenderer = GameObject.CreatePrimitive(PrimitiveType.Sphere).GetComponent<Renderer>();
+        _farMistRenderer.transform.SetParent(_farMist);
+        _farMistRenderer.sharedMaterial = _mistMaterial;
         _mistWall = new GameObject("MistWall").AddComponent<BoxCollider>();
         _markRenderer = GameObject.CreatePrimitive(PrimitiveType.Sphere).GetComponent<Renderer>();
         _markRenderer.transform.SetParent(_root.transform);
@@ -52,6 +58,7 @@ public class WorldTreePresenterTests
         SerializedObject _serialized = new(_view);
         _serialized.FindProperty("_model").objectReferenceValue = _model;
         _serialized.FindProperty("_mist").objectReferenceValue = _mist;
+        _serialized.FindProperty("_farMist").objectReferenceValue = _farMist;
         _serialized.FindProperty("_mistWall").objectReferenceValue = _mistWall;
         _serialized.FindProperty("_mark").objectReferenceValue = _markRenderer.transform;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -95,6 +102,39 @@ public class WorldTreePresenterTests
     {
         Assert.AreEqual(_settings.Height, _view.ModelRoot.localScale.y, 1e-4f);
         Assert.AreEqual(_settings.MistRadius * 2f, _view.MistRoot.localScale.x, 1e-4f);
+    }
+
+    [Test]
+    public void Start_ScalesFarMistToRadiusAndHeight()
+    {
+        Vector3 _scale = _view.FarMistRoot.localScale;
+
+        Assert.AreEqual(_settings.FarMistRadius * 2f, _scale.x, 1e-4f);
+        Assert.AreEqual(_settings.FarMistHeight * 2f, _scale.y, 1e-4f);
+        Assert.AreEqual(_settings.FarMistRadius * 2f, _scale.z, 1e-4f);
+        Assert.Greater(_settings.FarMistHeight, _settings.Height, "먼 안개 기둥은 세계수보다 높아야 숲 위로 보인다");
+    }
+
+    [Test]
+    public void Start_FarMistGetsFarColorAndFogScale()
+    {
+        MaterialPropertyBlock _block = new();
+        _farMistRenderer.GetPropertyBlock(_block);
+
+        Assert.Less(Vector4.Distance(_settings.FarMistColor, _block.GetColor("_Color")), 1e-4f);
+        Assert.AreEqual(_settings.FarMistFogScale, _block.GetFloat("_FogScale"), 1e-5f);
+        Assert.AreEqual(_settings.FarMistEdgeSoftness, _block.GetFloat("_EdgeSoftness"), 1e-5f);
+        Assert.AreEqual(ShadowCastingMode.Off, _farMistRenderer.shadowCastingMode);
+    }
+
+    [Test]
+    public void Cleared_HidesFarMist()
+    {
+        Assert.IsTrue(_farMistRenderer.enabled);
+
+        _run.StateValue.Value = CoopRunState.Cleared;
+
+        Assert.IsFalse(_farMistRenderer.enabled);
     }
 
     [Test]

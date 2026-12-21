@@ -18,6 +18,11 @@ MonoBehaviour:
   _warnDistance: 40
   _checkSeconds: 0.25
   _mistColor: {r: 0.45, g: 0.2, b: 0.65, a: 0.75}
+  _farMistRadius: 160
+  _farMistHeight: 700
+  _farMistColor: {r: 0.3, g: 0.1, b: 0.45, a: 0.92}
+  _farMistFogScale: 0.12
+  _farMistEdgeSoftness: 0.6
   _sinkDepth: 25
   _markRadius: 3
   _hitsPerPlayer: 10
