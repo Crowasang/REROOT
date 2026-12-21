@@ -46,4 +46,14 @@ public class UpgradeCardRequirementTextTests
 
         Assert.AreEqual(UpgradeCardView.LOCKED_TEXT, _text);
     }
+
+    [Test]
+    public void Hidden_MaxedPrerequisitesRequired_ShowsMaxOut()
+    {
+        UpgradeTestUtil.SetRequiresMaxedPrerequisites(_upgrade, true);
+
+        string _text = UpgradeCardView.RequirementText(_upgrade, _previous, UpgradeNodeState.Hidden, null);
+
+        Assert.AreEqual(string.Format(UpgradeCardView.REQUIRES_MAXED_FORMAT, _previous.DisplayName), _text);
+    }
 }

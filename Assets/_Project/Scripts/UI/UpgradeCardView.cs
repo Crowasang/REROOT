@@ -11,6 +11,7 @@ public class UpgradeCardView : MonoBehaviour
     public const string REQUIRES_FORMAT = "Requires {0}";
     // 목재 강화가 씨앗 강화를 먼저 사야 열릴 때(씨앗 탭에서 찾게)
     public const string REQUIRES_SEED_FORMAT = "Requires {0} (seed)";
+    public const string REQUIRES_MAXED_FORMAT = "Max out {0}";
     public const string LOCKED_TEXT = "Locked";
     public const string NEEDS_RELICS_FORMAT = "Needs {0} relics";
 
@@ -131,7 +132,8 @@ public class UpgradeCardView : MonoBehaviour
             return _localization != null ? _localization.Text(LOCKED_TEXT) : LOCKED_TEXT;
         }
 
-        string _format = _requirement.Currency != _upgrade.Currency ? REQUIRES_SEED_FORMAT : REQUIRES_FORMAT;
+        string _format = _upgrade.RequiresMaxedPrerequisites ? REQUIRES_MAXED_FORMAT
+            : _requirement.Currency != _upgrade.Currency ? REQUIRES_SEED_FORMAT : REQUIRES_FORMAT;
         string _name = _localization != null ? _localization.Text(_requirement.DisplayName) : _requirement.DisplayName;
         return _localization != null ? _localization.Format(_format, _name) : string.Format(_format, _name);
     }

@@ -32,6 +32,8 @@ public class UpgradeData : ScriptableObject
     [Header("스킬트리")]
     [Tooltip("이 강화가 열리려면 모두 1레벨 이상 사야 하는 강화. 비어 있으면 처음부터 열려 있다.")]
     [SerializeField] private UpgradeData[] _prerequisites;
+    [Tooltip("켜면 선행 강화를 1레벨이 아니라 끝까지(최대 레벨) 다 사야 열린다(마지막 강화 정화의 물결: 다른 골드 강화를 다 산 뒤에 엔딩으로).")]
+    [SerializeField] private bool _requiresMaxedPrerequisites;
     [Tooltip("유물 나무를 이만큼 찾아야 살 수 있다(씨앗 강화). 0이면 조건 없음.")]
     [SerializeField, Min(0), FormerlySerializedAs("_requiredPrestiges")] private int _requiredRelics;
 
@@ -45,6 +47,13 @@ public class UpgradeData : ScriptableObject
     public IReadOnlyList<UpgradeEffect> Effects => _effects;
     public IReadOnlyList<UpgradeData> Prerequisites => _prerequisites ?? System.Array.Empty<UpgradeData>();
     public int RequiredRelics => _requiredRelics;
+    public bool RequiresMaxedPrerequisites => _requiresMaxedPrerequisites;
+
+    /// <summary>선행 강화 하나가 이 레벨 이상이어야 이 강화가 열린다(보통 1, 끝까지 사야 하면 그 강화의 최대 레벨).</summary>
+    public int RequiredLevelOf(UpgradeData _prerequisite)
+    {
+        return _requiresMaxedPrerequisites ? _prerequisite.MaxLevel : 1;
+    }
 
     // currentLevel에서 다음 단계로 올리는 비용
     public long GetCost(int _currentLevel)
