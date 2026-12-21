@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
-  m_Name: CoopUpgrade_12_PrimeTimber3
+  m_Name: CoopUpgrade_12_PrimeTimber5
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_prime_timber_3
-  _displayName: Prime Timber III
+  _displayName: Prime Timber V
   _description: +500% gold per wood
   _icon: {fileID: 21300000, guid: 5e1d4301cf36b4844a3d042cdc2bd5d1, type: 3}
   _category: 4
@@ -21,11 +21,12 @@ MonoBehaviour:
   _maxLevel: 3
   _baseCost: 200000
   _costGrowth: 1.5
+  _firstLevelCost: 0
   _effects:
   - _stat: 21
     _modifierType: 1
     _valuePerLevel: 5
     _startLevel: 0
   _prerequisites:
-  - {fileID: 11400000, guid: 5d0b9b5184234e8898d89266d8b9b02f, type: 2}
+  - {fileID: 11400000, guid: 0bb0f35e390f86e4995d95eed0660e24, type: 2}
   _requiredRelics: 0

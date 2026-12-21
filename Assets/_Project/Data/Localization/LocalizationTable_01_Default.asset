@@ -146,6 +146,10 @@ MonoBehaviour:
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC II"
   - _english: Prime Timber III
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC III"
+  - _english: Prime Timber IV
+    _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC IV"
+  - _english: Prime Timber V
+    _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC V"
   - _english: +100% gold per wood
     _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +100%"
   - _english: +150% gold per wood
@@ -232,10 +236,6 @@ MonoBehaviour:
     _korean: "\uB1CC\uC6B4 \uC18C\uD658"
   - _english: Rapid Feed
     _korean: "\uC2E0\uC18D \uD22C\uC785"
-  - _english: Rich Harvest I
-    _korean: "\uD48D\uC791 I"
-  - _english: Rich Harvest II
-    _korean: "\uD48D\uC791 II"
   - _english: Lucky Lumberjack I
     _korean: "\uD589\uC6B4\uC758 \uB098\uBB34\uAFBC I"
   - _english: Lucky Lumberjack II

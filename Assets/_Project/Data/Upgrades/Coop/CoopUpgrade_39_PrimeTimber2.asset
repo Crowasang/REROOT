@@ -10,21 +10,22 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
-  m_Name: CoopUpgrade_11_PrimeTimber2
+  m_Name: CoopUpgrade_39_PrimeTimber2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
-  _id: coop_prime_timber_2
+  _id: coop_bountiful_harvest_1
   _displayName: Prime Timber II
-  _description: +300% gold per wood
+  _description: +150% gold per wood
   _icon: {fileID: 21300000, guid: 5e1d4301cf36b4844a3d042cdc2bd5d1, type: 3}
   _category: 4
   _currency: 0
   _maxLevel: 3
-  _baseCost: 6500
+  _baseCost: 735
   _costGrowth: 1.5
+  _firstLevelCost: 0
   _effects:
   - _stat: 21
     _modifierType: 1
-    _valuePerLevel: 3
+    _valuePerLevel: 1.5
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 2cf0fc15959943c4b3ad927f2481dd5e, type: 2}

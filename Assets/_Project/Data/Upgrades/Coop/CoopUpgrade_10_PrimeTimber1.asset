@@ -21,6 +21,7 @@ MonoBehaviour:
   _maxLevel: 3
   _baseCost: 294
   _costGrowth: 1.5
+  _firstLevelCost: 0
   _effects:
   - _stat: 21
     _modifierType: 1
