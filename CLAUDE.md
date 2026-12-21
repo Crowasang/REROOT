@@ -1,5 +1,6 @@
 # REROOT — Claude guide
 
+The game is called **The Millionth Tree** on screen (`EditorUiFactory.GAME_NAME`, title and credits, never translated); REROOT is only the repo, code and menu name.
 First-person 1-4 player co-op tree chopping game (Unity, Netcode for GameObjects, host-authoritative). Playing alone is the same `CoopScene` with the host alone. Chop trees, carry wood in a backpack to the grinder, earn team money, buy team upgrades. Portfolio piece, aiming for a Steam release (overseas too).
 Unity 6000.3, URP 3D (Universal Renderer, Forward+), New Input System, VContainer, UniTask, R3, Netcode for GameObjects + Unity Relay, Newtonsoft JSON.
 - Our assets: `Assets/_Project/`, scripts: `Assets/_Project/Scripts/`
