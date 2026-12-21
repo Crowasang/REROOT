@@ -22,6 +22,21 @@ public class WorldTreeSettings : ScriptableObject
     [Tooltip("보라 안개 색(알파 = 짙기).")]
     [SerializeField] private Color _mistColor = new(0.45f, 0.2f, 0.65f, 0.75f);
 
+    [Tooltip("세계수 가운데 보라 빛기둥 반지름(m). 얇게 보기만 하는 표시로, 벽·세계수 구역과는 상관없다.")]
+    [SerializeField, Min(1f)] private float _beamRadius = 9f;
+
+    [Tooltip("빛기둥이 위로 옅어져 사라지는 높이(m). 세계수보다 높아 시작 자리에서도 숲 위로 '저기가 목표'로 보인다.")]
+    [SerializeField, Min(1f)] private float _beamHeight = 1000f;
+
+    [Tooltip("빛기둥 색(HDR, 1보다 크면 블룸으로 빛남; 알파 = 짙기).")]
+    [SerializeField, ColorUsage(true, true)] private Color _beamColor = new(1.6f, 0.6f, 2.6f, 0.9f);
+
+    [Tooltip("빛기둥 가장자리가 옅어지는 정도(셰이더 _EdgeSoftness). 클수록 가운데만 밝은 가는 빛.")]
+    [SerializeField, Range(0.1f, 4f)] private float _beamEdgeSoftness = 2f;
+
+    [Tooltip("빛기둥이 보통 안개를 받는 정도(0~1). 작을수록 멀리서도 또렷하다.")]
+    [SerializeField, Range(0f, 1f)] private float _beamFogScale = 0.05f;
+
     [Tooltip("세계수를 땅에 묻는 깊이(m). 모델 뿌리가 떠 있어 묻어야 땅에 닿는다.")]
     [SerializeField, Min(0f)] private float _sinkDepth = 25f;
     [Tooltip("빛나는 표시(씬 WorldTree/Mark, 정면 눈높이 몸통) 중심에서 이 거리 + 타격 범위 안을 쳐야 맞는다(m). 씬 세계수 땅·둘레 벽은 안개 반지름 150m에 맞춰 놓았다.")]
@@ -44,4 +59,9 @@ public class WorldTreeSettings : ScriptableObject
     public float ShakeDegrees => _shakeDegrees;
     public float ShakeSeconds => _shakeSeconds;
     public Color MistColor => _mistColor;
+    public float BeamRadius => _beamRadius;
+    public float BeamHeight => _beamHeight;
+    public Color BeamColor => _beamColor;
+    public float BeamFogScale => _beamFogScale;
+    public float BeamEdgeSoftness => _beamEdgeSoftness;
 }

@@ -11,6 +11,7 @@ public sealed class WorldTreePresenter : IStartable, IDisposable
     private static readonly int FOG_SCALE_ID = Shader.PropertyToID("_PurifyFogScale");
     private static readonly int MIST_COLOR_ID = Shader.PropertyToID("_Color");
     private static readonly int MIST_FOG_SCALE_ID = Shader.PropertyToID("_FogScale");
+    private static readonly int MIST_EDGE_SOFTNESS_ID = Shader.PropertyToID("_EdgeSoftness");
     private static readonly int STRENGTH_ID = Shader.PropertyToID("_PurifyStrength");
 
     private readonly IForest _forest;
@@ -59,6 +60,7 @@ public sealed class WorldTreePresenter : IStartable, IDisposable
         }
 
         _view.Place(WorldTreeMath.PositionFor(_forest.Grid.Area, _settings.MistRadius), _settings.Height, _settings.MistRadius, _settings.SinkDepth);
+        _view.PlaceBeam(_settings.BeamRadius, _settings.BeamHeight);
     }
 
     // 숲을 다 베기 전에는 짙은 보라 안개와 그 속 보이지 않는 벽이 막는다. 다 베면(Cleared) 둘 다 걷힌다.
@@ -118,6 +120,18 @@ public sealed class WorldTreePresenter : IStartable, IDisposable
         {
             _renderer.shadowCastingMode = ShadowCastingMode.Off;
             _renderer.SetPropertyBlock(_block);
+        }
+
+        // 빛기둥: 시작 자리에서도 숲 위로 보이게 밝은 보라(블룸)로, 안개를 거의 받지 않는다.
+        MaterialPropertyBlock _beamBlock = new();
+        _beamBlock.SetColor(MIST_COLOR_ID, _settings.BeamColor);
+        _beamBlock.SetFloat(MIST_FOG_SCALE_ID, _settings.BeamFogScale);
+        _beamBlock.SetFloat(MIST_EDGE_SOFTNESS_ID, _settings.BeamEdgeSoftness);
+        foreach (Renderer _renderer in _view.BeamRenderers)
+        {
+            _renderer.shadowCastingMode = ShadowCastingMode.Off;
+            _renderer.receiveShadows = false;
+            _renderer.SetPropertyBlock(_beamBlock);
         }
     }
 }

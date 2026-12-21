@@ -18,6 +18,7 @@ public class WorldTreePresenterTests
     private WorldTreeView _view;
     private Renderer _modelRenderer;
     private Renderer _mistRenderer;
+    private Renderer _beamRenderer;
     private BoxCollider _mistWall;
     private Renderer _markRenderer;
     private WorldTreePresenter _presenter;
@@ -45,6 +46,11 @@ public class WorldTreePresenterTests
         _mistRenderer = GameObject.CreatePrimitive(PrimitiveType.Sphere).GetComponent<Renderer>();
         _mistRenderer.transform.SetParent(_mist);
         _mistRenderer.sharedMaterial = _mistMaterial;
+        Transform _beam = new GameObject("Beam").transform;
+        _beam.SetParent(_root.transform);
+        _beamRenderer = GameObject.CreatePrimitive(PrimitiveType.Sphere).GetComponent<Renderer>();
+        _beamRenderer.transform.SetParent(_beam);
+        _beamRenderer.sharedMaterial = _mistMaterial;
         _mistWall = new GameObject("MistWall").AddComponent<BoxCollider>();
         _markRenderer = GameObject.CreatePrimitive(PrimitiveType.Sphere).GetComponent<Renderer>();
         _markRenderer.transform.SetParent(_root.transform);
@@ -52,6 +58,7 @@ public class WorldTreePresenterTests
         SerializedObject _serialized = new(_view);
         _serialized.FindProperty("_model").objectReferenceValue = _model;
         _serialized.FindProperty("_mist").objectReferenceValue = _mist;
+        _serialized.FindProperty("_beam").objectReferenceValue = _beam;
         _serialized.FindProperty("_mistWall").objectReferenceValue = _mistWall;
         _serialized.FindProperty("_mark").objectReferenceValue = _markRenderer.transform;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -95,6 +102,40 @@ public class WorldTreePresenterTests
     {
         Assert.AreEqual(_settings.Height, _view.ModelRoot.localScale.y, 1e-4f);
         Assert.AreEqual(_settings.MistRadius * 2f, _view.MistRoot.localScale.x, 1e-4f);
+    }
+
+    [Test]
+    public void Start_ScalesBeamToRadiusAndHeight()
+    {
+        Vector3 _scale = _view.BeamRoot.localScale;
+
+        Assert.AreEqual(_settings.BeamRadius * 2f, _scale.x, 1e-4f);
+        Assert.AreEqual(_settings.BeamHeight * 2f, _scale.y, 1e-4f);
+        Assert.AreEqual(_settings.BeamRadius * 2f, _scale.z, 1e-4f);
+        Assert.Greater(_settings.BeamHeight, _settings.Height, "빛기둥은 세계수보다 높아야 숲 위로 보인다");
+        Assert.Less(_settings.BeamRadius, _settings.MistRadius * 0.2f, "빛기둥은 얇은 기둥이어야 한다");
+    }
+
+    [Test]
+    public void Start_BeamGetsColorAndFogScale()
+    {
+        MaterialPropertyBlock _block = new();
+        _beamRenderer.GetPropertyBlock(_block);
+
+        Assert.Less(Vector4.Distance(_settings.BeamColor, _block.GetColor("_Color")), 1e-4f);
+        Assert.AreEqual(_settings.BeamFogScale, _block.GetFloat("_FogScale"), 1e-5f);
+        Assert.AreEqual(_settings.BeamEdgeSoftness, _block.GetFloat("_EdgeSoftness"), 1e-5f);
+        Assert.AreEqual(ShadowCastingMode.Off, _beamRenderer.shadowCastingMode);
+    }
+
+    [Test]
+    public void Cleared_HidesBeam()
+    {
+        Assert.IsTrue(_beamRenderer.enabled);
+
+        _run.StateValue.Value = CoopRunState.Cleared;
+
+        Assert.IsFalse(_beamRenderer.enabled);
     }
 
     [Test]

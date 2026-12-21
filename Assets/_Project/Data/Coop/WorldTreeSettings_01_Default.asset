@@ -18,6 +18,11 @@ MonoBehaviour:
   _warnDistance: 40
   _checkSeconds: 0.25
   _mistColor: {r: 0.45, g: 0.2, b: 0.65, a: 0.75}
+  _beamRadius: 9
+  _beamHeight: 1000
+  _beamColor: {r: 1.6, g: 0.6, b: 2.6, a: 0.9}
+  _beamEdgeSoftness: 2
+  _beamFogScale: 0.05
   _sinkDepth: 25
   _markRadius: 3
   _hitsPerPlayer: 10
