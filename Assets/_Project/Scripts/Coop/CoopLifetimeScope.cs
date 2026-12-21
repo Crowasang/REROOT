@@ -23,6 +23,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private RelicSettings _relicSettings;
     [Tooltip("숲 지도(M) 수치(Data/Coop/ForestMapSettings_01_Default)")]
     [SerializeField] private ForestMapSettings _forestMapSettings;
+    [Tooltip("통나무 빨려 들어오기 수치(Data/Coop/LogPullSettings_01_Default)")]
+    [SerializeField] private LogPullSettings _logPullSettings;
 
     [Header("네트워크")]
     [Tooltip("협동 플레이어 프리팹. 서버가 씬을 연 뒤 만든다(CoopPlayerSpawner). _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
@@ -132,6 +134,12 @@ public class CoopLifetimeScope : LifetimeScope
                 "Data/Coop/ForestMapSettings_01_Default를 넣고, CoopScene을 연 채로 메뉴 REROOT/Coop/Build Forest Map을 실행한다.");
         }
 
+        if (_logPullSettings == null)
+        {
+            throw new System.InvalidOperationException(
+                "[CoopLifetimeScope] _logPullSettings가 비어 있다. Data/Coop/LogPullSettings_01_Default를 넣는다.");
+        }
+
         if (_endingPanel == null)
         {
             throw new System.InvalidOperationException(
@@ -160,6 +168,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterInstance(_worldTreeSettings);
         _builder.RegisterInstance(_relicSettings);
         _builder.RegisterInstance(_forestMapSettings);
+        _builder.RegisterInstance(_logPullSettings);
         _builder.RegisterInstance(_upgradeCatalog);
 
         // 팀 지갑·팀 강화·스탯(협동 씬 전용 인스턴스. ISaveable로 등록하지 않고, 호스트 세이브는 CoopWorldSaver가 모아 ICoopWorldStore에 넣는다)
@@ -259,6 +268,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.Register<ForestMapPainter>(Lifetime.Singleton);
         _builder.RegisterComponent(_forestMapPanel).As<IForestMapView>();
         _builder.RegisterEntryPoint<ForestMapPresenter>();
+        _builder.RegisterEntryPoint<LogPullPresenter>();
         _builder.RegisterEntryPoint<CoopCursorLock>().As<ICoopCursor>();
         _builder.RegisterEntryPoint<LeavePresenter>();
         _builder.RegisterEntryPoint<SettingsPresenter>();
