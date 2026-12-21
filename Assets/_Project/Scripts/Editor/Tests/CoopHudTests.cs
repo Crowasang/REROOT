@@ -134,12 +134,20 @@ public class CoopHudTests
     }
 
     [Test]
-    public void SetTrees_ShowsFelledOverGoal_Shortened_WithIconBeforeNumber()
+    public void SetTrees_ShowsTreesLeftInFull_WithIconBeforeNumber()
     {
         _hud.SetTrees(1234, 1000000);
 
-        Assert.AreEqual("1,234 / 1M", _treesText.text);
+        Assert.AreEqual("Trees left 998,766", _treesText.text);
         Assert.AreEqual(-(_treesText.preferredWidth + 10f), _treesIcon.anchoredPosition.x, 0.01f);
+    }
+
+    [Test]
+    public void ShowClearedNotice_ShowsPercent()
+    {
+        _hud.ShowClearedNotice(20);
+
+        Assert.AreEqual("The forest is 20% cleared", _noticeText.text);
     }
 
     private TMP_Text NewText(string _name)

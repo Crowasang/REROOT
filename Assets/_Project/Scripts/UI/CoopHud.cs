@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using R3;
@@ -6,7 +7,7 @@ using TMPro;
 using UnityEngine;
 using VContainer;
 
-// 협동 HUD 뷰. 팀 돈(오른쪽 위, 숫자 앞에 동전), 나무 수(돈 아래, 벤 수 / 목표, 앞에 나무 아이콘), 가방(오른쪽 아래, 가득 차면 빨강), 분쇄기 넣기 안내(가운데). 값을 받아 지금 언어로 그린다.
+// 협동 HUD 뷰. 팀 돈(오른쪽 위, 숫자 앞에 동전), 남은 나무 수(돈 아래, 크게, 쉼표로 다 쓴다, 앞에 나무 아이콘), 가방(오른쪽 아래, 가득 차면 빨강), 분쇄기 넣기 안내(가운데). 값을 받아 지금 언어로 그린다.
 // 참가 코드는 방송 화면에 새지 않도록 HUD에 두지 않고 ESC 화면(LeavePanel)에서만 보인다.
 public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
 {
@@ -14,7 +15,8 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     public const string GRIND_PROMPT = "Press E to feed";
     public const string BAG_FULL_NOTICE = "Bag full - can't chop trees";
     public const string GATE_NOTICE_FORMAT = "Fell every tree to enter ({0} left)";
-    public const string TREES_FORMAT = "{0} / {1}";
+    public const string TREES_FORMAT = "Trees left {0}";
+    public const string CLEARED_NOTICE_FORMAT = "The forest is {0}% cleared";
 
     [SerializeField] private GameObject _root;
     [SerializeField] private TMP_Text _moneyText;
@@ -43,8 +45,9 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     private Color _bagNormalColor;
     private bool _hasBagNormalColor;
     private CancellationTokenSource _noticeCts;
-    // 가운데 알림에 지금 띄운 것: 0 = 가방 가득, 1 이상 = 세계수 안개 경계(남은 나무 수)
+    // 가운데 알림에 지금 띄운 것: 둘 다 0 = 가방 가득, _gateRemaining 1 이상 = 세계수 안개 경계(남은 나무 수), _clearedPercent 1 이상 = 숲 진행 고비
     private int _gateRemaining;
+    private int _clearedPercent;
     private int _treesFelled;
     private int _treesTotal;
 
@@ -85,16 +88,25 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     public void ShowBagFullNotice()
     {
         _gateRemaining = 0;
+        _clearedPercent = 0;
         ShowNotice();
     }
 
     public void ShowGateNotice(int _remaining)
     {
         _gateRemaining = _remaining;
+        _clearedPercent = 0;
         ShowNotice();
     }
 
-    // 가운데 알림 글자칸 하나를 가방 가득·세계수 안개 경계가 같이 쓴다. 잠깐 보이고 사라진다.
+    public void ShowClearedNotice(int _percent)
+    {
+        _gateRemaining = 0;
+        _clearedPercent = _percent;
+        ShowNotice();
+    }
+
+    // 가운데 알림 글자칸 하나를 가방 가득·세계수 안개 경계·숲 진행 고비가 같이 쓴다. 잠깐 보이고 사라진다.
     private void ShowNotice()
     {
         if (_noticeText == null)
@@ -126,7 +138,9 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         PlaceIcon(_moneyText, _moneyIcon);
         if (_treesText != null)
         {
-            _treesText.text = string.Format(TREES_FORMAT, ShortNumber.Format(_treesFelled), ShortNumber.Format(_treesTotal));
+            // 큰 숫자가 줄어드는 맛을 살리려고 줄여 쓰지 않고 쉼표로 다 쓴다.
+            int _left = Math.Max(0, _treesTotal - _treesFelled);
+            _treesText.text = _localization.Format(TREES_FORMAT, _left.ToString("N0", CultureInfo.InvariantCulture));
             PlaceIcon(_treesText, _treesIcon);
         }
 
@@ -135,7 +149,8 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         _promptText.text = _localization.Text(GRIND_PROMPT);
         if (_noticeText != null)
         {
-            _noticeText.text = _gateRemaining > 0
+            _noticeText.text = _clearedPercent > 0 ? _localization.Format(CLEARED_NOTICE_FORMAT, _clearedPercent)
+                : _gateRemaining > 0
                 ? _localization.Format(GATE_NOTICE_FORMAT, ShortNumber.Format(_gateRemaining))
                 : _localization.Text(BAG_FULL_NOTICE);
         }

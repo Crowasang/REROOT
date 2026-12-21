@@ -411,6 +411,10 @@ MonoBehaviour:
     _korean: "{0}(\uC528\uC557) \uAD6C\uB9E4 \uC2DC \uACF5\uAC1C"
   - _english: Max out {0}
     _korean: "{0} \uB05D\uAE4C\uC9C0 \uC0AC\uAE30"
+  - _english: Trees left {0}
+    _korean: "\uB0A8\uC740 \uB098\uBB34 {0}"
+  - _english: The forest is {0}% cleared
+    _korean: "\uC232\uC758 {0}%\uB97C \uBCA0\uC5C8\uB2E4"
   - _english: Buy  {0} seeds
     _korean: "\uAD6C\uB9E4  \uC528\uC557 {0}\uAC1C"
   - _english: Needs {0} relics

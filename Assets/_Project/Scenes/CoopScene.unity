@@ -286,6 +286,7 @@ MonoBehaviour:
   _purifySettings: {fileID: 11400000, guid: 1dc6dd85a3a36fd40972a6eccaf94570, type: 2}
   _worldTreeSettings: {fileID: 11400000, guid: 01f90cf29a4ca22439055463cdd8c347, type: 2}
   _relicSettings: {fileID: 11400000, guid: 7c72569cf4e3cd243b3fa36a6389702a, type: 2}
+  _forestMapSettings: {fileID: 11400000, guid: fc708d0bb62b16244b1b5fe279f078bb, type: 2}
   _playerPrefab: {fileID: 8834720480570924532, guid: 92a76c6c7176199408d59ce994f07c3b, type: 3}
   _injectedPrefabs:
   - {fileID: 8834720480570924532, guid: 92a76c6c7176199408d59ce994f07c3b, type: 3}
@@ -3214,7 +3215,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -40, y: -106}
-  m_SizeDelta: {x: 500, y: 70}
+  m_SizeDelta: {x: 600, y: 71.5}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &583850437
 MonoBehaviour:
@@ -3263,8 +3264,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35.2
-  m_fontSizeBase: 35.2
+  m_fontSize: 55
+  m_fontSizeBase: 55
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
