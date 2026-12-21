@@ -18,6 +18,7 @@ public sealed class LogPullPresenter : IStartable, IDisposable
     private readonly ILocalPlayer _localPlayer;
     private readonly LogPullSettings _settings;
     private readonly IAudioService _audio;
+    private readonly IStatService _stats;
     private readonly CompositeDisposable _disposables = new();
     private readonly List<Vector3> _starts = new();
     private readonly List<(Transform Log, Tween Tween)> _flying = new();
@@ -29,18 +30,22 @@ public sealed class LogPullPresenter : IStartable, IDisposable
     private CoopPlayer _me;
     private IDisposable _countSubscription;
     private int _lastCount;
+    // 기다리는 동안 늘어난 목재를 모은다. 호스트는 나무마다 가방이 바로 바뀌어, 기다림은 하나만 둔다.
+    private int _pendingGain;
+    private bool _isPullPending;
 
     // 통나무가 튀어 나오는 높이(밑동에서, 몸통 쯤)
     private const float START_HEIGHT = 1f;
     // 날아가며 도는 최대 각속도(도/비행 한 번)
     private const float MAX_SPIN = 540f;
 
-    public LogPullPresenter(IForest _forest, ILocalPlayer _localPlayer, LogPullSettings _settings, IAudioService _audio)
+    public LogPullPresenter(IForest _forest, ILocalPlayer _localPlayer, LogPullSettings _settings, IAudioService _audio, IStatService _stats)
     {
         this._forest = _forest;
         this._localPlayer = _localPlayer;
         this._settings = _settings;
         this._audio = _audio;
+        this._stats = _stats;
     }
 
     public void Start()
@@ -68,7 +73,10 @@ public sealed class LogPullPresenter : IStartable, IDisposable
             return;
         }
 
-        _planner.RecordFelled(_hit.Position, Time.time);
+        // 그 나무가 주는 목재의 하한(인원 보정 빼고). 가방이 는 양과 맞춰 남·일꾼이 벤 나무를 거른다.
+        TreePlacement _placement = _forest.PlacementOf(_hit.Index);
+        int _wood = Mathf.RoundToInt(_stats.Evaluate(StatType.WoodGain, _forest.RewardFor(_placement)));
+        _planner.RecordFelled(_hit.Position, Time.time, _wood);
     }
 
     // 내 플레이어가 바뀌면 그 가방을 다시 구독한다. 없어지면(나가기) 나는 중인 통나무를 모두 거둔다.
@@ -77,6 +85,7 @@ public sealed class LogPullPresenter : IStartable, IDisposable
         _countSubscription?.Dispose();
         _countSubscription = null;
         StopAll();
+        _pendingGain = 0;
         _me = _player;
         if (_player == null || _player.Backpack == null)
         {
@@ -92,7 +101,12 @@ public sealed class LogPullPresenter : IStartable, IDisposable
         // 줄어들 때(분쇄기 넣기·회수·순간이동)는 날리지 않는다.
         if (_count > _lastCount)
         {
-            PullAfterDelayAsync(_cts.Token).Forget();
+            _pendingGain += _count - _lastCount;
+            if (!_isPullPending)
+            {
+                _isPullPending = true;
+                PullAfterDelayAsync(_cts.Token).Forget();
+            }
         }
 
         _lastCount = _count;
@@ -103,12 +117,15 @@ public sealed class LogPullPresenter : IStartable, IDisposable
     {
         bool _isCanceled = await UniTask.Delay(TimeSpan.FromSeconds(_settings.MatchDelaySeconds), cancellationToken: _token)
             .SuppressCancellationThrow();
+        _isPullPending = false;
+        int _gain = _pendingGain;
+        _pendingGain = 0;
         if (_isCanceled || _me == null)
         {
             return;
         }
 
-        int _count = _planner.Take(_me.transform.position, Time.time, _starts, out float _scale);
+        int _count = _planner.Take(_me.transform.position, Time.time, _gain, _starts, out float _scale);
         for (int i = 0; i < _count; i++)
         {
             Launch(_starts[i] + Vector3.up * START_HEIGHT, _scale);
