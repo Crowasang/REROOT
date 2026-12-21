@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 0
     _modifierType: 0
-    _valuePerLevel: 1
+    _valuePerLevel: 1.2
     _startLevel: 0
   _prerequisites: []
   _requiredRelics: 0

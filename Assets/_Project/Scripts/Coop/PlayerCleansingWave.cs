@@ -157,7 +157,7 @@ public class PlayerCleansingWave : NetworkBehaviour, ICooldownSkill
         {
             if (_forest.IsStanding(_index))
             {
-                _hitDealer.DealTree(OwnerClientId, _index, DamageFor(_index), 0f, 1f);
+                _hitDealer.DealTree(OwnerClientId, _index, DamageFor(_index), 0f, 1f, true);
             }
         }
 

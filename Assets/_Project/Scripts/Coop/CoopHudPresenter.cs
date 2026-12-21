@@ -10,16 +10,14 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
     private readonly ITeamMoney _teamMoney;
     private readonly ILocalPlayer _localPlayer;
     private readonly IGrindZone _grindZone;
-    private readonly IStatService _stats;
     private readonly CompositeDisposable _disposables = new();
 
-    public CoopHudPresenter(ICoopHudView _view, ITeamMoney _teamMoney, ILocalPlayer _localPlayer, IGrindZone _grindZone, IStatService _stats)
+    public CoopHudPresenter(ICoopHudView _view, ITeamMoney _teamMoney, ILocalPlayer _localPlayer, IGrindZone _grindZone)
     {
         this._view = _view;
         this._teamMoney = _teamMoney;
         this._localPlayer = _localPlayer;
         this._grindZone = _grindZone;
-        this._stats = _stats;
     }
 
     public void Start()
@@ -45,7 +43,7 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
         _localPlayer.Player
             .Select(_player => _player == null || _player.Attack == null
                 ? Observable.Empty<Unit>()
-                : _player.Attack.OnSwing.Where(_ => !_player.IsInPlainZone && FinalSweep.BlocksSwing(_player.Backpack.IsFull, _stats.Evaluate(StatType.WoodToGrinder, 0f))))
+                : _player.Attack.OnSwing.Where(_ => !_player.IsInPlainZone && _player.Backpack.IsFull))
             .Switch()
             .Subscribe(_ => _view.ShowBagFullNotice())
             .AddTo(_disposables);

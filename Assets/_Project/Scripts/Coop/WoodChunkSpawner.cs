@@ -7,7 +7,7 @@ using VContainer.Unity;
 
 // 서버 전용 목재 조각 스포너. 나무가 쓰러지면(모든 연출이 끝난 뒤) 목재를 마지막에 친 사람의 가방에 바로 넣고,
 // 가방이 차서 못 담은 만큼만 밑동에서 통나무 조각으로 튀어나오게 한다(친 사람이 나갔으면 전부 조각으로).
-// 마지막 강화(WoodToGrinder 스탯)를 사면 가방 대신 분쇄기(IGrindZone.ServerAdd)로 바로 보낸다.
+// 정화의 물결(R)로 쓰러뜨린 나무만 가방 대신 분쇄기(IGrindZone.ServerAdd)로 바로 보낸다.
 // 바닥 조각 수가 한도를 넘으면 가장 오래된 조각부터 치운다. 참가자(비서버) 컴퓨터에서는 아무것도 하지 않는다.
 public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposable
 {
@@ -135,11 +135,10 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
         float _scale = PlayerCountScaling.Multiplier(_players, _settings.RewardPerExtraPlayer);
         // 먼 나무일수록 보상이 크다(IForest.RewardFor = 나무 보상 × 거리 배율).
         int _wood = Mathf.RoundToInt(_stats.Evaluate(StatType.WoodGain, _forest.RewardFor(_placement)) * _scale);
-        // 마지막에 친 사람을 먼저 꺼낸다. 일꾼이 벴으면 늘 일꾼 가방, 플레이어는 마지막 강화가 있으면 분쇄기로 바로 보낸다.
-        bool _hasFeller = _fellers.TryTake(_index, out ulong _fellerId);
+        // 마지막에 친 사람을 먼저 꺼낸다. 일꾼이 벴으면 늘 일꾼 가방, 플레이어는 가방(정화의 물결로 벴으면 분쇄기)으로 보낸다.
+        bool _hasFeller = _fellers.TryTake(_index, out ulong _fellerId, out bool _isWave);
         bool _isCrew = _hasFeller && CrewIds.TryGetSlot(_fellerId, out _);
-        bool _woodToGrinder = FinalSweep.SendsWoodToGrinder(_stats.Evaluate(StatType.WoodToGrinder, 0f));
-        switch (FellerRoute.For(_isCrew, _woodToGrinder))
+        switch (FellerRoute.For(_isCrew, _isWave))
         {
             case FellerRouteKind.CrewBackpack:
                 // 일꾼이 사라졌으면 바닥에 떨군다.
