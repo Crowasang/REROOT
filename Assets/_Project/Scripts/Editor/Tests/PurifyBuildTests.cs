@@ -49,6 +49,20 @@ public class PurifyBuildTests
         Assert.AreEqual(1f, _shader.GetPropertyDefaultFloatValue(_index), 1e-5f);
     }
 
+    // 벤 나무가 쓰러지는 연출(TreePopRenderer)은 RenderMeshInstanced로 그린다. 대리 재질에 인스턴싱이 꺼져 있으면
+    // 빌드가 정화 셰이더의 인스턴싱 변형을 빼서 빌드에서만 나무가 연출 없이 사라진다.
+    [Test]
+    public void DefaultSettings_VariantMaterialsKeepInstancing()
+    {
+        PurifySettings _settings = AssetDatabase.LoadAssetAtPath<PurifySettings>(SETTINGS);
+
+        Assert.IsNotEmpty(_settings.VariantMaterials);
+        foreach (Material _material in _settings.VariantMaterials)
+        {
+            Assert.IsTrue(_material.enableInstancing, $"{_material.name}에 GPU 인스턴싱이 꺼져 있다");
+        }
+    }
+
     [Test]
     public void PurpleMistMaterial_UsesMistShader()
     {

@@ -40,7 +40,8 @@ public static class PurifyVariantBuilder
         List<Material> _variants = new();
         for (int _i = 0; _i < _keys.Count; _i++)
         {
-            Material _material = new(_shader);
+            // 쓰러지는 나무(TreePopRenderer)는 RenderMeshInstanced로 그리므로 인스턴싱 변형도 빌드에 남겨야 한다.
+            Material _material = new(_shader) { enableInstancing = true };
             foreach (string _keyword in _keys[_i].Split(' ').Where(_k => _k.Length > 0))
             {
                 _material.EnableKeyword(_keyword);
