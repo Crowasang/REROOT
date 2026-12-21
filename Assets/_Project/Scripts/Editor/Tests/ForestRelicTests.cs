@@ -16,7 +16,7 @@ public class ForestRelicTests
     public void SetUp()
     {
         _relics = TestRelics.Make(_created, MULTIPLIER, (20f, 3), (40f, 5));
-        _forest = TestForests.Create(HP, _created, out _stage, 77, 0f, _relics);
+        _forest = TestForests.Create(HP, _created, out _stage, 77, _relics);
     }
 
     [TearDown]

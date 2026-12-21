@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 using VContainer;
 
 // 1인칭 베기. 내 플레이어는 Attack을 누르고 있는 동안 공격 속도에 맞춰 휘두르고, 맞는 순간 눈 위치와 바라보는 방향을 서버에 보낸다.
-// 판정과 피해는 서버만 한다: 눈 앞 범위의 대상을 모아 ServerHitDealer로 때리고(두 번 치기 포함), 이어서 스킬(ISwingSkill)들을 부른다.
+// 판정과 피해는 서버만 한다: 눈 앞 범위의 대상을 모아 ServerHitDealer로 때리고(크게 베기가 뜨면 더 넓게), 이어서 스킬(ISwingSkill)들을 부른다.
 // 휘두르는 모습(1인칭 팔, 다른 사람에게 보이는 몸)은 OnSwing을 받는 CoopPlayerAnimator가 그린다.
 // 풀에서 다시 꺼내 쓰므로 입력은 CoopPlayer가 스폰마다 Bind/Unbind 한다.
 public class FirstPersonAttack : NetworkBehaviour
@@ -198,26 +198,23 @@ public class FirstPersonAttack : NetworkBehaviour
 
         // 길이를 1로 맞춰 방향 벡터로 사거리를 늘리지 못하게 한다.
         Vector3 _attackPoint = _eyePosition + _forward.normalized * _stats.Evaluate(StatType.AttackReach, _data.AttackReach);
-        float _attackRadius = _stats.Evaluate(StatType.AttackRadius, _data.AttackRadius);
+        float _critChance = Mathf.Clamp01(_stats.Evaluate(StatType.CritChance, _data.CritChance));
+        float _critMultiplier = Mathf.Max(1f, _stats.Evaluate(StatType.CritMultiplier, _data.CritMultiplier));
+
+        // 크게 베기: 휘두르기마다 한 번 굴린다. 뜨면 범위가 넓어지고, 맞은 대상은 모두 치명타다(유물처럼 단단한 나무용).
+        bool _isBig = CriticalHit.IsCritical(_critChance, UnityEngine.Random.value);
+        float _swingCrit = _isBig ? 1f : 0f;
+        float _attackRadius = BigSwing.Radius(_stats.Evaluate(StatType.AttackRadius, _data.AttackRadius), _critMultiplier, _isBig);
         _forest.QueryHittable(_attackPoint, _attackRadius, _treeTargets);
         _query.Collect(_attackPoint, _attackRadius, _targets);
 
         int _baseDamage = Mathf.Max(1, Mathf.RoundToInt(_stats.Evaluate(StatType.AttackDamage, _data.Damage)));
         int _damage = PlayerCountScaling.ScaleDamage(_baseDamage, NetworkManager.ConnectedClientsIds.Count, _settings.HpPerExtraPlayer);
-        float _critChance = Mathf.Clamp01(_stats.Evaluate(StatType.CritChance, _data.CritChance));
-        float _critMultiplier = Mathf.Max(1f, _stats.Evaluate(StatType.CritMultiplier, _data.CritMultiplier));
 
-        // 두 번 치기: 첫 타격 뒤에도 서 있으면 확률로 한 번 더 때린다.
-        float _doubleStrikeChance = _stats.Evaluate(StatType.DoubleStrikeChance, 0f);
         _felledPositions.Clear();
         foreach (int _index in _treeTargets)
         {
-            DamageHit _hit = _hitDealer.DealTree(OwnerClientId, _index, _damage, _critChance, _critMultiplier);
-            if (!_hit.IsFelled && _forest.IsStanding(_index) && ChanceRoll.Hit(_doubleStrikeChance, UnityEngine.Random.value))
-            {
-                _hit = _hitDealer.DealTree(OwnerClientId, _index, _damage, _critChance, _critMultiplier);
-            }
-
+            DamageHit _hit = _hitDealer.DealTree(OwnerClientId, _index, _damage, _swingCrit, _critMultiplier);
             if (_hit.IsFelled)
             {
                 _felledPositions.Add(_hit.Position);
@@ -229,12 +226,7 @@ public class FirstPersonAttack : NetworkBehaviour
         // 나무가 아닌 대상(바위·상자 등): 맞아서 사라져도 목록이 흔들리지 않게 미리 모아 둔 뒤 때린다.
         foreach (IDamageable _target in _targets)
         {
-            DamageHit _hit = _hitDealer.Deal(_target, _damage, _critChance, _critMultiplier, _attackPoint);
-            if (!_hit.IsFelled && _target.CanTakeDamage && ChanceRoll.Hit(_doubleStrikeChance, UnityEngine.Random.value))
-            {
-                _hit = _hitDealer.Deal(_target, _damage, _critChance, _critMultiplier, _attackPoint);
-            }
-
+            DamageHit _hit = _hitDealer.Deal(_target, _damage, _swingCrit, _critMultiplier, _attackPoint);
             if (_hit.IsFelled)
             {
                 _felledPositions.Add(_hit.Position);

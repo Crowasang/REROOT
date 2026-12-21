@@ -57,8 +57,9 @@ public sealed class AxeThrowSkill : ISwingSkill, IDisposable
         float _duration = _data.AxeThrowDuration;
 
         _flying.Add(_context.OwnerClientId);
-        _effects.PlayAxeThrow(_context.OwnerClientId, _start, _far, _duration);
-        FlyAsync(_context.OwnerClientId, _start, _far, _duration, _context.Damage, _context.CritChance, _context.CritMultiplier, _cts.Token).Forget();
+        float _radius = ThrownAxeSize.Radius(_data.AxeThrowRadius, _stats.Evaluate(StatType.AttackRadius, _data.AttackRadius));
+        _effects.PlayAxeThrow(_context.OwnerClientId, _start, _far, _duration, ThrownAxeSize.Scale(_data.AxeThrowRadius, _radius, _data.AxeThrowMaxScale));
+        FlyAsync(_context.OwnerClientId, _start, _far, _duration, _radius, _context.Damage, _context.CritChance, _context.CritMultiplier, _cts.Token).Forget();
     }
 
     public void Dispose()
@@ -67,7 +68,7 @@ public sealed class AxeThrowSkill : ISwingSkill, IDisposable
         _cts.Dispose();
     }
 
-    private async UniTaskVoid FlyAsync(ulong _owner, Vector3 _start, Vector3 _far, float _duration, int _damage, float _critChance, float _critMultiplier, CancellationToken _token)
+    private async UniTaskVoid FlyAsync(ulong _owner, Vector3 _start, Vector3 _far, float _duration, float _radius, int _damage, float _critChance, float _critMultiplier, CancellationToken _token)
     {
         // 가는 길과 돌아오는 길에서 각각 한 번씩만 때린다(나무는 번호, 그 밖의 대상은 오브젝트로 거른다).
         HashSet<int> _treesOut = HashSetPool<int>.Get();
@@ -86,7 +87,7 @@ public sealed class AxeThrowSkill : ISwingSkill, IDisposable
                 bool _isReturning = ThrownAxePath.IsReturning(_t);
 
                 HashSet<int> _treeSet = _isReturning ? _treesBack : _treesOut;
-                _forest.QueryHittable(_position, _data.AxeThrowRadius, _treeTargets);
+                _forest.QueryHittable(_position, _radius, _treeTargets);
                 foreach (int _index in _treeTargets)
                 {
                     if (_treeSet.Add(_index))
@@ -98,7 +99,7 @@ public sealed class AxeThrowSkill : ISwingSkill, IDisposable
                 _treeTargets.Clear();
 
                 HashSet<IDamageable> _hitSet = _isReturning ? _hitBack : _hitOut;
-                _query.Collect(_position, _data.AxeThrowRadius, _targets);
+                _query.Collect(_position, _radius, _targets);
                 foreach (IDamageable _target in _targets)
                 {
                     if (_hitSet.Add(_target))

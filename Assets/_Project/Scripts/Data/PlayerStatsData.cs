@@ -29,7 +29,7 @@ public class PlayerStatsData : ScriptableObject
     [Header("치명타")]
     [Tooltip("기본 치명타 확률(0~1). 강화(CritChance)로만 오른다.")]
     [SerializeField, Range(0f, 1f)] private float _critChance = 0f;
-    [Tooltip("치명타일 때 피해 배율")]
+    [Tooltip("크게 베기(치명타)일 때 넓이 배율. 유물처럼 단단한 나무에는 피해 배율로도 쓴다.")]
     [SerializeField, Min(1f)] private float _critMultiplier = 2f;
 
     [Header("스킬 — 확률은 강화(StatType)로만 오른다")]
@@ -37,8 +37,10 @@ public class PlayerStatsData : ScriptableObject
     [SerializeField, Min(0.5f)] private float _axeThrowRange = 6f;
     [Tooltip("도끼 던지기: 갔다 돌아오는 시간(초)")]
     [SerializeField, Min(0.1f)] private float _axeThrowDuration = 0.7f;
-    [Tooltip("도끼 던지기: 날아가는 도끼의 판정 반지름")]
+    [Tooltip("도끼 던지기: 날아가는 도끼의 최소 판정 반지름(베는 범위가 더 넓으면 그만큼 넓어진다)")]
     [SerializeField, Min(0.05f)] private float _axeThrowRadius = 0.6f;
+    [Tooltip("도끼 던지기: 범위가 넓어질 때 도끼 모델이 커지는 한도(배율)")]
+    [SerializeField, Min(1f)] private float _axeThrowMaxScale = 4f;
     [Tooltip("도끼 던지기: 1초에 도는 각도(연출)")]
     [SerializeField] private float _axeThrowSpin = 1080f;
     [Tooltip("번개: 플레이어 둘레에서 나무를 고르는 반지름")]
@@ -68,6 +70,7 @@ public class PlayerStatsData : ScriptableObject
     public float AxeThrowRange => _axeThrowRange;
     public float AxeThrowDuration => _axeThrowDuration;
     public float AxeThrowRadius => _axeThrowRadius;
+    public float AxeThrowMaxScale => _axeThrowMaxScale;
     public float AxeThrowSpin => _axeThrowSpin;
     public float LightningRadius => _lightningRadius;
     public int LightningMaxTargets => _lightningMaxTargets;

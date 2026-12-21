@@ -11,7 +11,7 @@ public enum StatType
     // 사용 안 함(나무당 시간 보너스는 없앴다). 강화 데이터가 번호로 저장하므로 지우지 않고 자리만 남긴다.
     TreeBonusTime,
     WoodGain,
-    // 치명타 확률(0~1). 강화 데이터가 번호로 저장하므로 새 값은 항상 맨 뒤에 붙인다.
+    // 크게 베기 확률(0~1). 휘두르기마다 한 번 굴린다(BigSwing). 강화 데이터가 번호로 저장하므로 새 값은 항상 맨 뒤에 붙인다.
     CritChance,
     // 휘두를 때 도끼를 날릴 확률(0~1). 씨앗 강화로 연다.
     AxeThrowChance,
@@ -21,9 +21,9 @@ public enum StatType
     LightningChains,
     // 옛 환생 시작 골드(Starting Funds). 환생이 없어져 지금은 쓰는 강화가 없다(번호를 지키려고 남김).
     StartingWood,
-    // 치명타일 때 피해 배율(기본 2). Brutal Edge.
+    // 크게 베기일 때 넓이 배율(기본 2). 맞은 대상의 피해에도 곱한다.
     CritMultiplier,
-    // 휘두르기가 맞은 나무마다 한 번 더 때릴 확률(0~1). Double Strike.
+    // 쓰지 않음(나무가 한 방이라 두 번 치기를 없앴다). 값이 번호로 저장되므로 지우지 않는다.
     DoubleStrikeChance,
     // 휘두르기로 나무를 쓰러뜨리면 그 피해의 이 비율만큼 주변 나무에도 준다(0.25 = 25%). Splinter.
     SplinterDamage,

@@ -56,15 +56,17 @@ public sealed class Forest : IForest, IDisposable
         Seed = _seed;
         State.Clear();
         State.SetFelledBits(_felledBits);
+        // 유물 자리를 먼저 정해야 MaxHpOf가 맞다.
+        PlaceRelics();
         if (_damaged != null)
         {
             foreach (KeyValuePair<int, int> _entry in _damaged)
             {
-                State.SetDamaged(_entry.Key, _entry.Value);
+                // 체력 규칙이 바뀐 옛 세이브: 남은 체력이 지금 최대 체력을 넘지 않게 한다.
+                State.SetDamaged(_entry.Key, Mathf.Min(_entry.Value, MaxHpOf(_entry.Key)));
             }
         }
 
-        PlaceRelics();
         _onSpawned.OnNext(Unit.Default);
     }
 
@@ -146,23 +148,18 @@ public sealed class Forest : IForest, IDisposable
         return _placement.IsSecondary && _stage.SecondaryTree != null ? _stage.SecondaryTree : _stage.PrimaryTree;
     }
 
-    /// <summary>이 자리 나무의 최대 체력(나무 체력 × 거리 배율). 유물은 유물 나무 체력이 기준이라 어느 자리에 서도 같다.</summary>
+    /// <summary>이 자리 나무의 최대 체력. 숲 어디서나 같다. 유물은 유물 나무 체력이 기준이라 어느 자리에 서도 같다.</summary>
     public int MaxHpFor(TreePlacement _placement)
     {
         TreeData _data = _placement.IsRelic && _relics.Tree != null ? _relics.Tree : StageDataFor(_placement);
-        return _data != null ? TreeHardness.Scale(_data.MaxHp, HardnessOf(_placement)) : 1;
+        return _data != null ? Mathf.Max(1, _data.MaxHp) : 1;
     }
 
-    /// <summary>이 자리 나무를 쓰러뜨렸을 때 기본 보상(나무 보상 × 단계로 오르는 거리 배율). 강화·인원 보정은 쓰는 쪽이 곱한다.</summary>
+    /// <summary>이 자리 나무를 쓰러뜨렸을 때 기본 보상. 숲 어디서나 같다. 강화·인원 보정은 쓰는 쪽이 곱한다.</summary>
     public int RewardFor(TreePlacement _placement)
     {
         TreeData _data = StageDataFor(_placement);
-        return _data != null ? TreeHardness.Scale(_data.Reward, TreeHardness.SteppedMultiplier(DistanceOf(_placement), _settings.TreeHardnessDistance, _settings.TreeHardnessPerDistance)) : 0;
-    }
-
-    private float HardnessOf(TreePlacement _placement)
-    {
-        return TreeHardness.HealthMultiplier(DistanceOf(_placement), _settings.TreeHardnessDistance, _settings.TreeHardnessPerDistance, _settings.TreeHealthSquaredGrowth);
+        return _data != null ? Mathf.Max(1, _data.Reward) : 0;
     }
 
     private static float DistanceOf(TreePlacement _placement)

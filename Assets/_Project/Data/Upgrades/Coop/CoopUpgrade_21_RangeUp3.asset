@@ -14,17 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_wide_swing_3
   _displayName: Long Handle III
-  _description: Attack range +15%
+  _description: Attack range +10%
   _icon: {fileID: 21300000, guid: 1feb027c8c769be41ad1c634edda4fdb, type: 3}
   _category: 1
   _currency: 0
   _maxLevel: 3
-  _baseCost: 1300000
+  _baseCost: 5300000
   _costGrowth: 1.5
   _effects:
   - _stat: 3
     _modifierType: 1
-    _valuePerLevel: 0.15
+    _valuePerLevel: 0.1
     _startLevel: 0
   - _stat: 4
     _modifierType: 0

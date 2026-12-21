@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: CoopUpgrade_26_BrutalEdge
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_brutal_edge
-  _displayName: Lethal Blow
-  _description: +50% critical damage
+  _displayName: Giant Swing
+  _description: Big swing area +25%
   _icon: {fileID: 21300000, guid: 3b0bada6ace7bdf48ab8d290d88c1bbd, type: 3}
   _category: 1
   _currency: 0
   _maxLevel: 2
-  _baseCost: 120000
+  _baseCost: 4100000
   _costGrowth: 1.5
   _effects:
   - _stat: 13
     _modifierType: 0
-    _valuePerLevel: 1
+    _valuePerLevel: 0.5
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 760f6f9f4c539de44a8287f306c1f18e, type: 2}

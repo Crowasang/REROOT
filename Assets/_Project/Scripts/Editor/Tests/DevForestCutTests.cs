@@ -13,7 +13,7 @@ public class DevForestCutTests
     public void SetUp()
     {
         RelicSettings _relics = TestRelics.Make(_created, 5, (20f, 3), (40f, 5));
-        _forest = TestForests.Create(HP, _created, out _, 77, 0f, _relics);
+        _forest = TestForests.Create(HP, _created, out _, 77, _relics);
     }
 
     [TearDown]

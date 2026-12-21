@@ -17,7 +17,7 @@ public class ForestCorruptionTests
     public void SetUp()
     {
         RelicSettings _relics = TestRelics.Make(_created, 5, (20f, 3), (50f, 5));
-        _forest = TestForests.Create(HP, _created, out _stage, 77, 0f, _relics);
+        _forest = TestForests.Create(HP, _created, out _stage, 77, _relics);
         _corrupted = ScriptableObject.CreateInstance<TreeData>();
         _created.Add(_corrupted);
 

@@ -18,7 +18,7 @@ public class RelicTrackerTests
     public void SetUp()
     {
         RelicSettings _relics = TestRelics.Make(_created, 1, (20f, 3), (40f, 5));
-        _forest = TestForests.Create(HP, _created, out _stage, 77, 0f, _relics);
+        _forest = TestForests.Create(HP, _created, out _stage, 77, _relics);
         _tracker = new RelicTracker(_forest);
         _subscription = _tracker.OnFound.Subscribe(_events.Add);
     }
