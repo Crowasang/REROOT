@@ -9,7 +9,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 // 메뉴 REROOT/Build Title Scene: 메인 화면 씬(TitleScene)을 새로 만들고 Build Settings 맨 앞에 넣는다.
-// 제목 REROOT, 버튼(Play → 접속 창, Settings → 설정 창, Quit), 설정 창(음악·효과음 볼륨, 언어, 닫기),
+// 게임 이름, 버튼(Play → 접속 창, Settings → 설정 창, Quit), 설정 창(음악·효과음 볼륨, 언어, 닫기),
 // 접속 창(Host, 참가 코드 칸과 Join, 안내 문구, Back). 접속되면 호스트가 협동 씬을 열고 참가자는 따라간다.
 // 다시 돌리면 씬을 새로 만든다(손으로 바꾼 것은 사라진다).
 public static class TitleSceneBuilder
@@ -59,6 +59,7 @@ public static class TitleSceneBuilder
         TitlePanel _title = CreateTitlePanel(_canvas.transform, _titleFont, _bodyFont);
         SettingsPanel _settings = CreateSettingsPanel(_canvas.transform, _titleFont, _bodyFont);
         ConnectPanel _connect = CreateConnectPanel(_canvas.transform, _titleFont, _bodyFont);
+        PhotosensitivityPanel _photosensitivity = PhotosensitivityPanelBuilder.Create(_canvas.transform, _titleFont, _bodyFont);
 
         GameObject _scopeObject = new("TitleLifetimeScope");
         TitleLifetimeScope _scope = _scopeObject.AddComponent<TitleLifetimeScope>();
@@ -66,6 +67,7 @@ public static class TitleSceneBuilder
         _scopeSerialized.FindProperty("_titlePanel").objectReferenceValue = _title;
         _scopeSerialized.FindProperty("_settingsPanel").objectReferenceValue = _settings;
         _scopeSerialized.FindProperty("_connectPanel").objectReferenceValue = _connect;
+        _scopeSerialized.FindProperty("_photosensitivityPanel").objectReferenceValue = _photosensitivity;
         _scopeSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.SaveScene(_scene, SCENE_PATH);
@@ -109,9 +111,12 @@ public static class TitleSceneBuilder
         EditorUiFactory.Stretch((RectTransform)_root.transform);
         _root.AddComponent<Image>().color = BACKGROUND_COLOR;
 
+        KeyArtBuilder.Create(_root.transform, KeyArtBuilder.TITLE_DIM);
+
         // 게임 이름은 번역하지 않는다.
-        TMP_Text _logo = EditorUiFactory.CreateText("Logo", _root.transform, "REROOT", _titleFont, 150f, GOLD_COLOR, false);
-        EditorUiFactory.Place(_logo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 250f), new Vector2(1200f, 200f));
+        TMP_Text _logo = EditorUiFactory.CreateText("Logo", _root.transform, EditorUiFactory.GAME_NAME, _titleFont, 120f, GOLD_COLOR, false);
+        EditorUiFactory.Place(_logo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 250f), new Vector2(1800f, 200f));
+        KeyArtBuilder.MakeReadable(_logo);
 
         Button _coop = CreateMenuButton("CoopButton", _root.transform, "Play", _bodyFont, 0f);
         Button _settings = CreateMenuButton("SettingsButton", _root.transform, "Settings", _bodyFont, -110f);

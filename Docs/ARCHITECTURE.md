@@ -19,6 +19,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 | `SettingsService` | `ISettingsService`, `ISaveable` | 배경음·효과음 볼륨(0~1, `SaveData.MusicVolume`·`SfxVolume`) |
 | `SaveService` | `ISaveService` | 시작할 때 불러오기, 저장, 앱 종료 시 저장 |
 | `LearnedControls` | `ILearnedControls`, `ISaveable` | 이 컴퓨터의 플레이어가 익힌 조작(`SaveData.HasMoved`·`HasSwung`). 퀘스트 칸이 움직이기·베기 키를 처음 한 번만 알려 주는 데 쓴다. New Game이 비운다(`ConnectPresenter`) |
+| `LaunchNotice` | `ILaunchNotice` | 켤 때 번쩍임 경고를 봤는지. 저장하지 않으므로 게임을 다시 켜면 또 보이고, 메인 화면으로 돌아왔을 때는 안 보인다 |
 | `CoopWorldStore` | `ICoopWorldStore`, `ISaveable` | 호스트 세이브 값(`SaveData.CoopWorld`, `CoopWorldData`). 협동 씬의 `CoopWorldSaver`가 지금 값을 주는 함수를 걸어 두면 저장할 때 그 값을 쓴다. 끊긴 뒤에는 마지막 값을 그대로 둔다 |
 | `AutoSaveManager` | — | 언어·볼륨을 바꾸면 0.5초 뒤 저장 |
 | `SceneLoader` | `ISceneLoader` | 저장 후 씬 전환 (`SceneId`: Title / Coop) |
@@ -50,12 +51,13 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
 ## 메인 화면 (TitleScene)
 
-게임을 켜면 처음 뜨는 씬(Build Settings 맨 앞). 씬은 메뉴 `REROOT/Build Title Scene`이 만든다(다시 돌리면 새로 만든다). 코드는 `Scripts/Title/`, 화면은 `Scripts/UI/`.
+게임을 켜면 처음 뜨는 씬(Build Settings 맨 앞). 씬은 메뉴 `REROOT/Build Title Scene`이 만든다(다시 돌리면 새로 만든다). 메인 화면과 로딩 화면 배경은 같은 대표 그림(`Art/Varco/UI/KeyArt_01_Forest`, `KeyArtBuilder`, 메뉴 `REROOT/Build Title Key Art`)이고, 앱 아이콘은 메뉴 `REROOT/Set App Icon`이 넣는다. 코드는 `Scripts/Title/`, 화면은 `Scripts/UI/`.
 
 | 클래스 | 맡는 일 | 의존 |
 |---|---|---|
 | `TitleLifetimeScope` | 메인 화면 씬 조립(메뉴 `REROOT/Build Title Scene`이 씬을 만든다) | — |
 | `TitlePresenter` | `Play` → 접속 창 열기, `Settings` → 설정 창 열기, `Quit` → `IApplicationQuitter.Quit` | `ITitleView`, `ISettingsView`, `IConnectView`, `IApplicationQuitter` |
+| `PhotosensitivityPresenter` | 게임을 켜고 처음 메인 화면이 뜰 때만 번쩍임(광과민성) 경고(`PhotosensitivityPanel`, 메뉴 `REROOT/Build Photosensitivity Warning`)를 덮어 보인다. 아무 키나 클릭으로 넘긴다 | `IPhotosensitivityView`, `ILaunchNotice` |
 | `SettingsPresenter` | 설정 창(`ISettingsView`)을 잇는다. 처음엔 숨기고, 지금 볼륨·언어를 그리고, 슬라이더·언어 버튼을 서비스에 반영, 닫기로 숨긴다. 메인 화면과 협동 ESC 메뉴가 같이 쓴다(`Scripts/UI/`) | `ISettingsView`, `ISettingsService`, `ILocalizationService` |
 | `ConnectPresenter` | 접속 창(`ConnectPanel`, `IConnectView`): Host·참가 코드 Join을 누르면 "Connecting...", 끊기면 이유를 띄운다. 협동 씬에서 끊겨 돌아왔으면 `ICoopSession.TakePendingMessage()`의 이유와 함께 창을 연다. `Back`은 접속을 멈추고 창을 닫는다. 세이브가 있으면 Continue·New Game(확인 창 Start → 게임 칸만 비움 → 저장 → 호스트, 연이어 눌러도 한 번) | `IConnectView`, `IConnectionService`, `ICoopSession`, `ICoopWorldStore`, `ISaveService` |
 | `TitlePanel` (`ITitleView`) | 제목 REROOT와 버튼 세 개 | — |

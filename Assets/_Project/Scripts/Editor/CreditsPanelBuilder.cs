@@ -109,7 +109,7 @@ public static class CreditsPanelBuilder
         _content.pivot = new Vector2(0.5f, 1f);
 
         float _y = 0f;
-        AddLine(_content, "Title", "REROOT", _titleFont, 120f, GOLD_COLOR, false, 150f, ref _y);
+        AddLine(_content, "Title", EditorUiFactory.GAME_NAME, _titleFont, 100f, GOLD_COLOR, false, 150f, ref _y);
         _y -= 120f;
         for (int i = 0; i < CREDITS.Length; i++)
         {

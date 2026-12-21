@@ -9,16 +9,20 @@ public class TitleLifetimeScope : LifetimeScope
     [SerializeField] private SettingsPanel _settingsPanel;
     [Tooltip("협동 접속 창(Host·참가 코드). 메뉴 REROOT/Build Title Scene이 만든다.")]
     [SerializeField] private ConnectPanel _connectPanel;
+    [Tooltip("켤 때 한 번 뜨는 번쩍임 경고. 메뉴 REROOT/Build Photosensitivity Warning이 만든다.")]
+    [SerializeField] private PhotosensitivityPanel _photosensitivityPanel;
 
     protected override void Configure(IContainerBuilder _builder)
     {
         _builder.RegisterComponent(_titlePanel).As<ITitleView>();
         _builder.RegisterComponent(_settingsPanel).As<ISettingsView>();
         _builder.RegisterComponent(_connectPanel).As<IConnectView>();
+        _builder.RegisterComponent(_photosensitivityPanel).As<IPhotosensitivityView>();
         _builder.Register<ApplicationQuitter>(Lifetime.Singleton).As<IApplicationQuitter>();
         _builder.RegisterEntryPoint<TitlePresenter>();
         _builder.RegisterEntryPoint<SettingsPresenter>();
         _builder.RegisterEntryPoint<ConnectPresenter>();
+        _builder.RegisterEntryPoint<PhotosensitivityPresenter>();
         _builder.RegisterEntryPoint<TitleSoundPresenter>();
     }
 }

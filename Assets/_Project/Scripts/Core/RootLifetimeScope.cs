@@ -42,6 +42,9 @@ public class RootLifetimeScope : LifetimeScope
         _builder.RegisterComponentOnNewGameObject<AudioPlayer>(Lifetime.Singleton, "AudioPlayer").DontDestroyOnLoad().AsImplementedInterfaces();
         _builder.RegisterEntryPoint<AudioSettingsBinder>();
 
+        // 켤 때 한 번 보이는 번쩍임 경고를 봤는지(메인 화면으로 돌아와도 기억한다)
+        _builder.Register<LaunchNotice>(Lifetime.Singleton).As<ILaunchNotice>();
+
         // 저장·씬(협동 세계 기록 = 호스트 세이브, 언제 저장할지는 협동 씬의 CoopWorldSaver)
         _builder.Register<LearnedControls>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.Register<CoopWorldStore>(Lifetime.Singleton).AsImplementedInterfaces();
