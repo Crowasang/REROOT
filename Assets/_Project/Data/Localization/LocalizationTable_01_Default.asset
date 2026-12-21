@@ -417,8 +417,6 @@ MonoBehaviour:
     _korean: "\uBCA4 \uB098\uBB34 {0}%"
   - _english: Trees left {0}
     _korean: "\uB0A8\uC740 \uB098\uBB34 {0}"
-  - _english: The forest is {0}% cleared
-    _korean: "\uC232\uC758 {0}%\uB97C \uBCA0\uC5C8\uB2E4"
   - _english: Buy  {0} seeds
     _korean: "\uAD6C\uB9E4  \uC528\uC557 {0}\uAC1C"
   - _english: Needs {0} relics

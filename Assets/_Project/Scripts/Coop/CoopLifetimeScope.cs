@@ -21,7 +21,7 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private PurifySettings _purifySettings;
     [SerializeField] private WorldTreeSettings _worldTreeSettings;
     [SerializeField] private RelicSettings _relicSettings;
-    [Tooltip("숲 지도(M)와 숲 진행 알림 수치(Data/Coop/ForestMapSettings_01_Default)")]
+    [Tooltip("숲 지도(M) 수치(Data/Coop/ForestMapSettings_01_Default)")]
     [SerializeField] private ForestMapSettings _forestMapSettings;
 
     [Header("네트워크")]

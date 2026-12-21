@@ -15,7 +15,6 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     public const string BAG_FULL_NOTICE = "Bag full - can't chop trees";
     public const string GATE_NOTICE_FORMAT = "Fell every tree to enter ({0} left)";
     public const string TREES_FORMAT = "{0} / {1}";
-    public const string CLEARED_NOTICE_FORMAT = "The forest is {0}% cleared";
 
     [SerializeField] private GameObject _root;
     [SerializeField] private TMP_Text _moneyText;
@@ -44,9 +43,8 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     private Color _bagNormalColor;
     private bool _hasBagNormalColor;
     private CancellationTokenSource _noticeCts;
-    // 가운데 알림에 지금 띄운 것: 둘 다 0 = 가방 가득, _gateRemaining 1 이상 = 세계수 안개 경계(남은 나무 수), _clearedPercent 1 이상 = 숲 진행 고비
+    // 가운데 알림에 지금 띄운 것: 0 = 가방 가득, 1 이상 = 세계수 안개 경계(남은 나무 수)
     private int _gateRemaining;
-    private int _clearedPercent;
     private int _treesFelled;
     private int _treesTotal;
 
@@ -87,25 +85,16 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     public void ShowBagFullNotice()
     {
         _gateRemaining = 0;
-        _clearedPercent = 0;
         ShowNotice();
     }
 
     public void ShowGateNotice(int _remaining)
     {
         _gateRemaining = _remaining;
-        _clearedPercent = 0;
         ShowNotice();
     }
 
-    public void ShowClearedNotice(int _percent)
-    {
-        _gateRemaining = 0;
-        _clearedPercent = _percent;
-        ShowNotice();
-    }
-
-    // 가운데 알림 글자칸 하나를 가방 가득·세계수 안개 경계·숲 진행 고비가 같이 쓴다. 잠깐 보이고 사라진다.
+    // 가운데 알림 글자칸 하나를 가방 가득·세계수 안개 경계가 같이 쓴다. 잠깐 보이고 사라진다.
     private void ShowNotice()
     {
         if (_noticeText == null)
@@ -146,8 +135,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         _promptText.text = _localization.Text(GRIND_PROMPT);
         if (_noticeText != null)
         {
-            _noticeText.text = _clearedPercent > 0 ? _localization.Format(CLEARED_NOTICE_FORMAT, _clearedPercent)
-                : _gateRemaining > 0
+            _noticeText.text = _gateRemaining > 0
                 ? _localization.Format(GATE_NOTICE_FORMAT, ShortNumber.Format(_gateRemaining))
                 : _localization.Text(BAG_FULL_NOTICE);
         }

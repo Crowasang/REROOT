@@ -142,14 +142,6 @@ public class CoopHudTests
         Assert.AreEqual(-(_treesText.preferredWidth + 10f), _treesIcon.anchoredPosition.x, 0.01f);
     }
 
-    [Test]
-    public void ShowClearedNotice_ShowsPercent()
-    {
-        _hud.ShowClearedNotice(20);
-
-        Assert.AreEqual("The forest is 20% cleared", _noticeText.text);
-    }
-
     private TMP_Text NewText(string _name)
     {
         GameObject _child = new(_name);
