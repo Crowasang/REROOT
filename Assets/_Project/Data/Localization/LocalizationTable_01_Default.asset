@@ -128,6 +128,10 @@ MonoBehaviour:
     _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 III"
   - _english: Grinder Overdrive IV
     _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 IV"
+  - _english: Grinder Overdrive V
+    _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 V"
+  - _english: Grinder Overdrive VI
+    _korean: "\uBD84\uC1C4\uAE30 \uACFC\uBD80\uD558 VI"
   - _english: Bigger Logs
     _korean: "\uAD75\uC740 \uD1B5\uB098\uBB34"
   - _english: +20% wood
@@ -140,6 +144,10 @@ MonoBehaviour:
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +2,000%"
   - _english: Grind speed +15,000%
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +15,000%"
+  - _english: Grind speed +30,000%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +30,000%"
+  - _english: Grind speed +80,000%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +80,000%"
   - _english: Prime Timber I
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC I"
   - _english: Prime Timber II
@@ -411,14 +419,20 @@ MonoBehaviour:
     _korean: "{0}(\uC528\uC557) \uAD6C\uB9E4 \uC2DC \uACF5\uAC1C"
   - _english: Max out {0}
     _korean: "{0} \uB05D\uAE4C\uC9C0 \uC0AC\uAE30"
+  - _english: Forest Map (M)
+    _korean: "\uC232 \uC9C0\uB3C4 (M)"
+  - _english: Felled {0}%
+    _korean: "\uBCA4 \uB098\uBB34 {0}%"
+  - _english: Trees left {0}
+    _korean: "\uB0A8\uC740 \uB098\uBB34 {0}"
   - _english: Buy  {0} seeds
     _korean: "\uAD6C\uB9E4  \uC528\uC557 {0}\uAC1C"
   - _english: Needs {0} relics
     _korean: "\uC720\uBB3C {0}\uAC1C \uD544\uC694"
   - _english: Cleansing Wave
     _korean: "\uC815\uD654\uC758 \uBB3C\uACB0"
-  - _english: Fires a shockwave that sweeps the forest
-    _korean: "\uC232\uC744 \uD729\uC4F0\uB294 \uCDA9\uACA9\uD30C\uB97C \uC3DC\uB2E4"
+  - _english: 'Unlocks Cleansing Wave (R): a green wave fells every tree around you. Wood goes straight to the grinder and is ground at once.'
+    _korean: "\uC815\uD654\uC758 \uBB3C\uACB0(R)\uC744 \uC4F8 \uC218 \uC788\uB2E4: \uCD08\uB85D \uBB3C\uACB0\uC774 \uB458\uB808 \uB098\uBB34\uB97C \uBAA8\uB450 \uC4F0\uB7EC\uB728\uB9B0\uB2E4. \uBAA9\uC7AC\uB294 \uBD84\uC1C4\uAE30\uB85C \uBC14\uB85C \uAC00\uC11C \uACE7\uBC14\uB85C \uAC08\uB9B0\uB2E4."
   - _english: ESC to skip {0}/{1}
     _korean: "ESC \uAC74\uB108\uB6F0\uAE30 {0}/{1}"
   - _english: GAME DIRECTOR

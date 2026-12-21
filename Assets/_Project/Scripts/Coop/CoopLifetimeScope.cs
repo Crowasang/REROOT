@@ -21,6 +21,10 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private PurifySettings _purifySettings;
     [SerializeField] private WorldTreeSettings _worldTreeSettings;
     [SerializeField] private RelicSettings _relicSettings;
+    [Tooltip("숲 지도(M) 수치(Data/Coop/ForestMapSettings_01_Default)")]
+    [SerializeField] private ForestMapSettings _forestMapSettings;
+    [Tooltip("통나무 빨려 들어오기 수치(Data/Coop/LogPullSettings_01_Default)")]
+    [SerializeField] private LogPullSettings _logPullSettings;
 
     [Header("네트워크")]
     [Tooltip("협동 플레이어 프리팹. 서버가 씬을 연 뒤 만든다(CoopPlayerSpawner). _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
@@ -67,6 +71,10 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private TeamUpgradeSync _teamUpgradeSync;
     [Tooltip("스킬 연출(번개, 날린 도끼)을 모든 화면에 그리는 씬 NetworkObject")]
     [SerializeField] private SkillEffects _skillEffects;
+    [Tooltip("정화의 물결(R) 수치")]
+    [SerializeField] private CleansingWaveSettings _cleansingWaveSettings;
+    [Tooltip("정화의 물결 초록 고리(SkillEffects 아래)")]
+    [SerializeField] private CleansingWaveRingView _cleansingWaveRing;
     [Tooltip("날린 도끼 연출(SkillEffects 아래). 손에 든 도끼와 같은 단계 모델을 쓰게 [Inject]를 넣는다.")]
     [SerializeField] private ThrownAxeView _thrownAxeView;
     [Tooltip("도끼 단계별 손에 드는 모델")]
@@ -77,6 +85,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private CoopHud _coopHud;
     [Tooltip("목재 순간이동(Q) 칸(HUD 왼쪽 아래 모서리)")]
     [SerializeField] private WarpSlotView _warpSlotView;
+    [Tooltip("정화의 물결(R) 칸. REROOT/Coop/Build Cleansing Wave Slot이 만들고 연결한다.")]
+    [SerializeField] private WarpSlotView _cleansingWaveSlotView;
     [Tooltip("골드 옆 씨앗 칸·유물 발견 알림(메뉴 REROOT/Coop/Build Relic Hud)")]
     [SerializeField] private RelicHudView _relicHudView;
     [Tooltip("화면 위 가운데 퀘스트 칸: 키 그림 + 할 일(메뉴 REROOT/Coop/Build Quest Bar)")]
@@ -85,6 +95,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private LeavePanel _leavePanel;
     [Tooltip("Tab으로 여는 팀 강화창")]
     [SerializeField] private CoopUpgradePanel _upgradePanel;
+    [Tooltip("숲 지도 창(M). REROOT/Coop/Build Forest Map이 만들고 연결한다.")]
+    [SerializeField] private ForestMapPanel _forestMapPanel;
     [Tooltip("100만 그루를 다 베면 모두에게 보이는 엔딩 창(메뉴 REROOT/Coop/Build Ending Panel)")]
     [SerializeField] private EndingPanel _endingPanel;
     [Tooltip("엔딩 연출 뒤에 올라가는 크레딧 화면(메뉴 REROOT/Coop/Build Credits Panel)")]
@@ -121,6 +133,19 @@ public class CoopLifetimeScope : LifetimeScope
                 "CoopScene의 CoopRunSync 오브젝트와 Data/Coop/RelicSettings_01_Default를 넣는다.");
         }
 
+        if (_forestMapSettings == null || _forestMapPanel == null)
+        {
+            throw new System.InvalidOperationException(
+                "[CoopLifetimeScope] 숲 지도 연결이 비어 있다(_forestMapSettings, _forestMapPanel). " +
+                "Data/Coop/ForestMapSettings_01_Default를 넣고, CoopScene을 연 채로 메뉴 REROOT/Coop/Build Forest Map을 실행한다.");
+        }
+
+        if (_logPullSettings == null)
+        {
+            throw new System.InvalidOperationException(
+                "[CoopLifetimeScope] _logPullSettings가 비어 있다. Data/Coop/LogPullSettings_01_Default를 넣는다.");
+        }
+
         if (_endingPanel == null)
         {
             throw new System.InvalidOperationException(
@@ -142,12 +167,22 @@ public class CoopLifetimeScope : LifetimeScope
                 "CoopScene의 SkillEffects 오브젝트를 넣는다.");
         }
 
+        if (_cleansingWaveSettings == null || _cleansingWaveRing == null || _cleansingWaveSlotView == null)
+        {
+            throw new System.InvalidOperationException(
+                "[CoopLifetimeScope] 정화의 물결 연결이 비어 있다(_cleansingWaveSettings, _cleansingWaveRing, _cleansingWaveSlotView). " +
+                "Data/Coop/CleansingWaveSettings_01_Default와 SkillEffects 아래 고리를 넣고, 메뉴 REROOT/Coop/Build Cleansing Wave Slot을 실행한다.");
+        }
+
         // 데이터
         _builder.RegisterInstance(_playerStatsData);
         _builder.RegisterInstance(_forestRenderSettings);
         _builder.RegisterInstance(_purifySettings);
         _builder.RegisterInstance(_worldTreeSettings);
         _builder.RegisterInstance(_relicSettings);
+        _builder.RegisterInstance(_forestMapSettings);
+        _builder.RegisterInstance(_logPullSettings);
+        _builder.RegisterInstance(_cleansingWaveSettings);
         _builder.RegisterInstance(_upgradeCatalog);
 
         // 팀 지갑·팀 강화·스탯(협동 씬 전용 인스턴스. ISaveable로 등록하지 않고, 호스트 세이브는 CoopWorldSaver가 모아 ICoopWorldStore에 넣는다)
@@ -183,6 +218,8 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.Register<LightningSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.Register<AxeThrowSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.RegisterComponent(_skillEffects);
+        _builder.RegisterComponent(_cleansingWaveRing);
+        _builder.RegisterBuildCallback(_container => _container.Resolve<CleansingWaveRingView>());
 
         // 손에 든 도끼 모양(강화 레벨은 모든 컴퓨터에 동기화되므로 각자 계산한다)
         _builder.RegisterInstance(_axeSkinSettings);
@@ -242,8 +279,14 @@ public class CoopLifetimeScope : LifetimeScope
         // 흐름
         _builder.RegisterEntryPoint<CoopHudPresenter>();
         _builder.RegisterEntryPoint<WarpSlotPresenter>();
+        // 스킬 칸 뷰는 순간이동 칸과 같은 형식이라 이 발표자에만 따로 넘긴다.
+        _builder.RegisterEntryPoint<CleansingWaveSlotPresenter>().WithParameter<IWarpSlotView>(_cleansingWaveSlotView);
         _builder.RegisterEntryPoint<QuestPresenter>();
         _builder.RegisterEntryPoint<ForestCountPresenter>();
+        _builder.Register<ForestMapPainter>(Lifetime.Singleton);
+        _builder.RegisterComponent(_forestMapPanel).As<IForestMapView>();
+        _builder.RegisterEntryPoint<ForestMapPresenter>();
+        _builder.RegisterEntryPoint<LogPullPresenter>();
         _builder.RegisterEntryPoint<CoopCursorLock>().As<ICoopCursor>();
         _builder.RegisterEntryPoint<LeavePresenter>();
         _builder.RegisterEntryPoint<SettingsPresenter>();

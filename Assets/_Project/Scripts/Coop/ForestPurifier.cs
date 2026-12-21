@@ -77,7 +77,8 @@ public sealed class ForestPurifier : IStartable, IDisposable
         Shader.SetGlobalFloat(RING_EDGE_ID, _settings.RingEdge);
 
         _forest.OnSpawned.Subscribe(_ => Refresh()).AddTo(_disposables);
-        _forest.OnTreeFelled.Subscribe(_ => Refresh()).AddTo(_disposables);
+        // 한꺼번에 수십 그루가 쓰러져도 첫 그루와 그 프레임의 마지막에만 갱신한다.
+        _forest.OnTreeFelled.ThrottleFirstLastFrame(1).Subscribe(_ => Refresh()).AddTo(_disposables);
         _run.State.Subscribe(_ => Refresh()).AddTo(_disposables);
     }
 

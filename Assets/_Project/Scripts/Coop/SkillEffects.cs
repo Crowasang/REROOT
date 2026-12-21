@@ -2,11 +2,12 @@ using Unity.Netcode;
 using UnityEngine;
 using VContainer;
 
-// 스킬 연출을 모든 화면에 그리는 씬 NetworkObject. 서버의 스킬이 부르면 RPC로 모두에게 보내고, 각 화면은 뷰(번개, 날린 도끼)로 그린다.
+// 스킬 연출을 모든 화면에 그리는 씬 NetworkObject. 서버의 스킬이 부르면 RPC로 모두에게 보내고, 각 화면은 뷰(번개, 날린 도끼, 정화의 물결 고리)로 그린다.
 public class SkillEffects : NetworkBehaviour
 {
     [SerializeField] private LightningBoltView _lightning;
     [SerializeField] private ThrownAxeView _thrownAxe;
+    [SerializeField] private CleansingWaveRingView _cleansingWaveRing;
     [Tooltip("목재 순간이동 연출. 월드 공간 파티클이며 플레이어 자리와 분쇄기에서 한 번씩 터뜨린다.")]
     [SerializeField] private ParticleSystem _warpBurst;
     [Tooltip("한 자리에서 터뜨리는 파티클 수")]
@@ -46,6 +47,24 @@ public class SkillEffects : NetworkBehaviour
         if (IsSpawned && IsServer)
         {
             PlayWarpRpc(_from, _to);
+        }
+    }
+
+    /// <summary>서버에서만 부른다. center에서 초록 고리가 퍼진다(반경·시간은 CleansingWaveSettings).</summary>
+    public void PlayCleansingWave(Vector3 _center)
+    {
+        if (IsSpawned && IsServer)
+        {
+            PlayCleansingWaveRpc(_center);
+        }
+    }
+
+    [Rpc(SendTo.Everyone)]
+    private void PlayCleansingWaveRpc(Vector3 _center)
+    {
+        if (_cleansingWaveRing != null)
+        {
+            _cleansingWaveRing.Play(_center);
         }
     }
 

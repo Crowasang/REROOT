@@ -79,7 +79,7 @@ public static class UpgradeTreeValidator
             }
         }
 
-        // 다 사야 열리는 강화(정화의 물결)는 같은 재화 강화를 모두 선행으로 가져야 한다. 하나라도 빠지면 그걸 안 사고 엔딩으로 간다.
+        // 다 사야 열리는 강화(RequiresMaxedPrerequisites, 지금은 쓰는 강화 없음)는 같은 재화 강화를 모두 선행으로 가져야 한다. 하나라도 빠지면 그걸 안 사고 엔딩으로 간다.
         foreach (UpgradeData _last in _inCatalog)
         {
             if (!_last.RequiresMaxedPrerequisites)

@@ -14,97 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_cleansing_wave
   _displayName: Cleansing Wave
-  _description: Fires a shockwave that sweeps the forest
+  _description: 'Unlocks Cleansing Wave (R): a green wave fells every tree around you. Wood goes straight to the grinder and is ground at once.'
   _icon: {fileID: 21300000, guid: 4f00d8c050c3f544e83fe19111cfc548, type: 3}
   _category: 2
   _currency: 0
   _maxLevel: 1
-  _baseCost: 40000000
+  _baseCost: 600000000
   _costGrowth: 1
   _firstLevelCost: 0
   _effects:
-  - _stat: 34
-    _modifierType: 0
-    _valuePerLevel: 800
-    _startLevel: 0
-  - _stat: 3
-    _modifierType: 0
-    _valuePerLevel: 8
-    _startLevel: 0
-  - _stat: 32
-    _modifierType: 0
-    _valuePerLevel: 4
-    _startLevel: 0
   - _stat: 35
     _modifierType: 0
     _valuePerLevel: 1
     _startLevel: 0
-  _prerequisites:
-  - {fileID: 11400000, guid: 6712fe32b13346ba811d97b1f71809c7, type: 2}
-  - {fileID: 11400000, guid: 539dde50253545488f44cf11670f5c71, type: 2}
-  - {fileID: 11400000, guid: 4565972d258c4fb5be3b1cc8eae1d35a, type: 2}
-  - {fileID: 11400000, guid: 6712b47150015354d96d73174b0b5d13, type: 2}
-  - {fileID: 11400000, guid: b5f63c8f621671c409dc3e9fe11a202e, type: 2}
-  - {fileID: 11400000, guid: 9a36ddf66d090ae4fbe2997a69c2aca8, type: 2}
-  - {fileID: 11400000, guid: a039f0adb3b6a3b4b926821a0a7f2bfe, type: 2}
-  - {fileID: 11400000, guid: 4bd1323959d42994c8cfff18565748a5, type: 2}
-  - {fileID: 11400000, guid: ae20ce132bae78c4e9abc6f7ae13fdc9, type: 2}
-  - {fileID: 11400000, guid: 0f0555fa2c09a774fbccd7ee72546759, type: 2}
-  - {fileID: 11400000, guid: 999878135553a3f4aba65da2b00bd55e, type: 2}
-  - {fileID: 11400000, guid: 760f6f9f4c539de44a8287f306c1f18e, type: 2}
-  - {fileID: 11400000, guid: 1c9bd0baefafac944944e3621065fd61, type: 2}
-  - {fileID: 11400000, guid: 55072816d05f0dd41964d90524abb2aa, type: 2}
-  - {fileID: 11400000, guid: da0c0ebd97d6f5f40b9205faa205424a, type: 2}
-  - {fileID: 11400000, guid: 2391611e2b6d76b439d255a537981b00, type: 2}
-  - {fileID: 11400000, guid: 695fd1a537220ad48b0fbea1ccddff7e, type: 2}
-  - {fileID: 11400000, guid: 7e2ce28822bd4056abc55d80ac4149a0, type: 2}
-  - {fileID: 11400000, guid: 0fe18dbf59a1474d9f6b7677e842a4b6, type: 2}
-  - {fileID: 11400000, guid: 0889294a8695480ca2dc701950416eb8, type: 2}
-  - {fileID: 11400000, guid: e9c340486b184273a8b5f86c788f03c7, type: 2}
-  - {fileID: 11400000, guid: 2def869d4c044a00960bb3d1f3889a1d, type: 2}
-  - {fileID: 11400000, guid: a52a95cfae814049afc52ed27630a595, type: 2}
-  - {fileID: 11400000, guid: aff7d78307854da4a1e4c3ea6ff08068, type: 2}
-  - {fileID: 11400000, guid: c483d946fef210c4c86548d75aa63be5, type: 2}
-  - {fileID: 11400000, guid: ba9a1303287d4037b14a0d6b9d28dc0f, type: 2}
-  - {fileID: 11400000, guid: 2cf0fc15959943c4b3ad927f2481dd5e, type: 2}
-  - {fileID: 11400000, guid: f01ea9265f3b3cf4d82a9c2b1781d1e3, type: 2}
-  - {fileID: 11400000, guid: 5d0b9b5184234e8898d89266d8b9b02f, type: 2}
-  - {fileID: 11400000, guid: 0bb0f35e390f86e4995d95eed0660e24, type: 2}
-  - {fileID: 11400000, guid: fcdc1d20967846698dbf008db9555557, type: 2}
-  - {fileID: 11400000, guid: a960a2d869c3a5b43aa1e7fa9ce5bc5b, type: 2}
-  - {fileID: 11400000, guid: 33ec5f9662ec8d34990ace0c6ae33627, type: 2}
-  - {fileID: 11400000, guid: 913f003d7bd1474abf74155280c3d0fe, type: 2}
-  - {fileID: 11400000, guid: 709027389d0147c591448ab1a1c7a1af, type: 2}
-  - {fileID: 11400000, guid: dd301c7da59491344adfce91d976aaed, type: 2}
-  - {fileID: 11400000, guid: d29158f2170f3f74790f3f08ec3d7c06, type: 2}
-  - {fileID: 11400000, guid: 0193fe1d508c6f6438c239575ceef932, type: 2}
-  - {fileID: 11400000, guid: f8855b273945c504fab83dcd4d6f4ff2, type: 2}
-  - {fileID: 11400000, guid: 278adcfe138d4404da374fd3a089d3c3, type: 2}
-  - {fileID: 11400000, guid: 94fb78c1880b48846862c50db845d508, type: 2}
-  - {fileID: 11400000, guid: b6c3e91b87401a04aae93ee7c63b60d3, type: 2}
-  - {fileID: 11400000, guid: 3b95009fd4dc3b848a457c9a62955f49, type: 2}
-  - {fileID: 11400000, guid: 10a4bb3ee5f4fc64981d12d99cd8c093, type: 2}
-  - {fileID: 11400000, guid: b6ba90dbd2374a845ae9317939d8bc06, type: 2}
-  - {fileID: 11400000, guid: 49ac15cd160419b49b872dfa4fc47def, type: 2}
-  - {fileID: 11400000, guid: dbc16ed8124671f4aa6c29cc616626d7, type: 2}
-  - {fileID: 11400000, guid: c1dfe6df1c505614c8ae52bd698f4cea, type: 2}
-  - {fileID: 11400000, guid: 18d2338ec108cca4f95c18e98e90cd42, type: 2}
-  - {fileID: 11400000, guid: a0471129c60dc2848ae23ea9e0961408, type: 2}
-  - {fileID: 11400000, guid: d8cf3032f437ed841abe78d56c5d4bf5, type: 2}
-  - {fileID: 11400000, guid: f76b29433a299e743b82321c747d8bd9, type: 2}
-  - {fileID: 11400000, guid: c1be2da356f7b6843bccd26d6cad49b8, type: 2}
-  - {fileID: 11400000, guid: 54fd382f728238d4eaef25b5215da271, type: 2}
-  - {fileID: 11400000, guid: ab574bb546737ea4d9171f07c0fe0e44, type: 2}
-  - {fileID: 11400000, guid: b54d1964425c0bb4c8ecbff3e76921e4, type: 2}
-  - {fileID: 11400000, guid: 544c721d4f1d9c44db7a3d5d2f0afdfe, type: 2}
-  - {fileID: 11400000, guid: e84d17b3c7d156f4cb975f79ef2a4c66, type: 2}
-  - {fileID: 11400000, guid: 7d55518fbaec3284eb1577789faa6c6d, type: 2}
-  - {fileID: 11400000, guid: acd7f014a19a70444b7ca6215dff8609, type: 2}
-  - {fileID: 11400000, guid: c6236cefd0e65bc48a5992f2a8612557, type: 2}
-  - {fileID: 11400000, guid: c8f3984fa5447554aab6aa07acf992c5, type: 2}
-  - {fileID: 11400000, guid: 1f0adf3a9816c278fa2ba4ea690835df, type: 2}
-  - {fileID: 11400000, guid: fd35f00b9a7c892980f49b08f9eac307, type: 2}
-  - {fileID: 11400000, guid: a76a59743befbc738d0a6a7bb685fca1, type: 2}
-  - {fileID: 11400000, guid: d3b34cc5e66c82f914ab7b3cc0629132, type: 2}
-  _requiresMaxedPrerequisites: 1
+  - _stat: 39
+    _modifierType: 0
+    _valuePerLevel: 1
+    _startLevel: 0
+  - _stat: 20
+    _modifierType: 1
+    _valuePerLevel: 50000
+    _startLevel: 0
+  _prerequisites: []
+  _requiresMaxedPrerequisites: 0
   _requiredRelics: 0

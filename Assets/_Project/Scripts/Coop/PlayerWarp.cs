@@ -9,7 +9,7 @@ using VContainer;
 // 판정은 서버만 한다. 대기 시간이 끝나는 서버 시각과 열림 여부는 NetworkVariable로 모두에게 보인다(HUD가 남은 초를 그린다).
 // 풀에서 다시 꺼내 쓰므로 입력은 CoopPlayer가 스폰마다 Bind/Unbind 한다.
 [RequireComponent(typeof(PlayerBackpack))]
-public class PlayerWarp : NetworkBehaviour
+public class PlayerWarp : NetworkBehaviour, ICooldownSkill
 {
     private readonly NetworkVariable<bool> _isUnlocked = new();
     private readonly NetworkVariable<double> _readyAt = new();
@@ -25,10 +25,7 @@ public class PlayerWarp : NetworkBehaviour
     private IDisposable _statsSubscription;
     private InputAction _warpAction;
 
-    /// <summary>모든 화면용. 순간이동이 열렸는지(호스트가 정한다)</summary>
     public ReadOnlyReactiveProperty<bool> IsUnlockedView => _isUnlockedView;
-
-    /// <summary>모든 화면용. 다시 쓸 수 있게 되는 서버 시각(NetworkManager.ServerTime 기준)</summary>
     public ReadOnlyReactiveProperty<double> ReadyAtView => _readyAtView;
 
     private void Awake()

@@ -52,6 +52,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "CleansingWave",
+                    "type": "Button",
+                    "id": "5e8b1c7d-3a94-4f26-b0d1-92c6e47fa813",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Jump",
                     "type": "Button",
                     "id": "6b1e9d4a-2f7c-4c3b-8a5e-1d9f0c7b2e64",
@@ -158,6 +167,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "Warp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b7d2f490-6c1e-4a83-95be-0f3d8a51c72e",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "CleansingWave",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

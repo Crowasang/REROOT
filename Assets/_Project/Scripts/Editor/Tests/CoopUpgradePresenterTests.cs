@@ -42,6 +42,20 @@ public class CoopUpgradePresenterTests
 
     }
 
+    // 숲 지도 창: M 입력만 쓴다.
+    private sealed class FakeMapView : IForestMapView
+    {
+        public readonly Subject<Unit> Toggle = new();
+
+        public Observable<Unit> OnToggleRequested => Toggle;
+        public Observable<Unit> OnCancelRequested => Observable.Empty<Unit>();
+        public void Show() { }
+        public void Hide() { }
+        public void SetMap(Texture2D _map) { }
+        public void SetStats(float _felledPercent, int _treesLeft) { }
+        public void SetMarkers(Vector2 _grinder, Vector2 _worldTree, Vector2 _me, float _meYaw, IReadOnlyList<Vector2> _others, IReadOnlyList<Vector2> _relics) { }
+    }
+
     private sealed class FakeTeamUpgrades : ITeamUpgrades
     {
         public readonly Subject<UpgradePurchaseResult> Results = new();
@@ -96,6 +110,7 @@ public class CoopUpgradePresenterTests
     private Wallet _wallet;
     private UpgradeService _upgrades;
     private FakeView _view;
+    private FakeMapView _mapView;
     private FakeTeamUpgrades _team;
     private FakeTeamMoney _money;
     private FakeCursor _cursor;
@@ -122,13 +137,14 @@ public class CoopUpgradePresenterTests
         _wallet = new Wallet();
         _upgrades = new UpgradeService(_catalog, _wallet);
         _view = new FakeView();
+        _mapView = new FakeMapView();
         _team = new FakeTeamUpgrades();
         _money = new FakeTeamMoney();
         _cursor = new FakeCursor();
         _registry = new LocalPlayerRegistry();
         _playerObject = new GameObject("Player");
         _player = _playerObject.AddComponent<CoopPlayer>();
-        _presenter = new CoopUpgradePresenter(_view, _upgrades, _catalog, _money, _team, _registry, _cursor, _relics, _run, _settings);
+        _presenter = new CoopUpgradePresenter(_view, _mapView, _upgrades, _catalog, _money, _team, _registry, _cursor, _relics, _run, _settings);
         _presenter.Start();
     }
 
@@ -150,6 +166,30 @@ public class CoopUpgradePresenterTests
     {
         _registry.Set(_player);
         _view.Toggle.OnNext(Unit.Default);
+    }
+
+    // 강화창과 지도는 하나만 켜진다. M을 누르면 강화창은 조용히 닫히고(커서는 지도가 쓴다) 다시 Tab으로 열 수 있다.
+    [Test]
+    public void MapToggle_WhileOpen_HidesWithoutTouchingCursor()
+    {
+        Open();
+
+        _mapView.Toggle.OnNext(Unit.Default);
+
+        Assert.IsFalse(_view.IsVisible);
+        Assert.IsFalse(_cursor.Locked.Value);
+        _view.Toggle.OnNext(Unit.Default);
+        Assert.IsTrue(_view.IsVisible);
+    }
+
+    [Test]
+    public void MapToggle_WhileClosed_StaysClosed()
+    {
+        _registry.Set(_player);
+
+        _mapView.Toggle.OnNext(Unit.Default);
+
+        Assert.IsFalse(_view.IsVisible);
     }
 
     [Test]

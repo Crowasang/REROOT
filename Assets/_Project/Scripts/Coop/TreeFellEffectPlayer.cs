@@ -79,17 +79,33 @@ public class TreeFellEffectPlayer : MonoBehaviour
             false, _effect.PoolDefaultCapacity, _effect.PoolMaxSize);
     }
 
+    // 한꺼번에 수천 그루가 쓰러지는 후반에는 풀 최대 크기만큼만 띄운다(넘으면 만들고 부수느라 화면이 멈칫한다).
     private void Play(ForestHit _hit)
     {
+        if (IsFull(_leafPool) && IsFull(_dustPool) && IsFull(_debrisPool))
+        {
+            return;
+        }
+
         TreePlacement _placement = _forest.PlacementOf(_hit.Index);
         TreeData _data = _forest.DataFor(_placement);
         Vector3 _basePosition = _hit.Position;
         Vector3 _crownPosition = _basePosition;
         _crownPosition.y += GetCrownHeight(_data) * _placement.Scale;
 
-        Emit(_leafPool, _crownPosition, _placement.Scale);
-        Emit(_dustPool, _basePosition, _placement.Scale);
-        Emit(_debrisPool, _basePosition, _placement.Scale);
+        EmitIfRoom(_leafPool, _crownPosition, _placement.Scale);
+        EmitIfRoom(_dustPool, _basePosition, _placement.Scale);
+        EmitIfRoom(_debrisPool, _basePosition, _placement.Scale);
+    }
+
+    private bool IsFull(ObjectPool<ParticleSystem> _pool) => _pool == null || _pool.CountActive >= _effect.PoolMaxSize;
+
+    private void EmitIfRoom(ObjectPool<ParticleSystem> _pool, Vector3 _position, float _scale)
+    {
+        if (!IsFull(_pool))
+        {
+            Emit(_pool, _position, _scale);
+        }
     }
 
     // 크기 1일 때 밑동에서 잎 높이까지(m). 프리팹 메시 경계의 아래~위 사이 _leafHeightRatio 위치. 종류마다 한 번만 계산한다.

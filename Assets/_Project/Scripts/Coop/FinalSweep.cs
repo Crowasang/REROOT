@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// 마지막 강화(다른 목재 강화를 다 사야 열림) 규칙. 사면 목재가 가방 대신 분쇄기로 바로 가고(WoodToGrinder 스탯),
-// 한 번 휘두를 때 파편으로 넘어가는 나무 한도(SplinterMaxHits 스탯)가 풀려 남은 숲을 확 쓸어 벤다.
+// 가장 비싼 강화(정화의 물결, 선행 없이 골드만 모으면 산다)의 상시 규칙: 목재가 가방 대신 분쇄기로 바로 간다(WoodToGrinder 스탯).
+// 숲을 쓸어버리는 힘은 R 스킬(PlayerCleansingWave)이 맡는다. MaxHits는 파편이 한 번에 넘기는 나무 한도를 정수로 맞춘다.
 public static class FinalSweep
 {
     public static bool SendsWoodToGrinder(float _woodToGrinder) => _woodToGrinder >= 1f;
