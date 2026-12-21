@@ -79,6 +79,24 @@ public static class UpgradeTreeValidator
             }
         }
 
+        // 다 사야 열리는 강화(정화의 물결)는 같은 재화 강화를 모두 선행으로 가져야 한다. 하나라도 빠지면 그걸 안 사고 엔딩으로 간다.
+        foreach (UpgradeData _last in _inCatalog)
+        {
+            if (!_last.RequiresMaxedPrerequisites)
+            {
+                continue;
+            }
+
+            HashSet<UpgradeData> _listed = new(_last.Prerequisites);
+            foreach (UpgradeData _upgrade in _inCatalog)
+            {
+                if (_upgrade != _last && _upgrade.Currency == _last.Currency && !_listed.Contains(_upgrade))
+                {
+                    _warnings.Add($"{Label(_upgrade)}: {Label(_last)}의 선행에 없음(다 사야 열리는 강화)");
+                }
+            }
+        }
+
         Dictionary<UpgradeData, VisitState> _visits = new();
         HashSet<UpgradeData> _all = new(_inCatalog);
         _all.UnionWith(_placed);

@@ -41,7 +41,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 - `persistentDataPath/save.json`, Newtonsoft JSON. 임시 파일에 쓴 뒤 교체해서 쓰다 꺼져도 깨지지 않는다. 읽을 수 없는 파일은 `.broken`으로 복사해 두고 새로 시작한다.
 - 저장하는 것: 언어·볼륨, 호스트 세이브(`SaveData.CoopWorld`: 팀 돈, 씨앗, 돈·씨앗 강화 레벨, 벤 나무 수, 쌓인 플레이 시간 `PlaySeconds`(호스트 세션 전체, `PlayClock`), 엔딩을 봤는지 `HasSeenEnding`, 옛 세이브 읽기용 `PrestigeCount`·`IsRerooting`(새로 쓰지 않음, Rerooting은 베는 중으로 읽음), 숲을 다 베어 세계수를 기다리는지 `IsCleared`(심기 연출 중 `Planting`도 여기로 저장돼 다시 열면 세계수부터); 세계수 맞은 횟수는 저장하지 않음). `SaveData`의 `Wood`·`Seeds`·`UpgradeLevels`는 옛 쿼터뷰 값으로 쓰지 않는다.
 - 호스트 세이브에는 슬롯이 없다(파일은 `save.json` 하나). 세이브에 이어할 게 있으면(`ICoopWorldStore.HasProgress`) 접속 창에 Continue(이어하기)와 New Game(처음부터)이 보이고, 없으면 Host 하나다. New Game은 확인 창 뒤에 `ICoopWorldStore.ResetWorld()`로 게임 칸(`SaveData.CoopWorld`)만 비우고 저장한 다음 호스트를 연다(언어·볼륨은 그대로, 파일째 지우는 `ISaveService.ResetAll()`은 쓰지 않는다). 참가자는 아무것도 저장하지 않는다.
-- 숲은 호스트 세이브에 저장한다(`ForestSaveData`: seed, 배치 버전, 압축한 쓰러짐 비트, 맞은 나무 체력). 배치 버전(`CoopSettings.ForestLayoutVersion`)이 다르면 숲만 새로 깐다. 바닥 목재·가방·분쇄기 안 목재는 저장하지 않는다.
+- 숲은 호스트 세이브에 저장한다(`ForestSaveData`: seed, 배치 버전, 압축한 쓰러짐 비트, 맞은 나무 체력). 배치 버전(`CoopSettings.ForestLayoutVersion`)이 다르면 숲만 새로 깐다. 분쇄기 안 목재도 저장한다(`CoopWorldData.GrinderWood`: `CoopWorldSaver`가 `IGrindZone.ServerSavedStored`로 담고, `GrinderMachine`이 호스트 시작 때 `GrinderHopper.Restore`로 되살린다. 넣은 총량은 늘리지 않아 넣기 소리·튜토리얼이 반응하지 않는다). 바닥 목재·가방은 저장하지 않는다.
 - `SaveData`에 `Version`이 있다. 구조를 바꾸면 `CURRENT_VERSION`을 올리고 `SaveService.Migrate`에 옛 버전 변환을 추가한다. 옛 세이브에 있던 다른 값은 읽을 때 무시된다.
 - 저장 대상은 `ISaveable`(`Load` / `Write`)을 구현하고 Root에 등록만 하면 `SaveService`가 모두 모아 처리한다.
 - 저장 시점: 설정 변경(`AutoSaveManager`), 씬 전환(`SceneLoader`), 앱 종료(`SaveService`).
@@ -152,7 +152,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
 - 새 협동 클래스도 매니저·세이브·풀을 새로 만들지 않고 위 클래스에 붙인다. 네트워크가 필요 없는 계산은 순수 클래스로 빼서 EditMode 테스트를 쓴다.
 - 협동 모드 세이브는 호스트 세이브 하나다(세이브 절). 새 값을 이어받게 하려면 `CoopWorldData`에 넣고 `CoopWorldSaver.Capture`와 불러오는 쪽을 고친다.
-- 협동 강화 추가: 새 `UpgradeData`(`Data/Upgrades/Coop/`)를 `UpgradeCatalog_02_Coop`에 넣고, 같은 종류의 다음 단계는 앞 단계를 선행으로 건다. 목재 강화는 `Category`(탭)도 정한다(없으면 검사가 경고). `REROOT/Coop/Build Upgrade Panel`이 `Prefabs/UI/CoopUpgradePanel`(돈 강화는 탭마다 카드, 씨앗 강화는 마지막 씨앗 탭)을 다시 만든다. 그 뒤 `REROOT/Validate Upgrade Tree`(프리팹의 두 화폐 카드를 카탈로그와 맞춤).
+- 협동 강화 추가: 새 `UpgradeData`(`Data/Upgrades/Coop/`)를 `UpgradeCatalog_02_Coop`에 넣고, 같은 종류의 다음 단계는 앞 단계를 선행으로 건다. 새 골드 강화는 정화의 물결(`CoopUpgrade_58_CleansingWave`) 선행에도 넣는다(정화의 물결은 `UpgradeData.RequiresMaxedPrerequisites`라 다른 골드 강화를 모두 끝까지 사야 열린다. 빠지면 검사가 경고). 목재 강화는 `Category`(탭)도 정한다(없으면 검사가 경고). `REROOT/Coop/Build Upgrade Panel`이 `Prefabs/UI/CoopUpgradePanel`(돈 강화는 탭마다 카드, 씨앗 강화는 마지막 씨앗 탭)을 다시 만든다. 그 뒤 `REROOT/Validate Upgrade Tree`(프리팹의 두 화폐 카드를 카탈로그와 맞춤).
 
 
 ## 씬 오브젝트 (MonoBehaviour)
@@ -209,7 +209,7 @@ VContainer로 조립한다. 조립 담당은 두 단계다.
 
 ## 새 기능을 붙이는 법
 
-- **새 강화:** `Data/Upgrades/Coop/`(씨앗 강화는 `Seed/`)에 `UpgradeData`를 만들어 `UpgradeCatalog_02_Coop`에 넣고(같은 종류의 다음 단계는 앞 단계를 선행으로), `REROOT/Coop/Build Upgrade Panel`(씨앗 탭도 같이)로 창을 다시 만든 뒤 `REROOT/Validate Upgrade Tree`로 확인한다. 코드는 안 바꾼다.
+- **새 강화:** `Data/Upgrades/Coop/`(씨앗 강화는 `Seed/`)에 `UpgradeData`를 만들어 `UpgradeCatalog_02_Coop`에 넣고(같은 종류의 다음 단계는 앞 단계를 선행으로, 골드 강화는 정화의 물결 선행에도), `REROOT/Coop/Build Upgrade Panel`(씨앗 탭도 같이)로 창을 다시 만든 뒤 `REROOT/Validate Upgrade Tree`로 확인한다. 코드는 안 바꾼다.
 - **새 스킬:** `ISwingSkill`을 구현해 `CoopLifetimeScope`에 `.As<ISwingSkill>()`로 등록한다. 피해는 `ServerHitDealer`로, 연출은 `SkillEffects`에 RPC를 더해 그린다.
 - **강화가 바꿀 새 수치:** `StatType` 맨 뒤에 값을 추가하고, 그 수치를 쓰는 곳에서 `IStatService.Evaluate`를 거치게 한다.
 - **저장할 새 값:** `SaveData`에 속성을 추가하고, 그 값을 가진 클래스가 `ISaveable`을 구현해 Root에 등록한다. 기존 세이브와 안 맞으면 버전을 올리고 `Migrate`에 변환을 넣는다.

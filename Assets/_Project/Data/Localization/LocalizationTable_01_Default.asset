@@ -146,12 +146,20 @@ MonoBehaviour:
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC II"
   - _english: Prime Timber III
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC III"
+  - _english: Prime Timber IV
+    _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC IV"
+  - _english: Prime Timber V
+    _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC V"
   - _english: +100% gold per wood
     _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +100%"
-  - _english: +200% gold per wood
-    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +200%"
+  - _english: +150% gold per wood
+    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +150%"
+  - _english: +300% gold per wood
+    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +300%"
   - _english: +400% gold per wood
     _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +400%"
+  - _english: +500% gold per wood
+    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +500%"
   - _english: Sprint Boots I
     _korean: "\uC9C8\uC8FC \uC7A5\uD654 I"
   - _english: Sprint Boots II
@@ -228,10 +236,6 @@ MonoBehaviour:
     _korean: "\uB1CC\uC6B4 \uC18C\uD658"
   - _english: Rapid Feed
     _korean: "\uC2E0\uC18D \uD22C\uC785"
-  - _english: Rich Harvest I
-    _korean: "\uD48D\uC791 I"
-  - _english: Rich Harvest II
-    _korean: "\uD48D\uC791 II"
   - _english: Lucky Lumberjack I
     _korean: "\uD589\uC6B4\uC758 \uB098\uBB34\uAFBC I"
   - _english: Lucky Lumberjack II
@@ -328,12 +332,8 @@ MonoBehaviour:
     _korean: "\uB3C4\uB07C\uB97C \uB358\uC9C8 \uD655\uB960 +8%"
   - _english: +6% chance for lightning to strike
     _korean: "\uBC88\uAC1C\uAC00 \uCE60 \uD655\uB960 +6%"
-  - _english: Feed speed +50%
-    _korean: "\uB123\uAE30 \uC18D\uB3C4 +50%"
-  - _english: +40% gold per wood
-    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +40%"
-  - _english: +25% gold per wood
-    _korean: "\uBAA9\uC7AC\uB2F9 \uACE8\uB4DC +25%"
+  - _english: Feed speed +100%
+    _korean: "\uB123\uAE30 \uC18D\uB3C4 +100%"
   - _english: +10% chance for double gold
     _korean: "\uACE8\uB4DC \uB450 \uBC30 \uD655\uB960 +10%"
   - _english: -20% warp cooldown
@@ -409,6 +409,8 @@ MonoBehaviour:
     _korean: "\uC528\uC557"
   - _english: Requires {0} (seed)
     _korean: "{0}(\uC528\uC557) \uAD6C\uB9E4 \uC2DC \uACF5\uAC1C"
+  - _english: Max out {0}
+    _korean: "{0} \uB05D\uAE4C\uC9C0 \uC0AC\uAE30"
   - _english: Buy  {0} seeds
     _korean: "\uAD6C\uB9E4  \uC528\uC557 {0}\uAC1C"
   - _english: Needs {0} relics

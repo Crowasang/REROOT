@@ -162,4 +162,32 @@ public class UpgradeServiceTests
         Assert.IsTrue(_service.TryPurchase(_upgrade));
         Assert.AreEqual(1_000_001_000L, _wallet.Wood.CurrentValue);
     }
+
+    // 마지막 강화(정화의 물결)는 선행 강화를 끝까지 다 사야 열린다.
+    [Test]
+    public void IsUnlocked_MaxedPrerequisitesRequired_PartlyBought_False()
+    {
+        UpgradeData _a = UpgradeTestUtil.CreateUpgrade("a", 2, 10);
+        UpgradeData _last = UpgradeTestUtil.CreateUpgrade("last", 1, 10, _a);
+        UpgradeTestUtil.SetRequiresMaxedPrerequisites(_last, true);
+        UpgradeService _service = CreateService(_a, _last);
+
+        Assert.IsTrue(_service.TryPurchase(_a));
+
+        Assert.IsFalse(_service.IsUnlocked(_last));
+    }
+
+    [Test]
+    public void IsUnlocked_MaxedPrerequisitesRequired_AllMaxed_True()
+    {
+        UpgradeData _a = UpgradeTestUtil.CreateUpgrade("a", 2, 10);
+        UpgradeData _last = UpgradeTestUtil.CreateUpgrade("last", 1, 10, _a);
+        UpgradeTestUtil.SetRequiresMaxedPrerequisites(_last, true);
+        UpgradeService _service = CreateService(_a, _last);
+
+        Assert.IsTrue(_service.TryPurchase(_a));
+        Assert.IsTrue(_service.TryPurchase(_a));
+
+        Assert.IsTrue(_service.IsUnlocked(_last));
+    }
 }

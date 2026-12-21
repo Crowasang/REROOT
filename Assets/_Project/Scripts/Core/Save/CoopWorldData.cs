@@ -4,7 +4,7 @@ using System.Linq;
 using Newtonsoft.Json;
 
 // 호스트 세이브에 들어가는 협동 세계 기록. 호스트가 같은 컴퓨터에서 다시 방을 열면 이 값으로 이어서 한다.
-// 숲은 seed·쓰러짐 비트·맞은 나무 체력(ForestSaveData)으로 저장한다. 바닥 목재·가방·분쇄기 안 목재·플레이어 위치는 저장하지 않는다.
+// 숲은 seed·쓰러짐 비트·맞은 나무 체력(ForestSaveData)으로 저장한다. 분쇄기 안 목재(GrinderWood)도 저장한다. 바닥 목재·가방·플레이어 위치는 저장하지 않는다.
 public sealed class CoopWorldData
 {
     // 팀 돈(협동 팀 지갑 Wood)
@@ -37,6 +37,9 @@ public sealed class CoopWorldData
     public int TutorialStep { get; set; }
 
     public int TutorialProgress { get; set; }
+
+    // 분쇄기 안에서 갈리기를 기다리던 목재 양(다시 열면 이어서 간다)
+    public int GrinderWood { get; set; }
 
     // 숲 상태(없으면 다시 열 때 새 숲)
     public ForestSaveData Forest { get; set; }
@@ -93,6 +96,7 @@ public sealed class CoopWorldData
             IsRerooting = IsRerooting,
             PlaySeconds = PlaySeconds,
             HasSeenEnding = HasSeenEnding,
+            GrinderWood = GrinderWood,
             IsCleared = IsCleared,
             TutorialStep = TutorialStep,
             TutorialProgress = TutorialProgress,

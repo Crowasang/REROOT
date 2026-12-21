@@ -38,7 +38,7 @@ public sealed class UpgradeService : IUpgradeService, ISaveable, IDisposable
 
         foreach (UpgradeData _prerequisite in _upgrade.Prerequisites)
         {
-            if (_prerequisite != null && GetLevel(_prerequisite) < 1)
+            if (_prerequisite != null && GetLevel(_prerequisite) < _upgrade.RequiredLevelOf(_prerequisite))
             {
                 return false;
             }

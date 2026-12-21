@@ -19,6 +19,13 @@ internal static class UpgradeTestUtil
         return _upgrade;
     }
 
+    public static void SetRequiresMaxedPrerequisites(UpgradeData _upgrade, bool _value)
+    {
+        SerializedObject _serialized = new(_upgrade);
+        _serialized.FindProperty("_requiresMaxedPrerequisites").boolValue = _value;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
     public static void SetCurrency(UpgradeData _upgrade, UpgradeCurrency _currency)
     {
         SerializedObject _serialized = new(_upgrade);

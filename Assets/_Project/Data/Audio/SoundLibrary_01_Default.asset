@@ -80,7 +80,6 @@ MonoBehaviour:
   - _id: 9
     _clips:
     - {fileID: 8300000, guid: 702413e6495776146801307966f00c06, type: 3}
-    - {fileID: 8300000, guid: d7ed58dbce72ef4469581012bae7b5a1, type: 3}
     _volume: 0.3
     _pitchVariation: 0.06
     _minInterval: 0.1

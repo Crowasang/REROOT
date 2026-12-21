@@ -17,6 +17,31 @@ public class UpgradeTreeValidatorTests
         CollectionAssert.IsEmpty(_warnings);
     }
 
+    // 다 사야 열리는 마지막 강화(정화의 물결)가 같은 재화 강화 하나를 빠뜨리면, 그걸 안 사고도 엔딩으로 간다.
+    [Test]
+    public void MaxedPrerequisites_MissingSameCurrencyUpgrade_Warns()
+    {
+        UpgradeData _a = UpgradeTestUtil.CreateUpgrade("a");
+        UpgradeData _forgotten = UpgradeTestUtil.CreateUpgrade("forgotten");
+        UpgradeData _last = UpgradeTestUtil.CreateUpgrade("last", 1, 10, _a);
+        UpgradeTestUtil.SetRequiresMaxedPrerequisites(_last, true);
+        UpgradeCatalog _catalog = UpgradeTestUtil.CreateCatalog(null, _a, _forgotten, _last);
+
+        AssertWarns(UpgradeTreeValidator.Validate(_catalog, new[] { _a, _forgotten, _last }), "forgotten", "선행에 없음");
+    }
+
+    [Test]
+    public void MaxedPrerequisites_AllSameCurrencyListed_NoWarnings()
+    {
+        UpgradeData _a = UpgradeTestUtil.CreateUpgrade("a");
+        UpgradeData _b = UpgradeTestUtil.CreateUpgrade("b");
+        UpgradeData _last = UpgradeTestUtil.CreateUpgrade("last", 1, 10, _a, _b);
+        UpgradeTestUtil.SetRequiresMaxedPrerequisites(_last, true);
+        UpgradeCatalog _catalog = UpgradeTestUtil.CreateCatalog(null, _a, _b, _last);
+
+        CollectionAssert.IsEmpty(UpgradeTreeValidator.Validate(_catalog, new[] { _a, _b, _last }));
+    }
+
     [Test]
     public void MissingNode_Warns()
     {

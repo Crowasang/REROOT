@@ -181,12 +181,12 @@ public class UpgradeCardGrid : MonoBehaviour
         }
     }
 
-    // 먼저 사야 하는 선행 강화(아직 레벨 0인 것 중 첫째)
+    // 먼저 사야 하는 선행 강화(아직 필요한 레벨에 못 미친 것 중 첫째)
     private UpgradeData FindRequirement(UpgradeData _upgrade)
     {
         foreach (UpgradeData _prerequisite in _upgrade.Prerequisites)
         {
-            if (_prerequisite != null && (!_cards.TryGetValue(_prerequisite, out UpgradeCardView _card) || _card.Level == 0))
+            if (_prerequisite != null && (!_cards.TryGetValue(_prerequisite, out UpgradeCardView _card) || _card.Level < _upgrade.RequiredLevelOf(_prerequisite)))
             {
                 return _prerequisite;
             }

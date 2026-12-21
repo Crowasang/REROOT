@@ -161,4 +161,12 @@ public class CoopWorldDataTests
         Assert.IsTrue(new CoopWorldData { PlaySeconds = 5 }.HasProgress);
         Assert.IsTrue(new CoopWorldData { HasSeenEnding = true }.HasProgress);
     }
+
+    [Test]
+    public void Clone_CopiesGrinderWood()
+    {
+        CoopWorldData _world = new() { GrinderWood = 1234 };
+
+        Assert.AreEqual(1234, _world.Clone().GrinderWood);
+    }
 }
