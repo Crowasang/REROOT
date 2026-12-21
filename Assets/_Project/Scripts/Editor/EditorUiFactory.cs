@@ -8,6 +8,8 @@ using UnityEngine.UI;
 public static class EditorUiFactory
 {
     // 제목 글꼴(Cinzel)과 본문 글꼴(Nunito) 에셋
+    // 화면에 보이는 게임 이름(메인 화면 제목, 크레딧). 번역하지 않는다. 저장소·코드·메뉴 이름은 REROOT 그대로다.
+    public const string GAME_NAME = "The Millionth Tree";
     public const string TITLE_FONT_GUID = "484cd1d7010dcb24696009aa770e2d9b";
     public const string BODY_FONT_GUID = "af39c1714243d0746aef94e3aaa4fba4";
     // 씨앗 수 옆에 붙이는 아이콘(동전·나무 아이콘과 같은 평면 그림, ArtSource/Scripts/ui/make_seed_icon.ps1)
