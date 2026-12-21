@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-// 테스트용 작은 숲(2,000그루, 가운데 14m 비움, 기본은 거리 배율 없음). 만든 에셋은 created에 담아 테스트가 끝나면 지운다.
+// 테스트용 작은 숲(2,000그루, 가운데 14m 비움). 만든 에셋은 created에 담아 테스트가 끝나면 지운다.
 public static class TestForests
 {
     public const int TREE_COUNT = 2_000;
 
-    public static Forest Create(int _maxHp, List<Object> _created, out StageData _stage, int _seed = 77, float _hardnessPerDistance = 0f, RelicSettings _relics = null)
+    public static Forest Create(int _maxHp, List<Object> _created, out StageData _stage, int _seed = 77, RelicSettings _relics = null)
     {
         TreeData _tree = ScriptableObject.CreateInstance<TreeData>();
         var _treeSerialized = new SerializedObject(_tree);
@@ -24,8 +24,6 @@ public static class TestForests
         var _settingsSerialized = new SerializedObject(_settings);
         // 목표에는 세계수 1그루가 들어가므로 숲은 TREE_COUNT그루
         _settingsSerialized.FindProperty("_treeGoal").intValue = TREE_COUNT + 1;
-        // 기본은 거리 배율 없음(체력 = 나무 체력 그대로). 단단함을 보는 테스트만 켠다.
-        _settingsSerialized.FindProperty("_treeHardnessPerDistance").floatValue = _hardnessPerDistance;
         _settingsSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         _created.Add(_tree);

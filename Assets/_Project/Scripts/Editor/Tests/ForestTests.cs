@@ -119,23 +119,30 @@ public class ForestTests
         Assert.AreEqual(1, _target.FelledCount);
     }
 
-    // 가운데서 먼 나무일수록 체력이 크고, 가까운 나무는 보상이 딱 기본값이고, 그 체력으로 쓰러진다.
+    // 옛 세이브에는 지금 최대 체력보다 큰 값이 남아 있을 수 있다.
     [Test]
-    public void FartherTree_TougherAndNearRewardIsBase()
+    public void Restore_DamagedHpAboveMax_IsClampedToMax()
     {
-        Forest _forest = TestForests.Create(10, _created, out _, 77, 1f);
-        int _near = TestForests.StandingNear(_forest, 20f)[0];
-        int _far = TestForests.StandingNear(_forest, 50f)[0];
-        TreePlacement _nearPlacement = _forest.PlacementOf(_near);
-        TreePlacement _farPlacement = _forest.PlacementOf(_far);
+        Forest _forest = TestForests.Create(10, _created, out StageData _stage);
+        int _tree = TestForests.StandingNear(_forest)[0];
 
-        Assert.Greater(_forest.MaxHpFor(_nearPlacement), 10);
-        Assert.Greater(_forest.MaxHpFor(_farPlacement), _forest.MaxHpFor(_nearPlacement));
-        Assert.AreEqual(_forest.DataFor(_nearPlacement).Reward, _forest.RewardFor(_nearPlacement));
+        _forest.Restore(_stage, 77, _forest.State.GetFelledBits(), new Dictionary<int, int> { [_tree] = 500 });
 
-        int _hp = _forest.MaxHpFor(_farPlacement);
-        Assert.IsFalse(_forest.Hit(_far, _hp - 1, false).IsFelled);
-        Assert.IsTrue(_forest.Hit(_far, 1, false).IsFelled);
+        Assert.IsTrue(_forest.Hit(_tree, 10, false).IsFelled);
+        _forest.Dispose();
+    }
+
+    // 나무는 거리와 상관없이 체력과 보상이 같다.
+    [Test]
+    public void FartherTree_HasSameHpAndReward()
+    {
+        Forest _forest = TestForests.Create(10, _created, out _);
+        TreePlacement _near = _forest.PlacementOf(TestForests.StandingNear(_forest, 20f)[0]);
+        TreePlacement _far = _forest.PlacementOf(TestForests.StandingNear(_forest, 50f)[0]);
+
+        Assert.AreEqual(10, _forest.MaxHpFor(_near));
+        Assert.AreEqual(10, _forest.MaxHpFor(_far));
+        Assert.AreEqual(_forest.RewardFor(_near), _forest.RewardFor(_far));
         _forest.Dispose();
     }
 }

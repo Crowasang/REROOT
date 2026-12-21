@@ -90,14 +90,8 @@ MonoBehaviour:
     _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 I"
   - _english: Steel Edge II
     _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 II"
-  - _english: Steel Edge III
-    _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 III"
   - _english: +100% damage
     _korean: "\uACF5\uACA9\uB825 +100%"
-  - _english: +800% damage
-    _korean: "\uACF5\uACA9\uB825 +800%"
-  - _english: +400% damage
-    _korean: "\uACF5\uACA9\uB825 +400%"
   - _english: +200% damage
     _korean: "\uACF5\uACA9\uB825 +200%"
   - _english: +300% damage
@@ -210,8 +204,6 @@ MonoBehaviour:
     _korean: "\uBD84\uC1C4\uAE30\uC5D0 \uB098\uBB34\uB97C \uB123\uC5B4 \uBCF4\uC138\uC694"
   - _english: Buy any upgrade
     _korean: "\uC544\uBB34 \uAC15\uD654\uB098 \uAD6C\uB9E4\uD574 \uBCF4\uC138\uC694"
-  - _english: Steel Edge IV
-    _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 IV"
   - _english: Gale Swing I
     _korean: "\uC9C8\uD48D \uBCA0\uAE30 I"
   - _english: Gale Swing II
@@ -224,16 +216,6 @@ MonoBehaviour:
     _korean: "\uAE34 \uC790\uB8E8 II"
   - _english: Long Handle III
     _korean: "\uAE34 \uC790\uB8E8 III"
-  - _english: Weak Spot I
-    _korean: "\uC57D\uC810 \uD3EC\uCC29 I"
-  - _english: Weak Spot II
-    _korean: "\uC57D\uC810 \uD3EC\uCC29 II"
-  - _english: Lethal Blow
-    _korean: "\uCE58\uBA85\uC801\uC778 \uC77C\uACA9"
-  - _english: Double Chop I
-    _korean: "\uC5F0\uC18D \uBCA0\uAE30 I"
-  - _english: Double Chop II
-    _korean: "\uC5F0\uC18D \uBCA0\uAE30 II"
   - _english: Splinter Burst I
     _korean: "\uD30C\uD3B8 \uD3ED\uBC1C I"
   - _english: Splinter Burst II
@@ -322,16 +304,6 @@ MonoBehaviour:
     _korean: "\uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +15%"
   - _english: +12% swing speed
     _korean: "\uD718\uB450\uB974\uAE30 \uC18D\uB3C4 +12%"
-  - _english: Attack range +15%
-    _korean: "\uACF5\uACA9 \uBC94\uC704 +15%"
-  - _english: +10% critical chance
-    _korean: "\uCE58\uBA85\uD0C0 \uD655\uB960 +10%"
-  - _english: +50% critical damage
-    _korean: "\uCE58\uBA85\uD0C0 \uD53C\uD574 +50%"
-  - _english: +12% chance to strike twice
-    _korean: "\uB450 \uBC88 \uCE60 \uD655\uB960 +12%"
-  - _english: +10% chance to strike twice
-    _korean: "\uB450 \uBC88 \uCE60 \uD655\uB960 +10%"
   - _english: Felling splashes nearby trees +25%
     _korean: "\uC4F0\uB7EC\uC9C8 \uB54C \uC8FC\uBCC0 \uB098\uBB34 \uD53C\uD574 +25%"
   - _english: Felling splashes nearby trees +20%
@@ -356,22 +328,6 @@ MonoBehaviour:
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +100%"
   - _english: Press Q to warp wood to the grinder
     _korean: "Q\uB85C \uAC00\uBC29 \uBAA9\uC7AC\uB97C \uBD84\uC1C4\uAE30\uB85C \uC21C\uAC04\uC774\uB3D9"
-  - _english: Shockwave I
-    _korean: "\uCDA9\uACA9\uD30C I"
-  - _english: Shockwave II
-    _korean: "\uCDA9\uACA9\uD30C II"
-  - _english: Attack range +43%
-    _korean: "\uACF5\uACA9 \uBC94\uC704 +43%"
-  - _english: Attack range +86%
-    _korean: "\uACF5\uACA9 \uBC94\uC704 +86%"
-  - _english: Giant's Axe I
-    _korean: "\uAC70\uC778\uC758 \uB3C4\uB07C I"
-  - _english: Giant's Axe II
-    _korean: "\uAC70\uC778\uC758 \uB3C4\uB07C II"
-  - _english: Axe damage +50%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +50%"
-  - _english: Axe damage +200%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +200%"
   - _english: Splinter Spread
     _korean: "\uD30C\uD3B8 \uD655\uC0B0"
   - _english: Splinter radius +13%
@@ -505,24 +461,12 @@ MonoBehaviour:
     _korean: "\uC77C\uAFBC \uB3C4\uB07C V"
   - _english: Tempered Axe
     _korean: "\uB2F4\uAE08\uC9C8 \uB3C4\uB07C"
-  - _english: Axe damage +20%, swing speed +5%, range +10%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +20%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4
-      +5%, \uACF5\uACA9 \uBC94\uC704 +10%"
   - _english: Double-Bit Axe
     _korean: "\uC591\uB0A0 \uB3C4\uB07C"
-  - _english: Axe damage +30%, swing speed +5%, range +10%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +30%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4
-      +5%, \uACF5\uACA9 \uBC94\uC704 +10%"
   - _english: Glacier Axe
     _korean: "\uBE59\uD558 \uB3C4\uB07C"
-  - _english: Axe damage +40%, swing speed +10%, range +10%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +40%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4
-      +10%, \uACF5\uACA9 \uBC94\uC704 +10%"
   - _english: Worldroot Axe
     _korean: "\uC138\uACC4\uC218 \uB3C4\uB07C"
-  - _english: Axe damage +50%, swing speed +10%, range +15%
-    _korean: "\uB3C4\uB07C \uD53C\uD574 +50%, \uD718\uB450\uB974\uAE30 \uC18D\uB3C4
-      +10%, \uACF5\uACA9 \uBC94\uC704 +15%"
   - _english: Loading...
     _korean: "\uBD88\uB7EC\uC624\uB294 \uC911..."
   - _english: Relic found! +{0} seeds
@@ -530,3 +474,29 @@ MonoBehaviour:
   - _english: Buy an upgrade in the Seeds tab
     _korean: "\uC528\uC557 \uD0ED\uC5D0\uC11C \uAC15\uD654\uB97C \uAD6C\uB9E4\uD574
       \uBCF4\uC138\uC694"
+  - _english: Big Swing I
+    _korean: "\uD06C\uAC8C \uBCA0\uAE30 I"
+  - _english: Big Swing II
+    _korean: "\uD06C\uAC8C \uBCA0\uAE30 II"
+  - _english: Giant Swing
+    _korean: "\uAC70\uC778\uC758 \uBCA0\uAE30"
+  - _english: Big swing area +25%
+    _korean: "\uD06C\uAC8C \uBCA0\uAE30 \uB113\uC774 +25%"
+  - _english: Big swing area +50%
+    _korean: "\uD06C\uAC8C \uBCA0\uAE30 \uB113\uC774 +50%"
+  - _english: +5% chance for a big swing that cuts a wider area
+    _korean: "5% \uD655\uB960\uB85C \uB354 \uB113\uAC8C \uBCA0\uAE30"
+  - _english: +10% chance for a big swing that cuts a wider area
+    _korean: "10% \uD655\uB960\uB85C \uB354 \uB113\uAC8C \uBCA0\uAE30"
+  - _english: Attack range +5%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +5%"
+  - _english: Attack range +10%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +10%"
+  - _english: Attack range +500%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +500%"
+  - _english: Attack range +600%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +600%"
+  - _english: Attack range +700%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +700%"
+  - _english: Attack range +800%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +800%"

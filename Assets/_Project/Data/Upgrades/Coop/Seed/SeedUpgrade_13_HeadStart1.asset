@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_head_start_1
   _displayName: Sharp Roots I
-  _description: +10% critical chance
+  _description: +10% chance for a big swing that cuts a wider area
   _icon: {fileID: 21300000, guid: b89e04d6e98f6b242a036779745310a8, type: 3}
   _category: 0
   _currency: 1

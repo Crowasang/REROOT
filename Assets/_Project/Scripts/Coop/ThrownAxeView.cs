@@ -39,8 +39,8 @@ public class ThrownAxeView : MonoBehaviour
         _pool?.Clear();
     }
 
-    /// <summary>owner가 없으면(나갔으면) 시작점으로 돌아온다. spin은 1초에 도는 각도.</summary>
-    public void Play(Transform _owner, Vector3 _start, Vector3 _far, float _duration, float _spin)
+    /// <summary>owner가 없으면(나갔으면) 시작점으로 돌아온다. spin은 1초에 도는 각도, scale은 도끼 크기 배율(베는 범위만큼 커진다).</summary>
+    public void Play(Transform _owner, Vector3 _start, Vector3 _far, float _duration, float _spin, float _scale)
     {
         if (_axeTier == null)
         {
@@ -56,10 +56,12 @@ public class ThrownAxeView : MonoBehaviour
 
         Quaternion _baseRotation = Quaternion.LookRotation(_far - _start, Vector3.up);
         _axe.SetPositionAndRotation(_start, _baseRotation);
+        _axe.localScale = Vector3.one * _scale;
         // 풀에서 꺼낸 도끼가 지난번 자리에서 이어진 꼬리를 그리지 않게 비운다.
         if (_axe.TryGetComponent(out TrailRenderer _trail))
         {
             _trail.Clear();
+            _trail.widthMultiplier = _trailWidth * _scale;
         }
 
         DOVirtual.Float(0f, 1f, _duration, _t =>

@@ -31,13 +31,13 @@ public class SkillEffects : NetworkBehaviour
     }
 
     /// <summary>서버에서만 부른다. 도끼는 owner 플레이어에게 돌아온다.</summary>
-    public void PlayAxeThrow(ulong _ownerClientId, Vector3 _start, Vector3 _far, float _duration)
+    public void PlayAxeThrow(ulong _ownerClientId, Vector3 _start, Vector3 _far, float _duration, float _scale)
     {
         if (IsSpawned && IsServer)
         {
             // 남의 플레이어 오브젝트는 서버만 찾을 수 있으므로(참가자가 찾으면 NGO 에러), 서버가 찾아 참조로 실어 보낸다.
             NetworkObject _owner = NetworkManager.SpawnManager.GetPlayerNetworkObject(_ownerClientId);
-            PlayAxeThrowRpc(_owner != null ? new NetworkObjectReference(_owner) : default, _start, _far, _duration);
+            PlayAxeThrowRpc(_owner != null ? new NetworkObjectReference(_owner) : default, _start, _far, _duration, _scale);
         }
     }
 
@@ -93,7 +93,7 @@ public class SkillEffects : NetworkBehaviour
     }
 
     [Rpc(SendTo.Everyone)]
-    private void PlayAxeThrowRpc(NetworkObjectReference _ownerReference, Vector3 _start, Vector3 _far, float _duration)
+    private void PlayAxeThrowRpc(NetworkObjectReference _ownerReference, Vector3 _start, Vector3 _far, float _duration, float _scale)
     {
         if (_thrownAxe == null)
         {
@@ -102,6 +102,6 @@ public class SkillEffects : NetworkBehaviour
 
         // 주인이 없거나 이미 나갔으면 null: 도끼는 출발점으로 돌아온다.
         NetworkObject _owner = _ownerReference.TryGet(out NetworkObject _found) ? _found : null;
-        _thrownAxe.Play(_owner != null ? _owner.transform : null, _start, _far, _duration, _data != null ? _data.AxeThrowSpin : 0f);
+        _thrownAxe.Play(_owner != null ? _owner.transform : null, _start, _far, _duration, _data != null ? _data.AxeThrowSpin : 0f, _scale);
     }
 }
