@@ -60,12 +60,15 @@ public class WorldTreeSync : NetworkBehaviour
 
         Transform _model = _view.ModelRoot;
         _model.DOComplete();
-        _model.DOShakeRotation(_settings.ShakeSeconds, new Vector3(_settings.ShakeDegrees, 0f, _settings.ShakeDegrees), 12, 90f, true);
         _audio?.PlaySfxAt(SoundId.Chop, _point);
         if (_isFelled)
         {
+            // 마지막 한 방은 흔들리지 않고 넘어간다(EndingCinematicPresenter가 기울인다).
             _audio?.PlaySfxAt(SoundId.TreeFall, _point);
+            return;
         }
+
+        _model.DOShakeRotation(_settings.ShakeSeconds, new Vector3(_settings.ShakeDegrees, 0f, _settings.ShakeDegrees), 12, 90f, true);
     }
 
 #if UNITY_EDITOR

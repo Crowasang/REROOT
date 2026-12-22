@@ -30,6 +30,24 @@ public static class EndingCinematicMath
         return _arrival <= EndingPhase.Black ? FadeAlpha(_phase, _progress) : 0f;
     }
 
+    /// <summary>세계수가 쓰러진 정도(0 = 서 있음, 1 = 다 넘어감). 화면이 어두워지는 동안 점점 빠르게 넘어간다.</summary>
+    public static float WorldTreeFall(EndingPhase _phase, float _progress)
+    {
+        if (_phase != EndingPhase.FadeOut)
+        {
+            return 1f;
+        }
+
+        float _t = Mathf.Clamp01(_progress);
+        return _t * _t;
+    }
+
+    /// <summary>세계수를 치웠는지. 화면이 까매진 뒤부터 없다(밝아지면 이미 사라져 있다).</summary>
+    public static bool IsWorldTreeGone(EndingPhase _phase)
+    {
+        return _phase >= EndingPhase.Black;
+    }
+
     /// <summary>씨앗 위치: 심기 전에는 심는 사람 오른손, 심은 뒤나 손이 없으면(심는 사람이 나감, 몸 아바타 없음) 심는 자리.</summary>
     public static Vector3 SeedPoint(bool _isPlanted, Transform _hand, Vector3 _spot)
     {

@@ -234,6 +234,48 @@ public class WorldTreePresenterTests
     }
 
     [Test]
+    public void Playing_ModelShown()
+    {
+        Assert.IsTrue(_view.ModelRoot.gameObject.activeSelf);
+    }
+
+    [Test]
+    public void Ended_ModelGone()
+    {
+        _run.StateValue.Value = CoopRunState.Cleared;
+        Assert.IsTrue(_view.ModelRoot.gameObject.activeSelf);
+
+        _run.StateValue.Value = CoopRunState.Ended;
+
+        Assert.IsFalse(_view.ModelRoot.gameObject.activeSelf);
+    }
+
+    [Test]
+    public void BackToCleared_ModelStandsAgain()
+    {
+        _run.StateValue.Value = CoopRunState.Planting;
+        _view.SetFallAngle(30f);
+        _view.SetModelVisible(false);
+        Assert.AreEqual(30f, Quaternion.Angle(Quaternion.identity, _view.ModelRoot.localRotation), 0.01f);
+        Assert.IsFalse(_view.ModelRoot.gameObject.activeSelf);
+
+        _run.StateValue.Value = CoopRunState.Cleared;
+
+        Assert.IsTrue(_view.ModelRoot.gameObject.activeSelf);
+        Assert.AreEqual(0f, Quaternion.Angle(Quaternion.identity, _view.ModelRoot.localRotation), 0.01f);
+    }
+
+    // 막 쓰러지는 동안(화면이 어두워지는 동안)은 아직 보여야 한다. 치우는 것은 심기 연출이 까만 화면에서 한다.
+    [Test]
+    public void Planting_ModelStaysForCinematic()
+    {
+        _run.StateValue.Value = CoopRunState.Cleared;
+        _run.StateValue.Value = CoopRunState.Planting;
+
+        Assert.IsTrue(_view.ModelRoot.gameObject.activeSelf);
+    }
+
+    [Test]
     public void Cleared_HidesMist()
     {
         _run.StateValue.Value = CoopRunState.Cleared;

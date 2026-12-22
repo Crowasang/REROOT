@@ -53,6 +53,18 @@ public class WorldTreeView : MonoBehaviour
         }
     }
 
+    /// <summary>쓰러지는 기울기(도). 0이면 똑바로, 클수록 숲 반대쪽(북쪽)으로 넘어간다.</summary>
+    public void SetFallAngle(float _degrees)
+    {
+        _model.localRotation = Quaternion.Euler(_degrees, 0f, 0f);
+    }
+
+    /// <summary>세계수 모델을 보이거나 치운다(부딪힘도 함께).</summary>
+    public void SetModelVisible(bool _isVisible)
+    {
+        _model.gameObject.SetActive(_isVisible);
+    }
+
     public void SetMarkVisible(bool _isVisible)
     {
         if (_mark == null)

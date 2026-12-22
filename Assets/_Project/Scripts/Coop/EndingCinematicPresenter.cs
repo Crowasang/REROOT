@@ -6,7 +6,7 @@ using UnityEngine;
 using VContainer.Unity;
 
 // 엔딩 씨앗 심기 연출(모든 컴퓨터). 판이 Planting이 되면 서버 시각(PlantStartTime부터 지난 초)으로 같은 장면을 재생한다:
-// 암전 → 자리 잡기(심는 사람은 조금 떨어진 곳, 나머지는 심는 자리 앞 반원) → 걷기 → 쪼그려 심기 → 싹 → 초록 물결 → 머묾.
+// 세계수가 넘어가며 암전(까만 화면에서 세계수를 치운다) → 자리 잡기(심는 사람은 조금 떨어진 곳, 나머지는 심는 자리 앞 반원) → 걷기 → 쪼그려 심기 → 싹 → 초록 물결 → 머묾.
 // 끝나면 호스트가 판을 끝내고(Ended) 엔딩 창이 열린다. 늦게 들어온 사람은 지금 단계부터 본다.
 // 각자 자기 플레이어만 옮긴다(소유자 권한 NetworkTransform). 심는 동작은 모든 화면이 그 사람 몸에 각자 튼다.
 public sealed class EndingCinematicPresenter : IStartable, IDisposable
@@ -161,6 +161,7 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         }
 
         _fade.SetAlpha(EndingCinematicMath.ScreenAlpha(_arrivalPhase, _phase, _progress));
+        UpdateWorldTree(_phase, _progress);
         if (_phase < EndingPhase.Black)
         {
             return;
@@ -190,6 +191,13 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
                 _runSync.ServerEnd();
             }
         }
+    }
+
+    // 벤 세계수는 어두워지는 동안 숲 반대쪽으로 넘어가고, 까만 화면부터 없다(늦게 들어온 사람도 없는 숲을 본다).
+    private void UpdateWorldTree(EndingPhase _phase, float _progress)
+    {
+        _worldTree.SetFallAngle(EndingCinematicMath.WorldTreeFall(_phase, _progress) * _worldTreeSettings.FallDegrees);
+        _worldTree.SetModelVisible(!EndingCinematicMath.IsWorldTreeGone(_phase));
     }
 
     // 까만 동안(또는 늦게 들어온 순간) 한 번: 내 플레이어를 자리에 놓고 연출 카메라로 바꾼다.
