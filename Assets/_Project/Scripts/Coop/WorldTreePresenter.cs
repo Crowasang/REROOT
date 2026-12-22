@@ -6,6 +6,7 @@ using VContainer.Unity;
 
 // 세계수 보이기: 숲이 깔릴 때마다 숲 북쪽 너머에 세우고, 정화 셰이더 복제본을 끼워 숲과 같이 물들인다.
 // 멀리서도 보이게 안개는 덜 받고(_PurifyFogScale), 그림자는 드리우지 않는다. 숲을 다 베면(Cleared) 보라 안개와 그 속 보이지 않는 벽을 걷는다.
+// 세계수까지 벤 뒤(Ended)에는 모델이 없다. 쓰러지는 모습과 치우는 순간은 심기 연출(EndingCinematicPresenter)이 맡는다.
 public sealed class WorldTreePresenter : IStartable, IDisposable
 {
     private static readonly int FOG_SCALE_ID = Shader.PropertyToID("_PurifyFogScale");
@@ -70,6 +71,14 @@ public sealed class WorldTreePresenter : IStartable, IDisposable
         _view.SetMistVisible(!_isCleared);
         _view.SetPassable(_isCleared);
         _view.SetMarkVisible(_state == CoopRunState.Cleared);
+        if (_state == CoopRunState.Planting)
+        {
+            // 막 쓰러지는 중: 심기 연출이 시간표에 맞춰 넘어뜨리고 치운다.
+            return;
+        }
+
+        _view.SetFallAngle(0f);
+        _view.SetModelVisible(_state != CoopRunState.Ended);
     }
 
     // 정화 복제본으로 바꾸고 안개를 덜 받게 한다. 세계수 재질은 세계수만 써서 복제본 값을 바꿔도 숲 나무에 번지지 않는다.

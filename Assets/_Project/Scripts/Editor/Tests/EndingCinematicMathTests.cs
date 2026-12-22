@@ -12,6 +12,25 @@ public class EndingCinematicMathTests
     }
 
     [Test]
+    public void WorldTreeFall_SpeedsUpDuringFadeOut()
+    {
+        Assert.AreEqual(0f, EndingCinematicMath.WorldTreeFall(EndingPhase.FadeOut, 0f), 1e-4f);
+        Assert.AreEqual(0.25f, EndingCinematicMath.WorldTreeFall(EndingPhase.FadeOut, 0.5f), 1e-4f);
+        Assert.AreEqual(1f, EndingCinematicMath.WorldTreeFall(EndingPhase.FadeOut, 1f), 1e-4f);
+        Assert.AreEqual(1f, EndingCinematicMath.WorldTreeFall(EndingPhase.Walk, 0f), 1e-4f);
+    }
+
+    [TestCase(EndingPhase.FadeOut, false)]
+    [TestCase(EndingPhase.Black, true)]
+    [TestCase(EndingPhase.FadeIn, true)]
+    [TestCase(EndingPhase.Ring, true)]
+    [TestCase(EndingPhase.Done, true)]
+    public void WorldTreeGone_OnceScreenIsBlack(EndingPhase _phase, bool _isGone)
+    {
+        Assert.AreEqual(_isGone, EndingCinematicMath.IsWorldTreeGone(_phase));
+    }
+
+    [Test]
     public void Fade_Black_Full()
     {
         Assert.AreEqual(1f, EndingCinematicMath.FadeAlpha(EndingPhase.Black, 0.3f), 1e-4f);

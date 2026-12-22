@@ -48,6 +48,9 @@ public class WorldTreeSettings : ScriptableObject
     [Tooltip("맞을 때 흔들리는 시간(초).")]
     [SerializeField, Min(0.05f)] private float _shakeSeconds = 0.35f;
 
+    [Tooltip("마지막 한 방 뒤 화면이 어두워지는 동안 숲 반대쪽으로 넘어가는 각도(도). 까만 화면에서 세계수를 치운다.")]
+    [SerializeField, Range(0f, 90f)] private float _fallDegrees = 35f;
+
     public float Height => _height;
     public float MistRadius => _mistRadius;
     public float FogScale => _fogScale;
@@ -58,6 +61,7 @@ public class WorldTreeSettings : ScriptableObject
     public int HitsPerPlayer => _hitsPerPlayer;
     public float ShakeDegrees => _shakeDegrees;
     public float ShakeSeconds => _shakeSeconds;
+    public float FallDegrees => _fallDegrees;
     public Color MistColor => _mistColor;
     public float BeamRadius => _beamRadius;
     public float BeamHeight => _beamHeight;
