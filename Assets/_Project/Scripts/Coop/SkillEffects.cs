@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using VContainer;
 
 // 스킬 연출을 모든 화면에 그리는 씬 NetworkObject. 서버의 스킬이 부르면 RPC로 모두에게 보내고, 각 화면은 뷰(번개, 길을 여는 도끼, 정화의 물결 고리)로 그린다.
 public class SkillEffects : NetworkBehaviour
@@ -11,6 +12,16 @@ public class SkillEffects : NetworkBehaviour
     [SerializeField] private ParticleSystem _warpBurst;
     [Tooltip("한 자리에서 터뜨리는 파티클 수")]
     [SerializeField, Min(1)] private int _warpBurstCount = 24;
+    [Tooltip("보는 카메라에서 이 거리(m)보다 가까운 자리에서는 터뜨리지 않는다(내 몸에서 터지면 눈앞에 네모로 보인다).")]
+    [SerializeField, Min(0f)] private float _warpBurstMinDistance = 4f;
+
+    private ILocalPlayer _localPlayer;
+
+    [Inject]
+    public void Construct(ILocalPlayer _localPlayer)
+    {
+        this._localPlayer = _localPlayer;
+    }
 
     /// <summary>서버에서만 부른다. strikes는 맞은 나무 밑동, chainFrom/chainTo는 튄 번개(같은 길이).</summary>
     public void PlayLightning(Vector3[] _strikes, Vector3[] _chainFrom, Vector3[] _chainTo)
@@ -65,11 +76,19 @@ public class SkillEffects : NetworkBehaviour
             return;
         }
 
-        ParticleSystem.EmitParams _params = new() { applyShapeToPosition = true };
-        _params.position = _from + Vector3.up;
-        _warpBurst.Emit(_params, _warpBurstCount);
-        _params.position = _to;
-        _warpBurst.Emit(_params, _warpBurstCount);
+        BurstWarp(_from + Vector3.up);
+        BurstWarp(_to);
+    }
+
+    private void BurstWarp(Vector3 _position)
+    {
+        CoopPlayer _me = _localPlayer?.Player.CurrentValue;
+        if (_me != null && _me.Camera != null && !WarpBurstRule.IsVisible(_position, _me.Camera.transform.position, _warpBurstMinDistance))
+        {
+            return;
+        }
+
+        _warpBurst.Emit(new ParticleSystem.EmitParams { position = _position, applyShapeToPosition = true }, _warpBurstCount);
     }
 
     [Rpc(SendTo.Everyone)]
