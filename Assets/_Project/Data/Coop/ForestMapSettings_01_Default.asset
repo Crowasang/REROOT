@@ -13,7 +13,12 @@ MonoBehaviour:
   m_Name: ForestMapSettings_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::ForestMapSettings
   _refreshSeconds: 0.25
-  _standingNearColor: {r: 0.33, g: 0.62, b: 0.32, a: 1}
+  _standingNearColor: {r: 0.16, g: 0.46, b: 0.2, a: 1}
   _standingFarColor: {r: 0.45, g: 0.27, b: 0.55, a: 1}
-  _felledColor: {r: 0.55, g: 0.42, b: 0.28, a: 1}
+  _felledColor: {r: 0.9, g: 0.8, b: 0.58, a: 1}
   _farDistance: 1000
+  _treeShade: 0.45
+  _minViewRadius: 40
+  _viewMargin: 1.35
+  _clearedShare: 0.95
+  _zoomStep: 1.3

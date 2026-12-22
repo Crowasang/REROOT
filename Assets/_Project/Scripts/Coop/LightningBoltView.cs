@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -8,6 +9,7 @@ public class LightningBoltView : MonoBehaviour
 {
     // 옆 나무로 튀는 번개를 나무 몸통 높이에 그린다.
     private const float CHAIN_HEIGHT = 1.6f;
+    private const int CHAIN_SEGMENTS = 4;
 
     [Header("번개 줄기")]
     [Tooltip("번개 줄기 머티리얼(Sprites/Default 같은 정점 색을 쓰는 unlit)")]
@@ -29,6 +31,9 @@ public class LightningBoltView : MonoBehaviour
     [Tooltip("넓은 빛 줄기의 진하기(0~1)")]
     [SerializeField, Range(0f, 1f)] private float _glowAlpha = 0.3f;
 
+    [Tooltip("미리 만들어 두는 줄기 수. 처음 번개가 칠 때 한꺼번에 만드느라 끊기지 않게 한다.")]
+    [SerializeField, Min(0)] private int _prewarmBolts = 80;
+
     [Header("섬광")]
     [SerializeField] private Color _flashColor = new(0.7f, 0.85f, 1f, 1f);
     [SerializeField, Min(0f)] private float _flashIntensity = 8f;
@@ -39,12 +44,27 @@ public class LightningBoltView : MonoBehaviour
     private ObjectPool<LineRenderer> _boltPool;
     private Light _flash;
     private FlashLimiter _flashLimiter;
+    // 줄기 하나를 그릴 점을 담아 두고 다시 쓴다.
+    private Vector3[] _points;
 
     private void Awake()
     {
         _boltPool = new ObjectPool<LineRenderer>(CreateBolt, _bolt => _bolt.gameObject.SetActive(true), ReleaseBolt, DestroyBolt);
         _flash = CreateFlash();
         _flashLimiter = new FlashLimiter(_minFlashInterval);
+        _points = new Vector3[Mathf.Max(_boltSegments, CHAIN_SEGMENTS) + 1];
+        Prewarm();
+    }
+
+    private void Prewarm()
+    {
+        List<LineRenderer> _bolts = ListPool<LineRenderer>.Get();
+        for (int i = 0; i < _prewarmBolts; i++)
+        {
+            _bolts.Add(_boltPool.Get());
+        }
+
+        ReleaseAll(_bolts);
     }
 
     private void OnDestroy()
@@ -60,9 +80,14 @@ public class LightningBoltView : MonoBehaviour
             return;
         }
 
+        List<LineRenderer> _cores = ListPool<LineRenderer>.Get();
+        List<LineRenderer> _glows = ListPool<LineRenderer>.Get();
         foreach (Vector3 _ground in _strikes)
         {
-            ShowBolt(_ground + Vector3.up * _boltHeight, _ground);
+            FillPoints(_ground + Vector3.up * _boltHeight, _ground, _boltSegments);
+            _cores.Add(ShowBolt(_boltSegments));
+            // 같은 꺾임에 넓은 빛(옅음)을 겹쳐 멀리서도 번개가 보이게 한다.
+            _glows.Add(ShowBolt(_boltSegments));
         }
 
         if (_flashLimiter.TryFlash(Time.time))
@@ -70,47 +95,76 @@ public class LightningBoltView : MonoBehaviour
             Flash(_strikes[0]);
         }
 
+        // 옆으로 튀는 짧은 줄기는 마디를 줄이고 빛 줄기를 겹치지 않는다(한 번에 수십 줄기라 그리는 값이 크다).
         int _chainCount = Mathf.Min(_chainFrom?.Length ?? 0, _chainTo?.Length ?? 0);
         for (int i = 0; i < _chainCount; i++)
         {
-            ShowBolt(_chainFrom[i] + Vector3.up * CHAIN_HEIGHT, _chainTo[i] + Vector3.up * CHAIN_HEIGHT * 0.5f);
+            FillPoints(_chainFrom[i] + Vector3.up * CHAIN_HEIGHT, _chainTo[i] + Vector3.up * CHAIN_HEIGHT * 0.5f, CHAIN_SEGMENTS);
+            _cores.Add(ShowBolt(CHAIN_SEGMENTS));
         }
+
+        FadeOut(_cores, _glows);
     }
 
-    // 시작점에서 끝점까지 지그재그로 꺾인 줄기를 그리고, 가늘어지며 사라진 뒤 풀로 돌려보낸다.
-    // 같은 꺾임으로 가는 심(밝음)과 넓은 빛(옅음) 두 줄을 겹쳐 멀리서도 번개가 보이게 한다.
-    private void ShowBolt(Vector3 _start, Vector3 _end)
+    // 시작점에서 끝점까지 지그재그로 꺾인 점을 _points에 담는다.
+    private void FillPoints(Vector3 _start, Vector3 _end, int _segments)
     {
-        LineRenderer _core = _boltPool.Get();
-        LineRenderer _glow = _boltPool.Get();
-        _core.positionCount = _boltSegments + 1;
-        _glow.positionCount = _boltSegments + 1;
-        for (int i = 0; i <= _boltSegments; i++)
+        for (int i = 0; i <= _segments; i++)
         {
-            float _t = (float)i / _boltSegments;
-            Vector3 _point = Vector3.Lerp(_start, _end, _t);
-            if (i > 0 && i < _boltSegments)
+            Vector3 _point = Vector3.Lerp(_start, _end, (float)i / _segments);
+            if (i > 0 && i < _segments)
             {
                 _point += Random.insideUnitSphere * _boltJitter;
             }
 
-            _core.SetPosition(i, _point);
-            _glow.SetPosition(i, _point);
+            _points[i] = _point;
         }
-
-        FadeOut(_core, 1f, 1f);
-        FadeOut(_glow, _glowWidthScale, _glowAlpha);
     }
 
-    // 짧게 밝아졌다가(확 켜지지 않게) 가늘어지며 사라진다.
-    private void FadeOut(LineRenderer _bolt, float _widthScale, float _alphaScale)
+    private LineRenderer ShowBolt(int _segments)
     {
-        SetBoltFade(_bolt, 0f, _widthScale, _alphaScale);
+        LineRenderer _bolt = _boltPool.Get();
+        _bolt.positionCount = _segments + 1;
+        _bolt.SetPositions(_points);
+        return _bolt;
+    }
+
+    // 짧게 밝아졌다가(확 켜지지 않게) 가늘어지며 사라진 뒤 풀로 돌려보낸다. 한 번에 친 줄기는 트윈 하나로 같이 움직인다.
+    private void FadeOut(List<LineRenderer> _cores, List<LineRenderer> _glows)
+    {
+        SetFade(_cores, _glows, 0f);
         DOTween.Sequence()
-            .Append(DOVirtual.Float(0f, 1f, _boltFadeIn, _alpha => SetBoltFade(_bolt, _alpha, _widthScale, _alphaScale)).SetEase(Ease.OutQuad))
-            .Append(DOVirtual.Float(1f, 0f, _boltLifetime, _alpha => SetBoltFade(_bolt, _alpha, _widthScale, _alphaScale)).SetEase(Ease.InQuad))
+            .Append(DOVirtual.Float(0f, 1f, _boltFadeIn, _alpha => SetFade(_cores, _glows, _alpha)).SetEase(Ease.OutQuad))
+            .Append(DOVirtual.Float(1f, 0f, _boltLifetime, _alpha => SetFade(_cores, _glows, _alpha)).SetEase(Ease.InQuad))
             .SetLink(gameObject)
-            .OnComplete(() => _boltPool.Release(_bolt));
+            .OnComplete(() =>
+            {
+                ReleaseAll(_cores);
+                ReleaseAll(_glows);
+            });
+    }
+
+    private void SetFade(List<LineRenderer> _cores, List<LineRenderer> _glows, float _alpha)
+    {
+        foreach (LineRenderer _core in _cores)
+        {
+            SetBoltFade(_core, _alpha, 1f, 1f);
+        }
+
+        foreach (LineRenderer _glow in _glows)
+        {
+            SetBoltFade(_glow, _alpha, _glowWidthScale, _glowAlpha);
+        }
+    }
+
+    private void ReleaseAll(List<LineRenderer> _bolts)
+    {
+        foreach (LineRenderer _bolt in _bolts)
+        {
+            _boltPool.Release(_bolt);
+        }
+
+        ListPool<LineRenderer>.Release(_bolts);
     }
 
     private void SetBoltFade(LineRenderer _bolt, float _alpha, float _widthScale, float _alphaScale)

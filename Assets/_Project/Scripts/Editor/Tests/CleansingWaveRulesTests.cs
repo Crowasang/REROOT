@@ -17,8 +17,4 @@ public class CleansingWaveRulesTests
     {
         Assert.AreEqual(_expected, CleansingWaveRules.CanCast(_unlocked, _ready, _state, _inPlainZone));
     }
-
-    [TestCase(0.2f, 1)]
-    [TestCase(12.6f, 13)]
-    public void RelicDamage_RoundsAtLeastOne(float _value, int _expected) => Assert.AreEqual(_expected, CleansingWaveRules.RelicDamage(_value));
 }

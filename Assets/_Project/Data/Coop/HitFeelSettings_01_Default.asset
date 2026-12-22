@@ -14,7 +14,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HitFeelSettings
   _hitStopSeconds: 0.05
   _hitStopMaxRatio: 0.12
-  _hitKickDegrees: 0.45
-  _fellKickDegrees: 0.9
-  _maxKickDegrees: 2
-  _kickSeconds: 0.16

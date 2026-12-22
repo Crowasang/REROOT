@@ -49,9 +49,11 @@ public class CoopUpgradePresenterTests
 
         public Observable<Unit> OnToggleRequested => Toggle;
         public Observable<Unit> OnCancelRequested => Observable.Empty<Unit>();
+        public Observable<int> OnZoomRequested => Observable.Empty<int>();
         public void Show() { }
         public void Hide() { }
         public void SetMap(Texture2D _map) { }
+        public void SetView(Rect _view) { }
         public void SetStats(float _felledPercent, int _treesLeft) { }
         public void SetMarkers(Vector2 _grinder, Vector2 _worldTree, Vector2 _me, float _meYaw, IReadOnlyList<Vector2> _others, IReadOnlyList<Vector2> _relics) { }
     }

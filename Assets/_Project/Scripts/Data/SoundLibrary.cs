@@ -17,12 +17,15 @@ public class SoundLibrary : ScriptableObject
         [SerializeField, Range(0f, 0.3f)] private float _pitchVariation = 0.05f;
         [Tooltip("같은 소리가 이 시간(초) 안에 또 오면 무시한다. 여러 나무를 한 번에 칠 때 소리가 겹쳐 커지는 것을 막는다.")]
         [SerializeField] private float _minInterval = 0.03f;
+        [Tooltip("위치 소리가 끝날 때까지 채널을 지킨다. 나무가 한꺼번에 쓰러져도 묻히면 안 되는 긴 스킬 소리에 켠다.")]
+        [SerializeField] private bool _holdsVoice;
 
         public SoundId Id => _id;
         public IReadOnlyList<AudioClip> Clips => _clips;
         public float Volume => _volume;
         public float PitchVariation => _pitchVariation;
         public float MinInterval => _minInterval;
+        public bool HoldsVoice => _holdsVoice;
     }
 
     [Serializable]

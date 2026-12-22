@@ -39,11 +39,12 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
 
         _localPlayer.Player.Subscribe(_player => _view.SetVisible(_player != null)).AddTo(_disposables);
 
-        // 가방이 가득 찬 채 휘두르면 서버가 타격을 무시하므로, 화면 가운데에 이유를 잠깐 띄운다.
+        // 가방이 가득 찬 채 휘두르거나 길을 여는 도끼를 쓰면 서버가 타격을 무시하므로, 화면 가운데에 이유를 잠깐 띄운다.
         _localPlayer.Player
             .Select(_player => _player == null || _player.Attack == null
                 ? Observable.Empty<Unit>()
-                : _player.Attack.OnSwing.Where(_ => !_player.IsInPlainZone && _player.Backpack.IsFull))
+                : _player.Attack.OnSwing.Where(_ => !_player.IsInPlainZone && _player.Backpack.IsFull)
+                    .Merge(_player.GiantAxe != null ? _player.GiantAxe.OnBagFull : Observable.Empty<Unit>()))
             .Switch()
             .Subscribe(_ => _view.ShowBagFullNotice())
             .AddTo(_disposables);

@@ -13,4 +13,8 @@ public enum SoundId
     Feed,
     Jump,
     Land,
+    // 길을 여는 도끼가 땅에 박히는 소리(그 자리에서)
+    GiantAxe,
+    // 정화의 물결이 퍼지는 소리(쓴 사람 자리에서)
+    CleansingWave,
 }

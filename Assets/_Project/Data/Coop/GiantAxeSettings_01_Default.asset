@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95d9ad9e476148546bc0aa862bc00158, type: 3}
+  m_Name: GiantAxeSettings_01_Default
+  m_EditorClassIdentifier: Assembly-CSharp::GiantAxeSettings
+  _baseWidth: 4
+  _cooldownSeconds: 10
+  _shockSeconds: 0.35
+  _maxFellsPerTick: 60
+  _raiseSeconds: 0.38
+  _slamSeconds: 0.16
+  _holdSeconds: 0.7
+  _vanishSeconds: 0.25
+  _topDegrees: 32
+  _backDegrees: 10
+  _axeLengthShare: 0.4
+  _minAxeLength: 10
+  _maxAxeLength: 24
+  _pivotForward: 7
+  _sideDegrees: 38
+  _crackColor: {r: 1, g: 1, b: 1, a: 1}
+  _crackSeconds: 2.5
+  _dustPerMeter: 2
+  _shakeDegrees: 0.8
+  _shakeSeconds: 0.35
+  _shakeRange: 40

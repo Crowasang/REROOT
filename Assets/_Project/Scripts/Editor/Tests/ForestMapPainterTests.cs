@@ -100,6 +100,49 @@ public class ForestMapPainterTests
     }
 
     [Test]
+    public void ClearedRadius_CoversMostFelledTrees()
+    {
+        _forest.Spawned.OnNext(Unit.Default);
+        Assert.AreEqual(0f, _painter.ClearedRadius(1f));
+
+        int _slot = StandingSlot();
+        _forest.FelledSet.Add(_slot);
+        _forest.Felled.OnNext(new ForestHit(_slot, Vector3.zero, 1, false, true));
+
+        float _distance = _forest.Grid.CellCenter(_slot).magnitude;
+        Assert.AreEqual(_distance, _painter.ClearedRadius(1f), _forest.Grid.Spacing);
+    }
+
+    [Test]
+    public void ClearedRadius_CountsRestoredForest()
+    {
+        _forest.FelledSet.Add(StandingSlot());
+        _forest.Spawned.OnNext(Unit.Default);
+        _forest.Spawned.OnNext(Unit.Default);
+
+        Assert.Greater(_painter.ClearedRadius(1f), 0f);
+    }
+
+    [Test]
+    public void StandingTrees_AreNotOneFlatColor()
+    {
+        _forest.Spawned.OnNext(Unit.Default);
+        _painter.Upload();
+
+        // 확대했을 때 나무가 한 그루씩 보이게, 이웃 나무끼리 밝기가 조금씩 다르다.
+        var _greens = new System.Collections.Generic.HashSet<byte>();
+        for (int i = 0; i < _forest.Grid.SlotCount; i++)
+        {
+            if (_forest.Grid.Exists(i))
+            {
+                _greens.Add(PixelOf(i).g);
+            }
+        }
+
+        Assert.Greater(_greens.Count, 8);
+    }
+
+    [Test]
     public void FelledRelic_AddedToFoundRelics()
     {
         int _slot = StandingSlot();

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 서버 전용 타격 처리. 기본 휘두르기와 스킬(파편·번개·도끼 던지기)이 같은 길로 때리도록 한곳에 모았다.
+// 서버 전용 타격 처리. 기본 휘두르기와 스킬(파편·번개·길을 여는 도끼·정화의 물결)이 같은 길로 때리도록 한곳에 모았다.
 // 숲의 나무는 번호로 친다(DealTree): 친 사람을 TreeFellerLedger에 적고(쓰러지면 그 사람 가방에 목재, WoodChunkSpawner),
 // 숲에 피해를 준 뒤 NetworkForest로 모든 화면에 알린다. 나무가 아닌 대상(IDamageable)은 Deal로 친다.
 public sealed class ServerHitDealer

@@ -1,38 +1,51 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 번개 대상 고르기. 반경 안의 후보를 바닥(XZ) 거리로 가까운 순으로 최대 개수까지 결과에 담는다(후보 인덱스).
+// 번개 대상 고르기(순수). 거리는 모두 바닥(XZ) 거리이고, 결과에는 후보 인덱스를 담는다.
 public static class LightningTargets
 {
-    public static void Pick(IReadOnlyList<Vector3> _candidates, Vector3 _origin, float _radius, int _maxCount, List<int> _results)
+    /// <summary>
+    /// 이미 휘두른 범위(innerRadius) 바깥, outerRadius 안의 후보를 앞쪽 먼저, 가까운 순으로 고른다.
+    /// 번개끼리 spacing보다 가까이 떨어지지 않게 해서 서로 다른 자리를 비운다.
+    /// </summary>
+    public static void PickOutside(IReadOnlyList<Vector3> _candidates, Vector3 _origin, Vector3 _forward, float _innerRadius, float _outerRadius, float _spacing, int _maxCount, List<int> _results)
     {
         _results.Clear();
-        float _radiusSqr = _radius * _radius;
-        for (int i = 0; i < _candidates.Count; i++)
+        float _innerSqr = _innerRadius * _innerRadius;
+        float _outerSqr = _outerRadius * _outerRadius;
+        float _spacingSqr = _spacing * _spacing;
+        while (_results.Count < _maxCount)
         {
-            float _distance = FlatSqrDistance(_candidates[i], _origin);
-            if (_distance > _radiusSqr)
+            int _best = -1;
+            bool _isBestFront = false;
+            float _bestDistance = 0f;
+            for (int i = 0; i < _candidates.Count; i++)
             {
-                continue;
+                float _distance = FlatSqrDistance(_candidates[i], _origin);
+                if (_distance <= _innerSqr || _distance > _outerSqr)
+                {
+                    continue;
+                }
+
+                Vector3 _offset = _candidates[i] - _origin;
+                bool _isFront = _offset.x * _forward.x + _offset.z * _forward.z >= 0f;
+                bool _isBetter = _best < 0 || (_isFront != _isBestFront ? _isFront : _distance < _bestDistance);
+                if (!_isBetter || IsTaken(_candidates, _results, i, _spacingSqr))
+                {
+                    continue;
+                }
+
+                _best = i;
+                _isBestFront = _isFront;
+                _bestDistance = _distance;
             }
 
-            // 거리 순으로 끼워 넣는다(후보가 적어 정렬 비용은 작다).
-            int _index = _results.Count;
-            while (_index > 0 && FlatSqrDistance(_candidates[_results[_index - 1]], _origin) > _distance)
+            if (_best < 0)
             {
-                _index--;
+                return;
             }
 
-            if (_index >= _maxCount)
-            {
-                continue;
-            }
-
-            _results.Insert(_index, i);
-            if (_results.Count > _maxCount)
-            {
-                _results.RemoveAt(_results.Count - 1);
-            }
+            _results.Add(_best);
         }
     }
 
@@ -70,6 +83,19 @@ public static class LightningTargets
                 _from.Add(_source);
             }
         }
+    }
+
+    private static bool IsTaken(IReadOnlyList<Vector3> _candidates, List<int> _picked, int _index, float _spacingSqr)
+    {
+        foreach (int _other in _picked)
+        {
+            if (_other == _index || FlatSqrDistance(_candidates[_other], _candidates[_index]) < _spacingSqr)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool Contains(IReadOnlyList<int> _list, int _value)

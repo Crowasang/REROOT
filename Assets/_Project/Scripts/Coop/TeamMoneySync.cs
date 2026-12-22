@@ -1,6 +1,7 @@
 using System;
 using R3;
 using Unity.Netcode;
+using UnityEngine;
 using VContainer;
 
 // 팀 돈·씨앗(씬 NetworkBehaviour). 서버가 협동 팀 지갑(협동 씬의 IWallet)의 Wood·Seeds를 NetworkVariable에 써서 모든 컴퓨터가 같은 값을 본다.
@@ -15,8 +16,10 @@ public class TeamMoneySync : NetworkBehaviour, ITeamMoney
     private IWallet _wallet;
 
 #if UNITY_EDITOR
-    // 개발용(에디터 전용, 빌드에 없음): 메뉴 REROOT/Dev/Gold ×10이 플레이 중 호스트의 팀 골드를 늘린다.
+    // 개발용(에디터 전용, 빌드에 없음): 플레이 중 호스트에서 이 컴포넌트를 오른쪽 클릭하거나 메뉴 REROOT/Dev/Gold x10으로 팀 골드·씨앗을 늘린다.
+    // 자동 저장되므로 늘린 값이 호스트 세이브에도 남는다.
     private const long DEV_MIN_GOLD = 10_000;
+    private const int DEV_SEEDS = 10;
     private static event Action DevGoldTimesTen;
 
     public static void DevTimesTenGold()
@@ -28,6 +31,44 @@ public class TeamMoneySync : NetworkBehaviour, ITeamMoney
     {
         long _gold = _wallet.Wood.CurrentValue;
         _wallet.AddWood(Math.Max(DEV_MIN_GOLD, _gold * 9));
+    }
+
+    [ContextMenu("Dev/Gold +10,000")]
+    private void DevAddGold()
+    {
+        if (DevCanUse())
+        {
+            _wallet.AddWood(DEV_MIN_GOLD);
+        }
+    }
+
+    [ContextMenu("Dev/Gold x10")]
+    private void DevTenfoldGold()
+    {
+        if (DevCanUse())
+        {
+            HandleDevGoldTimesTen();
+        }
+    }
+
+    [ContextMenu("Dev/Seeds +10")]
+    private void DevAddSeeds()
+    {
+        if (DevCanUse())
+        {
+            _wallet.AddSeeds(DEV_SEEDS);
+        }
+    }
+
+    private bool DevCanUse()
+    {
+        if (IsSpawned && IsServer && _wallet != null)
+        {
+            return true;
+        }
+
+        Debug.LogWarning("[TeamMoneySync] 플레이 중 호스트에서만 쓸 수 있다.");
+        return false;
     }
 #endif
 

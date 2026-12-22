@@ -19,7 +19,7 @@ public class AudioPlayer : MonoBehaviour, IAudioService
     private AudioSource[] _sfxSources;
     private int _nextSfxIndex;
     private AudioSource[] _spatialSources;
-    private int _nextSpatialIndex;
+    private VoicePicker _spatialPicker;
     private MusicId? _currentMusic;
     private float _currentMusicBaseVolume = 1f;
     private float _sfxVolume = 1f;
@@ -39,6 +39,7 @@ public class AudioPlayer : MonoBehaviour, IAudioService
 
         // 위치 소리는 채널이 그 자리로 옮겨 가서 난다. 거리에 따라 곧게 줄어 멀리 있는 팀원 소리가 묻힌다.
         _spatialSources = new AudioSource[_spatialVoices];
+        _spatialPicker = new VoicePicker(_spatialVoices);
         for (int _i = 0; _i < _spatialVoices; _i++)
         {
             AudioSource _source = CreateSource($"Spatial_{_i:00}");
@@ -65,7 +66,7 @@ public class AudioPlayer : MonoBehaviour, IAudioService
 
         AudioSource _source = _sfxSources[_nextSfxIndex];
         _nextSfxIndex = (_nextSfxIndex + 1) % _sfxSources.Length;
-        Play(_source, _entry);
+        Play(_source, _entry, PickClip(_entry));
     }
 
     public void PlaySfxAt(SoundId _id, Vector3 _position)
@@ -75,12 +76,12 @@ public class AudioPlayer : MonoBehaviour, IAudioService
             return;
         }
 
-        AudioSource _source = _spatialSources[_nextSpatialIndex];
-        _nextSpatialIndex = (_nextSpatialIndex + 1) % _spatialSources.Length;
+        AudioClip _clip = PickClip(_entry);
+        AudioSource _source = _spatialSources[_spatialPicker.Take(Time.unscaledTime, _entry.HoldsVoice ? _clip.length : 0f)];
         _source.transform.position = _position;
         _source.minDistance = _library.SpatialMinDistance;
         _source.maxDistance = Mathf.Max(_library.SpatialMinDistance + 0.1f, _library.SpatialMaxDistance);
-        Play(_source, _entry);
+        Play(_source, _entry, _clip);
     }
 
     // 소리가 연결돼 있고 너무 잦지 않을 때만 튼다.
@@ -103,10 +104,15 @@ public class AudioPlayer : MonoBehaviour, IAudioService
         return true;
     }
 
-    private void Play(AudioSource _source, SoundLibrary.SfxEntry _entry)
+    private static AudioClip PickClip(SoundLibrary.SfxEntry _entry)
+    {
+        return _entry.Clips[Random.Range(0, _entry.Clips.Count)];
+    }
+
+    private void Play(AudioSource _source, SoundLibrary.SfxEntry _entry, AudioClip _clip)
     {
         _source.pitch = 1f + Random.Range(-_entry.PitchVariation, _entry.PitchVariation);
-        _source.PlayOneShot(_entry.Clips[Random.Range(0, _entry.Clips.Count)], _entry.Volume * _sfxVolume);
+        _source.PlayOneShot(_clip, _entry.Volume * _sfxVolume);
     }
 
     public void PlayMusic(MusicId _id)

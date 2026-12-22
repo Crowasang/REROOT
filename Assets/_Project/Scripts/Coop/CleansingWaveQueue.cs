@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 정화의 물결이 이번 틱에 쓰러뜨릴 나무를 고른다(순수). 시작할 때 거리 순으로 줄 세우고,
+// 정화의 물결·길을 여는 도끼가 이번 틱에 쓰러뜨릴 나무를 고른다(순수). 시작할 때 거리 순으로 줄 세우고,
 // 고리가 지나간 나무를 가까운 것부터 틱당 상한만큼만 내준다. 넘친 것은 다음 틱에 나온다.
 public sealed class CleansingWaveQueue
 {
@@ -14,12 +14,21 @@ public sealed class CleansingWaveQueue
     /// <summary>거리는 바닥(XZ) 기준이다.</summary>
     public void Begin(Vector3 _center, IReadOnlyList<int> _indices, Func<int, Vector3> _positionOf)
     {
+        Begin(_indices, _index =>
+        {
+            Vector3 _offset = _positionOf(_index) - _center;
+            _offset.y = 0f;
+            return _offset.magnitude;
+        });
+    }
+
+    /// <summary>거리를 직접 잰다(길을 여는 도끼는 길을 따라 잰다).</summary>
+    public void Begin(IReadOnlyList<int> _indices, Func<int, float> _distanceOf)
+    {
         Clear();
         for (int i = 0; i < _indices.Count; i++)
         {
-            Vector3 _offset = _positionOf(_indices[i]) - _center;
-            _offset.y = 0f;
-            _trees.Add((_offset.magnitude, _indices[i]));
+            _trees.Add((_distanceOf(_indices[i]), _indices[i]));
         }
 
         _trees.Sort((_a, _b) => _a.Distance.CompareTo(_b.Distance));

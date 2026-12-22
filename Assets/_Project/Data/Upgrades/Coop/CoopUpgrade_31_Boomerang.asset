@@ -13,18 +13,22 @@ MonoBehaviour:
   m_Name: CoopUpgrade_31_Boomerang
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_boomerang
-  _displayName: Boomerang Axe
-  _description: +8% chance to throw your axe
-  _icon: {fileID: 21300000, guid: db0041657ed5dbe4c84e4d81c2d81246, type: 3}
+  _displayName: Great Trail
+  _description: Path length +200%, width +50%
+  _icon: {fileID: 21300000, guid: 23d101745521e88479e54f386f11a930, type: 3}
   _category: 2
   _currency: 0
-  _maxLevel: 3
+  _maxLevel: 2
   _baseCost: 680000
   _costGrowth: 1.5
   _effects:
-  - _stat: 9
+  - _stat: 40
     _modifierType: 0
-    _valuePerLevel: 0.08
+    _valuePerLevel: 40
+    _startLevel: 0
+  - _stat: 41
+    _modifierType: 1
+    _valuePerLevel: 0.5
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: f528e7b31306e5f4385b165c0ba36103, type: 2}

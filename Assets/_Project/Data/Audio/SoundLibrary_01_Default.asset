@@ -91,6 +91,20 @@ MonoBehaviour:
     _volume: 0.4
     _pitchVariation: 0.06
     _minInterval: 0.15
+  - _id: 11
+    _clips:
+    - {fileID: 8300000, guid: 33a1910aebc926f4faf8fb443615e366, type: 3}
+    _volume: 0.25
+    _pitchVariation: 0.05
+    _minInterval: 0.1
+    _holdsVoice: 1
+  - _id: 12
+    _clips:
+    - {fileID: 8300000, guid: fca758dbe3427fb43a31da95d36614f0, type: 3}
+    _volume: 0.6
+    _pitchVariation: 0.03
+    _minInterval: 0.1
+    _holdsVoice: 1
   _music:
   - _id: 0
     _clip: {fileID: 8300000, guid: 0d922befb70810b4bb3da8855ff8c86e, type: 3}

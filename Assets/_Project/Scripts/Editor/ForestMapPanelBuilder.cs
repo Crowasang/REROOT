@@ -93,6 +93,9 @@ public static class ForestMapPanelBuilder
         TMP_Text _left = EditorUiFactory.CreateText("TreesLeftText", _window.transform, "Trees left 0", _bodyFont, 30f, TEXT_COLOR, false);
         EditorUiFactory.Place(_left.rectTransform, new Vector2(0.5f, 0f), new Vector2(220f, 44f), new Vector2(420f, 50f));
 
+        TMP_Text _hint = EditorUiFactory.CreateText("ZoomHint", _window.transform, "Scroll to zoom", _bodyFont, 24f, TEXT_COLOR, true);
+        EditorUiFactory.Place(_hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(330f, -90f), new Vector2(340f, 40f));
+
         SerializedObject _serialized = new(_panel);
         _serialized.FindProperty("_window").objectReferenceValue = _window;
         _serialized.FindProperty("_map").objectReferenceValue = _map;

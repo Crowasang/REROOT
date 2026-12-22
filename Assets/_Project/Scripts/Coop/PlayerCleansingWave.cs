@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer;
 
-// 정화의 물결(R). 마지막 골드 강화로 열리면, 누른 자리에서 초록 고리가 퍼지며 지나간 나무를 모두 쓰러뜨린다(유물은 보통 한 대).
+// 정화의 물결(R). 마지막 골드 강화로 열리면, 누른 자리에서 초록 고리가 퍼지며 지나간 나무를 유물까지 모두 한 번에 쓰러뜨린다.
 // 판정은 서버만 한다. 네트워크 틱마다 고리 안에 든 나무를 상한만큼만 쳐서(CleansingWaveQueue) 한 프레임에 몰리지 않게 한다.
 // 풀에서 다시 꺼내 쓰므로 입력은 CoopPlayer가 스폰마다 Bind/Unbind 한다.
 [RequireComponent(typeof(CoopPlayer))]
@@ -26,8 +26,6 @@ public class PlayerCleansingWave : NetworkBehaviour, ICooldownSkill
     private ICoopRun _run;
     private ServerHitDealer _hitDealer;
     private SkillEffects _effects;
-    private PlayerStatsData _data;
-    private CoopSettings _coopSettings;
     private CleansingWaveSettings _settings;
     private IDisposable _statsSubscription;
     private InputAction _waveAction;
@@ -45,15 +43,13 @@ public class PlayerCleansingWave : NetworkBehaviour, ICooldownSkill
 
     [Inject]
     public void Construct(IStatService _stats, IForest _forest, ICoopRun _run, ServerHitDealer _hitDealer, SkillEffects _effects,
-        PlayerStatsData _data, CoopSettings _coopSettings, CleansingWaveSettings _settings)
+        CleansingWaveSettings _settings)
     {
         this._stats = _stats;
         this._forest = _forest;
         this._run = _run;
         this._hitDealer = _hitDealer;
         this._effects = _effects;
-        this._data = _data;
-        this._coopSettings = _coopSettings;
         this._settings = _settings;
     }
 
@@ -157,7 +153,7 @@ public class PlayerCleansingWave : NetworkBehaviour, ICooldownSkill
         {
             if (_forest.IsStanding(_index))
             {
-                _hitDealer.DealTree(OwnerClientId, _index, DamageFor(_index), 0f, 1f, true);
+                _hitDealer.DealTree(OwnerClientId, _index, _forest.MaxHpOf(_index), 0f, 1f, true);
             }
         }
 
@@ -165,17 +161,6 @@ public class PlayerCleansingWave : NetworkBehaviour, ICooldownSkill
         {
             StopWave();
         }
-    }
-
-    private int DamageFor(int _index)
-    {
-        if (!_forest.IsRelic(_index))
-        {
-            return _forest.MaxHpOf(_index);
-        }
-
-        int _hit = CleansingWaveRules.RelicDamage(_stats.Evaluate(StatType.AttackDamage, _data.Damage));
-        return PlayerCountScaling.ScaleDamage(_hit, NetworkManager.ConnectedClientsIds.Count, _coopSettings.HpPerExtraPlayer);
     }
 
     private void StopWave()

@@ -1,10 +1,9 @@
 using System;
-using Cysharp.Threading.Tasks;
 using R3;
 using UnityEngine;
 using VContainer.Unity;
 
-// 내 도끼가 나무에 닿으면 팔이 잠깐 멈칫하고 화면이 튕긴다(내 화면만). 휘두르기 한 번에 한 번이다.
+// 내 도끼가 나무에 닿으면 팔이 잠깐 멈칫한다(내 화면만, 화면은 흔들지 않는다). 휘두르기 한 번에 한 번이다.
 // 맞은 결과(IForest.OnTreeHit)에는 누가 쳤는지가 없으므로, 내가 친 직후 내 사거리 안에서 맞은 나무만 내 타격으로 본다.
 public sealed class HitFeelPresenter : IStartable, IDisposable
 {
@@ -18,18 +17,21 @@ public sealed class HitFeelPresenter : IStartable, IDisposable
     private readonly IStatService _stats;
     private readonly PlayerStatsData _data;
     private readonly HitFeelSettings _settings;
+    private readonly IGiantAxeImpacts _giantAxe;
+    private readonly GiantAxeSettings _giantAxeSettings;
     private readonly CompositeDisposable _disposables = new();
     private float _strikeTime = float.NegativeInfinity;
-    private int _hits;
-    private int _felled;
 
-    public HitFeelPresenter(IForest _forest, ILocalPlayer _localPlayer, IStatService _stats, PlayerStatsData _data, HitFeelSettings _settings)
+    public HitFeelPresenter(IForest _forest, ILocalPlayer _localPlayer, IStatService _stats, PlayerStatsData _data, HitFeelSettings _settings,
+        IGiantAxeImpacts _giantAxe, GiantAxeSettings _giantAxeSettings)
     {
         this._forest = _forest;
         this._localPlayer = _localPlayer;
         this._stats = _stats;
         this._data = _data;
         this._settings = _settings;
+        this._giantAxe = _giantAxe;
+        this._giantAxeSettings = _giantAxeSettings;
     }
 
     public void Start()
@@ -40,11 +42,29 @@ public sealed class HitFeelPresenter : IStartable, IDisposable
             .Subscribe(_ => _strikeTime = Time.time)
             .AddTo(_disposables);
         _forest.OnTreeHit.Subscribe(HandleTreeHit).AddTo(_disposables);
+        _giantAxe.OnImpact.Subscribe(HandleGiantAxe).AddTo(_disposables);
     }
 
     public void Dispose()
     {
         _disposables.Dispose();
+    }
+
+    // 길을 여는 도끼가 땅에 박히면 가까이 있는 사람 화면이 모두 흔들린다(멀수록 약하게).
+    private void HandleGiantAxe(GiantAxeLane _lane)
+    {
+        CoopPlayer _player = _localPlayer.Player.CurrentValue;
+        if (_player == null || _player.IsCinematic)
+        {
+            return;
+        }
+
+        float _distance = Vector3.Distance(_player.transform.position, _lane.Origin);
+        float _degrees = GiantAxeRules.Shake(_giantAxeSettings.ShakeDegrees, _distance, _giantAxeSettings.ShakeRange);
+        if (_degrees > 0f)
+        {
+            _player.Look.Kick(new Vector2(_degrees, UnityEngine.Random.Range(-0.35f, 0.35f) * _degrees), _giantAxeSettings.ShakeSeconds);
+        }
     }
 
     private void HandleTreeHit(ForestHit _hit)
@@ -63,32 +83,11 @@ public sealed class HitFeelPresenter : IStartable, IDisposable
             return;
         }
 
-        // 한 번에 여러 그루가 맞으므로 이번 프레임 것을 모아 한 번만 튕긴다.
-        if (_hits++ == 0)
-        {
-            PlayAsync(_player).Forget();
-        }
-
-        if (_hit.IsFelled)
-        {
-            _felled++;
-        }
-    }
-
-    private async UniTaskVoid PlayAsync(CoopPlayer _player)
-    {
-        await UniTask.Yield(PlayerLoopTiming.LastPostLateUpdate);
-        float _degrees = HitFeel.KickDegrees(_felled, _settings.HitKickDegrees, _settings.FellKickDegrees, _settings.MaxKickDegrees);
-        _hits = 0;
-        _felled = 0;
-        // 이번 휘두르기의 손맛은 끝났다. 남은 시간에 다른 사람이 친 나무로 또 튕기지 않게 한다.
+        // 이번 휘두르기의 손맛은 한 번뿐이다. 같이 맞은 나무나 다른 사람이 친 나무로 또 멈칫하지 않게 한다.
         _strikeTime = float.NegativeInfinity;
-        if (_player == null || _player.IsCinematic)
+        if (!_player.IsCinematic)
         {
-            return;
+            _player.BodyAnimation.HitStop(HitFeel.StopSeconds(_settings.HitStopSeconds, _settings.HitStopMaxRatio, _player.AttacksPerSecond));
         }
-
-        _player.Look.Kick(new Vector2(_degrees, UnityEngine.Random.Range(-0.35f, 0.35f) * _degrees), _settings.KickSeconds);
-        _player.BodyAnimation.HitStop(HitFeel.StopSeconds(_settings.HitStopSeconds, _settings.HitStopMaxRatio, _player.AttacksPerSecond));
     }
 }
