@@ -4,20 +4,29 @@ using VContainer.Unity;
 
 // 협동 HUD와 데이터를 잇는다. 팀 돈, 내 가방, 내 플레이어가 분쇄기 범위에 있는지를 뷰에 전한다.
 // 내 플레이어가 없는 동안(접속 전, 나간 뒤)은 HUD를 숨기고 안내도 끈다. 참가 코드는 LeavePresenter가 ESC 화면에 전한다.
+// 씨앗 심기 연출과 크레딧 동안에도 숨긴다(스킬 칸·씨앗 칸도 같은 묶음). 오른쪽 아래 가방이 크레딧 건너뛰기 글자와 겹치지 않게.
 public sealed class CoopHudPresenter : IStartable, IDisposable
 {
     private readonly ICoopHudView _view;
     private readonly ITeamMoney _teamMoney;
     private readonly ILocalPlayer _localPlayer;
     private readonly IGrindZone _grindZone;
+    private readonly ICoopRun _run;
     private readonly CompositeDisposable _disposables = new();
 
-    public CoopHudPresenter(ICoopHudView _view, ITeamMoney _teamMoney, ILocalPlayer _localPlayer, IGrindZone _grindZone)
+    public CoopHudPresenter(ICoopHudView _view, ITeamMoney _teamMoney, ILocalPlayer _localPlayer, IGrindZone _grindZone, ICoopRun _run)
     {
         this._view = _view;
         this._teamMoney = _teamMoney;
         this._localPlayer = _localPlayer;
         this._grindZone = _grindZone;
+        this._run = _run;
+    }
+
+    /// <summary>HUD를 보일지. 내 플레이어가 있고 씨앗 심기 연출·크레딧(Planting)이 아닐 때만 보인다(엔딩 뒤 계속하기에서는 다시 보인다).</summary>
+    public static bool IsVisible(bool _hasPlayer, CoopRunState _state)
+    {
+        return _hasPlayer && _state != CoopRunState.Planting;
     }
 
     public void Start()
@@ -37,7 +46,11 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
             .Subscribe(_bag => _view.SetBackpack(_bag.Item1, _bag.Item2))
             .AddTo(_disposables);
 
-        _localPlayer.Player.Subscribe(_player => _view.SetVisible(_player != null)).AddTo(_disposables);
+        _localPlayer.Player
+            .CombineLatest(_run.State, (_player, _state) => IsVisible(_player != null, _state))
+            .DistinctUntilChanged()
+            .Subscribe(_view.SetVisible)
+            .AddTo(_disposables);
 
         // 가방이 가득 찬 채 휘두르거나 길을 여는 도끼를 쓰면 서버가 타격을 무시하므로, 화면 가운데에 이유를 잠깐 띄운다.
         _localPlayer.Player
