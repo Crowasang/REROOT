@@ -61,6 +61,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "GiantAxe",
+                    "type": "Button",
+                    "id": "d3f0a6c2-58b1-4e97-8c24-7a1be95d0f36",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Jump",
                     "type": "Button",
                     "id": "6b1e9d4a-2f7c-4c3b-8a5e-1d9f0c7b2e64",
@@ -178,6 +187,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "CleansingWave",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "92c5e7b4-1f6d-4a08-b3e9-60d8f2a4c71b",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "GiantAxe",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

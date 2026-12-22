@@ -1,25 +1,16 @@
 using Unity.Netcode;
 using UnityEngine;
-using VContainer;
 
-// 스킬 연출을 모든 화면에 그리는 씬 NetworkObject. 서버의 스킬이 부르면 RPC로 모두에게 보내고, 각 화면은 뷰(번개, 날린 도끼, 정화의 물결 고리)로 그린다.
+// 스킬 연출을 모든 화면에 그리는 씬 NetworkObject. 서버의 스킬이 부르면 RPC로 모두에게 보내고, 각 화면은 뷰(번개, 길을 여는 도끼, 정화의 물결 고리)로 그린다.
 public class SkillEffects : NetworkBehaviour
 {
     [SerializeField] private LightningBoltView _lightning;
-    [SerializeField] private ThrownAxeView _thrownAxe;
+    [SerializeField] private GiantAxeView _giantAxe;
     [SerializeField] private CleansingWaveRingView _cleansingWaveRing;
     [Tooltip("목재 순간이동 연출. 월드 공간 파티클이며 플레이어 자리와 분쇄기에서 한 번씩 터뜨린다.")]
     [SerializeField] private ParticleSystem _warpBurst;
     [Tooltip("한 자리에서 터뜨리는 파티클 수")]
     [SerializeField, Min(1)] private int _warpBurstCount = 24;
-
-    private PlayerStatsData _data;
-
-    [Inject]
-    public void Construct(PlayerStatsData _data)
-    {
-        this._data = _data;
-    }
 
     /// <summary>서버에서만 부른다. strikes는 맞은 나무 밑동, chainFrom/chainTo는 튄 번개(같은 길이).</summary>
     public void PlayLightning(Vector3[] _strikes, Vector3[] _chainFrom, Vector3[] _chainTo)
@@ -30,14 +21,12 @@ public class SkillEffects : NetworkBehaviour
         }
     }
 
-    /// <summary>서버에서만 부른다. 도끼는 owner 플레이어에게 돌아온다.</summary>
-    public void PlayAxeThrow(ulong _ownerClientId, Vector3 _start, Vector3 _far, float _duration, float _scale)
+    /// <summary>서버에서만 부른다. 거대한 도끼가 길을 내리찍는다(시간표는 GiantAxeSettings).</summary>
+    public void PlayGiantAxe(GiantAxeLane _lane)
     {
         if (IsSpawned && IsServer)
         {
-            // 남의 플레이어 오브젝트는 서버만 찾을 수 있으므로(참가자가 찾으면 NGO 에러), 서버가 찾아 참조로 실어 보낸다.
-            NetworkObject _owner = NetworkManager.SpawnManager.GetPlayerNetworkObject(_ownerClientId);
-            PlayAxeThrowRpc(_owner != null ? new NetworkObjectReference(_owner) : default, _start, _far, _duration, _scale);
+            PlayGiantAxeRpc(_lane.Origin, _lane.Forward, _lane.Length, _lane.Width);
         }
     }
 
@@ -93,15 +82,11 @@ public class SkillEffects : NetworkBehaviour
     }
 
     [Rpc(SendTo.Everyone)]
-    private void PlayAxeThrowRpc(NetworkObjectReference _ownerReference, Vector3 _start, Vector3 _far, float _duration, float _scale)
+    private void PlayGiantAxeRpc(Vector3 _origin, Vector3 _forward, float _length, float _width)
     {
-        if (_thrownAxe == null)
+        if (_giantAxe != null && GiantAxeLane.TryCreate(_origin, _forward, _length, _width, out GiantAxeLane _lane))
         {
-            return;
+            _giantAxe.Play(_lane);
         }
-
-        // 주인이 없거나 이미 나갔으면 null: 도끼는 출발점으로 돌아온다.
-        NetworkObject _owner = _ownerReference.TryGet(out NetworkObject _found) ? _found : null;
-        _thrownAxe.Play(_owner != null ? _owner.transform : null, _start, _far, _duration, _data != null ? _data.AxeThrowSpin : 0f, _scale);
     }
 }

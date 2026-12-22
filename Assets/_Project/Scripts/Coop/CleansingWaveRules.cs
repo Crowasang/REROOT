@@ -1,6 +1,4 @@
-using UnityEngine;
-
-// 정화의 물결(R)을 쓸 수 있는지와 유물이 받는 피해(순수).
+// 정화의 물결(R)을 쓸 수 있는지(순수).
 public static class CleansingWaveRules
 {
     public static bool IsUnlocked(float _evaluated) => _evaluated >= 1f;
@@ -11,7 +9,4 @@ public static class CleansingWaveRules
         bool _isRunning = _state == CoopRunState.Playing || _state == CoopRunState.Cleared;
         return _unlocked && _ready && _isRunning && !_inPlainZone;
     }
-
-    /// <summary>유물은 쓰러뜨리지 않고 보통 한 대만큼만 친다(찾아서 베는 재미를 남긴다).</summary>
-    public static int RelicDamage(float _evaluatedAttackDamage) => Mathf.Max(1, Mathf.RoundToInt(_evaluatedAttackDamage));
 }

@@ -66,6 +66,18 @@ public class CoopSoundPresenterTests
         public ReadOnlyReactiveProperty<bool> IsRolling => Value;
     }
 
+    private sealed class FakeGiantAxe : IGiantAxeImpacts
+    {
+        public readonly Subject<GiantAxeLane> Impact = new();
+        public Observable<GiantAxeLane> OnImpact => Impact;
+    }
+
+    private sealed class FakeCleansingWave : ICleansingWaveCasts
+    {
+        public readonly Subject<Vector3> Cast = new();
+        public Observable<Vector3> OnCast => Cast;
+    }
+
     private sealed class FakeGrindZone : IGrindZone
     {
         public readonly ReactiveProperty<int> Stored = new(0);
@@ -90,6 +102,8 @@ public class CoopSoundPresenterTests
     private FakeCursor _cursor;
     private FakeGrindZone _grinder;
     private FakeCreditsRoll _credits;
+    private FakeGiantAxe _giantAxe;
+    private FakeCleansingWave _cleansingWave;
     private CoopSoundPresenter _presenter;
     private FakeLocalPlayer _localPlayer;
     private GameObject _playerObject;
@@ -103,8 +117,10 @@ public class CoopSoundPresenterTests
         _cursor = new FakeCursor();
         _grinder = new FakeGrindZone();
         _credits = new FakeCreditsRoll();
+        _giantAxe = new FakeGiantAxe();
+        _cleansingWave = new FakeCleansingWave();
         _localPlayer = new FakeLocalPlayer();
-        _presenter = new CoopSoundPresenter(_audio, _forest, _upgrades, _cursor, _localPlayer, _grinder, _credits);
+        _presenter = new CoopSoundPresenter(_audio, _forest, _upgrades, _cursor, _localPlayer, _grinder, _credits, _giantAxe, _cleansingWave);
         _presenter.Start();
     }
 
@@ -160,6 +176,30 @@ public class CoopSoundPresenterTests
 
         _cursor.MenuOpen.Value = false;
         Assert.IsFalse(_audio.IsDucked);
+    }
+
+    [Test]
+    public void GiantAxeImpact_PlaysSlamInFrontOfCaster()
+    {
+        GiantAxeLane.TryCreate(new Vector3(5f, 0f, 0f), Vector3.forward, 20f, 4f, out GiantAxeLane _lane);
+
+        _giantAxe.Impact.OnNext(_lane);
+
+        Assert.AreEqual(1, _audio.PlayedAt.Count);
+        Assert.AreEqual(SoundId.GiantAxe, _audio.PlayedAt[0].Id);
+        Assert.AreEqual(_lane.Origin, _audio.PlayedAt[0].Position);
+    }
+
+    [Test]
+    public void CleansingWave_PlaysWaveAtCenter()
+    {
+        Vector3 _center = new(3f, 0f, 4f);
+
+        _cleansingWave.Cast.OnNext(_center);
+
+        Assert.AreEqual(1, _audio.PlayedAt.Count);
+        Assert.AreEqual(SoundId.CleansingWave, _audio.PlayedAt[0].Id);
+        Assert.AreEqual(_center, _audio.PlayedAt[0].Position);
     }
 
     [Test]

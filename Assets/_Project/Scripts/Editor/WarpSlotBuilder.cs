@@ -4,20 +4,25 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 메뉴 REROOT/Coop/Build Warp Slot · Build Cleansing Wave Slot: 열린 CoopScene의 HUD 왼쪽 아래에 스킬 칸(목재 순간이동 Q, 그 오른쪽 정화의 물결 R)을 만들고
-// CoopLifetimeScope에 연결한다. 옛 "Q Warp" 글자(WarpText)는 지운다. 다시 돌리면 칸을 새로 만든다. 씬 저장은 직접 한다.
+// 메뉴 REROOT/Coop/Build Warp Slot · Build Giant Axe Slot · Build Cleansing Wave Slot: 열린 CoopScene의 HUD 왼쪽 아래 줄(SkillSlots)에
+// 스킬 칸(목재 순간이동 Q, 길을 여는 도끼 우클릭, 정화의 물결 R)을 만들고 CoopLifetimeScope에 연결한다. 안 산 스킬 칸은 꺼져 있어 자리를 차지하지 않는다. 옛 "Q Warp" 글자(WarpText)는 지운다. 다시 돌리면 칸을 새로 만든다. 씬 저장은 직접 한다.
 public static class WarpSlotBuilder
 {
     private const string SLOT_NAME = "WarpSlot";
     private const string OLD_TEXT_NAME = "WarpText";
     private const string ICON_PATH = "Assets/_Project/Art/Varco/Icons/Icon_41_WoodWarp.png";
+    private const string ROW_NAME = "SkillSlots";
+    private const string AXE_SLOT_NAME = "GiantAxeSlot";
+    private const string AXE_ICON_PATH = "Assets/_Project/Art/Varco/Icons/Icon_20_TitanEdge.png";
     private const string WAVE_SLOT_NAME = "CleansingWaveSlot";
     private const string WAVE_ICON_PATH = "Assets/_Project/Art/Varco/Icons/Icon_23_CleansingWave.png";
     private const float SLOT_SIZE = 96f;
     private const float ICON_INSET = 8f;
+    private const float SLOT_SPACING = 16f;
 
-    private static readonly Vector2 SLOT_POSITION = new(40f, 30f);
-    private static readonly Vector2 WAVE_SLOT_POSITION = new(152f, 30f);
+    // 왼쪽부터 놓는 순서
+    private static readonly string[] SLOT_ORDER = { SLOT_NAME, AXE_SLOT_NAME, WAVE_SLOT_NAME };
+    private static readonly Vector2 ROW_POSITION = new(40f, 30f);
     private static readonly Color FRAME_COLOR = new(0f, 0f, 0f, 0.45f);
     private static readonly Color SHADE_COLOR = new(0f, 0f, 0f, 0.65f);
     private static readonly Color TEXT_COLOR = new(0.95f, 0.94f, 0.88f);
@@ -26,16 +31,22 @@ public static class WarpSlotBuilder
     [MenuItem("REROOT/Coop/Build Warp Slot")]
     public static void Build()
     {
-        BuildSlot(SLOT_NAME, "Q", SLOT_POSITION, ICON_PATH, "_warpSlotView");
+        BuildSlot(SLOT_NAME, "Q", ICON_PATH, "_warpSlotView");
     }
 
     [MenuItem("REROOT/Coop/Build Cleansing Wave Slot")]
     public static void BuildCleansingWave()
     {
-        BuildSlot(WAVE_SLOT_NAME, "R", WAVE_SLOT_POSITION, WAVE_ICON_PATH, "_cleansingWaveSlotView");
+        BuildSlot(WAVE_SLOT_NAME, "R", WAVE_ICON_PATH, "_cleansingWaveSlotView");
     }
 
-    private static void BuildSlot(string _name, string _key, Vector2 _position, string _iconPath, string _scopeField)
+    [MenuItem("REROOT/Coop/Build Giant Axe Slot")]
+    public static void BuildGiantAxe()
+    {
+        BuildSlot(AXE_SLOT_NAME, "RMB", AXE_ICON_PATH, "_giantAxeSlotView");
+    }
+
+    private static void BuildSlot(string _name, string _key, string _iconPath, string _scopeField)
     {
         CoopHud _hud = Object.FindFirstObjectByType<CoopHud>(FindObjectsInactive.Include);
         CoopLifetimeScope _scope = Object.FindFirstObjectByType<CoopLifetimeScope>(FindObjectsInactive.Include);
@@ -50,8 +61,11 @@ public static class WarpSlotBuilder
         Transform _content = ((GameObject)new SerializedObject(_hud).FindProperty("_root").objectReferenceValue).transform;
         DestroyChild(_content, OLD_TEXT_NAME);
         DestroyChild(_content, _name);
+        Transform _row = FindOrCreateRow(_content);
+        DestroyChild(_row, _name);
 
-        WarpSlotView _view = CreateSlot(_content, _font, _icon, _name, _key, _position);
+        WarpSlotView _view = CreateSlot(_row, _font, _icon, _name, _key);
+        SortRow(_row);
 
         SerializedObject _serializedScope = new(_scope);
         _serializedScope.FindProperty(_scopeField).objectReferenceValue = _view;
@@ -60,14 +74,48 @@ public static class WarpSlotBuilder
         Debug.Log($"[스킬 칸] {_name} 만들고 CoopLifetimeScope에 연결");
     }
 
-    private static WarpSlotView CreateSlot(Transform _content, TMP_FontAsset _font, Sprite _icon, string _name, string _keyLabel, Vector2 _position)
+    private static Transform FindOrCreateRow(Transform _content)
+    {
+        Transform _found = _content.Find(ROW_NAME);
+        if (_found != null)
+        {
+            return _found;
+        }
+
+        GameObject _row = EditorUiFactory.CreateChild(ROW_NAME, _content);
+        RectTransform _rect = (RectTransform)_row.transform;
+        _rect.pivot = Vector2.zero;
+        EditorUiFactory.Place(_rect, Vector2.zero, ROW_POSITION, new Vector2(SLOT_ORDER.Length * (SLOT_SIZE + SLOT_SPACING), SLOT_SIZE));
+        HorizontalLayoutGroup _layout = _row.AddComponent<HorizontalLayoutGroup>();
+        _layout.spacing = SLOT_SPACING;
+        _layout.childAlignment = TextAnchor.LowerLeft;
+        _layout.childControlWidth = false;
+        _layout.childControlHeight = false;
+        _layout.childForceExpandWidth = false;
+        _layout.childForceExpandHeight = false;
+        return _row.transform;
+    }
+
+    private static void SortRow(Transform _row)
+    {
+        foreach (string _name in SLOT_ORDER)
+        {
+            Transform _slot = _row.Find(_name);
+            if (_slot != null)
+            {
+                _slot.SetAsLastSibling();
+            }
+        }
+    }
+
+    private static WarpSlotView CreateSlot(Transform _row, TMP_FontAsset _font, Sprite _icon, string _name, string _keyLabel)
     {
         Sprite _roundSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
 
-        GameObject _slot = EditorUiFactory.CreateChild(_name, _content);
+        GameObject _slot = EditorUiFactory.CreateChild(_name, _row);
         RectTransform _slotRect = (RectTransform)_slot.transform;
         _slotRect.pivot = Vector2.zero;
-        EditorUiFactory.Place(_slotRect, Vector2.zero, _position, new Vector2(SLOT_SIZE, SLOT_SIZE));
+        EditorUiFactory.Place(_slotRect, Vector2.zero, Vector2.zero, new Vector2(SLOT_SIZE, SLOT_SIZE));
         Image _frame = _slot.AddComponent<Image>();
         _frame.sprite = _roundSprite;
         _frame.type = Image.Type.Sliced;

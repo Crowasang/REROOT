@@ -13,7 +13,7 @@ public enum StatType
     WoodGain,
     // 크게 베기 확률(0~1). 휘두르기마다 한 번 굴린다(BigSwing). 강화 데이터가 번호로 저장하므로 새 값은 항상 맨 뒤에 붙인다.
     CritChance,
-    // 휘두를 때 도끼를 날릴 확률(0~1). 씨앗 강화로 연다.
+    // 안 쓴다(확률로 날아가던 도끼 던지기는 길을 여는 도끼로 바뀌었다, GiantAxeLength). 에셋이 번호로 저장하므로 자리만 남긴다.
     AxeThrowChance,
     // 휘두를 때 번개가 떨어질 확률(0~1). 씨앗 강화로 연다.
     LightningChance,
@@ -75,4 +75,8 @@ public enum StatType
     AxeTier,
     // 협동: 1 이상이면 정화의 물결(R)을 쓸 수 있다. 마지막 강화.
     CleansingWave,
+    // 협동: 길을 여는 도끼(우클릭)가 내는 길의 길이(m, 기본 0 = 잠김). 씨앗 강화로 연다.
+    GiantAxeLength,
+    // 협동: 그 길의 폭(m). 기본값은 GiantAxeSettings.BaseWidth.
+    GiantAxeWidth,
 }

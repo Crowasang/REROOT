@@ -24,7 +24,7 @@ public class PlayerStatsData : ScriptableObject
     [Tooltip("플레이어 중심에서 타격 범위 중심까지의 거리. 나무에 붙어 섰을 때(중심 거리 약 0.65) 범위 중심이 밑동 근처에 오도록 둔다.")]
     [SerializeField] private float _attackReach = 0.75f;
     [Tooltip("타격 범위의 반지름. 나무 간격 1, 밑동 반지름 0.3 기준: 0.35면 정면 1그루·나무 사이 2그루, 0.65를 넘으면 3그루 이상.")]
-    [SerializeField] private float _attackRadius = 0.35f;
+    [SerializeField] private float _attackRadius = 0.8f;
 
     [Header("치명타")]
     [Tooltip("기본 치명타 확률(0~1). 강화(CritChance)로만 오른다.")]
@@ -33,23 +33,15 @@ public class PlayerStatsData : ScriptableObject
     [SerializeField, Min(1f)] private float _critMultiplier = 2f;
 
     [Header("스킬 — 확률은 강화(StatType)로만 오른다")]
-    [Tooltip("도끼 던지기: 앞으로 날아가는 거리")]
-    [SerializeField, Min(0.5f)] private float _axeThrowRange = 6f;
-    [Tooltip("도끼 던지기: 갔다 돌아오는 시간(초)")]
-    [SerializeField, Min(0.1f)] private float _axeThrowDuration = 0.7f;
-    [Tooltip("도끼 던지기: 날아가는 도끼의 최소 판정 반지름(베는 범위가 더 넓으면 그만큼 넓어진다)")]
-    [SerializeField, Min(0.05f)] private float _axeThrowRadius = 0.6f;
-    [Tooltip("도끼 던지기: 범위가 넓어질 때 도끼 모델이 커지는 한도(배율)")]
-    [SerializeField, Min(1f)] private float _axeThrowMaxScale = 4f;
-    [Tooltip("도끼 던지기: 1초에 도는 각도(연출)")]
-    [SerializeField] private float _axeThrowSpin = 1080f;
-    [Tooltip("번개: 플레이어 둘레에서 나무를 고르는 반지름")]
+    [Tooltip("번개: 휘두른 범위 바깥으로 이만큼(m) 안에서 떨어질 나무를 고른다")]
     [SerializeField, Min(0.5f)] private float _lightningRadius = 5f;
-    [Tooltip("번개: 한 번에 맞는 나무 수")]
+    [Tooltip("번개: 한 줄기가 둘레까지 치는 반지름(공격 범위의 비율)")]
+    [SerializeField, Range(0f, 1f)] private float _lightningBlastShare = 0.15f;
+    [Tooltip("번개: 한 번에 떨어지는 줄기 수")]
     [SerializeField, Min(1)] private int _lightningMaxTargets = 5;
     [Tooltip("번개: 기본 피해 배율")]
     [SerializeField, Min(0f)] private float _lightningDamageMultiplier = 2f;
-    [Tooltip("번개: 옆 나무로 튀는 반지름")]
+    [Tooltip("번개: 옆 나무로 튀는 거리(줄기 둘레 반지름에 더한다)")]
     [SerializeField, Min(0.5f)] private float _lightningChainRadius = 3f;
     [Tooltip("파편: 쓰러진 나무 둘레 반지름")]
     [SerializeField, Min(0.5f)] private float _splinterRadius = 1.5f;
@@ -67,12 +59,8 @@ public class PlayerStatsData : ScriptableObject
     public float AttackRadius => _attackRadius;
     public float CritChance => _critChance;
     public float CritMultiplier => _critMultiplier;
-    public float AxeThrowRange => _axeThrowRange;
-    public float AxeThrowDuration => _axeThrowDuration;
-    public float AxeThrowRadius => _axeThrowRadius;
-    public float AxeThrowMaxScale => _axeThrowMaxScale;
-    public float AxeThrowSpin => _axeThrowSpin;
     public float LightningRadius => _lightningRadius;
+    public float LightningBlastShare => _lightningBlastShare;
     public int LightningMaxTargets => _lightningMaxTargets;
     public float LightningDamageMultiplier => _lightningDamageMultiplier;
     public float LightningChainRadius => _lightningChainRadius;

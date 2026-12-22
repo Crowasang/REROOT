@@ -13,10 +13,13 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
     private readonly ILocalPlayer _localPlayer;
     private readonly IGrindZone _grinder;
     private readonly ICreditsRoll _credits;
+    private readonly IGiantAxeImpacts _giantAxe;
+    private readonly ICleansingWaveCasts _cleansingWave;
     private readonly CompositeDisposable _disposables = new();
 
     public CoopSoundPresenter(IAudioService _audio, IForest _forest, ITeamUpgrades _teamUpgrades,
-        ICoopCursor _cursor, ILocalPlayer _localPlayer, IGrindZone _grinder, ICreditsRoll _credits)
+        ICoopCursor _cursor, ILocalPlayer _localPlayer, IGrindZone _grinder, ICreditsRoll _credits, IGiantAxeImpacts _giantAxe,
+        ICleansingWaveCasts _cleansingWave)
     {
         this._audio = _audio;
         this._forest = _forest;
@@ -25,6 +28,8 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
         this._localPlayer = _localPlayer;
         this._grinder = _grinder;
         this._credits = _credits;
+        this._giantAxe = _giantAxe;
+        this._cleansingWave = _cleansingWave;
     }
 
     public void Start()
@@ -65,6 +70,10 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
         // 안에 든 양(StoredView)은 갈기가 빠르면 안 늘어서 쓰지 않는다.
         _grinder.FedTotalView.Pairwise().Where(_pair => _pair.Current > _pair.Previous)
             .Subscribe(_ => _audio.PlaySfxAt(SoundId.Feed, _grinder.DropPoint)).AddTo(_disposables);
+
+        // 길을 여는 도끼가 박히는 소리는 쓴 사람 자리에서 난다(모든 화면).
+        _giantAxe.OnImpact.Subscribe(_lane => _audio.PlaySfxAt(SoundId.GiantAxe, _lane.Origin)).AddTo(_disposables);
+        _cleansingWave.OnCast.Subscribe(_center => _audio.PlaySfxAt(SoundId.CleansingWave, _center)).AddTo(_disposables);
 
         _teamUpgrades.OnPurchaseResult.Where(_result => _result.IsSuccess)
             .Subscribe(_ => _audio.PlaySfx(SoundId.UpgradeBuy)).AddTo(_disposables);

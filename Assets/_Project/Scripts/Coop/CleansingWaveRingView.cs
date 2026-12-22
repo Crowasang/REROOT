@@ -1,11 +1,12 @@
 using DG.Tweening;
+using R3;
 using UnityEngine;
 using UnityEngine.Pool;
 using VContainer;
 
 // 정화의 물결 연출(모든 화면). 중심에서 초록 고리가 땅을 타고 퍼지다 끝에서 흐려진다. 동시에 여러 명이 써도 되게 풀에서 꺼낸다.
 // 판정은 서버의 PlayerCleansingWave가 하고, SkillEffects가 RPC로 받은 중심만 넘겨준다.
-public class CleansingWaveRingView : MonoBehaviour
+public class CleansingWaveRingView : MonoBehaviour, ICleansingWaveCasts
 {
     private const int SEGMENTS = 96;
     private static readonly int COLOR_ID = Shader.PropertyToID("_Color");
@@ -13,10 +14,13 @@ public class CleansingWaveRingView : MonoBehaviour
     [Tooltip("정점 색을 쓰는 투명 unlit(Sprites/Default)")]
     [SerializeField] private Material _material;
 
+    private readonly Subject<Vector3> _onCast = new();
     private ObjectPool<MeshRenderer> _pool;
     private MaterialPropertyBlock _block;
     private CleansingWaveSettings _settings;
     private Mesh _mesh;
+
+    public Observable<Vector3> OnCast => _onCast;
 
     [Inject]
     public void Construct(CleansingWaveSettings _settings)
@@ -35,6 +39,7 @@ public class CleansingWaveRingView : MonoBehaviour
     {
         DOTween.Kill(this);
         _pool?.Clear();
+        _onCast.Dispose();
         if (_mesh != null)
         {
             Destroy(_mesh);
@@ -51,6 +56,7 @@ public class CleansingWaveRingView : MonoBehaviour
             .SetEase(Ease.Linear)
             .SetTarget(this)
             .OnComplete(() => _pool.Release(_ring));
+        _onCast.OnNext(_center);
     }
 
     private void Show(MeshRenderer _ring, float _progress)

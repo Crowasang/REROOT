@@ -147,6 +147,15 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
+                    ""name"": ""GiantAxe"",
+                    ""type"": ""Button"",
+                    ""id"": ""d3f0a6c2-58b1-4e97-8c24-7a1be95d0f36"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""Jump"",
                     ""type"": ""Button"",
                     ""id"": ""6b1e9d4a-2f7c-4c3b-8a5e-1d9f0c7b2e64"",
@@ -269,6 +278,17 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
+                    ""id"": ""92c5e7b4-1f6d-4a08-b3e9-60d8f2a4c71b"",
+                    ""path"": ""<Mouse>/rightButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""GiantAxe"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""c4a7e2b9-5d1f-4b8e-a3c6-7f0e9d2b1a58"",
                     ""path"": ""<Keyboard>/space"",
                     ""interactions"": """",
@@ -302,6 +322,7 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
         m_Player_Interact = m_Player.FindAction("Interact", throwIfNotFound: true);
         m_Player_Warp = m_Player.FindAction("Warp", throwIfNotFound: true);
         m_Player_CleansingWave = m_Player.FindAction("CleansingWave", throwIfNotFound: true);
+        m_Player_GiantAxe = m_Player.FindAction("GiantAxe", throwIfNotFound: true);
         m_Player_Jump = m_Player.FindAction("Jump", throwIfNotFound: true);
     }
 
@@ -389,6 +410,7 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Interact;
     private readonly InputAction m_Player_Warp;
     private readonly InputAction m_Player_CleansingWave;
+    private readonly InputAction m_Player_GiantAxe;
     private readonly InputAction m_Player_Jump;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
@@ -425,6 +447,10 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/CleansingWave".
         /// </summary>
         public InputAction @CleansingWave => m_Wrapper.m_Player_CleansingWave;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/GiantAxe".
+        /// </summary>
+        public InputAction @GiantAxe => m_Wrapper.m_Player_GiantAxe;
         /// <summary>
         /// Provides access to the underlying input action "Player/Jump".
         /// </summary>
@@ -473,6 +499,9 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
             @CleansingWave.started += instance.OnCleansingWave;
             @CleansingWave.performed += instance.OnCleansingWave;
             @CleansingWave.canceled += instance.OnCleansingWave;
+            @GiantAxe.started += instance.OnGiantAxe;
+            @GiantAxe.performed += instance.OnGiantAxe;
+            @GiantAxe.canceled += instance.OnGiantAxe;
             @Jump.started += instance.OnJump;
             @Jump.performed += instance.OnJump;
             @Jump.canceled += instance.OnJump;
@@ -505,6 +534,9 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
             @CleansingWave.started -= instance.OnCleansingWave;
             @CleansingWave.performed -= instance.OnCleansingWave;
             @CleansingWave.canceled -= instance.OnCleansingWave;
+            @GiantAxe.started -= instance.OnGiantAxe;
+            @GiantAxe.performed -= instance.OnGiantAxe;
+            @GiantAxe.canceled -= instance.OnGiantAxe;
             @Jump.started -= instance.OnJump;
             @Jump.performed -= instance.OnJump;
             @Jump.canceled -= instance.OnJump;
@@ -590,6 +622,13 @@ public partial class @PlayerInputAction: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnCleansingWave(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "GiantAxe" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnGiantAxe(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Jump" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
