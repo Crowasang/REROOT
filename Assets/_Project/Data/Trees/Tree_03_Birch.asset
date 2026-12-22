@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
   _stage: 1
   _treeName: Birch
-  _maxHp: 12
-  _reward: 20
+  _maxHp: 5
+  _reward: 10
   _prefab: {fileID: 4209400944657512484, guid: 3b1267a25c5e4a84cacd5bf0ecb9ffd7, type: 3}

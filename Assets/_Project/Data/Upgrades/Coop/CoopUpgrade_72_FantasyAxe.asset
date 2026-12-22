@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_axe_fantasy
   _displayName: Worldroot Axe
-  _description: Attack range +800%
+  _description: Attack range +350%
   _icon: {fileID: 21300000, guid: 448feb7f4bd9457a82bab51125969c24, type: 3}
   _category: 1
   _currency: 0

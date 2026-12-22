@@ -47,9 +47,9 @@ MonoBehaviour:
     _seeds: 6
     _hpMultiplier: 4
   - _distance: 600
-    _seeds: 7
+    _seeds: 6
     _hpMultiplier: 4
   - _distance: 700
-    _seeds: 10
+    _seeds: 7
     _hpMultiplier: 4
   _tree: {fileID: 11400000, guid: 3658d60f2a1602d49a1fce05eeac8a84, type: 2}

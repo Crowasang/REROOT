@@ -20,7 +20,7 @@ MonoBehaviour:
   _damage: 1
   _attacksPerSecond: 1.4
   _attackReach: 0.75
-  _attackRadius: 0.35
+  _attackRadius: 0.8
   _critChance: 0
   _critMultiplier: 2
   _axeThrowRange: 6
@@ -28,6 +28,7 @@ MonoBehaviour:
   _axeThrowRadius: 1.2
   _axeThrowSpin: 1080
   _lightningRadius: 10
+  _lightningBlastShare: 0.15
   _lightningMaxTargets: 5
   _lightningDamageMultiplier: 2
   _lightningChainRadius: 6

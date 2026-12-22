@@ -14,16 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeCatalog
   _upgrades:
   - {fileID: 11400000, guid: 6712fe32b13346ba811d97b1f71809c7, type: 2}
-  - {fileID: 11400000, guid: 539dde50253545488f44cf11670f5c71, type: 2}
   - {fileID: 11400000, guid: b5f63c8f621671c409dc3e9fe11a202e, type: 2}
   - {fileID: 11400000, guid: 9a36ddf66d090ae4fbe2997a69c2aca8, type: 2}
   - {fileID: 11400000, guid: a039f0adb3b6a3b4b926821a0a7f2bfe, type: 2}
   - {fileID: 11400000, guid: 4bd1323959d42994c8cfff18565748a5, type: 2}
   - {fileID: 11400000, guid: ae20ce132bae78c4e9abc6f7ae13fdc9, type: 2}
   - {fileID: 11400000, guid: 0f0555fa2c09a774fbccd7ee72546759, type: 2}
-  - {fileID: 11400000, guid: 999878135553a3f4aba65da2b00bd55e, type: 2}
-  - {fileID: 11400000, guid: 760f6f9f4c539de44a8287f306c1f18e, type: 2}
-  - {fileID: 11400000, guid: 1c9bd0baefafac944944e3621065fd61, type: 2}
   - {fileID: 11400000, guid: 2391611e2b6d76b439d255a537981b00, type: 2}
   - {fileID: 11400000, guid: 695fd1a537220ad48b0fbea1ccddff7e, type: 2}
   - {fileID: 11400000, guid: 7e2ce28822bd4056abc55d80ac4149a0, type: 2}
@@ -60,8 +56,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e25f13a2be6b54b49af818c8a62d8f75, type: 2}
   - {fileID: 11400000, guid: 9b0e8d322b03c304f93560e45fa26930, type: 2}
   - {fileID: 11400000, guid: 3a6e365dfc6586244935e73db2735047, type: 2}
-  - {fileID: 11400000, guid: e9b9951b968563544a2d115cc70946be, type: 2}
-  - {fileID: 11400000, guid: 26c4e984779ab0b4f87016daf2e304a9, type: 2}
   - {fileID: 11400000, guid: 721eebb4f6ca0d54bb3c6a52517b3147, type: 2}
   - {fileID: 11400000, guid: 21a5929b39aafd049a08a6d6516adff7, type: 2}
   - {fileID: 11400000, guid: cc8b569277f373e49a18ed8db6f7eb02, type: 2}

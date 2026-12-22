@@ -86,12 +86,8 @@ MonoBehaviour:
     _korean: "\uACC4\uC18D\uD558\uAE30"
   - _english: Menu
     _korean: "\uBA54\uB274"
-  - _english: Steel Edge I
-    _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 I"
-  - _english: Steel Edge II
-    _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0 II"
-  - _english: +100% damage
-    _korean: "\uACF5\uACA9\uB825 +100%"
+  - _english: Steel Edge
+    _korean: "\uAC15\uCCA0 \uB3C4\uB07C\uB0A0"
   - _english: +200% damage
     _korean: "\uACF5\uACA9\uB825 +200%"
   - _english: +300% damage
@@ -220,8 +216,8 @@ MonoBehaviour:
     _korean: "\uD30C\uD3B8 \uD3ED\uBC1C I"
   - _english: Splinter Burst II
     _korean: "\uD30C\uD3B8 \uD3ED\uBC1C II"
-  - _english: Boomerang Axe
-    _korean: "\uBD80\uBA54\uB791 \uB3C4\uB07C"
+  - _english: Great Trail
+    _korean: "\uB113\uC740 \uAE38"
   - _english: Storm Call
     _korean: "\uB1CC\uC6B4 \uC18C\uD658"
   - _english: Rapid Feed
@@ -254,18 +250,16 @@ MonoBehaviour:
     _korean: "\uC6CC\uD504 \uAC00\uC18D I"
   - _english: Warp Boost II
     _korean: "\uC6CC\uD504 \uAC00\uC18D II"
-  - _english: Axe Throw I
-    _korean: "\uB3C4\uB07C \uB358\uC9C0\uAE30 I"
-  - _english: Axe Throw II
-    _korean: "\uB3C4\uB07C \uB358\uC9C0\uAE30 II"
+  - _english: Trailblazer Axe I
+    _korean: "\uAE38\uC744 \uC5EC\uB294 \uB3C4\uB07C I"
+  - _english: Path length +100%
+    _korean: "\uAE38\uC774 +100%"
+  - _english: Trailblazer Axe II
+    _korean: "\uAE38\uC744 \uC5EC\uB294 \uB3C4\uB07C II"
   - _english: Lightning I
     _korean: "\uBC88\uAC1C I"
   - _english: Lightning II
     _korean: "\uBC88\uAC1C II"
-  - _english: World Tree's Might I
-    _korean: "\uC138\uACC4\uC218\uC758 \uD798 I"
-  - _english: World Tree's Might II
-    _korean: "\uC138\uACC4\uC218\uC758 \uD798 II"
   - _english: Practiced Hands I
     _korean: "\uC219\uB828\uB41C \uC190 I"
   - _english: Practiced Hands II
@@ -308,20 +302,20 @@ MonoBehaviour:
     _korean: "\uC4F0\uB7EC\uC9C8 \uB54C \uC8FC\uBCC0 \uB098\uBB34 \uD53C\uD574 +25%"
   - _english: Felling splashes nearby trees +20%
     _korean: "\uC4F0\uB7EC\uC9C8 \uB54C \uC8FC\uBCC0 \uB098\uBB34 \uD53C\uD574 +20%"
-  - _english: +8% chance to throw your axe
-    _korean: "\uB3C4\uB07C\uB97C \uB358\uC9C8 \uD655\uB960 +8%"
-  - _english: +6% chance for lightning to strike
-    _korean: "\uBC88\uAC1C\uAC00 \uCE60 \uD655\uB960 +6%"
+  - _english: Path length +200%, width +50%
+    _korean: "\uAE38\uC774 +200%, \uD3ED +50%"
+  - _english: +6% lightning chance, +4 bolts
+    _korean: "\uBC88\uAC1C \uD655\uB960 +6%, \uBC88\uAC1C +4\uC904\uAE30"
   - _english: Feed speed +100%
     _korean: "\uB123\uAE30 \uC18D\uB3C4 +100%"
   - _english: +10% chance for double gold
     _korean: "\uACE8\uB4DC \uB450 \uBC30 \uD655\uB960 +10%"
   - _english: -20% warp cooldown
     _korean: "\uC21C\uAC04\uC774\uB3D9 \uB300\uAE30 \uC2DC\uAC04 -20%"
-  - _english: +10% chance to throw your axe
-    _korean: "\uB3C4\uB07C\uB97C \uB358\uC9C8 \uD655\uB960 +10%"
-  - _english: +10% chance for lightning to strike
-    _korean: "\uBC88\uAC1C\uAC00 \uCE60 \uD655\uB960 +10%"
+  - _english: A giant axe fells the trees ahead
+    _korean: "\uAC70\uB300\uD55C \uB3C4\uB07C\uB85C \uC55E\uCABD \uB098\uBB34\uB97C \uBCA4\uB2E4"
+  - _english: Swings can call down lightning
+    _korean: "\uD655\uB960\uB85C \uBC88\uAC1C\uAC00 \uCE5C\uB2E4"
   - _english: Lightning jumps to a nearby tree
     _korean: "\uBC88\uAC1C\uAC00 \uC606 \uB098\uBB34\uB85C \uD290"
   - _english: Grinds 100% faster
@@ -351,8 +345,8 @@ MonoBehaviour:
     _korean: "\uD30C\uD3B8 \uC5F0\uC1C4 +2\uBC88, \uD30C\uD3B8 \uD53C\uD574 +100%"
   - _english: Great Storm
     _korean: "\uB300\uD3ED\uD48D"
-  - _english: Lightning strikes +10 trees, chance +20%
-    _korean: "\uBC88\uAC1C \uB300\uC0C1 +10\uADF8\uB8E8, \uD655\uB960 +20%"
+  - _english: Lightning strikes +10 bolts, chance +20%
+    _korean: "\uBC88\uAC1C +10\uC904\uAE30, \uD655\uB960 +20%"
   - _english: Axe
     _korean: "\uB3C4\uB07C"
   - _english: Skills
@@ -377,6 +371,8 @@ MonoBehaviour:
     _korean: "{0} \uB05D\uAE4C\uC9C0 \uC0AC\uAE30"
   - _english: Forest Map (M)
     _korean: "\uC232 \uC9C0\uB3C4 (M)"
+  - _english: Scroll to zoom
+    _korean: "\uD720\uB85C \uD655\uB300\u00B7\uCD95\uC18C"
   - _english: Felled {0}%
     _korean: "\uBCA4 \uB098\uBB34 {0}%"
   - _english: Trees left {0}
@@ -474,12 +470,6 @@ MonoBehaviour:
   - _english: Buy an upgrade in the Seeds tab
     _korean: "\uC528\uC557 \uD0ED\uC5D0\uC11C \uAC15\uD654\uB97C \uAD6C\uB9E4\uD574
       \uBCF4\uC138\uC694"
-  - _english: Big Swing I
-    _korean: "\uD06C\uAC8C \uBCA0\uAE30 I"
-  - _english: Big Swing II
-    _korean: "\uD06C\uAC8C \uBCA0\uAE30 II"
-  - _english: Giant Swing
-    _korean: "\uAC70\uC778\uC758 \uBCA0\uAE30"
   - _english: Big swing area +25%
     _korean: "\uD06C\uAC8C \uBCA0\uAE30 \uB113\uC774 +25%"
   - _english: Big swing area +50%
@@ -492,6 +482,20 @@ MonoBehaviour:
     _korean: "\uACF5\uACA9 \uBC94\uC704 +5%"
   - _english: Attack range +10%
     _korean: "\uACF5\uACA9 \uBC94\uC704 +10%"
+  - _english: Attack range +250%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +250%"
+  - _english: Attack range +50%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +50%"
+  - _english: Attack range +200%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +200%"
+  - _english: Attack range +300%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +300%"
+  - _english: Attack range +350%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +350%"
+  - _english: +130% damage
+    _korean: "\uACF5\uACA9\uB825 +130%"
+  - _english: Attack range +20%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +20%"
   - _english: Attack range +500%
     _korean: "\uACF5\uACA9 \uBC94\uC704 +500%"
   - _english: Attack range +600%

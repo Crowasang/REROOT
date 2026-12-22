@@ -16,16 +16,8 @@ MonoBehaviour:
   _stageName: Quiet Grove
   _unlockUpgrade: {fileID: 0}
   _primaryTree: {fileID: 11400000, guid: e1ca359d5e6ab20449de50a36f5b4000, type: 2}
-  _secondaryTree: {fileID: 11400000, guid: ad50d0a0f3d8ae84fb03a3747178e4ac, type: 2}
+  _secondaryTree: {fileID: 0}
   _secondaryRatio: 0.3
   _borderWobble: 2
-  _corruptedTrees:
-  - StartDistance: 120
-    Tree: {fileID: 11400000, guid: ddbce87c27ce4aa5bec3603b35b30778, type: 2}
-  - StartDistance: 300
-    Tree: {fileID: 11400000, guid: 4ff1725664b448fc9f76cbbe77e23f66, type: 2}
-  - StartDistance: 550
-    Tree: {fileID: 11400000, guid: 588893ae2aad4e7a98db308651ea65dd, type: 2}
-  - StartDistance: 850
-    Tree: {fileID: 11400000, guid: 05d4df215db345a39aeeaf3ae6a3d920, type: 2}
+  _corruptedTrees: []
   _corruptedBlend: 25

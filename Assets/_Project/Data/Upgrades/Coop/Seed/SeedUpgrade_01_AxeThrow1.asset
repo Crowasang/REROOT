@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: SeedUpgrade_01_AxeThrow1
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_axe_throw_1
-  _displayName: Axe Throw I
-  _description: +10% chance to throw your axe
+  _displayName: Trailblazer Axe I
+  _description: A giant axe fells the trees ahead
   _icon: {fileID: 21300000, guid: 745065320ab752849a2a8b404798c8d8, type: 3}
   _category: 0
   _currency: 1
@@ -22,9 +22,9 @@ MonoBehaviour:
   _baseCost: 1
   _costGrowth: 1
   _effects:
-  - _stat: 9
+  - _stat: 40
     _modifierType: 0
-    _valuePerLevel: 0.1
+    _valuePerLevel: 20
     _startLevel: 0
   _prerequisites: []
   _requiredRelics: 0

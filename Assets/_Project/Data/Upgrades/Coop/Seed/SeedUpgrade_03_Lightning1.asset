@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_lightning_1
   _displayName: Lightning I
-  _description: +10% chance for lightning to strike
+  _description: Swings can call down lightning
   _icon: {fileID: 21300000, guid: 364bced6b739b674a95bd45134c4e7b7, type: 3}
   _category: 0
   _currency: 1
