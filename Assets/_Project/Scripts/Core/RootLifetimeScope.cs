@@ -46,6 +46,8 @@ public class RootLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<FrameRateLimiter>();
         // 그래픽 품질(해상도 비율·그림자)
         _builder.RegisterEntryPoint<GraphicsQualityApplier>();
+        // 작업 스레드가 기다리며 헛도는 CPU 줄이기
+        _builder.RegisterEntryPoint<WorkerThreadLimiter>();
         // 처음 휘두를 때 끊기지 않게 게임 코드를 미리 컴파일
         _builder.RegisterEntryPoint<JitWarmup>();
 
