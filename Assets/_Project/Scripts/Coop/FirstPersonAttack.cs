@@ -27,12 +27,17 @@ public class FirstPersonAttack : NetworkBehaviour
     private readonly HitRateLimiter _rateLimiter = new();
     private readonly Subject<Unit> _onSwing = new();
     private readonly Subject<Unit> _onStrike = new();
+    private readonly Subject<Unit> _onBagFull = new();
+    private readonly List<int> _reachBuffer = new();
 
     /// <summary>내 플레이어가 한 번 휘두르기 시작할 때(맞는 순간은 그 뒤 _hitTiming 지점).</summary>
     public Observable<Unit> OnSwing => _onSwing;
 
     /// <summary>내 도끼가 닿는 순간(서버에 타격을 보내기 바로 앞). 맞은 결과는 뒤이어 IForest.OnTreeHit으로 온다.</summary>
     public Observable<Unit> OnStrike => _onStrike;
+
+    /// <summary>내 화면용. 가방이 가득 찬 채 유물 나무가 닿지 않는 곳을 휘둘렀다(HUD가 안내를 띄운다).</summary>
+    public Observable<Unit> OnBagFull => _onBagFull;
 
     private readonly List<Vector3> _felledPositions = new();
 
@@ -101,6 +106,7 @@ public class FirstPersonAttack : NetworkBehaviour
         Unbind();
         _onSwing.Dispose();
         _onStrike.Dispose();
+        _onBagFull.Dispose();
         base.OnDestroy();
     }
 
@@ -132,10 +138,36 @@ public class FirstPersonAttack : NetworkBehaviour
         }
     }
 
-    // 가방이 가득 차면 휘두르기는 하되 서버가 타격을 무시한다(대미지 없음). 화면 가운데 안내는 CoopHudPresenter가 띄운다.
+    // 가방이 가득 차면 휘두르기는 하되 서버가 유물 나무(씨앗)만 친다(숲 나무는 대미지 없음). 화면 가운데 안내는 CoopHudPresenter가 띄운다.
     private bool IsBagFull()
     {
         return _backpack != null && _backpack.IsFull;
+    }
+
+    // 눈 앞 공격 구의 중심. 서버 판정과 내 화면의 안내가 같은 자리를 쓴다.
+    private Vector3 AttackPoint(Vector3 _eyePosition, Vector3 _direction)
+    {
+        return _eyePosition + _direction * _stats.Evaluate(StatType.AttackReach, _data.AttackReach);
+    }
+
+    private float AttackRadius()
+    {
+        return _stats.Evaluate(StatType.AttackRadius, _data.AttackRadius);
+    }
+
+    // 가방이 가득 차 이번 휘두르기가 아무것도 못 벨 때만 알린다. 유물 나무가 닿으면 벨 수 있으니 알리지 않는다.
+    private void NotifyIfBagFull()
+    {
+        if (_player.IsInPlainZone || !IsBagFull())
+        {
+            return;
+        }
+
+        _forest.QueryHittable(AttackPoint(_eye.position, _eye.forward), AttackRadius(), _reachBuffer);
+        if (!FullBagTargets.KeepRelics(_forest, _reachBuffer))
+        {
+            _onBagFull.OnNext(Unit.Default);
+        }
     }
 
     private async UniTask SwingAsync(CancellationToken _token)
@@ -145,6 +177,7 @@ public class FirstPersonAttack : NetworkBehaviour
         float _hitDelay = _swingDuration * _hitTiming;
         float _cooldown = _swingDuration - _hitDelay;
         _onSwing.OnNext(Unit.Default);
+        NotifyIfBagFull();
 
         await UniTask.Delay(TimeSpan.FromSeconds(_hitDelay), cancellationToken: _token);
         _onStrike.OnNext(Unit.Default);
@@ -160,8 +193,7 @@ public class FirstPersonAttack : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void HitServerRpc(Vector3 _eyePosition, Vector3 _forward, RpcParams _rpcParams = default)
     {
-        // 세계수 구역 안에서는 가방이 차도 친다(숲 나무가 아니라 세계수를 친다).
-        if (_rpcParams.Receive.SenderClientId != OwnerClientId || (!_player.IsInPlainZone && IsBagFull()))
+        if (_rpcParams.Receive.SenderClientId != OwnerClientId)
         {
             return;
         }
@@ -197,16 +229,26 @@ public class FirstPersonAttack : NetworkBehaviour
         }
 
         // 길이를 1로 맞춰 방향 벡터로 사거리를 늘리지 못하게 한다.
-        Vector3 _attackPoint = _eyePosition + _forward.normalized * _stats.Evaluate(StatType.AttackReach, _data.AttackReach);
+        Vector3 _attackPoint = AttackPoint(_eyePosition, _forward.normalized);
         float _critChance = Mathf.Clamp01(_stats.Evaluate(StatType.CritChance, _data.CritChance));
         float _critMultiplier = Mathf.Max(1f, _stats.Evaluate(StatType.CritMultiplier, _data.CritMultiplier));
 
         // 크게 베기: 휘두르기마다 한 번 굴린다. 뜨면 범위가 넓어지고, 맞은 대상은 모두 치명타다(유물처럼 단단한 나무용).
         bool _isBig = CriticalHit.IsCritical(_critChance, UnityEngine.Random.value);
         float _swingCrit = _isBig ? 1f : 0f;
-        float _attackRadius = BigSwing.Radius(_stats.Evaluate(StatType.AttackRadius, _data.AttackRadius), _critMultiplier, _isBig);
+        float _attackRadius = BigSwing.Radius(AttackRadius(), _critMultiplier, _isBig);
         _forest.QueryHittable(_attackPoint, _attackRadius, _treeTargets);
-        _query.Collect(_attackPoint, _attackRadius, _targets);
+
+        // 가방이 가득 차면 유물 나무만 친다. 숲 나무·다른 대상·스킬은 비울 때까지 쉰다.
+        bool _isBagFull = IsBagFull();
+        if (_isBagFull)
+        {
+            FullBagTargets.KeepRelics(_forest, _treeTargets);
+        }
+        else
+        {
+            _query.Collect(_attackPoint, _attackRadius, _targets);
+        }
 
         int _baseDamage = Mathf.Max(1, Mathf.RoundToInt(_stats.Evaluate(StatType.AttackDamage, _data.Damage)));
         int _damage = PlayerCountScaling.ScaleDamage(_baseDamage, NetworkManager.ConnectedClientsIds.Count, _settings.HpPerExtraPlayer);
@@ -234,6 +276,10 @@ public class FirstPersonAttack : NetworkBehaviour
         }
 
         _targets.Clear();
+        if (_isBagFull)
+        {
+            return;
+        }
 
         SwingContext _context = new(OwnerClientId, _eyePosition, _forward.normalized, _attackPoint, _damage, _critChance, _critMultiplier, _felledPositions);
         for (int i = 0; i < _skills.Count; i++)
