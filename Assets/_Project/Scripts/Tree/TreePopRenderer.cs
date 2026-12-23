@@ -6,7 +6,8 @@ using Object = UnityEngine.Object;
 
 /// <summary>
 /// 베인 나무가 튀어 오르며 도는 모습을 그린다. 나무마다 오브젝트를 만들지 않고 자리·방향·시작 시각만 기억해
-/// 같은 모델끼리 한 번에(GPU 인스턴싱) 그리므로 수백 그루가 한꺼번에 튀어도 싸다. 맞는 순간은 번쩍이는 재질로 그린다.
+/// 같은 모델끼리 한 번에(GPU 인스턴싱) 그린다. 맞는 순간은 번쩍이는 재질로 그린다.
+/// GPU Resident Drawer를 안 거쳐 메시 단계가 저절로 안 낮아지므로, 거리와 튀는 수로 단계를 직접 고른다(TreePopDetail). 그림자는 가까운 나무만.
 /// </summary>
 public sealed class TreePopRenderer : IDisposable
 {
@@ -36,9 +37,27 @@ public sealed class TreePopRenderer : IDisposable
     private sealed class Group
     {
         public readonly List<Pop> Pops = new();
-        public readonly List<Matrix4x4> Normal = new();
-        public readonly List<Matrix4x4> Flash = new();
+        // 거리 구간마다 하나씩
+        public readonly List<Matrix4x4>[] Normal;
+        public readonly List<Matrix4x4>[] Flash;
         public Material FlashMaterial;
+
+        public Group(int _bandCount)
+        {
+            Normal = CreateLists(_bandCount);
+            Flash = CreateLists(_bandCount);
+        }
+
+        private static List<Matrix4x4>[] CreateLists(int _count)
+        {
+            List<Matrix4x4>[] _lists = new List<Matrix4x4>[_count];
+            for (int _i = 0; _i < _count; _i++)
+            {
+                _lists[_i] = new List<Matrix4x4>();
+            }
+
+            return _lists;
+        }
     }
 
     private readonly TreeFellEffect _effect;
@@ -64,7 +83,7 @@ public sealed class TreePopRenderer : IDisposable
 
         if (!_groups.TryGetValue(_model, out Group _group))
         {
-            _group = new Group { FlashMaterial = new Material(_model.Material) { name = _model.Material.name + " (Flash)" } };
+            _group = new Group(_effect.PopDetailDistances.Count + 1) { FlashMaterial = new Material(_model.Material) { name = _model.Material.name + " (Flash)" } };
             Color _color = _effect.PopFlashColor;
             _group.FlashMaterial.SetColor(HIT_FLASH_ID, new Color(_color.r, _color.g, _color.b, _effect.PopFlashStrength));
             _groups.Add(_model, _group);
@@ -75,7 +94,8 @@ public sealed class TreePopRenderer : IDisposable
         Count++;
     }
 
-    public void Draw(float _time)
+    /// <summary>튀는 나무를 모두 그린다. _viewer는 보는 사람 자리(가까운 나무만 자세히 그린다).</summary>
+    public void Draw(float _time, Vector3 _viewer)
     {
         if (Count == 0)
         {
@@ -90,8 +110,9 @@ public sealed class TreePopRenderer : IDisposable
                 continue;
             }
 
-            _group.Normal.Clear();
-            _group.Flash.Clear();
+            Clear(_group.Normal);
+            Clear(_group.Flash);
+            int _popCount = _group.Pops.Count;
             Bounds _bounds = new(_group.Pops[0].Placement.Position, Vector3.zero);
             for (int _i = _group.Pops.Count - 1; _i >= 0; _i--)
             {
@@ -106,13 +127,27 @@ public sealed class TreePopRenderer : IDisposable
                     continue;
                 }
 
-                (_elapsed < _effect.PopFlashSeconds ? _group.Flash : _group.Normal).Add(MatrixOf(_entry.Key, _pop, _elapsed / _effect.Duration));
+                int _band = TreePopDetail.Band((_pop.Placement.Position - _viewer).sqrMagnitude, _effect.PopDetailDistances);
+                (_elapsed < _effect.PopFlashSeconds ? _group.Flash : _group.Normal)[_band].Add(MatrixOf(_entry.Key, _pop, _elapsed / _effect.Duration));
                 _bounds.Encapsulate(_pop.Placement.Position);
             }
 
             _bounds.Expand(30f);
-            DrawAll(_entry.Key.Mesh, _entry.Key.Material, _group.Normal, _bounds);
-            DrawAll(_entry.Key.Mesh, _group.FlashMaterial, _group.Flash, _bounds);
+            Mesh _mesh = _entry.Key.Mesh;
+            for (int _band = 0; _band < _group.Normal.Length; _band++)
+            {
+                int _lod = TreePopDetail.Lod(_band, _popCount, _effect.PopCrowdCount, _mesh.lodCount);
+                DrawAll(_mesh, _entry.Key.Material, _group.Normal[_band], _bounds, _lod, _band == 0);
+                DrawAll(_mesh, _group.FlashMaterial, _group.Flash[_band], _bounds, _lod, _band == 0);
+            }
+        }
+    }
+
+    private static void Clear(List<Matrix4x4>[] _lists)
+    {
+        foreach (List<Matrix4x4> _list in _lists)
+        {
+            _list.Clear();
         }
     }
 
@@ -129,9 +164,16 @@ public sealed class TreePopRenderer : IDisposable
             * Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, _pop.Placement.Yaw, 0f), Vector3.one * _pop.Placement.Scale) * _model.Local;
     }
 
-    private void DrawAll(Mesh _mesh, Material _material, List<Matrix4x4> _matrices, Bounds _bounds)
+    private void DrawAll(Mesh _mesh, Material _material, List<Matrix4x4> _matrices, Bounds _bounds, int _lod, bool _hasShadow)
     {
-        RenderParams _params = new(_material) { worldBounds = _bounds, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, layer = _layer };
+        RenderParams _params = new(_material)
+        {
+            worldBounds = _bounds,
+            shadowCastingMode = _hasShadow ? ShadowCastingMode.On : ShadowCastingMode.Off,
+            receiveShadows = true,
+            layer = _layer,
+            forceMeshLod = _lod,
+        };
         for (int _start = 0; _start < _matrices.Count; _start += BATCH)
         {
             Graphics.RenderMeshInstanced(_params, _mesh, 0, _matrices, Mathf.Min(BATCH, _matrices.Count - _start), _start);
