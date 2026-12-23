@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using VContainer;
@@ -29,6 +30,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private GoldenLogSettings _goldenLogSettings;
     [Tooltip("내가 벨 때의 손맛(멈칫·화면 튕김)")]
     [SerializeField] private HitFeelSettings _hitFeelSettings;
+    [Tooltip("화면 글자 폰트. 로딩 때 글자를 미리 꺼내 둔다(FontWarmup).")]
+    [SerializeField] private TMP_FontAsset _uiFont;
 
     [Header("네트워크")]
     [Tooltip("협동 플레이어 프리팹. 서버가 씬을 연 뒤 만든다(CoopPlayerSpawner). _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
@@ -319,6 +322,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_forestMapPanel).As<IForestMapView>();
         _builder.RegisterEntryPoint<ForestMapPresenter>();
         _builder.RegisterEntryPoint<LogPullPresenter>();
+        _builder.Register<FontWarmup>(Lifetime.Singleton).As<IEffectWarmup>().WithParameter(_uiFont);
         _builder.RegisterEntryPoint<HitFeelPresenter>();
         // 맞은 나무 번쩍임·흔들림(맞은 시각만 적고 셰이더가 그린다)
         _builder.RegisterEntryPoint<TreeHitReactor>();

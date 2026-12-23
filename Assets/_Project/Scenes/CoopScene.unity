@@ -277,6 +277,7 @@ MonoBehaviour:
   _logPullSettings: {fileID: 11400000, guid: 25b09742b0f1149438be4d3a8b9e8134, type: 2}
   _goldenLogSettings: {fileID: 11400000, guid: 242435d241f32b74a8551ffaf16f035b, type: 2}
   _hitFeelSettings: {fileID: 11400000, guid: d10f0780386304b46889368535332bd9, type: 2}
+  _uiFont: {fileID: 11400000, guid: af39c1714243d0746aef94e3aaa4fba4, type: 2}
   _playerPrefab: {fileID: 8834720480570924532, guid: 92a76c6c7176199408d59ce994f07c3b, type: 3}
   _injectedPrefabs:
   - {fileID: 8834720480570924532, guid: 92a76c6c7176199408d59ce994f07c3b, type: 3}
