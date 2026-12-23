@@ -23,9 +23,9 @@ public sealed class SaveData
     public string Language { get; set; }
     public float MusicVolume { get; set; } = 1f;
     public float SfxVolume { get; set; } = 1f;
-    // 초당 프레임 제한(0 = 모니터 주사율까지). 그래픽 품질은 GraphicsQuality 숫자, -1이면 아직 안 골라 그래픽 카드를 보고 정한다.
+    // 초당 프레임 제한(0 = 모니터 주사율까지). 직접 고른 그래픽 품질은 GraphicsQuality 숫자, -1이면 안 골라 켤 때마다 그래픽 카드를 보고 정한다.
     public int FrameLimit { get; set; } = FrameRatePolicy.DEFAULT_LIMIT;
-    public int GraphicsQuality { get; set; } = -1;
+    public int PickedQuality { get; set; } = -1;
 
     // 이 컴퓨터의 플레이어가 익힌 조작. 익혔으면 퀘스트 칸이 그 키를 다시 알려 주지 않는다.
     public bool HasMoved { get; set; }

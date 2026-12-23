@@ -39,6 +39,25 @@ public class ForestSaveDataTests
         Assert.AreEqual(1, _target.FelledCount);
     }
 
+    // 압축은 나중에 다른 스레드가 하므로, 그사이 더 벤 나무가 끼어들면 안 된다.
+    [Test]
+    public void ForestSave_KeepsMomentItWasMade()
+    {
+        Forest _source = TestForests.Create(10, _created, out StageData _stage, 123);
+        List<int> _near = TestForests.StandingNear(_source);
+        _source.Hit(_near[0], 10, false);
+        ForestSaveData _saved = ForestSaveData.From(_source, 1).Clone();
+
+        _source.Hit(_near[1], 10, false);
+        _source.Hit(_near[2], 4, false);
+        Forest _target = TestForests.Create(10, _created, out _, 5);
+        Assert.IsTrue(_saved.TryRestore(_target, _stage, 1));
+
+        Assert.AreEqual(1, _target.FelledCount);
+        Assert.IsFalse(_target.IsStanding(_near[0]));
+        Assert.AreEqual(0, _saved.Damaged.Count);
+    }
+
     [Test]
     public void ForestSave_VersionMismatch_StartsFresh()
     {

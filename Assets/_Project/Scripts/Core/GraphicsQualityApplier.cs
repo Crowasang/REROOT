@@ -30,7 +30,7 @@ public sealed class GraphicsQualityApplier : IStartable, IDisposable
         int _msaa = _asset.msaaSampleCount;
         _subscription = _settings.Quality.Subscribe(_quality =>
         {
-            _asset.renderScale = GraphicsQualityPolicy.RenderScale(_quality, _scale);
+            _asset.renderScale = GraphicsQualityPolicy.RenderScale(_quality, _scale, Screen.height);
             _asset.shadowDistance = GraphicsQualityPolicy.ShadowDistance(_quality, _shadowDistance);
             _asset.shadowCascadeCount = GraphicsQualityPolicy.ShadowCascades(_quality, _cascades);
             _asset.msaaSampleCount = GraphicsQualityPolicy.Msaa(_quality, _msaa);

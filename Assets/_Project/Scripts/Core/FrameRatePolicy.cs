@@ -32,7 +32,7 @@ public static class FrameRatePolicy
         return _count <= MAX_VSYNC && Math.Abs(_refresh - _count * _limit) <= _count ? _count : 0;
     }
 
-    /// <summary>수직 동기화를 안 쓰거나 드라이버에서 꺼져 있을 때를 위한 상한. 창이 뒤에 있으면 BACKGROUND_FPS.</summary>
+    /// <summary>프레임 상한. 수직 동기화를 켜 두면 유니티가 이 값을 무시하므로, 드라이버가 수직 동기화를 꺼 둔 PC는 VSyncWatch가 찾아낸다. 창이 뒤에 있으면 BACKGROUND_FPS.</summary>
     public static int TargetFrameRate(bool _focused, double _refreshRate, int _limit)
     {
         if (!_focused)
