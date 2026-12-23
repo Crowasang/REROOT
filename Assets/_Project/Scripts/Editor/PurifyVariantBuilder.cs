@@ -46,6 +46,13 @@ public static class PurifyVariantBuilder
             {
                 _material.EnableKeyword(_keyword);
             }
+
+            // 값이 켜짐(1)으로 남으면 유니티가 재질을 다시 저장할 때 키워드를 지워, 빌드에서 바닥의 변형이 빠진다.
+            if (_material.IsKeywordEnabled("_SPECULARHIGHLIGHTS_OFF"))
+            {
+                _material.SetFloat("_SpecularHighlights", 0f);
+            }
+
             AssetDatabase.CreateAsset(_material, $"{VARIANT_DIR}/M_PurifyVariant_{_i + 1:00}.mat");
             _variants.Add(_material);
         }
