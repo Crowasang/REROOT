@@ -9,11 +9,19 @@ public sealed class ForestSaveData
 
     public int LayoutVersion { get; set; }
 
-    // ForestBitCodec으로 압축한 쓰러짐 비트를 Base64로
-    public string FelledBits { get; set; }
+    // ForestBitCodec으로 압축한 쓰러짐 비트를 Base64로. 압축은 처음 읽을 때 한다: 저장할 때는 파일을 쓰는 스레드가 읽으므로 화면이 안 멈춘다.
+    public string FelledBits
+    {
+        get => _felledBits ??= _rawBits != null ? Convert.ToBase64String(ForestBitCodec.Encode(_rawBits)) : null;
+        set => _felledBits = value;
+    }
 
     // 맞았지만 서 있는 나무(자리 번호 → 남은 체력)
     public Dictionary<int, int> Damaged { get; set; } = new();
+
+    private string _felledBits;
+    // 아직 압축하지 않은 쓰러짐 비트(만든 순간의 사본이라 바뀌지 않는다)
+    private byte[] _rawBits;
 
     public static ForestSaveData From(IForest _forest, int _layoutVersion)
     {
@@ -21,7 +29,7 @@ public sealed class ForestSaveData
         {
             Seed = _forest.Seed,
             LayoutVersion = _layoutVersion,
-            FelledBits = Convert.ToBase64String(ForestBitCodec.Encode(_forest.State.GetFelledBits())),
+            _rawBits = _forest.State.GetFelledBits(),
             Damaged = new Dictionary<int, int>(_forest.State.Damaged),
         };
     }
@@ -55,7 +63,8 @@ public sealed class ForestSaveData
         {
             Seed = Seed,
             LayoutVersion = LayoutVersion,
-            FelledBits = FelledBits,
+            _felledBits = _felledBits,
+            _rawBits = _rawBits,
             Damaged = new Dictionary<int, int>(Damaged ?? new Dictionary<int, int>()),
         };
     }

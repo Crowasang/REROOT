@@ -58,8 +58,8 @@ public sealed class SaveService : ISaveService, IInitializable, IDisposable
             do
             {
                 _hasPendingSave = false;
-                string _json = Serialize();
-                await UniTask.RunOnThreadPool(() => WriteAtomically(_json));
+                SaveData _data = Collect();
+                await UniTask.RunOnThreadPool(() => WriteAtomically(ToJson(_data)));
             }
             while (_hasPendingSave);
         }
@@ -91,7 +91,7 @@ public sealed class SaveService : ISaveService, IInitializable, IDisposable
     {
         try
         {
-            WriteAtomically(Serialize());
+            WriteAtomically(ToJson(Collect()));
         }
         catch (Exception _e)
         {
@@ -100,7 +100,8 @@ public sealed class SaveService : ISaveService, IInitializable, IDisposable
     }
 
     // 상태 수집은 메인 스레드에서 한다(ISaveable이 Unity 객체를 읽을 수 있으므로).
-    private string Serialize()
+    // 담기는 값은 모두 사본이어야 한다: 글로 바꾸는 일(숲 압축 포함)은 다른 스레드가 하고, 그동안 게임은 계속 바뀐다.
+    private SaveData Collect()
     {
         var _data = new SaveData();
         foreach (ISaveable _saveable in _saveables)
@@ -108,8 +109,10 @@ public sealed class SaveService : ISaveService, IInitializable, IDisposable
             _saveable.Write(_data);
         }
 
-        return JsonConvert.SerializeObject(_data, Formatting.Indented);
+        return _data;
     }
+
+    private static string ToJson(SaveData _data) => JsonConvert.SerializeObject(_data, Formatting.Indented);
 
     // 임시 파일에 다 쓴 뒤 바꿔 끼운다. 쓰는 도중 꺼져도 기존 세이브는 멀쩡하다.
     private void WriteAtomically(string _json)
