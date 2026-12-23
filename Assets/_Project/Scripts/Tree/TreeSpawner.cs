@@ -1,69 +1,57 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
-using Cysharp.Threading.Tasks;
 using R3;
 using UnityEngine;
 using VContainer;
 
-// 근처 나무 담당. 숲(IForest)은 번호로만 돌아가고, 이 컴포넌트는 보는 위치 둘레(NearRadius)의 서 있는 나무만
-// 풀 오브젝트로 꺼내 맞음 흔들림과 길 막기를 맡긴다. 그 너머는 ForestInstanceRenderer가 그린다.
-// 보는 위치는 내 플레이어, 없으면 로비 카메라다. 다른 칸으로 옮겼거나 숲이 바뀌었을 때만 근처 나무를 다시 고른다.
-public class TreeSpawner : MonoBehaviour, INearTrees
+// 내 둘레에서 길을 막는 나무 담당. 숲(IForest)은 번호로만 돌아가고 모습은 ForestInstanceRenderer가 모두 그린다.
+// 이 컴포넌트는 보는 위치 둘레(ColliderRadius)의 서 있는 나무에만 콜라이더 오브젝트를 풀에서 꺼내 세운다.
+// 보는 위치는 내 플레이어, 없으면 로비 카메라다. 다른 칸으로 옮겼거나 숲이 바뀌었을 때만 다시 고른다.
+public class TreeSpawner : MonoBehaviour
 {
-    // 꺼낸 나무가 실제로 한 번 그려질 때까지 기다리는 프레임 수
-    private const int SHOWN_FRAMES = 2;
-
     [SerializeField] private Transform _treeRoot;
 
     [Header("풀")]
-    [SerializeField] private int _poolDefaultCapacity = 600;
-    [SerializeField] private int _poolMaxSize = 1000;
+    [SerializeField] private int _poolDefaultCapacity = 100;
+    [SerializeField] private int _poolMaxSize = 200;
 
-    // 지금 오브젝트로 서 있는 근처 나무(번호 → 오브젝트)
-    private readonly Dictionary<int, Trees> _active = new();
-    // 근처에 있어야 할 서 있는 나무
+    // 지금 콜라이더가 서 있는 나무(번호 → 오브젝트)
+    private readonly Dictionary<int, CapsuleCollider> _active = new();
+    // 둘레에 있어야 할 서 있는 나무
     private readonly HashSet<int> _wanted = new();
     // 아직 못 꺼낸 나무. 먼 것부터 쌓아 끝(가까운 것)부터 꺼낸다.
     private readonly List<int> _pending = new();
     private readonly List<int> _releaseBuffer = new();
-    private readonly Subject<int> _onNearSetChanged = new();
 
     private IForest _forest;
     private ForestRenderSettings _render;
     private ILocalPlayer _localPlayer;
     private LobbyCamera _lobbyCamera;
     private TreePool _pool;
-    private PurifyMaterials _purify;
     private Vector2Int _lastCell;
     private bool _isDirty = true;
 
-    /// <summary>지금 오브젝트로 보이는 근처 나무 번호. ForestInstanceRenderer가 같은 나무를 두 번 그리지 않도록 쓴다.</summary>
-    public IReadOnlyCollection<int> NearIndices => _active.Keys;
-
-    /// <summary>근처 오브젝트 집합에 들어오거나 빠진 나무 번호(꺼냄·돌려줌·쓰러짐). ForestInstanceRenderer가 그 나무를 켜고 끈다.</summary>
-    public Observable<int> OnNearSetChanged => _onNearSetChanged;
+    /// <summary>둘레에 세울 콜라이더를 모두 세웠는지.</summary>
+    public bool IsSettled => !_isDirty && _pending.Count == 0;
 
     private void Awake()
     {
         Transform _root = _treeRoot != null ? _treeRoot : transform;
-        // 풀은 Construct 전에 만들어지지만 나무는 Construct 뒤에만 꺼내므로, 처음 만들 때 정화 재질을 끼운다.
-        _pool = new TreePool(_root, _poolDefaultCapacity, _poolMaxSize, _tree => _purify?.Apply(_tree.gameObject));
+        _pool = new TreePool(_root, _poolDefaultCapacity, _poolMaxSize);
     }
 
     [Inject]
-    public void Construct(IForest _forest, ForestRenderSettings _render, ILocalPlayer _localPlayer, LobbyCamera _lobbyCamera, PurifyMaterials _purify)
+    public void Construct(IForest _forest, ForestRenderSettings _render, ILocalPlayer _localPlayer, LobbyCamera _lobbyCamera)
     {
         this._forest = _forest;
         this._render = _render;
         this._localPlayer = _localPlayer;
         this._lobbyCamera = _lobbyCamera;
-        this._purify = _purify;
 
         _forest.OnSpawned.Subscribe(_ => HandleForestSpawned()).AddTo(this);
-        _forest.OnTreeHit.Subscribe(HandleTreeHit).AddTo(this);
+        _forest.OnTreeFelled.Subscribe(HandleTreeFelled).AddTo(this);
 
-        Observable.Interval(TimeSpan.FromSeconds(_render.NearCheckSeconds))
+        Observable.Interval(TimeSpan.FromSeconds(_render.ColliderCheckSeconds))
             .Subscribe(_ => CheckViewer())
             .AddTo(this);
 
@@ -72,11 +60,6 @@ public class TreeSpawner : MonoBehaviour, INearTrees
             .Where(_ => _pending.Count > 0)
             .Subscribe(_ => SpawnPending())
             .AddTo(this);
-    }
-
-    private void OnDestroy()
-    {
-        _onNearSetChanged.Dispose();
     }
 
     private Vector3 ViewerPosition()
@@ -93,7 +76,7 @@ public class TreeSpawner : MonoBehaviour, INearTrees
     private void HandleForestSpawned()
     {
         // 새 숲(스냅샷·처음부터): 지금 꺼내 둔 나무는 번호가 다른 나무일 수 있으므로 모두 돌려주고 다시 고른다.
-        foreach (Trees _tree in _active.Values)
+        foreach (CapsuleCollider _tree in _active.Values)
         {
             _pool.Release(_tree);
         }
@@ -101,12 +84,12 @@ public class TreeSpawner : MonoBehaviour, INearTrees
         _active.Clear();
         _wanted.Clear();
         _pending.Clear();
-        // ForestInstanceRenderer는 새 숲이 깔리면 모두 다시 세우므로 따로 알리지 않는다.
         _isDirty = true;
         CheckViewer();
     }
 
-    private void CheckViewer()
+    /// <summary>다음 확인 주기를 기다리지 않고 지금 자리 둘레를 고른다.</summary>
+    public void CheckViewer()
     {
         if (_forest.Stage == null)
         {
@@ -128,10 +111,10 @@ public class TreeSpawner : MonoBehaviour, INearTrees
 
     private void Refresh(Vector3 _viewer)
     {
-        NearSet.Compute(_forest.Grid, _forest.State, _viewer, _render.NearRadius, _wanted);
+        NearSet.Compute(_forest.Grid, _forest.State, _viewer, _render.ColliderRadius, _wanted);
 
         // 멀어진 나무는 풀로 돌려준다.
-        foreach (KeyValuePair<int, Trees> _entry in _active)
+        foreach (KeyValuePair<int, CapsuleCollider> _entry in _active)
         {
             if (!_wanted.Contains(_entry.Key))
             {
@@ -143,7 +126,6 @@ public class TreeSpawner : MonoBehaviour, INearTrees
         {
             _pool.Release(_active[_index]);
             _active.Remove(_index);
-            _onNearSetChanged.OnNext(_index);
         }
 
         _releaseBuffer.Clear();
@@ -165,7 +147,7 @@ public class TreeSpawner : MonoBehaviour, INearTrees
 
     private void SpawnPending()
     {
-        int _budget = _render.NearSpawnPerFrame;
+        int _budget = _render.CollidersPerFrame;
         while (_budget > 0 && _pending.Count > 0)
         {
             int _index = _pending[^1];
@@ -182,52 +164,25 @@ public class TreeSpawner : MonoBehaviour, INearTrees
                 continue;
             }
 
-            Trees _tree = _pool.Get(_data);
+            CapsuleCollider _tree = _pool.Get(_data.Prefab);
+            if (_tree == null)
+            {
+                continue;
+            }
+
             _tree.transform.SetPositionAndRotation(_placement.Position, Quaternion.Euler(0f, _placement.Yaw, 0f));
             _tree.transform.localScale = Vector3.one * _placement.Scale;
-            int _maxHp = _forest.MaxHpOf(_index);
-            _tree.Bind(_index, _data, _forest.State.GetHp(_index, _maxHp), _maxHp);
             _active[_index] = _tree;
-            _onNearSetChanged.OnNext(_index);
             _budget--;
         }
     }
 
-    public async UniTask WaitShownAsync(CancellationToken _token)
+    private void HandleTreeFelled(ForestHit _hit)
     {
-        // 다음 확인 주기를 기다리지 않고 지금 플레이어 자리 둘레를 바로 고른다.
-        CheckViewer();
-        await UniTask.WaitUntil(() => _pending.Count == 0, cancellationToken: _token);
-        await UniTask.DelayFrame(SHOWN_FRAMES, cancellationToken: _token);
-#if UNITY_EDITOR
-        // 에디터는 처음 쓰는 셰이더를 뒤에서 준비하는 동안 하늘색으로 그린다(빌드에는 없음). 그동안 로딩 화면이 가린다.
-        await UniTask.WaitUntil(() => !UnityEditor.ShaderUtil.anythingCompiling, cancellationToken: _token);
-#endif
-    }
-
-    /// <summary>이 번호의 나무가 지금 근처 오브젝트로 서 있으면 true.</summary>
-    public bool IsNear(int _index)
-    {
-        return _active.ContainsKey(_index);
-    }
-
-    private void HandleTreeHit(ForestHit _hit)
-    {
-        if (!_active.TryGetValue(_hit.Index, out Trees _tree))
-        {
-            return;
-        }
-
-        if (!_hit.IsFelled)
-        {
-            _tree.PlayHit(_hit.Damage);
-            return;
-        }
-
-        // 쓰러진 나무는 바로 거둔다. 튀는 모습은 TreeFellEffectPlayer가 따로 그린다.
-        _active.Remove(_hit.Index);
         _wanted.Remove(_hit.Index);
-        _pool.Release(_tree);
-        _onNearSetChanged.OnNext(_hit.Index);
+        if (_active.Remove(_hit.Index, out CapsuleCollider _tree))
+        {
+            _pool.Release(_tree);
+        }
     }
 }

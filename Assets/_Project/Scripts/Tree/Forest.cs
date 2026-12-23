@@ -17,6 +17,11 @@ public sealed class Forest : IForest, IDisposable
     private readonly Subject<Unit> _onSpawned = new();
     private StageData _stage;
 
+    // 방금 물어본 배치를 기억한다. 한 그루가 맞으면 판정·연출·보상이 같은 배치를 여러 번 묻는다.
+    private const int PLACEMENT_CACHE = 4096;
+    private readonly TreePlacement[] _placements = new TreePlacement[PLACEMENT_CACHE];
+    private readonly int[] _placementKeys = new int[PLACEMENT_CACHE];
+
     public ForestGrid Grid { get; }
     public ForestState State { get; }
     public int Seed { get; private set; }
@@ -37,6 +42,7 @@ public sealed class Forest : IForest, IDisposable
         this._relics = _relics;
         Grid = new ForestGrid(_settings.ForestTreeCount, _settings.TreeSpacing, _settings.TreeChunkCells, _settings.TreeClearRadius, Vector2.zero);
         State = new ForestState(Grid.SlotCount);
+        ForgetPlacements();
     }
 
     /// <summary>숲을 새로 깐다(모두 서 있는 상태). 오브젝트는 만들지 않는다.</summary>
@@ -89,7 +95,10 @@ public sealed class Forest : IForest, IDisposable
     // 유물 자리는 시드로 정해지므로 숲을 깔거나 맞출 때마다 다시 계산한다.
     private void PlaceRelics()
     {
+        // 숲이 바뀌면 배치도 달라진다. 유물 자리도 배치에 들어가므로 정하기 전과 후에 모두 잊는다.
+        ForgetPlacements();
         _relicSlots = RelicLayout.Compute(Grid, Seed, _relics);
+        ForgetPlacements();
         _relicOrder.Clear();
         for (int i = 0; i < _relicSlots.Length; i++)
         {
@@ -103,6 +112,23 @@ public sealed class Forest : IForest, IDisposable
     }
 
     public TreePlacement PlacementOf(int _index)
+    {
+        int _entry = _index & (PLACEMENT_CACHE - 1);
+        if (_placementKeys[_entry] != _index)
+        {
+            _placements[_entry] = ComputePlacement(_index);
+            _placementKeys[_entry] = _index;
+        }
+
+        return _placements[_entry];
+    }
+
+    private void ForgetPlacements()
+    {
+        Array.Fill(_placementKeys, -1);
+    }
+
+    private TreePlacement ComputePlacement(int _index)
     {
         float _ratio = _stage != null ? _stage.SecondaryRatio : 0f;
         float _wobble = _stage != null ? _stage.BorderWobble : 0f;

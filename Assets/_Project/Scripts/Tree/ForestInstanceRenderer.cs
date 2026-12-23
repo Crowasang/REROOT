@@ -1,26 +1,33 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using R3;
 using UnityEngine;
 using VContainer;
 
-// 근처(TreeSpawner의 오브젝트) 너머의 숲과 땅 소품을 그린다. 보이는 거리 안 칸(청크)의 나무마다 풀(ForestRendererPool)에서 렌더러 하나를 꺼내 두고,
+// 숲과 땅 소품을 그린다. 보이는 거리 안 칸(청크)의 나무마다 풀(ForestRendererPool)에서 렌더러 하나를 꺼내 두고,
 // 화면 밖·가려진 나무 빼기와 먼 나무 단순화(메시 LOD)는 GPU Resident Drawer가 한 그루씩 한다. 그 너머는 그리지 않고 거리 안개가 가린다.
-// 칸은 가까운 것부터 정해진 수씩 나눠 세우고, 나무가 쓰러지거나 근처 집합이 바뀌면 그 나무 하나만 켜고 끈다.
-public class ForestInstanceRenderer : MonoBehaviour
+// 칸은 가까운 것부터 정해진 수씩 나눠 세우고, 나무가 쓰러지면 그 나무 하나만 거둔다. 렌더러는 켜고 끄지 않고 옮기기만 한다(ForestRendererPool).
+public class ForestInstanceRenderer : MonoBehaviour, INearTrees
 {
+    // 다 세운 숲이 실제로 한 번 그려질 때까지 기다리는 프레임 수
+    private const int SHOWN_FRAMES = 2;
+
     private sealed class Chunk
     {
         public int Index;
         // 다음에 세울 자리. LastSlot까지 다 세웠으면 끝.
         public int NextSlot;
         public int EndSlot;
+        // 거두는 중이면 다음에 거둘 자리(0 = 거두는 중이 아님)
+        public int ReleaseSlot;
         // 땅 소품(멀어지면 비운다)
-        public List<(ForestModel Model, MeshRenderer Renderer)> Props;
+        public List<(ForestModel Model, Transform Instance)> Props;
     }
 
     private readonly Dictionary<int, Chunk> _chunks = new();
-    private readonly Dictionary<int, (ForestModel Model, MeshRenderer Renderer)> _trees = new();
+    private readonly Dictionary<int, (ForestModel Model, Transform Instance)> _trees = new();
     private readonly List<Chunk> _loading = new();
     private readonly List<Chunk> _farChunks = new();
 
@@ -36,6 +43,10 @@ public class ForestInstanceRenderer : MonoBehaviour
     private float _trunkRadius;
     private Vector3 _viewer;
     private int _viewerChunk = -1;
+    // 소품을 아직 못 놓은 가까운 칸이 있을 수 있다.
+    private bool _hasMissingProps;
+    // 로딩 화면이 떠 있는 동안(한꺼번에 많이 세운다)
+    private bool _isLoading = true;
 
     private ForestModel[] _propModels;
     private Matrix4x4[] _propLocals;
@@ -60,8 +71,6 @@ public class ForestInstanceRenderer : MonoBehaviour
 
         _forest.OnSpawned.Subscribe(_ => Clear()).AddTo(this);
         _forest.OnTreeFelled.Subscribe(_hit => HideTree(_hit.Index)).AddTo(this);
-        // 근처 오브젝트로 들어오거나 빠진 나무만 켜고 끈다(같은 나무를 두 번 그리거나 빈자리가 남지 않게).
-        _treeSpawner.OnNearSetChanged.Subscribe(HandleNearChanged).AddTo(this);
         Observable.EveryUpdate().Subscribe(_ => Refresh()).AddTo(this);
     }
 
@@ -91,9 +100,9 @@ public class ForestInstanceRenderer : MonoBehaviour
     // 새 숲: 같은 번호가 다른 나무일 수 있으므로 모두 거두고 다시 세운다.
     private void Clear()
     {
-        foreach ((ForestModel _model, MeshRenderer _renderer) in _trees.Values)
+        foreach ((ForestModel _model, Transform _instance) in _trees.Values)
         {
-            _pool.Release(_model, _renderer);
+            _pool.Release(_model, _instance);
         }
 
         _trees.Clear();
@@ -104,7 +113,9 @@ public class ForestInstanceRenderer : MonoBehaviour
 
         _chunks.Clear();
         _loading.Clear();
+        _farChunks.Clear();
         _viewerChunk = -1;
+        _isLoading = true;
     }
 
     private void Refresh()
@@ -130,7 +141,7 @@ public class ForestInstanceRenderer : MonoBehaviour
             SelectChunks();
         }
 
-        ReleaseOneFarChunk();
+        ReleaseFarChunks();
         Load();
     }
 
@@ -166,9 +177,6 @@ public class ForestInstanceRenderer : MonoBehaviour
             }
         }
 
-        // 먼 것부터 두고 끝(가까운 것)부터 세운다.
-        _loading.Sort(_farFirst);
-
         // 거둘 때는 여유를 두어 경계에서 오가며 다시 세우지 않게 한다.
         _farChunks.Clear();
         foreach (Chunk _chunk in _chunks.Values)
@@ -177,38 +185,62 @@ public class ForestInstanceRenderer : MonoBehaviour
             {
                 _farChunks.Add(_chunk);
             }
+            else if (_chunk.ReleaseSlot > 0)
+            {
+                // 거두다가 되돌아왔다: 처음부터 다시 세운다(남아 있는 나무는 건너뛴다).
+                _chunk.ReleaseSlot = 0;
+                _chunk.NextSlot = _grid.FirstSlotOfChunk(_chunk.Index);
+                _loading.Add(_chunk);
+            }
 
             if (_chunk.Props != null && DistanceTo(_chunk) > _render.GroundPropDistance + _size * 0.5f)
             {
                 ReleaseProps(_chunk);
             }
         }
+
+        // 먼 것부터 두고 끝(가까운 것)부터 세운다.
+        _loading.Sort(_farFirst);
+        _hasMissingProps = true;
     }
 
-    // 한 프레임에 한 칸만 거두어 화면이 멈칫하지 않게 한다.
-    private void ReleaseOneFarChunk()
-    {
-        if (_farChunks.Count == 0)
-        {
-            return;
-        }
-
-        Chunk _chunk = _farChunks[^1];
-        _farChunks.RemoveAt(_farChunks.Count - 1);
-        for (int _slot = _forest.Grid.FirstSlotOfChunk(_chunk.Index); _slot < _chunk.EndSlot; _slot++)
-        {
-            HideTree(_slot);
-        }
-
-        ReleaseProps(_chunk);
-        _loading.Remove(_chunk);
-        _chunks.Remove(_chunk.Index);
-    }
-
-    // 가까운 칸부터 나무를 세우고, 나무를 다 세운 칸 가운데 소품 거리 안인 칸 하나의 소품을 놓는다.
-    private void Load()
+    // 멀어진 칸은 정해진 수씩 나눠 거둔다. 안개 너머라 조금 늦게 사라져도 보이지 않는다.
+    private void ReleaseFarChunks()
     {
         int _budget = _render.TreesPerFrame;
+        while (_budget > 0 && _farChunks.Count > 0)
+        {
+            Chunk _chunk = _farChunks[^1];
+            if (_chunk.ReleaseSlot == 0)
+            {
+                _chunk.ReleaseSlot = _forest.Grid.FirstSlotOfChunk(_chunk.Index) + 1;
+                _loading.Remove(_chunk);
+                ReleaseProps(_chunk);
+            }
+
+            // ReleaseSlot은 0과 구별되게 자리보다 1 크다.
+            while (_budget > 0 && _chunk.ReleaseSlot <= _chunk.EndSlot)
+            {
+                if (HideTree(_chunk.ReleaseSlot - 1))
+                {
+                    _budget--;
+                }
+
+                _chunk.ReleaseSlot++;
+            }
+
+            if (_chunk.ReleaseSlot > _chunk.EndSlot)
+            {
+                _farChunks.RemoveAt(_farChunks.Count - 1);
+                _chunks.Remove(_chunk.Index);
+            }
+        }
+    }
+
+    // 가까운 칸부터 나무를 세우고, 나무를 다 세웠으면 소품 거리 안인 칸 하나의 소품을 놓는다.
+    private void Load()
+    {
+        int _budget = _isLoading ? _render.LoadingTreesPerFrame : _render.TreesPerFrame;
         while (_budget > 0 && _loading.Count > 0)
         {
             Chunk _chunk = _loading[^1];
@@ -226,36 +258,39 @@ public class ForestInstanceRenderer : MonoBehaviour
             }
         }
 
-        if (_budget <= 0)
+        if (_budget <= 0 || !_hasMissingProps)
         {
             return;
         }
 
         foreach (Chunk _chunk in _chunks.Values)
         {
-            if (_chunk.Props == null && DistanceTo(_chunk) <= _render.GroundPropDistance)
+            if (_chunk.Props == null && _chunk.ReleaseSlot == 0 && DistanceTo(_chunk) <= _render.GroundPropDistance)
             {
                 PlaceProps(_chunk);
                 return;
             }
         }
+
+        _hasMissingProps = false;
     }
 
-    private void HandleNearChanged(int _index)
+    /// <summary>지금 자리 둘레의 콜라이더와 보이는 숲을 모두 세우고 한 번 그려질 때까지 기다린다.</summary>
+    public async UniTask WaitShownAsync(CancellationToken _token)
     {
-        if (_treeSpawner.IsNear(_index))
-        {
-            HideTree(_index);
-        }
-        else if (_chunks.TryGetValue(_forest.Grid.ChunkOf(_index), out Chunk _chunk) && _index < _chunk.NextSlot)
-        {
-            ShowTree(_index);
-        }
+        _treeSpawner.CheckViewer();
+        await UniTask.WaitUntil(() => _treeSpawner.IsSettled && _viewerChunk != -1 && _loading.Count == 0 && !_hasMissingProps, cancellationToken: _token);
+        _isLoading = false;
+        await UniTask.DelayFrame(SHOWN_FRAMES, cancellationToken: _token);
+#if UNITY_EDITOR
+        // 에디터는 처음 쓰는 셰이더를 뒤에서 준비하는 동안 하늘색으로 그린다(빌드에는 없음). 그동안 로딩 화면이 가린다.
+        await UniTask.WaitUntil(() => !UnityEditor.ShaderUtil.anythingCompiling, cancellationToken: _token);
+#endif
     }
 
     private bool ShowTree(int _index)
     {
-        if (!_forest.IsStanding(_index) || _treeSpawner.IsNear(_index) || _trees.ContainsKey(_index))
+        if (!_forest.IsStanding(_index) || _trees.ContainsKey(_index))
         {
             return false;
         }
@@ -272,18 +307,21 @@ public class ForestInstanceRenderer : MonoBehaviour
         return true;
     }
 
-    private void HideTree(int _index)
+    private bool HideTree(int _index)
     {
-        if (_trees.Remove(_index, out (ForestModel Model, MeshRenderer Renderer) _tree))
+        if (!_trees.Remove(_index, out (ForestModel Model, Transform Instance) _tree))
         {
-            _pool.Release(_tree.Model, _tree.Renderer);
+            return false;
         }
+
+        _pool.Release(_tree.Model, _tree.Instance);
+        return true;
     }
 
     // 소품은 쓰러짐과 상관없이 늘 같은 자리라 칸마다 한 번만 놓는다.
     private void PlaceProps(Chunk _chunk)
     {
-        _chunk.Props = new List<(ForestModel, MeshRenderer)>();
+        _chunk.Props = new List<(ForestModel, Transform)>();
         GroundPropPlacement.Build(_chunk.Index, _forest.Grid, _forest.Seed, _placementOf, _trunkRadius, _render.GroundProps, _propLocals, _propBuffer);
         for (int _kind = 0; _kind < _propBuffer.Length; _kind++)
         {
@@ -307,9 +345,9 @@ public class ForestInstanceRenderer : MonoBehaviour
             return;
         }
 
-        foreach ((ForestModel _model, MeshRenderer _renderer) in _chunk.Props)
+        foreach ((ForestModel _model, Transform _instance) in _chunk.Props)
         {
-            _pool.Release(_model, _renderer);
+            _pool.Release(_model, _instance);
         }
 
         _chunk.Props = null;

@@ -29,6 +29,8 @@ public static class TitleSceneBuilder
     private static readonly Color TEXT_COLOR = new(0.93f, 0.92f, 0.86f);
     private static readonly Color SLIDER_BACK_COLOR = new(0.2f, 0.23f, 0.21f);
 
+    private const string SETTINGS_PANEL_PATH = "Assets/_Project/Prefabs/UI/SettingsPanel.prefab";
+
     [MenuItem("REROOT/Build Title Scene")]
     public static void Build()
     {
@@ -57,7 +59,7 @@ public static class TitleSceneBuilder
         Canvas _canvas = CreateCanvas();
 
         TitlePanel _title = CreateTitlePanel(_canvas.transform, _titleFont, _bodyFont);
-        SettingsPanel _settings = CreateSettingsPanel(_canvas.transform, _titleFont, _bodyFont);
+        SettingsPanel _settings = PlaceSettingsPanel(_canvas.transform);
         ConnectPanel _connect = CreateConnectPanel(_canvas.transform, _titleFont, _bodyFont);
         PhotosensitivityPanel _photosensitivity = PhotosensitivityPanelBuilder.Create(_canvas.transform, _titleFont, _bodyFont);
 
@@ -138,47 +140,80 @@ public static class TitleSceneBuilder
         return _button;
     }
 
-    private static SettingsPanel CreateSettingsPanel(Transform _canvas, TMP_FontAsset _titleFont, TMP_FontAsset _bodyFont)
+    // 설정 창은 협동 씬과 같은 공용 프리팹을 놓는다. 처음에는 닫혀 있다.
+    private static SettingsPanel PlaceSettingsPanel(Transform _canvas)
     {
-        // 창 밖을 어둡게 덮어 뒤 버튼이 눌리지 않게 한다.
-        GameObject _root = EditorUiFactory.CreateChild("SettingsPanel", _canvas);
-        EditorUiFactory.Stretch((RectTransform)_root.transform);
-        _root.AddComponent<Image>().color = DIM_COLOR;
-
-        GameObject _card = EditorUiFactory.CreateChild("Card", _root.transform);
-        EditorUiFactory.Place((RectTransform)_card.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 560f));
-        _card.AddComponent<Image>().color = CARD_COLOR;
-
-        TMP_Text _title = EditorUiFactory.CreateText("Title", _card.transform, "Settings", _titleFont, 52f, GOLD_COLOR, true);
-        EditorUiFactory.Place(_title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(600f, 70f));
-
-        Slider _music = CreateSliderRow("Music", _card.transform, _bodyFont, 120f);
-        Slider _sfx = CreateSliderRow("Sound", _card.transform, _bodyFont, 30f);
-
-        TMP_Text _languageLabel = EditorUiFactory.CreateText("LanguageLabel", _card.transform, "Language", _bodyFont, 30f, TEXT_COLOR, true);
-        _languageLabel.alignment = TextAlignmentOptions.Left;
-        EditorUiFactory.Place(_languageLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-210f, -60f), new Vector2(240f, 50f));
-        // 언어 이름은 그 언어 그대로 보인다(번역하지 않는다).
-        Button _english = EditorUiFactory.CreateButton("EnglishButton", _card.transform, "English", _bodyFont, 28f, BUTTON_COLOR, TEXT_COLOR, false);
-        EditorUiFactory.Place((RectTransform)_english.transform, new Vector2(0.5f, 0.5f), new Vector2(60f, -60f), new Vector2(190f, 60f));
-        Button _korean = EditorUiFactory.CreateButton("KoreanButton", _card.transform, "한국어", _bodyFont, 28f, BUTTON_COLOR, TEXT_COLOR, false);
-        EditorUiFactory.Place((RectTransform)_korean.transform, new Vector2(0.5f, 0.5f), new Vector2(265f, -60f), new Vector2(190f, 60f));
-
-        Button _close = EditorUiFactory.CreateButton("CloseButton", _card.transform, "Close", _bodyFont, 30f, BUTTON_COLOR, TEXT_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_close.transform, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(260f, 70f));
-
-        SettingsPanel _panel = _root.AddComponent<SettingsPanel>();
-        SerializedObject _serialized = new(_panel);
-        _serialized.FindProperty("_musicSlider").objectReferenceValue = _music;
-        _serialized.FindProperty("_sfxSlider").objectReferenceValue = _sfx;
-        _serialized.FindProperty("_englishButton").objectReferenceValue = _english;
-        _serialized.FindProperty("_koreanButton").objectReferenceValue = _korean;
-        _serialized.FindProperty("_closeButton").objectReferenceValue = _close;
-        _serialized.ApplyModifiedPropertiesWithoutUndo();
-
-        // 처음에는 닫혀 있다(TitlePresenter도 시작할 때 닫는다).
+        GameObject _prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SETTINGS_PANEL_PATH);
+        GameObject _root = (GameObject)PrefabUtility.InstantiatePrefab(_prefab, _canvas);
         _root.SetActive(false);
-        return _panel;
+        return _root.GetComponent<SettingsPanel>();
+    }
+
+    /// <summary>이미 있는 공용 설정 창 프리팹에 프레임 제한·그래픽 줄을 넣는다(두 씬이 이 프리팹을 쓴다). 다시 불러도 줄이 늘지 않는다.</summary>
+    [MenuItem("REROOT/Build Settings Panel Rows")]
+    public static void BuildSettingsPanelRows()
+    {
+        TMP_FontAsset _bodyFont = EditorUiFactory.LoadFont(EditorUiFactory.BODY_FONT_GUID);
+        GameObject _root = PrefabUtility.LoadPrefabContents(SETTINGS_PANEL_PATH);
+        AddGraphicsRows(_root.GetComponent<SettingsPanel>(), _bodyFont);
+        PrefabUtility.SaveAsPrefabAsset(_root, SETTINGS_PANEL_PATH);
+        PrefabUtility.UnloadPrefabContents(_root);
+        Debug.Log("[설정 창] 프레임 제한·그래픽 줄을 넣었다.");
+    }
+
+    // 카드를 키우고 원래 줄(음악·효과음·언어)을 위로 올린 뒤, 그 아래에 프레임 제한·그래픽 줄을 놓는다.
+    private static void AddGraphicsRows(SettingsPanel _panel, TMP_FontAsset _font)
+    {
+        Transform _card = _panel.transform.Find("Card");
+        for (int i = _card.childCount - 1; i >= 0; i--)
+        {
+            GameObject _child = _card.GetChild(i).gameObject;
+            if (_child.name.StartsWith("FrameLimit") || _child.name.StartsWith("Graphics"))
+            {
+                Object.DestroyImmediate(_child);
+            }
+        }
+
+        ((RectTransform)_card).sizeDelta = new Vector2(840f, 740f);
+        MoveRow(_card, 210f, "MusicLabel", "MusicSlider");
+        MoveRow(_card, 120f, "SoundLabel", "SoundSlider");
+        MoveRow(_card, 30f, "LanguageLabel", "EnglishButton", "KoreanButton");
+        Button[] _fps = CreateChoiceRow("FrameLimit", _card, _font, "Frame Limit", -60f, ("60", false), ("120", false), ("Monitor", true));
+        Button[] _quality = CreateChoiceRow("Graphics", _card, _font, "Graphics", -150f, ("Low", true), ("Medium", true), ("High", true));
+
+        SerializedObject _serialized = new(_panel);
+        _serialized.FindProperty("_fps60Button").objectReferenceValue = _fps[0];
+        _serialized.FindProperty("_fps120Button").objectReferenceValue = _fps[1];
+        _serialized.FindProperty("_fpsMonitorButton").objectReferenceValue = _fps[2];
+        _serialized.FindProperty("_qualityLowButton").objectReferenceValue = _quality[0];
+        _serialized.FindProperty("_qualityMediumButton").objectReferenceValue = _quality[1];
+        _serialized.FindProperty("_qualityHighButton").objectReferenceValue = _quality[2];
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void MoveRow(Transform _card, float _y, params string[] _names)
+    {
+        foreach (string _name in _names)
+        {
+            RectTransform _rect = (RectTransform)_card.Find(_name);
+            _rect.anchoredPosition = new Vector2(_rect.anchoredPosition.x, _y);
+        }
+    }
+
+    // 이름표 하나와 나란한 고르기 버튼들
+    private static Button[] CreateChoiceRow(string _name, Transform _parent, TMP_FontAsset _font, string _labelText, float _y, params (string Text, bool IsLocalized)[] _choices)
+    {
+        TMP_Text _label = EditorUiFactory.CreateText(_name + "Label", _parent, _labelText, _font, 30f, TEXT_COLOR, true);
+        _label.alignment = TextAlignmentOptions.Left;
+        EditorUiFactory.Place(_label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-210f, _y), new Vector2(240f, 50f));
+        Button[] _buttons = new Button[_choices.Length];
+        for (int i = 0; i < _choices.Length; i++)
+        {
+            _buttons[i] = EditorUiFactory.CreateButton(_name + _choices[i].Text + "Button", _parent, _choices[i].Text, _font, 26f, BUTTON_COLOR, TEXT_COLOR, _choices[i].IsLocalized);
+            EditorUiFactory.Place((RectTransform)_buttons[i].transform, new Vector2(0.5f, 0.5f), new Vector2(27f + i * 137f, _y), new Vector2(127f, 60f));
+        }
+
+        return _buttons;
     }
 
     private static ConnectPanel CreateConnectPanel(Transform _canvas, TMP_FontAsset _titleFont, TMP_FontAsset _bodyFont)
@@ -286,35 +321,6 @@ public static class TitleSceneBuilder
         }
 
         return _input;
-    }
-
-    // 왼쪽에 이름, 오른쪽에 0~1 슬라이더가 있는 한 줄
-    private static Slider CreateSliderRow(string _label, Transform _parent, TMP_FontAsset _font, float _y)
-    {
-        TMP_Text _text = EditorUiFactory.CreateText(_label + "Label", _parent, _label, _font, 30f, TEXT_COLOR, true);
-        _text.alignment = TextAlignmentOptions.Left;
-        EditorUiFactory.Place(_text.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-210f, _y), new Vector2(240f, 50f));
-
-        GameObject _sliderObject = DefaultControls.CreateSlider(new DefaultControls.Resources());
-        _sliderObject.name = _label + "Slider";
-        _sliderObject.transform.SetParent(_parent, false);
-        EditorUiFactory.Place((RectTransform)_sliderObject.transform, new Vector2(0.5f, 0.5f), new Vector2(160f, _y), new Vector2(380f, 24f));
-
-        Slider _slider = _sliderObject.GetComponent<Slider>();
-        _slider.minValue = 0f;
-        _slider.maxValue = 1f;
-        _slider.value = 1f;
-        foreach (Image _image in _sliderObject.GetComponentsInChildren<Image>(true))
-        {
-            _image.color = _image.gameObject.name switch
-            {
-                "Background" => SLIDER_BACK_COLOR,
-                "Fill" => GOLD_COLOR,
-                _ => TEXT_COLOR,
-            };
-        }
-
-        return _slider;
     }
 
     // 메인 화면을 맨 앞(게임을 켜면 처음 뜨는 씬)에 두고, 나머지 게임 씬을 뒤에 둔다. 목록에 있던 다른 씬은 그 뒤에 남긴다.

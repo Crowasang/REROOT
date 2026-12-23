@@ -12,13 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b2c06e7a3ae1ab4280d5b6acd28566e, type: 3}
   m_Name: ForestRenderSettings_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::ForestRenderSettings
-  _nearRadius: 30
-  _nearSpawnPerFrame: 64
-  _nearCheckSeconds: 0.25
+  _colliderRadius: 12
+  _collidersPerFrame: 24
+  _colliderCheckSeconds: 0.25
   _viewDistance: 150
   _fogStart: 90
   _fogEnd: 150
-  _treesPerFrame: 300
+  _treesPerFrame: 80
+  _loadingTreesPerFrame: 1500
   _farTreeLodBias: 2
   _groundProps:
   - _prefab: {fileID: 1833920636011771096, guid: 703907a2918322349a340eacfe5cf0ae, type: 3}

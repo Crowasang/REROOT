@@ -18910,8 +18910,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreeSpawner
   _treeRoot: {fileID: 1716512677}
-  _poolDefaultCapacity: 1100
-  _poolMaxSize: 1500
+  _poolDefaultCapacity: 100
+  _poolMaxSize: 200
 --- !u!4 &1551294574
 Transform:
   m_ObjectHideFlags: 0

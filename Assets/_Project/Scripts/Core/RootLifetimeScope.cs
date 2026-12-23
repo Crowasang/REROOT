@@ -33,7 +33,7 @@ public class RootLifetimeScope : LifetimeScope
 
         _builder.RegisterInstance(_localizationTable);
 
-        // 설정(저장 대상): 언어, 볼륨
+        // 설정(저장 대상): 언어, 볼륨, 프레임 제한, 그래픽 품질
         _builder.Register<LocalizationService>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.Register<SettingsService>(Lifetime.Singleton).AsImplementedInterfaces();
 
@@ -44,6 +44,10 @@ public class RootLifetimeScope : LifetimeScope
 
         // 프레임 제한: 제한이 없으면 메뉴에서도 CPU·GPU를 다 쓴다. 창이 뒤로 가면 더 낮춘다.
         _builder.RegisterEntryPoint<FrameRateLimiter>();
+        // 그래픽 품질(해상도 비율·그림자)
+        _builder.RegisterEntryPoint<GraphicsQualityApplier>();
+        // 처음 휘두를 때 끊기지 않게 게임 코드를 미리 컴파일
+        _builder.RegisterEntryPoint<JitWarmup>();
 
         // 켤 때 한 번 보이는 번쩍임 경고를 봤는지(메인 화면으로 돌아와도 기억한다)
         _builder.Register<LaunchNotice>(Lifetime.Singleton).As<ILaunchNotice>();

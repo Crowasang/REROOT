@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 // 통나무 빨려 들어오기(내 화면에서만). 내 가방 개수가 늘면, 근처에서 막 쓰러진 나무 자리에서 작은 통나무가
 // 튀어 올라 카메라 아래 가장자리로 날아와 사라진다. 고르는 계산은 LogPullPlanner, 수치는 LogPullSettings.
 // 네트워크로 주고받는 것은 없다: 숲 쓰러짐(IForest.OnTreeFelled)과 가방 개수(NetworkVariable)는 이미 모든 화면에 온다.
-public sealed class LogPullPresenter : IStartable, IDisposable
+public sealed class LogPullPresenter : IStartable, IDisposable, IEffectWarmup
 {
     private readonly IForest _forest;
     private readonly ILocalPlayer _localPlayer;
@@ -138,6 +138,12 @@ public sealed class LogPullPresenter : IStartable, IDisposable
         {
             _audio.PlaySfx(SoundId.Feed);
         }
+    }
+
+    /// <summary>통나무 하나를 소리 없이 날려 둔다(로딩 화면 뒤).</summary>
+    public void Warm(Vector3 _point, Vector3 _forward)
+    {
+        Launch(_point + Vector3.up * START_HEIGHT, 1f);
     }
 
     private void Launch(Vector3 _start, float _scale)

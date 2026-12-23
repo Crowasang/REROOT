@@ -35,7 +35,9 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
         _view.SetGrindPrompt(false);
         _view.SetBackpack(0, 0);
 
-        _teamMoney.Money.Subscribe(_view.SetMoney).AddTo(_disposables);
+        // 한 프레임에 여러 번 바뀌어도(한 번 휘둘러 수십 그루) 글자는 다음 프레임에 한 번만 다시 쓴다.
+        // ThrottleFirstLastFrame은 쓰지 않는다: R3 1.3.1은 값이 몰린 뒤 하나만 바뀌면 0을 다시 내보낸다.
+        _teamMoney.Money.ThrottleLastFrame(1).Subscribe(_view.SetMoney).AddTo(_disposables);
 
         // 내 플레이어가 바뀔 때마다 그 플레이어의 가방을 따라간다(없으면 0/0).
         _localPlayer.Player
@@ -43,6 +45,7 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
                 ? Observable.Return((0, 0))
                 : _player.Backpack.CountView.CombineLatest(_player.Backpack.CapacityView, (_count, _capacity) => (_count, _capacity)))
             .Switch()
+            .ThrottleLastFrame(1)
             .Subscribe(_bag => _view.SetBackpack(_bag.Item1, _bag.Item2))
             .AddTo(_disposables);
 

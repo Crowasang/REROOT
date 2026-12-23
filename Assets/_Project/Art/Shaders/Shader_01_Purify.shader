@@ -50,8 +50,10 @@ Shader "REROOT/Purify"
         _PurifyStrength("Purify Strength", Float) = 1.0
         // 안개를 받는 정도(1 = 보통, 세계수는 덜 받아 멀리서도 보인다)
         _PurifyFogScale("Purify Fog Scale", Float) = 1.0
-        // 맞았을 때 번쩍임: rgb 색, a 세기(0이면 없음). 코드가 MaterialPropertyBlock으로 넣는다.
+        // 튀어 오르는 나무의 번쩍임: rgb 색, a 세기(0이면 없음). TreePopRenderer의 번쩍임 재질만 쓴다.
         [HideInInspector] _HitFlash("Hit Flash", Color) = (1, 0, 0, 0)
+        // 1이면 맞은 나무 지도(TreeHitReactor)를 읽어 번쩍이고 흔들린다. 숲 나무 재질만 켠다(ForestModels).
+        [HideInInspector] _HitReact("Hit React", Float) = 0.0
         _Surface("__surface", Float) = 0.0
         _Blend("__blend", Float) = 0.0
         _Cull("__cull", Float) = 2.0
@@ -120,7 +122,7 @@ Shader "REROOT/Purify"
 
             // -------------------------------------
             // Shader Stages
-            #pragma vertex LitPassVertex
+            #pragma vertex PurifyLitPassVertex
             #pragma fragment PurifyLitPassFragment
 
             // -------------------------------------
@@ -183,6 +185,7 @@ Shader "REROOT/Purify"
 
             #include "PurifyLitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+            #include "PurifyHitReaction.hlsl"
             #include "PurifyForwardPass.hlsl"
             ENDHLSL
         }

@@ -1,4 +1,4 @@
-// REROOT 숲 정화: URP LitInput.hlsl 복사본. 재질 값 묶음(UnityPerMaterial)에 정화 세기(_PurifyStrength), 안개 받는 정도(_PurifyFogScale), 맞은 번쩍임(_HitFlash)만 더했다(SRP Batcher 유지).
+// REROOT 숲 정화: URP LitInput.hlsl 복사본. 재질 값 묶음(UnityPerMaterial)에 정화 세기(_PurifyStrength), 안개 받는 정도(_PurifyFogScale), 맞은 번쩍임(_HitFlash), 맞은 나무 지도를 읽을지(_HitReact)만 더했다(SRP Batcher 유지).
 #ifndef UNIVERSAL_LIT_INPUT_INCLUDED
 #define UNIVERSAL_LIT_INPUT_INCLUDED
 
@@ -36,6 +36,7 @@ UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 half _PurifyStrength;
 half _PurifyFogScale;
 half4 _HitFlash;
+half _HitReact;
 CBUFFER_END
 
 // NOTE: Do not ifdef the properties for dots instancing, but ifdef the actual usage.

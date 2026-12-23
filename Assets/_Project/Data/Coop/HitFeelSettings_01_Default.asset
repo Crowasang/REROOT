@@ -14,3 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HitFeelSettings
   _hitStopSeconds: 0.05
   _hitStopMaxRatio: 0.12
+  _treeFlashColor: {r: 1, g: 0.86, b: 0.62, a: 1}
+  _treeFlashStrength: 0.3
+  _treeFlashSeconds: 0.15
+  _treeShakeSeconds: 0.15
+  _treeShakeDistance: 0.3

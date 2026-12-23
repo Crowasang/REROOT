@@ -1,102 +1,74 @@
 using NUnit.Framework;
-using UnityEditor;
 using UnityEngine;
 
-// 같은 프리팹(모델)을 스테이지마다 다른 TreeData(체력·보상)로 꺼낼 수 있는지 확인한다.
+// 길을 막는 나무 풀: 나무 종류마다 따로 돌려 쓰고, 모습은 ForestInstanceRenderer가 그리므로 렌더러는 만들지 않는다.
 public class TreePoolTests
 {
-    private GameObject _prefabObject;
+    private GameObject _willow;
+    private GameObject _birch;
     private GameObject _root;
-    private TreeData _weakData;
-    private TreeData _strongData;
     private TreePool _pool;
 
     [SetUp]
     public void SetUp()
     {
-        _prefabObject = CreateTreePrefab();
-        _weakData = CreateData(10, 5, _prefabObject.GetComponent<Trees>());
-        _strongData = CreateData(500, 40, _prefabObject.GetComponent<Trees>());
+        _willow = CreateTreePrefab("Willow");
+        _birch = CreateTreePrefab("Birch");
         _root = new GameObject("TreeRoot");
-        _pool = new TreePool(_root.transform, 4, 8, null);
+        _pool = new TreePool(_root.transform, 4, 8);
     }
 
     [TearDown]
     public void TearDown()
     {
         Object.DestroyImmediate(_root);
-        Object.DestroyImmediate(_prefabObject);
-        Object.DestroyImmediate(_weakData);
-        Object.DestroyImmediate(_strongData);
+        Object.DestroyImmediate(_willow);
+        Object.DestroyImmediate(_birch);
     }
 
     [Test]
-    public void Get_넘긴_데이터의_체력과_보상을_쓴다()
+    public void Get_프리팹과_같은_캡슐만_있고_렌더러는_없다()
     {
-        Trees _tree = _pool.Get(_strongData);
+        CapsuleCollider _source = _willow.GetComponent<CapsuleCollider>();
+        _source.radius = 0.3f;
+        _source.height = 2f;
+        _source.center = Vector3.up;
 
-        Assert.AreSame(_strongData, _tree.Data);
-        Assert.AreEqual(500, _tree.CurrentHp);
-        Assert.AreEqual(40, _tree.Data.Reward);
+        CapsuleCollider _tree = _pool.Get(_willow.GetComponent<Trees>());
+
+        Assert.IsTrue(_tree.enabled);
+        Assert.AreEqual((0.3f, 2f, Vector3.up), (_tree.radius, _tree.height, _tree.center));
+        Assert.IsNull(_tree.GetComponentInChildren<Renderer>());
     }
 
     [Test]
-    public void Get_같은_프리팹이라도_데이터마다_체력이_다르다()
+    public void Get_풀에_돌려준_나무를_다시_쓴다()
     {
-        Trees _weak = _pool.Get(_weakData);
-        Trees _strong = _pool.Get(_strongData);
+        CapsuleCollider _tree = _pool.Get(_willow.GetComponent<Trees>());
+        _pool.Release(_tree);
+        Assert.IsFalse(_tree.enabled);
 
-        Assert.AreEqual(10, _weak.CurrentHp);
-        Assert.AreEqual(500, _strong.CurrentHp);
+        Assert.AreSame(_tree, _pool.Get(_willow.GetComponent<Trees>()));
+        Assert.IsTrue(_tree.enabled);
     }
 
     [Test]
-    public void Get_풀에_돌려준_나무를_다른_데이터로_다시_꺼내면_새_데이터를_쓴다()
+    public void Get_다른_종류는_다른_풀에서_나온다()
     {
-        Trees _tree = _pool.Get(_weakData);
+        CapsuleCollider _tree = _pool.Get(_willow.GetComponent<Trees>());
         _pool.Release(_tree);
 
-        Trees _reused = _pool.Get(_strongData);
-
-        Assert.AreSame(_tree, _reused);
-        Assert.AreSame(_strongData, _reused.Data);
-        Assert.AreEqual(500, _reused.CurrentHp);
+        Assert.AreNotSame(_tree, _pool.Get(_birch.GetComponent<Trees>()));
     }
 
-    private static GameObject CreateTreePrefab()
+    private static GameObject CreateTreePrefab(string _name)
     {
-        GameObject _object = new("TreePrefab");
-        BoxCollider _collider = _object.AddComponent<BoxCollider>();
-
+        GameObject _object = new(_name);
+        _object.AddComponent<CapsuleCollider>();
+        _object.AddComponent<StandardTree>();
         GameObject _visual = new("Visual");
         _visual.transform.SetParent(_object.transform);
-
-        GameObject _hpBarObject = new("HpBar");
-        _hpBarObject.transform.SetParent(_object.transform);
-        TreeHpBar _hpBar = _hpBarObject.AddComponent<TreeHpBar>();
-
-        TreeView _view = _object.AddComponent<TreeView>();
-        SerializedObject _viewSerialized = new(_view);
-        _viewSerialized.FindProperty("_visual").objectReferenceValue = _visual.transform;
-        _viewSerialized.FindProperty("_hpBar").objectReferenceValue = _hpBar;
-        _viewSerialized.ApplyModifiedPropertiesWithoutUndo();
-
-        StandardTree _tree = _object.AddComponent<StandardTree>();
-        SerializedObject _treeSerialized = new(_tree);
-        _treeSerialized.FindProperty("_collider").objectReferenceValue = _collider;
-        _treeSerialized.FindProperty("_view").objectReferenceValue = _view;
-        _treeSerialized.ApplyModifiedPropertiesWithoutUndo();
+        _visual.AddComponent<MeshRenderer>();
         return _object;
-    }
-
-    private static TreeData CreateData(int _maxHp, int _reward, Trees _prefab)
-    {
-        TreeData _data = ScriptableObject.CreateInstance<TreeData>();
-        SerializedObject _serialized = new(_data);
-        _serialized.FindProperty("_maxHp").intValue = _maxHp;
-        _serialized.FindProperty("_reward").intValue = _reward;
-        _serialized.FindProperty("_prefab").objectReferenceValue = _prefab;
-        _serialized.ApplyModifiedPropertiesWithoutUndo();
-        return _data;
     }
 }

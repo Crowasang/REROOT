@@ -46,7 +46,7 @@ public class CoopLoadingReporterTests
         _localPlayer = new FakeLocalPlayer();
         _forestSync = new FakeForestSync();
         _nearTrees = new FakeNearTrees();
-        _reporter = new CoopLoadingReporter(_gate, _localPlayer, _forestSync, _nearTrees);
+        _reporter = new CoopLoadingReporter(_gate, _localPlayer, _forestSync, _nearTrees, System.Array.Empty<IEffectWarmup>());
         _reporter.Start();
     }
 
@@ -99,6 +99,30 @@ public class CoopLoadingReporterTests
 
         _nearTrees.Shown.TrySetResult();
         Assert.IsFalse(_gate.IsVisible.CurrentValue);
+    }
+
+    private sealed class BrokenWarmup : IEffectWarmup
+    {
+        public int Calls;
+
+        public void Warm(Vector3 _point, Vector3 _forward)
+        {
+            Calls++;
+            throw new System.InvalidOperationException("warm");
+        }
+    }
+
+    [Test]
+    public void BrokenWarmup_DoesNotStopOthers()
+    {
+        BrokenWarmup _first = new();
+        BrokenWarmup _second = new();
+        UnityEngine.TestTools.LogAssert.Expect(LogType.Exception, "InvalidOperationException: warm");
+        UnityEngine.TestTools.LogAssert.Expect(LogType.Exception, "InvalidOperationException: warm");
+
+        CoopLoadingReporter.WarmAll(new IEffectWarmup[] { _first, _second }, Vector3.zero, Vector3.forward);
+
+        Assert.AreEqual((1, 1), (_first.Calls, _second.Calls));
     }
 
     private void SpawnPlayer()

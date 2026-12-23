@@ -9,6 +9,7 @@ public sealed class ForestCountPresenter : IStartable, IDisposable
     private readonly ITreeCountView _view;
     private readonly ICoopRun _run;
     private readonly CoopSettings _settings;
+    // 한 프레임에 수십 그루가 쓰러져도 글자는 한 번만 다시 쓴다.
     private IDisposable _subscription;
 
     public ForestCountPresenter(ITreeCountView _view, ICoopRun _run, CoopSettings _settings)
@@ -20,7 +21,7 @@ public sealed class ForestCountPresenter : IStartable, IDisposable
 
     public void Start()
     {
-        _subscription = _run.TreesFelled.Subscribe(_felled => _view.SetTrees(_felled, _settings.TreeGoal));
+        _subscription = _run.TreesFelled.ThrottleLastFrame(1).Subscribe(_felled => _view.SetTrees(_felled, _settings.TreeGoal));
     }
 
     public void Dispose()

@@ -14,6 +14,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     public const string GRIND_PROMPT = "Press E to feed";
     public const string BAG_FULL_NOTICE = "Bag full - can't chop trees";
     public const string GATE_NOTICE_FORMAT = "Fell every tree to enter ({0} left)";
+    private const string DIGITS = "0123456789,./+-xKMBT ";
     public const string TREES_FORMAT = "{0} / {1}";
 
     [SerializeField] private GameObject _root;
@@ -52,34 +53,52 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     public void Construct(ILocalizationService _localization)
     {
         this._localization = _localization;
+        PrepareDigits();
         // 언어가 바뀌면 다시 번역해 그린다.
         _languageSubscription = _localization.Language.Subscribe(_ => Refresh());
+    }
+
+    // 게임 중 처음 나오는 숫자를 그때 굽느라 끊기지 않게 미리 굽는다. 에디터에서는 폰트 에셋이 바뀌므로 하지 않는다.
+    private void PrepareDigits()
+    {
+        if (Application.isEditor)
+        {
+            return;
+        }
+
+        foreach (TMP_Text _text in new[] { _moneyText, _treesText, _bagText })
+        {
+            if (_text != null && _text.font != null)
+            {
+                _text.font.TryAddCharacters(DIGITS);
+            }
+        }
     }
 
     public void SetTrees(int _felled, int _total)
     {
         _treesFelled = _felled;
         _treesTotal = _total;
-        Refresh();
+        RefreshTrees();
     }
 
     public void SetMoney(long _money)
     {
         this._money = _money;
-        Refresh();
+        RefreshMoney();
     }
 
     public void SetBackpack(int _count, int _capacity)
     {
         _bagCount = _count;
         _bagCapacity = _capacity;
-        Refresh();
+        RefreshBag();
     }
 
     public void SetGrindPrompt(bool _isVisible)
     {
         _promptText.gameObject.SetActive(_isVisible);
-        Refresh();
+        RefreshPrompt();
     }
 
     public void ShowBagFullNotice()
@@ -103,7 +122,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         }
 
         _noticeText.gameObject.SetActive(true);
-        Refresh();
+        RefreshNotice();
         _noticeCts?.Cancel();
         _noticeCts?.Dispose();
         _noticeCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
@@ -115,25 +134,54 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         _root.SetActive(_isVisible);
     }
 
+    // 언어가 바뀌었을 때만 모두 다시 그린다. 값이 바뀌면 그 글자만 고친다(글자 하나를 다시 짜는 값이 비싸다).
     private void Refresh()
     {
-        if (_localization == null)
-        {
-            return;
-        }
+        RefreshMoney();
+        RefreshTrees();
+        RefreshBag();
+        RefreshPrompt();
+        RefreshNotice();
+    }
 
-        _moneyText.text = ShortNumber.Format(_money);
-        PlaceIcon(_moneyText, _moneyIcon);
-        if (_treesText != null)
+    private void RefreshMoney()
+    {
+        if (_localization != null)
+        {
+            _moneyText.text = ShortNumber.Format(_money);
+            PlaceIcon(_moneyText, _moneyIcon);
+        }
+    }
+
+    private void RefreshTrees()
+    {
+        if (_localization != null && _treesText != null)
         {
             _treesText.text = string.Format(TREES_FORMAT, ShortNumber.Format(_treesFelled), ShortNumber.Format(_treesTotal));
             PlaceIcon(_treesText, _treesIcon);
         }
+    }
 
-        _bagText.text = _localization.Format(BAG_FORMAT, ShortNumber.Format(_bagCount), ShortNumber.Format(_bagCapacity));
-        PaintBag();
-        _promptText.text = _localization.Text(GRIND_PROMPT);
-        if (_noticeText != null)
+    private void RefreshBag()
+    {
+        if (_localization != null)
+        {
+            _bagText.text = _localization.Format(BAG_FORMAT, ShortNumber.Format(_bagCount), ShortNumber.Format(_bagCapacity));
+            PaintBag();
+        }
+    }
+
+    private void RefreshPrompt()
+    {
+        if (_localization != null)
+        {
+            _promptText.text = _localization.Text(GRIND_PROMPT);
+        }
+    }
+
+    private void RefreshNotice()
+    {
+        if (_localization != null && _noticeText != null)
         {
             _noticeText.text = _gateRemaining > 0
                 ? _localization.Format(GATE_NOTICE_FORMAT, ShortNumber.Format(_gateRemaining))

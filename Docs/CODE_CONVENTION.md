@@ -132,3 +132,4 @@ Assets/_Project/
   ```
 - 구독은 반드시 `.AddTo(this)`로 수명을 묶는다. 직접 만든 `ReactiveProperty`, `Subject`는 `OnDestroy`에서 `Dispose()` 한다.
 - 시스템끼리 직접 참조하는 대신 Observable로 연결한다. (예: 나무가 쓰러지면 재화, UI, 패시브가 각각 구독해서 반응)
+- 값이 있는 스트림에 `ThrottleFirstLastFrame`을 쓰지 않는다. R3 1.3.1은 값이 몰린 뒤 하나만 바뀌면 기본값(0)을 다시 내보낸다. 프레임마다 한 번만 받으려면 `ThrottleLastFrame(1)`을 쓴다(값을 안 보는 알림은 괜찮다).
