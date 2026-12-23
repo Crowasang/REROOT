@@ -145,4 +145,18 @@ public class ForestTests
         Assert.AreEqual(_forest.RewardFor(_near), _forest.RewardFor(_far));
         _forest.Dispose();
     }
+
+    // 배치를 기억해 두고 쓰므로, 숲이 바뀌면 옛 배치가 남지 않아야 한다.
+    [Test]
+    public void PlacementOf_새_숲을_깔면_옛_배치를_잊는다()
+    {
+        Forest _forest = TestForests.Create(1, _created, out _);
+        int _index = TestForests.StandingNear(_forest)[0];
+        Vector3 _old = _forest.PlacementOf(_index).Position;
+        Assert.AreEqual(_old, _forest.PlacementOf(_index).Position);
+
+        _forest.Spawn(_forest.Stage, 999);
+
+        Assert.AreNotEqual(_old, _forest.PlacementOf(_index).Position);
+    }
 }

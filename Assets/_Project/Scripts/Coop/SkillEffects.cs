@@ -3,8 +3,10 @@ using UnityEngine;
 using VContainer;
 
 // 스킬 연출을 모든 화면에 그리는 씬 NetworkObject. 서버의 스킬이 부르면 RPC로 모두에게 보내고, 각 화면은 뷰(번개, 길을 여는 도끼, 정화의 물결 고리)로 그린다.
-public class SkillEffects : NetworkBehaviour
+public class SkillEffects : NetworkBehaviour, IEffectWarmup
 {
+    private const float WARM_LANE = 4f;
+
     [SerializeField] private LightningBoltView _lightning;
     [SerializeField] private GiantAxeView _giantAxe;
     [SerializeField] private CleansingWaveRingView _cleansingWaveRing;
@@ -21,6 +23,30 @@ public class SkillEffects : NetworkBehaviour
     public void Construct(ILocalPlayer _localPlayer)
     {
         this._localPlayer = _localPlayer;
+    }
+
+    /// <summary>스킬 연출을 이 화면에만 한 번씩 그려 둔다(로딩 화면 뒤).</summary>
+    public void Warm(Vector3 _point, Vector3 _forward)
+    {
+        if (_lightning != null)
+        {
+            _lightning.Play(new[] { _point }, new[] { _point }, new[] { _point + _forward });
+        }
+
+        if (_giantAxe != null && GiantAxeLane.TryCreate(_point, _forward, WARM_LANE, WARM_LANE, out GiantAxeLane _lane))
+        {
+            _giantAxe.Warm(_lane);
+        }
+
+        if (_cleansingWaveRing != null)
+        {
+            _cleansingWaveRing.Warm(_point);
+        }
+
+        if (_warpBurst != null)
+        {
+            BurstWarp(_point);
+        }
     }
 
     /// <summary>서버에서만 부른다. strikes는 맞은 나무 밑동, chainFrom/chainTo는 튄 번개(같은 길이).</summary>

@@ -4,6 +4,9 @@ using UnityEngine;
 /// <summary>프리팹마다 ForestModel을 하나만 만들어 나눠 준다. 프리팹은 메시 하나·재질 하나다.</summary>
 public sealed class ForestModels
 {
+    // 나무 재질만 맞은 나무 지도(TreeHitReactor)를 읽는다. 소품은 같은 칸 나무가 맞아도 가만히 있는다.
+    private static readonly int HIT_REACT_ID = Shader.PropertyToID("_HitReact");
+
     private readonly PurifyMaterials _purify;
     private readonly Dictionary<GameObject, ForestModel> _models = new();
 
@@ -14,7 +17,19 @@ public sealed class ForestModels
 
     public ForestModel Get(TreeData _data)
     {
-        return _data != null && _data.Prefab != null ? Get(_data.Prefab.gameObject) : null;
+        if (_data == null || _data.Prefab == null)
+        {
+            return null;
+        }
+
+        bool _isNew = !_models.ContainsKey(_data.Prefab.gameObject);
+        ForestModel _model = Get(_data.Prefab.gameObject);
+        if (_isNew && _model != null && _model.Material.HasFloat(HIT_REACT_ID))
+        {
+            _model.Material.SetFloat(HIT_REACT_ID, 1f);
+        }
+
+        return _model;
     }
 
     /// <summary>프리팹의 모델. 프리팹이 없거나 메시·재질이 없으면 null.</summary>

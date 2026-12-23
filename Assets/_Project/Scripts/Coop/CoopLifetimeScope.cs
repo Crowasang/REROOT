@@ -237,7 +237,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<CrewDirector>().WithParameter(_crewWorkerPrefab);
         _builder.Register<SplinterSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.Register<LightningSkill>(Lifetime.Singleton).As<ISwingSkill>();
-        _builder.RegisterComponent(_skillEffects);
+        _builder.RegisterComponent(_skillEffects).AsSelf().As<IEffectWarmup>();
         _builder.RegisterComponent(_cleansingWaveRing).AsSelf().As<ICleansingWaveCasts>();
         _builder.RegisterBuildCallback(_container => _container.Resolve<CleansingWaveRingView>());
 
@@ -258,18 +258,18 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.Register<LocalPlayerRegistry>(Lifetime.Singleton).AsSelf().AsImplementedInterfaces();
 
         // 씬 오브젝트
-        // 숲은 번호로 도는 데이터(Forest), 근처 나무 오브젝트는 TreeSpawner가 꺼낸다.
+        // 숲은 번호로 도는 데이터(Forest), 모습은 ForestInstanceRenderer, 둘레의 길 막는 콜라이더는 TreeSpawner가 맡는다.
         _builder.Register<Forest>(Lifetime.Singleton).As<IForest>().AsSelf();
         _builder.Register<RelicTracker>(Lifetime.Singleton).As<IRelics>();
         _builder.RegisterEntryPoint<RelicSeedRewarder>();
         // 숲 재질의 정화 복제본. 가까운 나무·먼 나무·바닥이 같은 복제본을 쓴다.
         _builder.Register<PurifyMaterials>(Lifetime.Singleton);
         _builder.Register<ForestModels>(Lifetime.Singleton);
-        _builder.RegisterComponent(_treeSpawner).AsSelf().As<INearTrees>();
-        _builder.RegisterComponent(_forestInstanceRenderer);
+        _builder.RegisterComponent(_treeSpawner).AsSelf();
+        _builder.RegisterComponent(_forestInstanceRenderer).AsSelf().As<INearTrees>();
         _builder.RegisterComponent(_spawnPoint).AsImplementedInterfaces();
         _builder.RegisterComponent(_lobbyCamera);
-        _builder.RegisterComponent(_treeFellEffectPlayer);
+        _builder.RegisterComponent(_treeFellEffectPlayer).AsSelf().As<IEffectWarmup>();
         // 아무도 가져다 쓰지 않으므로 컨테이너가 만들어지면 바로 꺼내 [Inject]가 실행되게 한다.
         _builder.RegisterBuildCallback(_container => _container.Resolve<TreeFellEffectPlayer>());
         _builder.RegisterBuildCallback(_container => _container.Resolve<ForestInstanceRenderer>());
@@ -310,6 +310,8 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<ForestMapPresenter>();
         _builder.RegisterEntryPoint<LogPullPresenter>();
         _builder.RegisterEntryPoint<HitFeelPresenter>();
+        // 맞은 나무 번쩍임·흔들림(맞은 시각만 적고 셰이더가 그린다)
+        _builder.RegisterEntryPoint<TreeHitReactor>();
         _builder.RegisterEntryPoint<CoopCursorLock>().As<ICoopCursor>();
         _builder.RegisterEntryPoint<LeavePresenter>();
         _builder.RegisterEntryPoint<SettingsPresenter>();

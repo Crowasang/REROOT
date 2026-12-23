@@ -16,6 +16,8 @@ public sealed class TreePopRenderer : IDisposable
     // 도는 중심 높이(나무 키의 비율)
     private const float PIVOT_RATIO = 0.4f;
     private static readonly int HIT_FLASH_ID = Shader.PropertyToID("_HitFlash");
+    // 튀는 나무는 제 칸을 떠나므로 맞은 나무 지도(TreeHitReactor)를 읽지 않는다. 읽으면 지나가는 칸의 맞은 시각에 번쩍인다.
+    private static readonly int HIT_REACT_ID = Shader.PropertyToID("_HitReact");
 
     private readonly struct Pop
     {
@@ -40,6 +42,7 @@ public sealed class TreePopRenderer : IDisposable
         // 거리 구간마다 하나씩
         public readonly List<Matrix4x4>[] Normal;
         public readonly List<Matrix4x4>[] Flash;
+        public Material Material;
         public Material FlashMaterial;
 
         public Group(int _bandCount)
@@ -83,7 +86,7 @@ public sealed class TreePopRenderer : IDisposable
 
         if (!_groups.TryGetValue(_model, out Group _group))
         {
-            _group = new Group(_effect.PopDetailDistances.Count + 1) { FlashMaterial = new Material(_model.Material) { name = _model.Material.name + " (Flash)" } };
+            _group = new Group(_effect.PopDetailDistances.Count + 1) { Material = CloneOf(_model, " (Pop)"), FlashMaterial = CloneOf(_model, " (Flash)") };
             Color _color = _effect.PopFlashColor;
             _group.FlashMaterial.SetColor(HIT_FLASH_ID, new Color(_color.r, _color.g, _color.b, _effect.PopFlashStrength));
             _groups.Add(_model, _group);
@@ -137,10 +140,17 @@ public sealed class TreePopRenderer : IDisposable
             for (int _band = 0; _band < _group.Normal.Length; _band++)
             {
                 int _lod = TreePopDetail.Lod(_band, _popCount, _effect.PopCrowdCount, _mesh.lodCount);
-                DrawAll(_mesh, _entry.Key.Material, _group.Normal[_band], _bounds, _lod, _band == 0);
+                DrawAll(_mesh, _group.Material, _group.Normal[_band], _bounds, _lod, _band == 0);
                 DrawAll(_mesh, _group.FlashMaterial, _group.Flash[_band], _bounds, _lod, _band == 0);
             }
         }
+    }
+
+    private static Material CloneOf(ForestModel _model, string _suffix)
+    {
+        Material _clone = new(_model.Material) { name = _model.Material.name + _suffix };
+        _clone.SetFloat(HIT_REACT_ID, 0f);
+        return _clone;
     }
 
     private static void Clear(List<Matrix4x4>[] _lists)
@@ -184,6 +194,7 @@ public sealed class TreePopRenderer : IDisposable
     {
         foreach (Group _group in _groups.Values)
         {
+            Object.Destroy(_group.Material);
             Object.Destroy(_group.FlashMaterial);
         }
 

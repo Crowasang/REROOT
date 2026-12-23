@@ -22,13 +22,14 @@ half3 PurifyAlbedo(half3 _albedo, float3 _positionWS)
 
 // LitForwardPass.hlsl의 LitPassFragment와 같고, 표면 albedo만 정화 색으로 물들인다.
 void PurifyLitPassFragment(
-    Varyings input
+    PurifyVaryings purifyInput
     , out half4 outColor : SV_Target0
 #ifdef _WRITE_RENDERING_LAYERS
     , out uint outRenderingLayers : SV_Target1
 #endif
 )
 {
+    Varyings input = purifyInput.lit;
     UNITY_SETUP_INSTANCE_ID(input);
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
@@ -65,6 +66,7 @@ void PurifyLitPassFragment(
     color.rgb = lerp(color.rgb, MixFog(color.rgb, inputData.fogCoord), _PurifyFogScale);
     // 맞은 나무 번쩍임: 정화 보라·안개를 다 칠한 뒤 덮어서 그늘·오염 속에서도 빨갛게 보인다.
     color.rgb = lerp(color.rgb, _HitFlash.rgb, saturate(_HitFlash.a));
+    color.rgb = lerp(color.rgb, _TreeHitColor.rgb, saturate(purifyInput.hitFlash));
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
 
     outColor = color;

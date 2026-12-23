@@ -36,12 +36,8 @@ public class TreeFellEffect : ScriptableObject
     [SerializeField] private ParticleSystem _debrisPrefab;
     [Tooltip("치명타로 맞은 자리에 튀는 금빛 불꽃(쓰러지지 않아도). 비우면 안 나온다")]
     [SerializeField] private ParticleSystem _critSparkPrefab;
-    [Tooltip("파티클이 다 사라질 때까지 기다린 뒤 풀로 돌려보내는 시간(초)")]
-    [SerializeField, Min(0.1f)] private float _particleLifetime = 2f;
-    [Tooltip("파티클 풀의 처음 크기(종류마다)")]
-    [SerializeField, Min(1)] private int _poolDefaultCapacity = 16;
-    [Tooltip("파티클 풀이 가질 수 있는 최대 크기(종류마다)")]
-    [SerializeField, Min(1)] private int _poolMaxSize = 64;
+    [Tooltip("화면에 함께 떠 있을 수 있는 묶음 수(종류마다). 넘치면 새로 뿌리지 않는다.")]
+    [SerializeField, Min(1)] private int _maxBursts = 48;
 
     public float Duration => _duration;
     public float PopHeight => _popHeight;
@@ -59,7 +55,5 @@ public class TreeFellEffect : ScriptableObject
     public ParticleSystem DustPrefab => _dustPrefab;
     public ParticleSystem DebrisPrefab => _debrisPrefab;
     public ParticleSystem CritSparkPrefab => _critSparkPrefab;
-    public float ParticleLifetime => _particleLifetime;
-    public int PoolDefaultCapacity => _poolDefaultCapacity;
-    public int PoolMaxSize => _poolMaxSize;
+    public int MaxBursts => _maxBursts;
 }

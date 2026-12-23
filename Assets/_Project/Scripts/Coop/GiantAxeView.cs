@@ -5,6 +5,7 @@ using UnityEngine.Pool;
 using VContainer;
 
 // 길을 여는 도끼 연출(모든 화면). 손에 든 도끼와 같은 모델이 거대하게 솟았다가 한 번 내리찍고, 땅이 앞으로 갈라지며 흙먼지가 인다.
+// 쉬는 도끼와 갈라진 자국은 끄지 않고 땅속에 두고, 색은 자국마다 가진 재질에 넣는다(CleansingWaveRingView와 같은 까닭).
 // 판정은 서버의 PlayerGiantAxe가 하고, SkillEffects가 RPC로 받은 길만 넘겨준다. 동시에 여러 명이 써도 되게 풀에서 꺼낸다.
 public class GiantAxeView : MonoBehaviour, IGiantAxeImpacts
 {
@@ -23,6 +24,7 @@ public class GiantAxeView : MonoBehaviour, IGiantAxeImpacts
     private const float CRACK_HEIGHT = 0.06f;
     // 갈라진 자국은 마지막 이 비율 동안 흐려진다.
     private const float CRACK_FADE = 0.5f;
+    private const float WARM_SECONDS = 0.2f;
     private static readonly int COLOR_ID = Shader.PropertyToID("_Color");
 
     [Tooltip("정점 색을 쓰는 투명 unlit(Sprites/Default)")]
@@ -33,7 +35,6 @@ public class GiantAxeView : MonoBehaviour, IGiantAxeImpacts
     private readonly Subject<GiantAxeLane> _onImpact = new();
     private ObjectPool<Transform> _axes;
     private ObjectPool<MeshRenderer> _cracks;
-    private MaterialPropertyBlock _block;
     private Mesh _crackMesh;
     private IAxeTier _axeTier;
     private AxeSkinSettings _axeSkins;
@@ -51,11 +52,10 @@ public class GiantAxeView : MonoBehaviour, IGiantAxeImpacts
 
     private void Awake()
     {
-        _block = new MaterialPropertyBlock();
-        _axes = new ObjectPool<Transform>(CreateAxe, _axe => _axe.gameObject.SetActive(true),
-            _axe => _axe.gameObject.SetActive(false), _axe => Destroy(_axe.gameObject), false, 1, 4);
-        _cracks = new ObjectPool<MeshRenderer>(CreateCrack, _crack => _crack.gameObject.SetActive(true),
-            _crack => _crack.gameObject.SetActive(false), _crack => Destroy(_crack.gameObject), false, 1, 4);
+        _axes = new ObjectPool<Transform>(CreateAxe, null, _axe => _axe.position = ForestRendererPool.PARKED,
+            DestroyAxe, false, 1, 4);
+        _cracks = new ObjectPool<MeshRenderer>(CreateCrack, null, _crack => _crack.transform.position = ForestRendererPool.PARKED,
+            DestroyCrack, false, 1, 4);
     }
 
     private void OnDestroy()
@@ -128,8 +128,40 @@ public class GiantAxeView : MonoBehaviour, IGiantAxeImpacts
         _crack.transform.localScale = new Vector3(_lane.Width, 1f, Mathf.Max(0.01f, _front));
         Color _color = _settings.CrackColor;
         _color.a *= Mathf.Clamp01((1f - _progress) / CRACK_FADE);
-        _block.SetColor(COLOR_ID, _color);
-        _crack.SetPropertyBlock(_block);
+        _crack.sharedMaterial.SetColor(COLOR_ID, _color);
+    }
+
+    /// <summary>로딩 화면 뒤에서 한 번 그려 둔다. 처음 쓰는 순간 모델을 만드느라 끊기지 않게 한다(소리·흔들림·판정 없음).</summary>
+    public void Warm(GiantAxeLane _lane)
+    {
+        Transform _axe = _axes.Get();
+        PoseAxe(_axe, _lane, _settings.ImpactSeconds);
+        MeshRenderer _crack = _cracks.Get();
+        _crack.transform.SetPositionAndRotation(_lane.Origin, Quaternion.LookRotation(_lane.Forward, Vector3.up));
+        ShowCrack(_crack, _lane, _lane.Length, 0f);
+        EmitDust(_lane, 0f, 1f);
+        DOVirtual.DelayedCall(WARM_SECONDS, () =>
+        {
+            _axes.Release(_axe);
+            _cracks.Release(_crack);
+        }).SetTarget(this);
+    }
+
+    private static void DestroyAxe(Transform _axe)
+    {
+        if (_axe != null)
+        {
+            Destroy(_axe.gameObject);
+        }
+    }
+
+    private static void DestroyCrack(MeshRenderer _crack)
+    {
+        if (_crack != null)
+        {
+            Destroy(_crack.sharedMaterial);
+            Destroy(_crack.gameObject);
+        }
     }
 
     // 지난 프레임부터 지금까지 갈라진 구간에 흙먼지를 놓는다. 긴 길에서도 개수는 파티클 시스템의 최대 수가 막는다.
@@ -173,7 +205,7 @@ public class GiantAxeView : MonoBehaviour, IGiantAxeImpacts
         _object.transform.SetParent(transform, false);
         _object.AddComponent<MeshFilter>().sharedMesh = _crackMesh;
         MeshRenderer _renderer = _object.AddComponent<MeshRenderer>();
-        _renderer.sharedMaterial = _crackMaterial;
+        _renderer.sharedMaterial = new Material(_crackMaterial);
         _renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         _renderer.receiveShadows = false;
         return _renderer;

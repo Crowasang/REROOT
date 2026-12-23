@@ -1,57 +1,52 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 using Object = UnityEngine.Object;
 
-// 나무 오브젝트 풀. 나무 종류(프리팹)마다 풀을 따로 두고, 꺼낸 인스턴스가 어느 풀 소속인지 기억한다.
+// 길을 막는 나무 콜라이더 풀. 나무 종류(프리팹)마다 풀을 따로 두고, 프리팹의 캡슐 콜라이더만 베낀 빈 오브젝트를 쓴다.
+// 모습은 ForestInstanceRenderer가 그리므로 렌더러는 만들지 않는다(렌더러가 켜지고 꺼지면 숲 전체 그리기 목록이 다시 만들어진다).
 public sealed class TreePool
 {
     private readonly Transform _root;
     private readonly int _defaultCapacity;
     private readonly int _maxSize;
-    private readonly Action<Trees> _onCreated;
 
-    private readonly Dictionary<Trees, ObjectPool<Trees>> _poolByPrefab = new();
-    private readonly Dictionary<Trees, ObjectPool<Trees>> _poolByInstance = new();
+    private readonly Dictionary<Trees, ObjectPool<CapsuleCollider>> _poolByPrefab = new();
+    private readonly Dictionary<CapsuleCollider, ObjectPool<CapsuleCollider>> _poolByInstance = new();
 
-    // onCreated: 인스턴스를 처음 만들 때 한 번만 호출된다. 재사용되는 인스턴스에 구독을 걸 때 쓴다.
-    public TreePool(Transform _root, int _defaultCapacity, int _maxSize, Action<Trees> _onCreated)
+    public TreePool(Transform _root, int _defaultCapacity, int _maxSize)
     {
         this._root = _root;
         this._defaultCapacity = _defaultCapacity;
         this._maxSize = _maxSize;
-        this._onCreated = _onCreated;
     }
 
-    // 데이터의 프리팹(모델) 풀에서 꺼내고, 체력·보상은 넘긴 데이터로 맞춘다.
-    public Trees Get(TreeData _data)
+    /// <summary>이 나무 모양의 길 막는 콜라이더를 꺼낸다. 프리팹에 캡슐이 없으면 null.</summary>
+    public CapsuleCollider Get(Trees _prefab)
     {
-        Trees _tree = GetPool(_data.Prefab).Get();
-        _tree.Bind(-1, _data, _data.MaxHp);
-        return _tree;
+        return _prefab.TryGetComponent(out CapsuleCollider _source) ? GetPool(_prefab, _source).Get() : null;
     }
 
-    public void Release(Trees _tree)
+    public void Release(CapsuleCollider _collider)
     {
-        _poolByInstance[_tree].Release(_tree);
+        _poolByInstance[_collider].Release(_collider);
     }
 
-    private ObjectPool<Trees> GetPool(Trees _prefab)
+    private ObjectPool<CapsuleCollider> GetPool(Trees _prefab, CapsuleCollider _source)
     {
-        if (_poolByPrefab.TryGetValue(_prefab, out ObjectPool<Trees> _pool))
+        if (_poolByPrefab.TryGetValue(_prefab, out ObjectPool<CapsuleCollider> _pool))
         {
             return _pool;
         }
 
-        _pool = new ObjectPool<Trees>(
-            createFunc: () => Create(_prefab, _pool),
-            actionOnGet: _tree => _tree.gameObject.SetActive(true),
-            actionOnRelease: _tree => _tree.gameObject.SetActive(false),
-            actionOnDestroy: _tree =>
+        _pool = new ObjectPool<CapsuleCollider>(
+            createFunc: () => Create(_source, _pool),
+            actionOnGet: _collider => _collider.enabled = true,
+            actionOnRelease: _collider => _collider.enabled = false,
+            actionOnDestroy: _collider =>
             {
-                _poolByInstance.Remove(_tree);
-                Object.Destroy(_tree.gameObject);
+                _poolByInstance.Remove(_collider);
+                Object.Destroy(_collider.gameObject);
             },
             defaultCapacity: _defaultCapacity,
             maxSize: _maxSize);
@@ -60,11 +55,17 @@ public sealed class TreePool
         return _pool;
     }
 
-    private Trees Create(Trees _prefab, ObjectPool<Trees> _pool)
+    private CapsuleCollider Create(CapsuleCollider _source, ObjectPool<CapsuleCollider> _pool)
     {
-        Trees _tree = Object.Instantiate(_prefab, _root);
-        _poolByInstance.Add(_tree, _pool);
-        _onCreated?.Invoke(_tree);
-        return _tree;
+        GameObject _object = new("TreeCollider") { layer = _source.gameObject.layer };
+        _object.transform.SetParent(_root, false);
+        CapsuleCollider _collider = _object.AddComponent<CapsuleCollider>();
+        _collider.center = _source.center;
+        _collider.radius = _source.radius;
+        _collider.height = _source.height;
+        _collider.direction = _source.direction;
+        _collider.sharedMaterial = _source.sharedMaterial;
+        _poolByInstance.Add(_collider, _pool);
+        return _collider;
     }
 }
