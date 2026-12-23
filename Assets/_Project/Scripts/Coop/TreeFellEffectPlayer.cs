@@ -44,7 +44,7 @@ public class TreeFellEffectPlayer : MonoBehaviour
         _debrisPool = CreatePool(_effect.DebrisPrefab);
         _critPool = CreatePool(_effect.CritSparkPrefab);
         _pops = new TreePopRenderer(_effect, gameObject.layer);
-        Observable.EveryUpdate().Subscribe(_ => _pops.Draw(Time.time)).AddTo(this);
+        Observable.EveryUpdate().Subscribe(_ => _pops.Draw(Time.time, ViewerPosition)).AddTo(this);
 
         _forest.OnTreeHit
             .Where(_hit => _hit.IsFelled)
@@ -58,6 +58,15 @@ public class TreeFellEffectPlayer : MonoBehaviour
             .Where(_hit => _hit.IsCritical)
             .Subscribe(PlayCrit)
             .AddTo(this);
+    }
+
+    private Vector3 ViewerPosition
+    {
+        get
+        {
+            Component _viewer = _localPlayer.Player.CurrentValue;
+            return _viewer != null ? _viewer.transform.position : transform.position;
+        }
     }
 
     private void OnDestroy()
@@ -100,8 +109,7 @@ public class TreeFellEffectPlayer : MonoBehaviour
     // 한꺼번에 수천 그루가 쓰러지는 후반에는 풀 최대 크기만큼만 띄운다(넘으면 만들고 부수느라 화면이 멈칫한다).
     private void Play(ForestHit _hit)
     {
-        Component _viewer = _localPlayer.Player.CurrentValue;
-        Vector3 _away = _hit.Position - (_viewer != null ? _viewer.transform.position : transform.position);
+        Vector3 _away = _hit.Position - ViewerPosition;
         _away.y = 0f;
         if (_away.sqrMagnitude > _render.ViewDistance * _render.ViewDistance)
         {

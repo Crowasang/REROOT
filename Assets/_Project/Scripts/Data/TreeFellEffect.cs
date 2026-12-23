@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 베인 나무가 튀어 오르며 사라지는 연출(TreePopRenderer)의 수치와 파티클 프리팹. TreeFellEffectPlayer가 쓴다.
@@ -25,6 +26,10 @@ public class TreeFellEffect : ScriptableObject
     [SerializeField, Min(0f)] private float _popFlashSeconds = 0.05f;
     [Tooltip("한꺼번에 튀는 나무 수 상한. 넘는 나무는 그냥 사라진다.")]
     [SerializeField, Min(0)] private int _popMaxCount = 600;
+    [Tooltip("멀수록 단순하게 그리는 거리(m, 가까운 것부터). 첫 거리 안쪽만 그림자를 그린다")]
+    [SerializeField] private float[] _popDetailDistances = { 10f, 20f, 40f };
+    [Tooltip("한꺼번에 이만큼 튀면 한 단계, 4배면 두 단계 더 단순하게 그린다")]
+    [SerializeField, Min(1)] private int _popCrowdCount = 60;
 
     [Header("파티클 프리팹")]
     [SerializeField] private ParticleSystem _dustPrefab;
@@ -49,6 +54,8 @@ public class TreeFellEffect : ScriptableObject
     public float PopFlashStrength => _popFlashStrength;
     public float PopFlashSeconds => _popFlashSeconds;
     public int PopMaxCount => _popMaxCount;
+    public IReadOnlyList<float> PopDetailDistances => _popDetailDistances;
+    public int PopCrowdCount => _popCrowdCount;
     public ParticleSystem DustPrefab => _dustPrefab;
     public ParticleSystem DebrisPrefab => _debrisPrefab;
     public ParticleSystem CritSparkPrefab => _critSparkPrefab;

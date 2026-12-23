@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using DG.Tweening;
+using R3;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 // 분쇄기에 목재를 넣는 연출(모든 화면). 실제 양은 서버가 정하고, 이 뷰는 보이기만 한다.
 // GrinderMachine이 알려 주면 통나무가 넣은 사람의 등(가방)에서 어깨 위로 솟아 투입구로 떨어진다(갈리는 연출은 없다).
 // 넣은 본인 화면은 머리 위 뒤에서 출발해 화면 위쪽으로 넘어와 투입구로 떨어진다(눈높이로 지나가면 눈앞에서 튀어나와 보인다).
-// 통나무는 풀에서 꺼내 쓰고(처음에 미리 만들어 둔다), 동시에 날아가는 개수를 제한한다.
+// 통나무는 자리만 가진 Transform을 풀에서 꺼내 쓰고(처음에 미리 만들어 둔다) FlyingLogDrawer가 그린다. 동시에 날아가는 개수를 제한한다.
 public class GrinderFeedView : MonoBehaviour
 {
     [Tooltip("날아갈 통나무 모양. 꺼진 채로 둔다.")]
@@ -43,7 +43,7 @@ public class GrinderFeedView : MonoBehaviour
     private readonly Stack<Transform> _pool = new();
     private readonly List<Transform> _active = new();
     private Vector3 _baseLocalScale = Vector3.one;
-    private bool _hasBaseScale;
+    private FlyingLogDrawer _drawer;
     private int _side = 1;
 
     private void Awake()
@@ -53,6 +53,9 @@ public class GrinderFeedView : MonoBehaviour
             return;
         }
 
+        _drawer = new FlyingLogDrawer(_logTemplate.GetComponent<MeshFilter>().sharedMesh,
+            _logTemplate.GetComponent<MeshRenderer>().sharedMaterial, _logTemplate.layer, true);
+        Observable.EveryUpdate(UnityFrameProvider.PreLateUpdate).Subscribe(_ => _drawer.Draw(_active)).AddTo(this);
         for (int i = 0; i < _prewarmCount; i++)
         {
             Transform _log = Create();
@@ -89,7 +92,6 @@ public class GrinderFeedView : MonoBehaviour
             _log.position = _back + _body.right * (_shoulderOffset * _side);
             _log.rotation = Random.rotation;
             _log.localScale = _baseLocalScale * _startScale;
-            _log.gameObject.SetActive(true);
 
             float _delay = i * _stagger;
             DOTween.Sequence()
@@ -104,20 +106,10 @@ public class GrinderFeedView : MonoBehaviour
 
     private Transform Create()
     {
-        Transform _log = Instantiate(_logTemplate, transform, true).transform;
-        if (!_hasBaseScale)
-        {
-            _baseLocalScale = _log.localScale;
-            _hasBaseScale = true;
-        }
-
-        // 작은 통나무가 잠깐 나는 것이라 그림자는 그리지 않는다.
-        foreach (Renderer _renderer in _log.GetComponentsInChildren<Renderer>(true))
-        {
-            _renderer.shadowCastingMode = ShadowCastingMode.Off;
-        }
-
-        _log.gameObject.SetActive(false);
+        Transform _log = new GameObject("FeedLog").transform;
+        _log.localScale = _logTemplate.transform.lossyScale;
+        _log.SetParent(transform, true);
+        _baseLocalScale = _log.localScale;
         return _log;
     }
 
@@ -130,7 +122,6 @@ public class GrinderFeedView : MonoBehaviour
 
     private void Release(Transform _log)
     {
-        _log.gameObject.SetActive(false);
         _active.Remove(_log);
         _pool.Push(_log);
     }
