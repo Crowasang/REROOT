@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using Unity.Collections;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 // 일꾼 모델의 점을 줄인 게임용 메시를 만든다. 뼈를 따라 움직이는 메시는 점마다 매 프레임 계산하므로 점 수가 곧 부담이다.
 // 얼굴(눈·코·입)은 줄이면 바로 티가 나서 원본 그대로 두고, 나머지만 유니티 메시 LOD 한 단계로 줄인다.
@@ -22,7 +20,7 @@ public static class CrewMeshReducer
         Mesh _body = Object.Instantiate(_source);
         _body.triangles = _rest.ToArray();
         MeshLodUtility.GenerateMeshLods(_body, 2);
-        _triangles.AddRange(ReadLod(_body, 1));
+        _triangles.AddRange(MeshLodSplitter.ReadTriangles(_body, 1));
         Object.DestroyImmediate(_body);
 
         Mesh _reduced = Compact(_source, _triangles);
@@ -78,49 +76,11 @@ public static class CrewMeshReducer
         }
     }
 
-    private static List<int> ReadLod(Mesh _mesh, int _level)
-    {
-        MeshLodRange _range = _mesh.GetLod(0, _level);
-        var _result = new List<int>((int)_range.indexCount);
-        using Mesh.MeshDataArray _data = Mesh.AcquireReadOnlyMeshData(_mesh);
-        if (_mesh.indexFormat == IndexFormat.UInt16)
-        {
-            NativeArray<ushort> _indices = _data[0].GetIndexData<ushort>();
-            for (int i = 0; i < _range.indexCount; i++)
-            {
-                _result.Add(_indices[(int)_range.indexStart + i]);
-            }
-        }
-        else
-        {
-            NativeArray<uint> _indices = _data[0].GetIndexData<uint>();
-            for (int i = 0; i < _range.indexCount; i++)
-            {
-                _result.Add((int)_indices[(int)_range.indexStart + i]);
-            }
-        }
-
-        return _result;
-    }
-
     // 삼각형이 쓰는 점만 남긴다.
     private static Mesh Compact(Mesh _source, List<int> _triangles)
     {
-        var _newIndex = new Dictionary<int, int>();
         var _kept = new List<int>();
-        int[] _remapped = new int[_triangles.Count];
-        for (int i = 0; i < _triangles.Count; i++)
-        {
-            if (!_newIndex.TryGetValue(_triangles[i], out int _index))
-            {
-                _index = _kept.Count;
-                _newIndex.Add(_triangles[i], _index);
-                _kept.Add(_triangles[i]);
-            }
-
-            _remapped[i] = _index;
-        }
-
+        int[] _remapped = MeshLodSplitter.Compact(_triangles, _kept);
         Vector3[] _vertices = _source.vertices;
         Vector3[] _normals = _source.normals;
         Vector2[] _uvs = _source.uv;

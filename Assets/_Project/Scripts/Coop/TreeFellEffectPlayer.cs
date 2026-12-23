@@ -58,6 +58,7 @@ public class TreeFellEffectPlayer : MonoBehaviour, IEffectWarmup
 
         TreePlacement _placement = new(_point, 0f, 1f, false);
         _pops.Add(_models.Get(_forest.DataFor(_placement)), _placement, _forward, Time.time);
+        _pops.Prepare(_models.Get(_forest.DataFor(_placement.AsRelic())));
         _dust?.Play(_point);
         _debris?.Play(_point);
         _chips?.Play(_point);
