@@ -25,6 +25,8 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private ForestMapSettings _forestMapSettings;
     [Tooltip("통나무 빨려 들어오기 수치(Data/Coop/LogPullSettings_01_Default)")]
     [SerializeField] private LogPullSettings _logPullSettings;
+    [Tooltip("황금 통나무 수치(Data/Coop/GoldenLogSettings_01_Default)")]
+    [SerializeField] private GoldenLogSettings _goldenLogSettings;
     [Tooltip("내가 벨 때의 손맛(멈칫·화면 튕김)")]
     [SerializeField] private HitFeelSettings _hitFeelSettings;
 
@@ -152,6 +154,12 @@ public class CoopLifetimeScope : LifetimeScope
                 "[CoopLifetimeScope] _logPullSettings가 비어 있다. Data/Coop/LogPullSettings_01_Default를 넣는다.");
         }
 
+        if (_goldenLogSettings == null)
+        {
+            throw new System.InvalidOperationException(
+                "[CoopLifetimeScope] _goldenLogSettings가 비어 있다. Data/Coop/GoldenLogSettings_01_Default를 넣는다.");
+        }
+
         if (_hitFeelSettings == null)
         {
             throw new System.InvalidOperationException(
@@ -201,6 +209,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterInstance(_relicSettings);
         _builder.RegisterInstance(_forestMapSettings);
         _builder.RegisterInstance(_logPullSettings);
+        _builder.RegisterInstance(_goldenLogSettings);
         _builder.RegisterInstance(_hitFeelSettings);
         _builder.RegisterInstance(_cleansingWaveSettings);
         _builder.RegisterInstance(_giantAxeSettings);
@@ -237,7 +246,8 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<CrewDirector>().WithParameter(_crewWorkerPrefab);
         _builder.Register<SplinterSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.Register<LightningSkill>(Lifetime.Singleton).As<ISwingSkill>();
-        _builder.RegisterComponent(_skillEffects).AsSelf().As<IEffectWarmup>();
+        _builder.Register<GoldenLogSkill>(Lifetime.Singleton).As<ISwingSkill>();
+        _builder.RegisterComponent(_skillEffects).AsSelf().As<IEffectWarmup>().As<IGoldenLogs>();
         _builder.RegisterComponent(_cleansingWaveRing).AsSelf().As<ICleansingWaveCasts>();
         _builder.RegisterBuildCallback(_container => _container.Resolve<CleansingWaveRingView>());
 

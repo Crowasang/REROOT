@@ -14,6 +14,9 @@ public interface ICoopHudView
     /// <summary>숲을 다 베기 전에 세계수 안개 경계에 왔을 때 잠깐 "숲을 다 베야 들어갈 수 있다(남은 나무 N그루)" 안내를 띄운다.</summary>
     void ShowGateNotice(int _remaining);
 
+    /// <summary>황금 통나무로 바로 받은 골드를 "+1.2K"처럼 잠깐 띄운다.</summary>
+    void ShowGoldenLog(long _gold);
+
     /// <summary>내 플레이어가 있을 때만 HUD를 보인다.</summary>
     void SetVisible(bool _isVisible);
 }

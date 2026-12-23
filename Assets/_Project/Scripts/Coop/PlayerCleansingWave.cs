@@ -132,7 +132,12 @@ public class PlayerCleansingWave : NetworkBehaviour, ICooldownSkill
 
         Vector3 _center = transform.position;
         _forest.QueryStanding(_center, _settings.Radius, _trees);
-        _queue.Begin(_center, _trees, _index => _forest.PlacementOf(_index).Position);
+        // 칸 중심으로 잰다. 흔들린 실제 자리(최대 0.6m 차이)까지 계산하면 7천 그루가 넘어 쓰는 순간이 튄다.
+        _queue.Begin(_center, _trees, _index =>
+        {
+            Vector2 _cell = _forest.Grid.CellCenter(_index);
+            return new Vector3(_cell.x, 0f, _cell.y);
+        });
         _startedAt = _now;
         _cooldown.Start(_now, _settings.CooldownSeconds);
         _readyAt.Value = _now + _cooldown.Remaining(_now);

@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: SeedUpgrade_14_HeadStart2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_head_start_2
-  _displayName: Sharp Roots II
-  _description: Attack range +20%
-  _icon: {fileID: 21300000, guid: 3b0bada6ace7bdf48ab8d290d88c1bbd, type: 3}
+  _displayName: Golden Log II
+  _description: Golden log chance +100%
+  _icon: {fileID: 21300000, guid: 00a468c331d164f4ea22c0e40d59ddc8, type: 3}
   _category: 0
   _currency: 1
   _maxLevel: 1
   _baseCost: 3
   _costGrowth: 1
+  _firstLevelCost: 0
   _effects:
-  - _stat: 3
-    _modifierType: 1
-    _valuePerLevel: 0.2
+  - _stat: 42
+    _modifierType: 0
+    _valuePerLevel: 0.02
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 87ee58d5c8fb23a4290d0472a29b7ec1, type: 2}
+  _requiresMaxedPrerequisites: 0
   _requiredRelics: 0

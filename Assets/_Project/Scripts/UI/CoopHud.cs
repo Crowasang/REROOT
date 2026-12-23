@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
 using R3;
 using TMPro;
 using UnityEngine;
@@ -36,6 +37,12 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     [Tooltip("나무 수 숫자 바로 앞에 붙는 나무 아이콘(나무 수 글자의 자식)")]
     [SerializeField] private RectTransform _treesIcon;
 
+    [Tooltip("황금 통나무로 받은 골드(+1.2K). 떠오르며 사라진다.")]
+    [SerializeField] private TMP_Text _goldenText;
+    [SerializeField, Min(0.1f)] private float _goldenSeconds = 1.1f;
+    [SerializeField, Min(0f)] private float _goldenRise = 60f;
+
+    private Vector2 _goldenHome;
     private ILocalizationService _localization;
     private IDisposable _languageSubscription;
     private long _money;
@@ -48,6 +55,15 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     private int _gateRemaining;
     private int _treesFelled;
     private int _treesTotal;
+
+    private void Awake()
+    {
+        if (_goldenText != null)
+        {
+            _goldenHome = _goldenText.rectTransform.anchoredPosition;
+            _goldenText.gameObject.SetActive(false);
+        }
+    }
 
     [Inject]
     public void Construct(ILocalizationService _localization)
@@ -66,7 +82,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
             return;
         }
 
-        foreach (TMP_Text _text in new[] { _moneyText, _treesText, _bagText })
+        foreach (TMP_Text _text in new[] { _moneyText, _treesText, _bagText, _goldenText })
         {
             if (_text != null && _text.font != null)
             {
@@ -111,6 +127,23 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     {
         _gateRemaining = _remaining;
         ShowNotice();
+    }
+
+    public void ShowGoldenLog(long _gold)
+    {
+        if (_goldenText == null)
+        {
+            return;
+        }
+
+        _goldenText.DOKill();
+        _goldenText.rectTransform.DOKill();
+        _goldenText.text = "+" + ShortNumber.Format(_gold);
+        _goldenText.alpha = 1f;
+        _goldenText.rectTransform.anchoredPosition = _goldenHome;
+        _goldenText.gameObject.SetActive(true);
+        _goldenText.rectTransform.DOAnchorPos(_goldenHome + Vector2.up * _goldenRise, _goldenSeconds).SetEase(Ease.OutCubic);
+        _goldenText.DOFade(0f, _goldenSeconds).SetEase(Ease.InQuad).OnComplete(() => _goldenText.gameObject.SetActive(false));
     }
 
     // 가운데 알림 글자칸 하나를 가방 가득·세계수 안개 경계가 같이 쓴다. 잠깐 보이고 사라진다.
@@ -226,6 +259,12 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
 
     private void OnDestroy()
     {
+        if (_goldenText != null)
+        {
+            _goldenText.DOKill();
+            _goldenText.rectTransform.DOKill();
+        }
+
         _noticeCts?.Cancel();
         _noticeCts?.Dispose();
         _languageSubscription?.Dispose();

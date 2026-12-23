@@ -12,15 +12,18 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
     private readonly ILocalPlayer _localPlayer;
     private readonly IGrindZone _grindZone;
     private readonly ICoopRun _run;
+    private readonly IGoldenLogs _goldenLogs;
     private readonly CompositeDisposable _disposables = new();
 
-    public CoopHudPresenter(ICoopHudView _view, ITeamMoney _teamMoney, ILocalPlayer _localPlayer, IGrindZone _grindZone, ICoopRun _run)
+    public CoopHudPresenter(ICoopHudView _view, ITeamMoney _teamMoney, ILocalPlayer _localPlayer, IGrindZone _grindZone, ICoopRun _run,
+        IGoldenLogs _goldenLogs)
     {
         this._view = _view;
         this._teamMoney = _teamMoney;
         this._localPlayer = _localPlayer;
         this._grindZone = _grindZone;
         this._run = _run;
+        this._goldenLogs = _goldenLogs;
     }
 
     /// <summary>HUD를 보일지. 내 플레이어가 있고 씨앗 심기 연출·크레딧(Planting)이 아닐 때만 보인다(엔딩 뒤 계속하기에서는 다시 보인다).</summary>
@@ -38,6 +41,8 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
         // 한 프레임에 여러 번 바뀌어도(한 번 휘둘러 수십 그루) 글자는 다음 프레임에 한 번만 다시 쓴다.
         // ThrottleFirstLastFrame은 쓰지 않는다: R3 1.3.1은 값이 몰린 뒤 하나만 바뀌면 0을 다시 내보낸다.
         _teamMoney.Money.ThrottleLastFrame(1).Subscribe(_view.SetMoney).AddTo(_disposables);
+
+        _goldenLogs.OnGoldenLog.Subscribe(_hit => _view.ShowGoldenLog(_hit.Gold)).AddTo(_disposables);
 
         // 내 플레이어가 바뀔 때마다 그 플레이어의 가방을 따라간다(없으면 0/0).
         _localPlayer.Player

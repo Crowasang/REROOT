@@ -11,6 +11,7 @@ using Object = UnityEngine.Object;
 
 // 통나무 빨려 들어오기(내 화면에서만). 내 가방 개수가 늘면, 근처에서 막 쓰러진 나무 자리에서 작은 통나무가
 // 튀어 올라 카메라 아래 가장자리로 날아와 사라진다. 고르는 계산은 LogPullPlanner, 수치는 LogPullSettings.
+// 황금 통나무(IGoldenLogs)는 금색으로 더 크고 천천히 날아온다.
 // 네트워크로 주고받는 것은 없다: 숲 쓰러짐(IForest.OnTreeFelled)과 가방 개수(NetworkVariable)는 이미 모든 화면에 온다.
 public sealed class LogPullPresenter : IStartable, IDisposable, IEffectWarmup
 {
@@ -19,15 +20,18 @@ public sealed class LogPullPresenter : IStartable, IDisposable, IEffectWarmup
     private readonly LogPullSettings _settings;
     private readonly IAudioService _audio;
     private readonly IStatService _stats;
+    private readonly IGoldenLogs _goldenLogs;
+    private readonly GoldenLogSettings _goldenSettings;
     private readonly CompositeDisposable _disposables = new();
     private readonly List<Vector3> _starts = new();
-    private readonly List<(Transform Log, Tween Tween)> _flying = new();
+    private readonly List<(Transform Log, Tween Tween, FlyingLogDrawer Drawer)> _flying = new();
     private readonly CancellationTokenSource _cts = new();
 
     private LogPullPlanner _planner;
     private ObjectPool<Transform> _pool;
     private GameObject _root;
     private FlyingLogDrawer _drawer;
+    private FlyingLogDrawer _goldenDrawer;
     private CoopPlayer _me;
     private IDisposable _countSubscription;
     private int _lastCount;
@@ -40,13 +44,16 @@ public sealed class LogPullPresenter : IStartable, IDisposable, IEffectWarmup
     // 날아가며 도는 최대 각속도(도/비행 한 번)
     private const float MAX_SPIN = 540f;
 
-    public LogPullPresenter(IForest _forest, ILocalPlayer _localPlayer, LogPullSettings _settings, IAudioService _audio, IStatService _stats)
+    public LogPullPresenter(IForest _forest, ILocalPlayer _localPlayer, LogPullSettings _settings, IAudioService _audio, IStatService _stats,
+        IGoldenLogs _goldenLogs, GoldenLogSettings _goldenSettings)
     {
         this._forest = _forest;
         this._localPlayer = _localPlayer;
         this._settings = _settings;
         this._audio = _audio;
         this._stats = _stats;
+        this._goldenLogs = _goldenLogs;
+        this._goldenSettings = _goldenSettings;
     }
 
     public void Start()
@@ -55,12 +62,14 @@ public sealed class LogPullPresenter : IStartable, IDisposable, IEffectWarmup
             _settings.ExtraScalePerLog, _settings.MaxScale);
         _root = new GameObject("LogPull");
         _drawer = new FlyingLogDrawer(_settings.LogMesh, _settings.LogMaterial, 0, false);
+        _goldenDrawer = new FlyingLogDrawer(_settings.LogMesh, _goldenSettings.LogMaterial, 0, false);
         _pool = new ObjectPool<Transform>(CreateLog, null, null, DestroyLog, false, 8, _settings.MaxFlying);
         _pool.Warm(_settings.MaxFlying);
         Observable.EveryUpdate(UnityFrameProvider.PreLateUpdate).Subscribe(_ => DrawFlying()).AddTo(_disposables);
 
         _forest.OnTreeFelled.Subscribe(RecordFelled).AddTo(_disposables);
         _localPlayer.Player.Subscribe(BindPlayer).AddTo(_disposables);
+        _goldenLogs.OnGoldenLog.Subscribe(_hit => LaunchGolden(_hit.Position)).AddTo(_disposables);
     }
 
     private void RecordFelled(ForestHit _hit)
@@ -144,6 +153,13 @@ public sealed class LogPullPresenter : IStartable, IDisposable, IEffectWarmup
     public void Warm(Vector3 _point, Vector3 _forward)
     {
         Launch(_point + Vector3.up * START_HEIGHT, 1f);
+        LaunchGolden(_point);
+    }
+
+    // 보통 통나무로 자리가 차 있어도 날린다(휘두르기에 하나뿐이고, 못 보면 왜 골드가 늘었는지 모른다).
+    private void LaunchGolden(Vector3 _position)
+    {
+        Launch(_position + Vector3.up * START_HEIGHT, _goldenSettings.LogScale, _goldenSettings.FlySeconds, _goldenDrawer);
     }
 
     private void Launch(Vector3 _start, float _scale)
@@ -153,6 +169,11 @@ public sealed class LogPullPresenter : IStartable, IDisposable, IEffectWarmup
             return;
         }
 
+        Launch(_start, _scale, _settings.FlySeconds, _drawer);
+    }
+
+    private void Launch(Vector3 _start, float _scale, float _seconds, FlyingLogDrawer _with)
+    {
         Transform _log = _pool.Get();
         float _startScale = _settings.LogScale * _scale;
         Quaternion _startRotation = UnityEngine.Random.rotation;
@@ -161,10 +182,10 @@ public sealed class LogPullPresenter : IStartable, IDisposable, IEffectWarmup
         _log.localScale = Vector3.one * _startScale;
 
         Tween _tween = null;
-        _tween = DOVirtual.Float(0f, 1f, _settings.FlySeconds, _t => Step(_log, _start, _startRotation, _spinAxis, _startScale, _t))
+        _tween = DOVirtual.Float(0f, 1f, _seconds, _t => Step(_log, _start, _startRotation, _spinAxis, _startScale, _t))
             .SetEase(Ease.InQuad)
             .OnComplete(() => Finish(_log, _tween));
-        _flying.Add((_log, _tween));
+        _flying.Add((_log, _tween, _with));
     }
 
     // 매 순간 카메라 아래 도착점을 다시 구해, 내가 움직여도 따라온다. 시작점·꼭대기·도착점 2차 베지어.
@@ -210,9 +231,9 @@ public sealed class LogPullPresenter : IStartable, IDisposable, IEffectWarmup
 
     private void DrawFlying()
     {
-        foreach ((Transform _log, Tween _) in _flying)
+        foreach ((Transform _log, Tween _, FlyingLogDrawer _with) in _flying)
         {
-            _drawer.Draw(_log);
+            _with.Draw(_log);
         }
     }
 
