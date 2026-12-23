@@ -12,6 +12,15 @@ public class SettingsPresenterTests
         public ReadOnlyReactiveProperty<float> MusicVolume => Music;
         public ReadOnlyReactiveProperty<float> SfxVolume => Sfx;
 
+        public readonly ReactiveProperty<int> Limit = new(60);
+        public readonly ReactiveProperty<GraphicsQuality> Graphics = new(GraphicsQuality.High);
+        public ReadOnlyReactiveProperty<int> FrameLimit => Limit;
+        public ReadOnlyReactiveProperty<GraphicsQuality> Quality => Graphics;
+
+        public void SetFrameLimit(int _limit) => Limit.Value = _limit;
+
+        public void SetQuality(GraphicsQuality _quality) => Graphics.Value = _quality;
+
         public void SetMusicVolume(float _volume) => Music.Value = _volume;
 
         public void SetSfxVolume(float _volume) => Sfx.Value = _volume;
@@ -56,6 +65,18 @@ public class SettingsPresenterTests
     {
         Assert.IsFalse(_view.IsShown);
         Assert.AreEqual((1f, 1f, Language.English), _view.Drawn);
+    }
+
+    [Test]
+    public void Graphics_AreAppliedAndRedrawn()
+    {
+        Assert.AreEqual((60, GraphicsQuality.High), _view.DrawnGraphics);
+
+        _view.Limits.OnNext(FrameRatePolicy.MONITOR);
+        _view.Qualities.OnNext(GraphicsQuality.Low);
+
+        Assert.AreEqual(FrameRatePolicy.MONITOR, _settings.FrameLimit.CurrentValue);
+        Assert.AreEqual((FrameRatePolicy.MONITOR, GraphicsQuality.Low), _view.DrawnGraphics);
     }
 
     [Test]

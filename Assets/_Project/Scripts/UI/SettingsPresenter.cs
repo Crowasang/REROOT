@@ -26,6 +26,11 @@ public sealed class SettingsPresenter : IStartable, IDisposable
         Observable.CombineLatest(_settings.MusicVolume, _settings.SfxVolume, _localization.Language, (_music, _sfx, _language) => (_music, _sfx, _language))
             .Subscribe(_value => _view.SetSettings(_value._music, _value._sfx, _value._language))
             .AddTo(_disposables);
+        Observable.CombineLatest(_settings.FrameLimit, _settings.Quality, (_limit, _quality) => (_limit, _quality))
+            .Subscribe(_value => _view.SetGraphics(_value._limit, _value._quality))
+            .AddTo(_disposables);
+        _view.OnFrameLimitPicked.Subscribe(_settings.SetFrameLimit).AddTo(_disposables);
+        _view.OnQualityPicked.Subscribe(_settings.SetQuality).AddTo(_disposables);
         _view.OnMusicVolumeChanged.Subscribe(_settings.SetMusicVolume).AddTo(_disposables);
         _view.OnSfxVolumeChanged.Subscribe(_settings.SetSfxVolume).AddTo(_disposables);
         _view.OnLanguagePicked.Subscribe(_localization.SetLanguage).AddTo(_disposables);

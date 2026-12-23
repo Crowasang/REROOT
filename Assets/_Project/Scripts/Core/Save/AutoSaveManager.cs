@@ -21,11 +21,13 @@ public sealed class AutoSaveManager : IStartable, IDisposable
 
     public void Start()
     {
-        // 설정(언어, 볼륨)을 바꾸면 저장한다. 슬라이더는 움직이는 동안 계속 바뀌므로 멈추고 0.5초 뒤에 한 번만(일시정지 중에도 실제 시간으로).
+        // 설정(언어, 볼륨, 화면)을 바꾸면 저장한다. 슬라이더는 움직이는 동안 계속 바뀌므로 멈추고 0.5초 뒤에 한 번만(일시정지 중에도 실제 시간으로).
         Observable.Merge(
                 _localization.Language.Skip(1).AsUnitObservable(),
                 _settings.MusicVolume.Skip(1).AsUnitObservable(),
-                _settings.SfxVolume.Skip(1).AsUnitObservable())
+                _settings.SfxVolume.Skip(1).AsUnitObservable(),
+                _settings.FrameLimit.Skip(1).AsUnitObservable(),
+                _settings.Quality.Skip(1).AsUnitObservable())
             .Debounce(TimeSpan.FromSeconds(0.5), UnityTimeProvider.UpdateIgnoreTimeScale)
             .Subscribe(_ => _save.SaveAsync().Forget())
             .AddTo(_subscriptions);

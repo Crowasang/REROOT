@@ -155,6 +155,7 @@ public sealed class SaveService : ISaveService, IInitializable, IDisposable
         // 2 → 3: 설정 값이 새로 생겼다. 파일에 없으면 SaveData의 기본값(볼륨 1, 언어는 시스템 언어)을 쓴다.
         // 3 → 4: 협동 세계 기록이 새로 생겼다. 없으면 빈 세계로 시작한다.
         // 4 → 5: 익힌 조작이 새로 생겼다. 없으면 안내를 한 번 더 보여 준다.
+        // 5 → 6: 프레임 제한·그래픽 품질이 새로 생겼다. 없으면 기본값(60, 자동)을 쓴다.
         _data.CoopWorld ??= new CoopWorldData();
         _data.CoopWorld.UpgradeLevels ??= new Dictionary<string, int>();
         _data.Version = SaveData.CURRENT_VERSION;

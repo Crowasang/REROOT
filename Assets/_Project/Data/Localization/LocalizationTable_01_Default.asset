@@ -23,6 +23,18 @@ MonoBehaviour:
     _korean: "\uBC30\uACBD\uC74C"
   - _english: Sound
     _korean: "\uD6A8\uACFC\uC74C"
+  - _english: Frame Limit
+    _korean: "\uD504\uB808\uC784 \uC81C\uD55C"
+  - _english: Monitor
+    _korean: "\uBAA8\uB2C8\uD130"
+  - _english: Graphics
+    _korean: "\uADF8\uB798\uD53D"
+  - _english: Low
+    _korean: "\uB0AE\uC74C"
+  - _english: Medium
+    _korean: "\uC911\uAC04"
+  - _english: High
+    _korean: "\uB192\uC74C"
   - _english: Language
     _korean: "\uC5B8\uC5B4"
   - _english: Wood +{0}
