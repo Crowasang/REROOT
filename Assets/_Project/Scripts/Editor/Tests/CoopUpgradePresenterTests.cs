@@ -27,7 +27,14 @@ public class CoopUpgradePresenterTests
 
         public void Hide() => IsVisible = false;
 
-        public void SetMoney(long _money) => Money = _money;
+        public int MoneyDraws;
+
+        public void SetMoney(long _money)
+        {
+            Money = _money;
+            MoneyDraws++;
+        }
+
         public void SetSeeds(int _seeds) => Seeds = _seeds;
 
         public (long felled, long goal)? Progress;
@@ -337,6 +344,21 @@ public class CoopUpgradePresenterTests
         Assert.AreEqual(UpgradeNodeState.Affordable, _view.Nodes[_bag].state);
         Assert.AreEqual(10, _view.Nodes[_bag].cost);
         Assert.AreEqual(UpgradeNodeState.Hidden, _view.Nodes[_bag2].state);
+    }
+
+    [Test]
+    public void MoneyChangingFast_WhileOpen_DoesNotRedrawEveryTime()
+    {
+        // 분쇄기가 갈 때는 팀 골드가 1초에 30번 바뀐다. 바뀔 때마다 카드를 모두 다시 그리면 느려진다.
+        Open();
+        int _drawsAfterOpen = _view.MoneyDraws;
+
+        for (int _gold = 1; _gold <= 30; _gold++)
+        {
+            _money.Value.Value = _gold;
+        }
+
+        Assert.AreEqual(1, _view.MoneyDraws - _drawsAfterOpen);
     }
 
     [Test]

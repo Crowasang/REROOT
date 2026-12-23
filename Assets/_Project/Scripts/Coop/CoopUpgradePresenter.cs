@@ -9,6 +9,7 @@ using VContainer.Unity;
 public sealed class CoopUpgradePresenter : IStartable, IDisposable
 {
     private const double FOREST_PROGRESS_INTERVAL = 0.25;
+    private const double MONEY_REFRESH_INTERVAL = 0.25;
 
     private readonly ICoopUpgradeView _view;
     private readonly IForestMapView _mapView;
@@ -53,7 +54,10 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
 
         _teamUpgrades.OnPurchaseResult.Subscribe(HandlePurchaseResult).AddTo(_disposables);
         _upgrades.OnLevelChanged.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
-        _teamMoney.Money.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
+        // 분쇄기가 갈 때는 골드가 1초에 30번 바뀐다. 처음은 바로, 그 뒤로는 모아서 그린다(산 것은 OnLevelChanged로 바로 그린다).
+        _teamMoney.Money.Where(_ => _isOpen)
+            .ThrottleFirstLast(TimeSpan.FromSeconds(MONEY_REFRESH_INTERVAL))
+            .Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
         _teamMoney.Seeds.Subscribe(_ => RefreshIfOpen()).AddTo(_disposables);
 
         // 유물을 찾으면 유물 수 조건이 걸린 씨앗 강화가 열린다.
