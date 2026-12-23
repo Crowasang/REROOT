@@ -27,6 +27,7 @@ public sealed class LogPullPresenter : IStartable, IDisposable
     private LogPullPlanner _planner;
     private ObjectPool<Transform> _pool;
     private GameObject _root;
+    private FlyingLogDrawer _drawer;
     private CoopPlayer _me;
     private IDisposable _countSubscription;
     private int _lastCount;
@@ -53,9 +54,10 @@ public sealed class LogPullPresenter : IStartable, IDisposable
         _planner = new LogPullPlanner(_settings.MaxLogsPerPull, _settings.MaxRecorded, _settings.RecentSeconds,
             _settings.ExtraScalePerLog, _settings.MaxScale);
         _root = new GameObject("LogPull");
-        _pool = new ObjectPool<Transform>(CreateLog, _log => _log.gameObject.SetActive(true),
-            _log => _log.gameObject.SetActive(false), DestroyLog, false, 8, _settings.MaxFlying);
+        _drawer = new FlyingLogDrawer(_settings.LogMesh, _settings.LogMaterial, 0, false);
+        _pool = new ObjectPool<Transform>(CreateLog, null, null, DestroyLog, false, 8, _settings.MaxFlying);
         _pool.Warm(_settings.MaxFlying);
+        Observable.EveryUpdate(UnityFrameProvider.PreLateUpdate).Subscribe(_ => DrawFlying()).AddTo(_disposables);
 
         _forest.OnTreeFelled.Subscribe(RecordFelled).AddTo(_disposables);
         _localPlayer.Player.Subscribe(BindPlayer).AddTo(_disposables);
@@ -200,16 +202,19 @@ public sealed class LogPullPresenter : IStartable, IDisposable
         _flying.Clear();
     }
 
+    private void DrawFlying()
+    {
+        foreach ((Transform _log, Tween _) in _flying)
+        {
+            _drawer.Draw(_log);
+        }
+    }
+
     private Transform CreateLog()
     {
-        GameObject _log = new("PulledLog");
-        _log.transform.SetParent(_root.transform, false);
-        _log.AddComponent<MeshFilter>().sharedMesh = _settings.LogMesh;
-        MeshRenderer _renderer = _log.AddComponent<MeshRenderer>();
-        _renderer.sharedMaterial = _settings.LogMaterial;
-        _renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        _renderer.receiveShadows = false;
-        return _log.transform;
+        Transform _log = new GameObject("PulledLog").transform;
+        _log.SetParent(_root.transform, false);
+        return _log;
     }
 
     private static void DestroyLog(Transform _log)
