@@ -79,4 +79,6 @@ public enum StatType
     GiantAxeLength,
     // 협동: 그 길의 폭(m). 기본값은 GiantAxeSettings.BaseWidth.
     GiantAxeWidth,
+    // 협동: 나무를 벤 휘두르기에서 황금 통나무가 나올 확률(0~1). 씨앗 강화 Golden Log.
+    GoldenLogChance,
 }

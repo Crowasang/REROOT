@@ -95,6 +95,12 @@ public class CoopSoundPresenterTests
         public void ServerClear() { }
     }
 
+    private sealed class FakeGoldenLogs : IGoldenLogs
+    {
+        public readonly Subject<GoldenLogHit> Hits = new();
+        public Observable<GoldenLogHit> OnGoldenLog => Hits;
+    }
+
     private FakeAudio _audio;
     private readonly List<Object> _created = new();
     private Forest _forest;
@@ -104,6 +110,7 @@ public class CoopSoundPresenterTests
     private FakeCreditsRoll _credits;
     private FakeGiantAxe _giantAxe;
     private FakeCleansingWave _cleansingWave;
+    private FakeGoldenLogs _goldenLogs;
     private CoopSoundPresenter _presenter;
     private FakeLocalPlayer _localPlayer;
     private GameObject _playerObject;
@@ -119,8 +126,9 @@ public class CoopSoundPresenterTests
         _credits = new FakeCreditsRoll();
         _giantAxe = new FakeGiantAxe();
         _cleansingWave = new FakeCleansingWave();
+        _goldenLogs = new FakeGoldenLogs();
         _localPlayer = new FakeLocalPlayer();
-        _presenter = new CoopSoundPresenter(_audio, _forest, _upgrades, _cursor, _localPlayer, _grinder, _credits, _giantAxe, _cleansingWave);
+        _presenter = new CoopSoundPresenter(_audio, _forest, _upgrades, _cursor, _localPlayer, _grinder, _credits, _giantAxe, _cleansingWave, _goldenLogs);
         _presenter.Start();
     }
 
@@ -140,6 +148,13 @@ public class CoopSoundPresenterTests
         {
             Object.DestroyImmediate(_playerObject);
         }
+    }
+
+    [Test]
+    public void GoldenLog_PlaysRewardSound()
+    {
+        _goldenLogs.Hits.OnNext(new GoldenLogHit(Vector3.zero, 100));
+        Assert.Contains(SoundId.Reward, _audio.Played);
     }
 
     [Test]

@@ -284,10 +284,10 @@ MonoBehaviour:
     _korean: "\uAE30\uB984\uC9C4 \uD759 I"
   - _english: Rich Soil II
     _korean: "\uAE30\uB984\uC9C4 \uD759 II"
-  - _english: Sharp Roots I
-    _korean: "\uB0A0\uCE74\uB85C\uC6B4 \uBFCC\uB9AC I"
-  - _english: Sharp Roots II
-    _korean: "\uB0A0\uCE74\uB85C\uC6B4 \uBFCC\uB9AC II"
+  - _english: Golden Log I
+    _korean: "\uD669\uAE08 \uD1B5\uB098\uBB34 I"
+  - _english: Golden Log II
+    _korean: "\uD669\uAE08 \uD1B5\uB098\uBB34 II"
   - _english: Forest Stride I
     _korean: "\uC232\uC758 \uBC1C\uAC78\uC74C I"
   - _english: Forest Stride II
@@ -490,10 +490,14 @@ MonoBehaviour:
     _korean: "5% \uD655\uB960\uB85C \uB354 \uB113\uAC8C \uBCA0\uAE30"
   - _english: +10% chance for a big swing that cuts a wider area
     _korean: "10% \uD655\uB960\uB85C \uB354 \uB113\uAC8C \uBCA0\uAE30"
-  - _english: Attack range +5%
-    _korean: "\uACF5\uACA9 \uBC94\uC704 +5%"
-  - _english: Attack range +10%
-    _korean: "\uACF5\uACA9 \uBC94\uC704 +10%"
+  - _english: Attack range +15%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +15%"
+  - _english: Attack range +25%
+    _korean: "\uACF5\uACA9 \uBC94\uC704 +25%"
+  - _english: Swings that fell trees can yield a golden log worth lots of gold
+    _korean: "\uB098\uBB34\uB97C \uBCA0\uBA74 \uAC00\uB054 \uD669\uAE08 \uD1B5\uB098\uBB34\uAC00 \uB098\uC640 \uACE8\uB4DC\uB97C \uB9CE\uC774 \uC900\uB2E4"
+  - _english: Golden log chance +100%
+    _korean: "\uD669\uAE08 \uD1B5\uB098\uBB34 \uD655\uB960 +100%"
   - _english: Attack range +250%
     _korean: "\uACF5\uACA9 \uBC94\uC704 +250%"
   - _english: Attack range +50%
