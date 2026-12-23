@@ -494,8 +494,8 @@ MonoBehaviour:
     _korean: "\uACF5\uACA9 \uBC94\uC704 +15%"
   - _english: Attack range +25%
     _korean: "\uACF5\uACA9 \uBC94\uC704 +25%"
-  - _english: Swings that fell trees can yield a golden log worth lots of gold
-    _korean: "\uB098\uBB34\uB97C \uBCA0\uBA74 \uAC00\uB054 \uD669\uAE08 \uD1B5\uB098\uBB34\uAC00 \uB098\uC640 \uACE8\uB4DC\uB97C \uB9CE\uC774 \uC900\uB2E4"
+  - _english: Chance for a golden log worth lots of gold
+    _korean: "\uD655\uB960\uB85C \uD669\uAE08 \uD1B5\uB098\uBB34\uAC00 \uB098\uC640 \uB9CE\uC740 \uACE8\uB4DC\uB97C \uC900\uB2E4"
   - _english: Golden log chance +100%
     _korean: "\uD669\uAE08 \uD1B5\uB098\uBB34 \uD655\uB960 +100%"
   - _english: Attack range +250%
