@@ -35,6 +35,38 @@ public class JitWarmupTests
         Assert.IsEmpty(JitWarmup.MethodsOf(typeof(GenericSample<>)));
     }
 
+    private class FieldSample<T>
+    {
+        public T Open;
+    }
+
+    private class FieldSample
+    {
+        public readonly System.Collections.Generic.List<UnityEngine.Vector4> Closed = new();
+        public readonly GenericSample<int>[] Array = System.Array.Empty<GenericSample<int>>();
+        public int Plain;
+    }
+
+    [Test]
+    public void ClosedGenericsOf_PicksFieldTypesWithKnownArguments()
+    {
+        CollectionAssert.AreEquivalent(
+            new[] { typeof(System.Collections.Generic.List<UnityEngine.Vector4>), typeof(GenericSample<int>) },
+            JitWarmup.ClosedGenericsOf(typeof(FieldSample)).ToArray());
+    }
+
+    [Test]
+    public void ClosedGenericsOf_OpenGenericType_IsEmpty()
+    {
+        Assert.IsEmpty(JitWarmup.ClosedGenericsOf(typeof(FieldSample<>)));
+    }
+
+    [Test]
+    public void MethodsOf_ClosedGenericType_IsNotEmpty()
+    {
+        CollectionAssert.Contains(JitWarmup.MethodsOf(typeof(GenericSample<int>)).Select(_method => _method.Name).ToArray(), "Value");
+    }
+
     [Test]
     public void CanCompile_EngineCall_IsFalse()
     {

@@ -60,8 +60,10 @@ public static class CrewWorkerPrefabBuilder
         _body.transform.localRotation = Quaternion.identity;
         _body.transform.localScale = Vector3.one * BODY_SCALE;
         Material _material = CrewMaterial(_bodySource.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterial);
+        Mesh _gameMesh = CrewMeshReducer.Build(_model);
         foreach (SkinnedMeshRenderer _renderer in _body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
+            _renderer.sharedMesh = _gameMesh;
             _renderer.sharedMaterial = _material;
             // 에디터 품질이 Very Low(뼈 1개만 따름)면 어깨·목 관절이 찢겨 보였다 → 품질 단계와 상관없이 뼈 4개를 따르게(2026-12-17).
             _renderer.quality = SkinQuality.Bone4;
