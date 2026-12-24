@@ -1,12 +1,11 @@
 using System.Collections.Generic;
-using DG.Tweening;
 using R3;
 using UnityEngine;
 
 // 분쇄기에 목재를 넣는 연출(모든 화면). 실제 양은 서버가 정하고, 이 뷰는 보이기만 한다.
 // GrinderMachine이 알려 주면 통나무가 넣은 사람의 등(가방)에서 어깨 위로 솟아 투입구로 떨어진다(갈리는 연출은 없다).
 // 넣은 본인 화면은 머리 위 뒤에서 출발해 화면 위쪽으로 넘어와 투입구로 떨어진다(눈높이로 지나가면 눈앞에서 튀어나와 보인다).
-// 통나무는 자리만 가진 Transform을 풀에서 꺼내 쓰고(처음에 미리 만들어 둔다) FlyingLogDrawer가 그린다. 동시에 날아가는 개수를 제한한다.
+// 통나무 자리는 FeedLogFlight가 시각으로 계산하고 FlyingLogDrawer가 그린다(오브젝트·트윈을 만들지 않는다). 동시에 날아가는 개수를 제한한다.
 public class GrinderFeedView : MonoBehaviour
 {
     [Tooltip("날아갈 통나무 모양. 꺼진 채로 둔다.")]
@@ -35,14 +34,11 @@ public class GrinderFeedView : MonoBehaviour
     [SerializeField, Range(0.05f, 1f)] private float _growPortion = 0.35f;
 
     [Header("성능")]
-    [Tooltip("시작할 때 미리 만들어 두는 통나무 수(처음 넣을 때 한꺼번에 만들지 않게)")]
-    [SerializeField, Min(0)] private int _prewarmCount = 16;
     [Tooltip("동시에 날아가는 최대 개수(넘으면 새 통나무는 그리지 않는다)")]
     [SerializeField, Min(1)] private int _maxActive = 24;
 
-    private readonly Stack<Transform> _pool = new();
-    private readonly List<Transform> _active = new();
-    private Vector3 _baseLocalScale = Vector3.one;
+    private readonly List<FeedLogFlight> _active = new();
+    private Vector3 _logScale = Vector3.one;
     private FlyingLogDrawer _drawer;
     private int _side = 1;
 
@@ -55,23 +51,9 @@ public class GrinderFeedView : MonoBehaviour
 
         _drawer = new FlyingLogDrawer(_logTemplate.GetComponent<MeshFilter>().sharedMesh,
             _logTemplate.GetComponent<MeshRenderer>().sharedMaterial, _logTemplate.layer, true);
-        Observable.EveryUpdate(UnityFrameProvider.PreLateUpdate).Subscribe(_ => _drawer.Draw(_active)).AddTo(this);
-        for (int i = 0; i < _prewarmCount; i++)
-        {
-            Transform _log = Create();
-            _pool.Push(_log);
-        }
-    }
-
-    private void OnDestroy()
-    {
-        foreach (Transform _log in _active)
-        {
-            if (_log != null)
-            {
-                _log.DOKill();
-            }
-        }
+        _logScale = _logTemplate.transform.lossyScale;
+        _active.Capacity = _maxActive;
+        Observable.EveryUpdate(UnityFrameProvider.PreLateUpdate).Subscribe(_ => DrawActive()).AddTo(this);
     }
 
     /// <summary>_count개의 통나무를 _body의 등(가방)에서 투입구로 _duration초 동안 던진다.</summary>
@@ -87,42 +69,27 @@ public class GrinderFeedView : MonoBehaviour
         int _shown = Mathf.Min(_count, _maxPerFeed, _maxActive - _active.Count);
         for (int i = 0; i < _shown; i++)
         {
-            Transform _log = Get();
             _side = -_side;
-            _log.position = _back + _body.right * (_shoulderOffset * _side);
-            _log.rotation = Random.rotation;
-            _log.localScale = _baseLocalScale * _startScale;
-
-            float _delay = i * _stagger;
-            DOTween.Sequence()
-                .SetDelay(_delay)
-                .Append(_log.DOJump(_to, _jumpPower, 1, _duration).SetEase(Ease.Linear))
-                .Join(_log.DORotate(new Vector3(360f, 180f, 0f), _duration, RotateMode.LocalAxisAdd))
-                .Join(_log.DOScale(_baseLocalScale, _duration * _growPortion).SetEase(Ease.OutQuad))
-                .SetTarget(_log)
-                .OnComplete(() => Release(_log));
+            _active.Add(new FeedLogFlight(_back + _body.right * (_shoulderOffset * _side), _to, Random.rotation, _logScale, _startScale,
+                Time.time + i * _stagger, _duration, _jumpPower, _growPortion));
         }
     }
 
-    private Transform Create()
+    private void DrawActive()
     {
-        Transform _log = new GameObject("FeedLog").transform;
-        _log.localScale = _logTemplate.transform.lossyScale;
-        _log.SetParent(transform, true);
-        _baseLocalScale = _log.localScale;
-        return _log;
-    }
-
-    private Transform Get()
-    {
-        Transform _log = _pool.Count > 0 ? _pool.Pop() : Create();
-        _active.Add(_log);
-        return _log;
-    }
-
-    private void Release(Transform _log)
-    {
-        _active.Remove(_log);
-        _pool.Push(_log);
+        float _now = Time.time;
+        for (int i = _active.Count - 1; i >= 0; i--)
+        {
+            if (_active[i].IsDone(_now))
+            {
+                // 순서는 상관없으므로 마지막 것을 옮겨 채운다.
+                _active[i] = _active[^1];
+                _active.RemoveAt(_active.Count - 1);
+            }
+            else if (_active[i].TryGetMatrix(_now, out Matrix4x4 _matrix))
+            {
+                _drawer.Draw(_matrix);
+            }
+        }
     }
 }
