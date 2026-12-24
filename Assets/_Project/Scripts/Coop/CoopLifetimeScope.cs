@@ -246,6 +246,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.Register<CrewRoster>(Lifetime.Singleton).As<ICrewRoster>();
         _builder.RegisterInstance(_crewSettings);
         _builder.Register<CrewTreeFinder>(Lifetime.Singleton);
+        _builder.Register<CrewSearchTurn>(Lifetime.Singleton);
         _builder.RegisterEntryPoint<CrewDirector>().WithParameter(_crewWorkerPrefab);
         _builder.Register<SplinterSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.Register<LightningSkill>(Lifetime.Singleton).As<ISwingSkill>();
