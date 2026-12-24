@@ -22,9 +22,6 @@ public class CrewSettings : ScriptableObject
     [Tooltip("분쇄기(투입구) 둘레 시작·쉬기·넣기 자리 반지름(m). 일꾼마다 각도가 다르다.")]
     [SerializeField, Min(0.5f)] private float _grinderStandRadius = 3f;
 
-    [Tooltip("나무를 찾을 때 처음 반지름(m). 못 찾으면 두 배씩 넓힌다.")]
-    [SerializeField, Min(1f)] private float _searchStartRadius = 20f;
-
     [Tooltip("나무를 찾는 가장 큰 반지름(m). 숲 반지름보다 크게.")]
     [SerializeField, Min(1f)] private float _maxSearchRadius = 1500f;
 
@@ -40,7 +37,6 @@ public class CrewSettings : ScriptableObject
     public float ChopDistance => _chopDistance;
     public float UnloadDistance => _unloadDistance;
     public float GrinderStandRadius => _grinderStandRadius;
-    public float SearchStartRadius => _searchStartRadius;
     public float MaxSearchRadius => _maxSearchRadius;
     public int MaxCrew => _maxCrew;
     public float TurnSpeedDegrees => _turnSpeedDegrees;

@@ -69,4 +69,19 @@ public class ForestStateTests
         Assert.IsFalse(_state.IsFelled(1));
         Assert.AreEqual(0, _state.Damaged.Count);
     }
+
+    // 쓰러진 자리를 여덟씩 건너뛰는 데 쓴다. 바이트 경계에 안 맞는 묶음도 맞아야 한다.
+    [Test]
+    public void NextNotFelled_SkipsFelledSlots([Values(0, 3, 8)] int _first, [Values(1, 5, 16, 21)] int _count)
+    {
+        var _state = new ForestState(64);
+        int _end = _first + _count;
+        for (int i = _first; i < _end; i++)
+        {
+            Assert.AreEqual(i, _state.NextNotFelled(_first, _end));
+            _state.ApplyDamage(i, 1, 1);
+        }
+
+        Assert.AreEqual(_end, _state.NextNotFelled(_first, _end));
+    }
 }

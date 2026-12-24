@@ -10,9 +10,11 @@ using VContainer.Unity;
 // ESC 메뉴가 열려 있으면 열지 않는다.
 // 열면 벤 자리 둘레만 크게 보여 주고(벨수록 넓어진다), 휠로 배율을 바꾼다. 배율은 열 때마다 자동으로 돌아온다.
 // 열려 있는 동안만 RefreshSeconds마다 지도 그림을 올리고 표시를 옮긴다(후반엔 1초에 수만 그루가 쓰러진다).
-public sealed class ForestMapPresenter : IStartable, IDisposable
+public sealed class ForestMapPresenter : IStartable, IEffectWarmup, IDisposable
 {
     private static readonly Vector3 GRINDER_POSITION = Vector3.zero;
+    // 켜 둔 창이 한 번 그려질 때까지 기다리는 프레임 수
+    private const int WARM_FRAMES = 3;
 
     private readonly IForestMapView _view;
     private readonly ICoopUpgradeView _upgradeView;
@@ -60,6 +62,20 @@ public sealed class ForestMapPresenter : IStartable, IDisposable
         _localPlayer.Player.Where(_player => _player == null).Subscribe(_ => Close(false)).AddTo(_disposables);
         // 지도 위에서 Tab 창을 열고 닫으면 커서가 다시 잠긴다(창 상태는 하나). 그러면 지도도 닫는다(안 그러면 어두운 지도 밑에서 게임이 움직인다).
         _cursor.IsLocked.Where(_isLocked => _isLocked && _isOpen).Subscribe(_ => Close(false)).AddTo(_disposables);
+    }
+
+    /// <summary>로딩 화면 뒤에서 지도를 한 번 그린다(첫 그림 올리기·글자 준비). 커서와 열림 상태는 건드리지 않는다.</summary>
+    public void Warm(Vector3 _point, Vector3 _forward)
+    {
+        if (_isOpen || _localPlayer.Player.CurrentValue == null)
+        {
+            return;
+        }
+
+        _view.SetMap(_painter.Texture);
+        _view.Show();
+        Refresh();
+        Observable.TimerFrame(WARM_FRAMES).Where(_ => !_isOpen).Subscribe(_ => _view.Hide()).AddTo(_disposables);
     }
 
     public void Dispose()

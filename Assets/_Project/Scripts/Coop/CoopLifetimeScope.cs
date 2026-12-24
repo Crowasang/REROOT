@@ -320,7 +320,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<ForestCountPresenter>();
         _builder.Register<ForestMapPainter>(Lifetime.Singleton);
         _builder.RegisterComponent(_forestMapPanel).As<IForestMapView>();
-        _builder.RegisterEntryPoint<ForestMapPresenter>();
+        _builder.RegisterEntryPoint<ForestMapPresenter>().As<IEffectWarmup>();
         _builder.RegisterEntryPoint<LogPullPresenter>();
         _builder.Register<FontWarmup>(Lifetime.Singleton).As<IEffectWarmup>().WithParameter(_uiFont);
         _builder.RegisterEntryPoint<HitFeelPresenter>();
@@ -330,7 +330,7 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<LeavePresenter>();
         _builder.RegisterEntryPoint<SettingsPresenter>();
         _builder.RegisterEntryPoint<CoopSoundPresenter>();
-        _builder.RegisterEntryPoint<CoopUpgradePresenter>();
+        _builder.RegisterEntryPoint<CoopUpgradePresenter>().As<IEffectWarmup>();
         _builder.RegisterEntryPoint<RelicHudPresenter>();
         _builder.RegisterEntryPoint<EndingPresenter>();
         // 세계수가 쓰러지면 씨앗 심기 연출(끝나면 호스트가 판을 끝내 엔딩 창이 열린다)

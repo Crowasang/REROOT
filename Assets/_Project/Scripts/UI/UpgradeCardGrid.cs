@@ -97,6 +97,16 @@ public class UpgradeCardGrid : MonoBehaviour
         }
     }
 
+    /// <summary>켜면 모든 탭의 카드를 켜 둔다(미리 그리기). 끄면 고른 탭만 남긴다.</summary>
+    public void SetAllTabsShown(bool _isShown)
+    {
+        Build();
+        for (int i = 0; i < _tabs.Length; i++)
+        {
+            _tabs[i].Content.SetActive(_isShown || i == _tabIndex);
+        }
+    }
+
     public void PlayPurchased(UpgradeData _upgrade)
     {
         if (_upgrade != null && _cards.TryGetValue(_upgrade, out UpgradeCardView _card) && isActiveAndEnabled)

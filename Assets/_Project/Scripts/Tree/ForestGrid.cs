@@ -18,6 +18,8 @@ public sealed class ForestGrid
     public int TreeCount { get; }
     public int ChunksPerSide { get; }
     public int SlotsPerChunk { get; }
+    /// <summary>칸(청크) 한 변의 자리 수. 칸 안 번호는 행(z) 우선이다.</summary>
+    public int CellsPerChunk => _chunkCells;
     public float Spacing { get; }
 
     /// <summary>격자 전체가 덮는 바닥 범위(칸 중심 기준 ± 간격 절반). 높이는 0.</summary>
@@ -71,6 +73,25 @@ public sealed class ForestGrid
     {
         CellOf(_slot, out int _x, out int _z);
         return _origin + new Vector2(_x, _z) * Spacing;
+    }
+
+    /// <summary>바닥 위치가 놓인 칸(청크)의 가로·세로 번호. 격자 밖이면 0보다 작거나 ChunksPerSide 이상이다.</summary>
+    public Vector2Int ChunkCellAt(Vector3 _position)
+    {
+        float _size = _chunkCells * Spacing;
+        float _edge = Spacing * 0.5f;
+        return new Vector2Int(
+            Mathf.FloorToInt((_position.x - _origin.x + _edge) / _size),
+            Mathf.FloorToInt((_position.z - _origin.y + _edge) / _size));
+    }
+
+    /// <summary>나무가 빽빽할 때, 칸(청크)까지의 거리가 반지름 안인 칸들에 드는 자리 수(평균).</summary>
+    public int SlotsInReach(float _radius)
+    {
+        // 반지름 원을 칸 하나만큼 넓힌 모양(네모 + 네 변 띠 + 원)의 넓이를 나무 한 자리 넓이로 나눈다.
+        float _size = _chunkCells * Spacing;
+        float _area = _size * _size + 4f * _size * _radius + Mathf.PI * _radius * _radius;
+        return Mathf.RoundToInt(_area / (Spacing * Spacing));
     }
 
     public int ChunkOf(int _slot)

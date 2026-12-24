@@ -27,6 +27,10 @@ public class CoopUpgradePresenterTests
 
         public void Hide() => IsVisible = false;
 
+        public bool AreAllTabsShown;
+
+        public void SetAllTabsShown(bool _isShown) => AreAllTabsShown = _isShown;
+
         public int MoneyDraws;
 
         public void SetMoney(long _money)
@@ -175,6 +179,57 @@ public class CoopUpgradePresenterTests
     {
         _registry.Set(_player);
         _view.Toggle.OnNext(Unit.Default);
+    }
+
+    // 로딩 화면 뒤에서 한 번 그려 둔다. 처음 Tab을 누를 때 카드를 한꺼번에 만드느라 끊기지 않게 한다.
+    [Test]
+    public void Warm_DrawsEveryTabOnce_ThenHides_WithoutTouchingCursor()
+    {
+        FakeFrameProvider _frames = new();
+        FrameProvider _original = ObservableSystem.DefaultFrameProvider;
+        ObservableSystem.DefaultFrameProvider = _frames;
+        try
+        {
+            _registry.Set(_player);
+            _presenter.Warm(Vector3.zero, Vector3.forward);
+
+            Assert.IsTrue(_view.IsVisible);
+            Assert.IsTrue(_view.AreAllTabsShown);
+            Assert.IsTrue(_view.Nodes.ContainsKey(_bag));
+            Assert.IsTrue(_cursor.Locked.Value);
+
+            _frames.Advance(4);
+
+            Assert.IsFalse(_view.IsVisible);
+            Assert.IsFalse(_view.AreAllTabsShown);
+        }
+        finally
+        {
+            ObservableSystem.DefaultFrameProvider = _original;
+        }
+    }
+
+    [Test]
+    public void Warm_OpenedMeanwhile_StaysOpen()
+    {
+        FakeFrameProvider _frames = new();
+        FrameProvider _original = ObservableSystem.DefaultFrameProvider;
+        ObservableSystem.DefaultFrameProvider = _frames;
+        try
+        {
+            _registry.Set(_player);
+            _presenter.Warm(Vector3.zero, Vector3.forward);
+            _view.Toggle.OnNext(Unit.Default);
+
+            _frames.Advance(4);
+
+            Assert.IsTrue(_view.IsVisible);
+            Assert.IsFalse(_view.AreAllTabsShown);
+        }
+        finally
+        {
+            ObservableSystem.DefaultFrameProvider = _original;
+        }
     }
 
     // 강화창과 지도는 하나만 켜진다. M을 누르면 강화창은 조용히 닫히고(커서는 지도가 쓴다) 다시 Tab으로 열 수 있다.

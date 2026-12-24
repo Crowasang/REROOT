@@ -7,7 +7,7 @@ public static class TestForests
 {
     public const int TREE_COUNT = 2_000;
 
-    public static Forest Create(int _maxHp, List<Object> _created, out StageData _stage, int _seed = 77, RelicSettings _relics = null)
+    public static Forest Create(int _maxHp, List<Object> _created, out StageData _stage, int _seed = 77, RelicSettings _relics = null, int _treeCount = TREE_COUNT)
     {
         TreeData _tree = ScriptableObject.CreateInstance<TreeData>();
         var _treeSerialized = new SerializedObject(_tree);
@@ -22,8 +22,8 @@ public static class TestForests
 
         CoopSettings _settings = ScriptableObject.CreateInstance<CoopSettings>();
         var _settingsSerialized = new SerializedObject(_settings);
-        // 목표에는 세계수 1그루가 들어가므로 숲은 TREE_COUNT그루
-        _settingsSerialized.FindProperty("_treeGoal").intValue = TREE_COUNT + 1;
+        // 목표에는 세계수 1그루가 들어가므로 숲은 _treeCount그루
+        _settingsSerialized.FindProperty("_treeGoal").intValue = _treeCount + 1;
         _settingsSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         _created.Add(_tree);

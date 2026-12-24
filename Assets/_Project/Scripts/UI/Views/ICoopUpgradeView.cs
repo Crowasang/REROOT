@@ -18,6 +18,9 @@ public interface ICoopUpgradeView
 
     void Hide();
 
+    // 켜면 모든 탭의 카드를 한꺼번에 깨운다(로딩 화면 뒤에서 미리 그릴 때만). 끄면 고른 탭만 남는다.
+    void SetAllTabsShown(bool _isShown);
+
     void SetMoney(long _money);
 
     // 팀 씨앗(돈 옆에 같이 보인다. 씨앗 탭 강화를 산다)
