@@ -49,4 +49,35 @@ public class ForestRendererPoolTests
         Assert.AreEqual(new Vector3(3f, 0f, 4f), _again.position);
         Assert.AreEqual(2f, _again.localScale.x, 1e-4f);
     }
+
+    [Test]
+    public void Prewarm_모자란_만큼만_땅속에_미리_만든다()
+    {
+        Transform _standing = _pool.Get(_model, Matrix4x4.identity, true, 1f);
+
+        int _left = _pool.Prewarm(_model, 4, true, 1f, 2);
+
+        Assert.AreEqual(1, _left);
+        Assert.AreEqual(3, _root.transform.childCount);
+        Assert.AreEqual(0, _pool.Prewarm(_model, 4, true, 1f, 2));
+        Assert.AreEqual(0, _pool.Prewarm(_model, 4, true, 1f, 2));
+        Assert.AreEqual(4, _root.transform.childCount);
+        foreach (Transform _child in _root.transform)
+        {
+            Assert.AreEqual(_child == _standing ? Vector3.zero : ForestRendererPool.PARKED, _child.position);
+        }
+    }
+
+    [Test]
+    public void Prewarm_뒤에는_새로_만들지_않는다()
+    {
+        _pool.Prewarm(_model, 3, true, 1f, 10);
+
+        for (int i = 0; i < 3; i++)
+        {
+            _pool.Get(_model, Matrix4x4.identity, true, 1f);
+        }
+
+        Assert.AreEqual(3, _root.transform.childCount);
+    }
 }

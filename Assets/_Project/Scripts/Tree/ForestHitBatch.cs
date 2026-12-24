@@ -35,8 +35,10 @@ public sealed class ForestHitBatch
         }
 
         int _count = Math.Min(_maxPerChunk, _indices.Count - _readPosition);
-        _chunkIndices = _indices.GetRange(_readPosition, _count).ToArray();
-        _chunkPacked = _packed.GetRange(_readPosition, _count).ToArray();
+        _chunkIndices = new int[_count];
+        _chunkPacked = new int[_count];
+        _indices.CopyTo(_readPosition, _chunkIndices, 0, _count);
+        _packed.CopyTo(_readPosition, _chunkPacked, 0, _count);
         _readPosition += _count;
         if (!HasPending)
         {

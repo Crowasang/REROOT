@@ -16,6 +16,8 @@ public sealed class ForestRendererPool
     private readonly Transform _root;
     private readonly int _layer;
     private readonly Dictionary<ForestModel, Stack<Transform>> _spares = new();
+    // 모델마다 지금까지 만든 렌더러 수(세워 둔 것 + 쉬는 것)
+    private readonly Dictionary<ForestModel, int> _created = new();
 
     public ForestRendererPool(Transform _root, int _layer)
     {
@@ -46,6 +48,19 @@ public sealed class ForestRendererPool
         _stack.Push(_transform);
     }
 
+    /// <summary>모델의 렌더러가 모두 합쳐 _total개가 되게 모자란 만큼 땅속에 만들어 둔다. 한 번에 _budget개까지만 만들고 남은 수를 돌려준다.
+    /// 새 렌더러가 생길 때마다 GPU Resident Drawer가 숲 목록을 다시 만들므로, 걷는 동안이 아니라 로딩 화면 뒤에서 만든다.</summary>
+    public int Prewarm(ForestModel _model, int _total, bool _castShadows, float _lodBias, int _budget)
+    {
+        _created.TryGetValue(_model, out int _count);
+        for (; _count < _total && _budget > 0; _count++, _budget--)
+        {
+            Release(_model, Create(_model, _castShadows, _lodBias));
+        }
+
+        return Mathf.Max(0, _total - _count);
+    }
+
     private Transform Create(ForestModel _model, bool _castShadows, float _lodBias)
     {
         // 수천 개라 에디터 계층 창에는 숨긴다.
@@ -56,6 +71,8 @@ public sealed class ForestRendererPool
         _renderer.sharedMaterial = _model.Material;
         _renderer.shadowCastingMode = _castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
         _renderer.meshLodSelectionBias = _lodBias;
+        _created.TryGetValue(_model, out int _count);
+        _created[_model] = _count + 1;
         return _object.transform;
     }
 }

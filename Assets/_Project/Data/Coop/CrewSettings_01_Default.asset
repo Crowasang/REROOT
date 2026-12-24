@@ -18,7 +18,6 @@ MonoBehaviour:
   _chopDistance: 1.6
   _unloadDistance: 2
   _grinderStandRadius: 3
-  _searchStartRadius: 20
   _maxSearchRadius: 1500
   _maxCrew: 5
   _turnSpeedDegrees: 540

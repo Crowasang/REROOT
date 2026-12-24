@@ -25,6 +25,28 @@ public sealed class ForestState
         return _slot >= 0 && _slot < SlotCount && (_felledBits[_slot >> 3] & (1 << (_slot & 7))) != 0;
     }
 
+    /// <summary>_slot부터 _end 앞까지에서 쓰러지지 않은 첫 자리. 모두 쓰러졌으면 _end. 다 쓰러진 바이트는 여덟 자리씩 건너뛴다. 원래 없는 자리는 쓰러진 적이 없으므로 걸린다.</summary>
+    public int NextNotFelled(int _slot, int _end)
+    {
+        while (_slot < _end)
+        {
+            if ((_slot & 7) == 0 && _slot + 8 <= _end && _felledBits[_slot >> 3] == 0xFF)
+            {
+                _slot += 8;
+            }
+            else if (IsFelled(_slot))
+            {
+                _slot++;
+            }
+            else
+            {
+                return _slot;
+            }
+        }
+
+        return _end;
+    }
+
     public int GetHp(int _slot, int _maxHp)
     {
         if (IsFelled(_slot))

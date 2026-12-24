@@ -103,6 +103,11 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
         _window.SetActive(false);
     }
 
+    public void SetAllTabsShown(bool _isShown)
+    {
+        _cards.SetAllTabsShown(_isShown);
+    }
+
     public void SetMoney(long _money)
     {
         // 창이 열려 있을 때 돈이 줄면(샀으면) 숫자를 튀겨 쓴 게 보이게 한다. 갈아서 느는 건 조용히.

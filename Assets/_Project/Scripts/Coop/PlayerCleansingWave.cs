@@ -12,13 +12,16 @@ using VContainer;
 [RequireComponent(typeof(CoopPlayer))]
 public class PlayerCleansingWave : NetworkBehaviour, ICooldownSkill
 {
+    // 반경 120m 안에 서는 나무 수(약 7,400)보다 넉넉하게. 처음 쓰는 순간 큰 목록을 잡으면 메모리 청소(GC)가 돌아 그 프레임이 튄다.
+    private const int TREE_CAPACITY = 8192;
+
     private readonly NetworkVariable<bool> _isUnlocked = new();
     private readonly NetworkVariable<double> _readyAt = new();
     private readonly ReactiveProperty<bool> _isUnlockedView = new(false);
     private readonly ReactiveProperty<double> _readyAtView = new(0d);
     private readonly Cooldown _cooldown = new();
-    private readonly CleansingWaveQueue _queue = new();
-    private readonly List<int> _trees = new();
+    private readonly CleansingWaveQueue _queue = new(TREE_CAPACITY);
+    private readonly List<int> _trees = new(TREE_CAPACITY);
 
     private CoopPlayer _player;
     private IStatService _stats;

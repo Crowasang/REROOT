@@ -9,11 +9,19 @@ public sealed class CleansingWaveQueue
     // 1m 칸마다 몇 그루인지 세어 자리를 바로 찾는다(물결은 한 번에 7천 그루가 넘어, 비교하며 정렬하면 그 프레임이 튄다).
     // 같은 칸 안의 순서는 정하지 않는다.
     private readonly List<int> _starts = new();
-    private float[] _rawDistances = Array.Empty<float>();
-    private float[] _distances = Array.Empty<float>();
-    private int[] _indices = Array.Empty<int>();
+    private float[] _rawDistances;
+    private float[] _distances;
+    private int[] _indices;
     private int _count;
     private int _next;
+
+    /// <summary>_capacity그루까지는 쓰는 순간 메모리를 새로 잡지 않는다.</summary>
+    public CleansingWaveQueue(int _capacity = 0)
+    {
+        _rawDistances = new float[_capacity];
+        _distances = new float[_capacity];
+        _indices = new int[_capacity];
+    }
 
     public bool IsDone => _next >= _count;
 

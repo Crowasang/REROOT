@@ -47,6 +47,7 @@ public class CoopPlayerAnimator : NetworkBehaviour
     {
         _bodyAnimator.applyRootMotion = false;
         _armsAnimator.applyRootMotion = false;
+        CharacterCulling.Assign(_bodyAnimator.transform);
     }
 
     public override void OnNetworkSpawn()

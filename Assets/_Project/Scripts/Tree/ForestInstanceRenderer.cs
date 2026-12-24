@@ -68,6 +68,9 @@ public class ForestInstanceRenderer : MonoBehaviour, INearTrees
         _trunkRadius = _settings.TreeTrunkRadius;
         BindProps();
         ApplyFog();
+        // 안개에 완전히 묻힌 캐릭터는 그리지 않는다.
+        _localPlayer.Player.Where(_player => _player != null)
+            .Subscribe(_player => CharacterCulling.Limit(_player.Camera, RenderSettings.fogEndDistance)).AddTo(this);
 
         _forest.OnSpawned.Subscribe(_ => Clear()).AddTo(this);
         _forest.OnTreeFelled.Subscribe(_hit => HideTree(_hit.Index)).AddTo(this);
@@ -280,12 +283,36 @@ public class ForestInstanceRenderer : MonoBehaviour, INearTrees
     {
         _treeSpawner.CheckViewer();
         await UniTask.WaitUntil(() => _treeSpawner.IsSettled && _viewerChunk != -1 && _loading.Count == 0 && !_hasMissingProps, cancellationToken: _token);
+        await PrewarmAsync(_token);
         _isLoading = false;
         await UniTask.DelayFrame(SHOWN_FRAMES, cancellationToken: _token);
 #if UNITY_EDITOR
         // 에디터는 처음 쓰는 셰이더를 뒤에서 준비하는 동안 하늘색으로 그린다(빌드에는 없음). 그동안 로딩 화면이 가린다.
         await UniTask.WaitUntil(() => !UnityEditor.ShaderUtil.anythingCompiling, cancellationToken: _token);
 #endif
+    }
+
+    // 많이 벤 숲에서 시작하면 둘레에 나무가 적어, 숲으로 다가갈 때 렌더러를 수천 개 새로 만들게 된다(프레임마다 숲 목록을 다시 만들어 끊긴다).
+    // 빽빽한 숲에 서 있을 때 필요한 만큼을 로딩 화면 뒤에서 미리 만들어 둔다.
+    private async UniTask PrewarmAsync(CancellationToken _token)
+    {
+        // 거둘 때 두는 여유(칸 절반)까지 더한다.
+        float _margin = _forest.Grid.ChunkBounds(0).size.x * 0.5f;
+        await PrewarmAsync(_models.Get(_forest.Stage.PrimaryTree), _forest.Grid.SlotsInReach(_render.ViewDistance + _margin), true, _render.FarTreeLodBias, _token);
+        int _propSlots = _forest.Grid.SlotsInReach(_render.GroundPropDistance + _margin);
+        for (int _kind = 0; _kind < _propModels.Length; _kind++)
+        {
+            GroundPropKind _prop = _render.GroundProps[_kind];
+            await PrewarmAsync(_propModels[_kind], Mathf.CeilToInt(_propSlots * _prop.ChancePerSlot), _prop.CastShadows, _render.GroundPropLodBias, _token);
+        }
+    }
+
+    private async UniTask PrewarmAsync(ForestModel _model, int _total, bool _castShadows, float _lodBias, CancellationToken _token)
+    {
+        while (_model != null && _pool.Prewarm(_model, _total, _castShadows, _lodBias, _render.LoadingTreesPerFrame) > 0)
+        {
+            await UniTask.Yield(_token);
+        }
     }
 
     private bool ShowTree(int _index)

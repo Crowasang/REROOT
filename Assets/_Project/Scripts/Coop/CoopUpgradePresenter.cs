@@ -1,15 +1,18 @@
 using System;
 using R3;
+using UnityEngine;
 using VContainer.Unity;
 
 // 협동 강화창(Tab)과 팀 강화를 잇는다. 어디서든 Tab으로 열고 닫으며, 열려 있어도 게임은 멈추지 않는다(멀티).
 // 숲 지도(M)와는 하나만 켜진다: M을 누르면 강화창은 커서를 건드리지 않고 조용히 닫힌다(커서는 지도가 이어 쓴다).
 // 열면 커서를 풀고, 닫기 버튼·Tab으로 닫으면 다시 잠근다. ESC로 닫으면 커서는 풀린 채로 둔다(ESC는 원래 커서를 푸는 키).
 // 노드 상태는 팀 돈(ITeamMoney)과 이 컴퓨터의 협동 강화 레벨(IUpgradeService, 호스트 값으로 맞춰짐)로 그린다.
-public sealed class CoopUpgradePresenter : IStartable, IDisposable
+public sealed class CoopUpgradePresenter : IStartable, IEffectWarmup, IDisposable
 {
     private const double FOREST_PROGRESS_INTERVAL = 0.25;
     private const double MONEY_REFRESH_INTERVAL = 0.25;
+    // 켜 둔 창이 한 번 그려질 때까지 기다리는 프레임 수
+    private const int WARM_FRAMES = 3;
 
     private readonly ICoopUpgradeView _view;
     private readonly IForestMapView _mapView;
@@ -70,6 +73,25 @@ public sealed class CoopUpgradePresenter : IStartable, IDisposable
 
         // 나가거나 연결이 끊겨 내 플레이어가 없어지면 닫는다.
         _localPlayer.Player.Where(_player => _player == null).Subscribe(_ => Close(false)).AddTo(_disposables);
+    }
+
+    /// <summary>로딩 화면 뒤에서 모든 탭을 한 번 그린다. 안 하면 처음 Tab을 누를 때 카드를 한꺼번에 깨우느라 30ms 넘게 끊긴다.</summary>
+    public void Warm(Vector3 _point, Vector3 _forward)
+    {
+        _view.Show();
+        _view.SetAllTabsShown(true);
+        Refresh();
+        Observable.TimerFrame(WARM_FRAMES).Subscribe(_ => EndWarm()).AddTo(_disposables);
+    }
+
+    private void EndWarm()
+    {
+        _view.SetAllTabsShown(false);
+        // 그 사이 Tab으로 열었으면 그대로 둔다.
+        if (!_isOpen)
+        {
+            _view.Hide();
+        }
     }
 
     public void Dispose()

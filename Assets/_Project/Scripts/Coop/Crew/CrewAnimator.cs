@@ -36,6 +36,7 @@ public class CrewAnimator : NetworkBehaviour
     private void Awake()
     {
         _bodyAnimator.applyRootMotion = false;
+        CharacterCulling.Assign(_bodyAnimator.transform);
         _feet = new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightToes }
             .Select(_bone => _bodyAnimator.GetBoneTransform(_bone))
             .Where(_bone => _bone != null)

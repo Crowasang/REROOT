@@ -102,4 +102,26 @@ public class ForestGridTests
             Assert.IsTrue(_grid.Exists(_slot));
         }
     }
+
+    [Test]
+    public void SlotsInReach_칸을_세운_수의_평균과_맞는다([Values(70f, 175f)] float _radius)
+    {
+        // 칸(50m) 안 여러 자리에 서서, 칸까지의 거리가 반지름 안인 칸을 센다.
+        int _chunks = 0;
+        const int STEPS = 10;
+        for (int i = 0; i < STEPS * STEPS; i++)
+        {
+            var _viewer = new Vector3(300f + (i % STEPS + 0.5f) * 5f, 0f, 200f + (i / STEPS + 0.5f) * 5f);
+            for (int _chunk = 0; _chunk < BIG.ChunksPerSide * BIG.ChunksPerSide; _chunk++)
+            {
+                if (BIG.ChunkBounds(_chunk).SqrDistance(_viewer) <= _radius * _radius)
+                {
+                    _chunks++;
+                }
+            }
+        }
+
+        float _average = (float)_chunks / (STEPS * STEPS) * BIG.SlotsPerChunk;
+        Assert.AreEqual(_average, BIG.SlotsInReach(_radius), _average * 0.03f);
+    }
 }
