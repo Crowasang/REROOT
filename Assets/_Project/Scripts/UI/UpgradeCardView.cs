@@ -51,6 +51,7 @@ public class UpgradeCardView : MonoBehaviour
     private ILocalizationService _localization;
     private UpgradeData _requirement;
     private bool _canAfford;
+    private bool _hasState;
     private bool _isSelected;
 
     public UpgradeData Data => _data;
@@ -87,14 +88,23 @@ public class UpgradeCardView : MonoBehaviour
         _localization.Language.Subscribe(_ => Redraw()).AddTo(this);
     }
 
-    public void SetState(UpgradeNodeState _state, int _level, long _nextCost, bool _canAfford, UpgradeData _requirement)
+    /// <summary>카드 상태를 바꾼다. 앞과 똑같으면 다시 그리지 않고 false(분쇄기가 가는 동안 골드가 계속 바뀌어도 대부분의 카드는 그대로다).</summary>
+    public bool SetState(UpgradeNodeState _state, int _level, long _nextCost, bool _canAfford, UpgradeData _requirement)
     {
+        if (_hasState && State == _state && Level == _level && NextCost == _nextCost && this._canAfford == _canAfford
+            && ReferenceEquals(this._requirement, _requirement))
+        {
+            return false;
+        }
+
+        _hasState = true;
         State = _state;
         Level = _level;
         NextCost = _nextCost;
         this._canAfford = _canAfford;
         this._requirement = _requirement;
         Redraw();
+        return true;
     }
 
     public void SetSelected(bool _isSelected)

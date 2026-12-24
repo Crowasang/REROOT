@@ -18576,7 +18576,6 @@ MonoBehaviour:
   _startScale: 0.3
   _localBackHeight: 2.3
   _growPortion: 0.35
-  _prewarmCount: 16
   _maxActive: 24
 --- !u!1 &1487423053
 GameObject:

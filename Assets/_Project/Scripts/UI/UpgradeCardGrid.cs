@@ -85,7 +85,11 @@ public class UpgradeCardGrid : MonoBehaviour
         }
 
         _states[_upgrade] = _state;
-        _card.SetState(_state, _level, _nextCost, _canAfford, FindRequirement(_upgrade));
+        if (!_card.SetState(_state, _level, _nextCost, _canAfford, FindRequirement(_upgrade)))
+        {
+            return;
+        }
+
         RefreshBadges();
         if (_card == _selected)
         {

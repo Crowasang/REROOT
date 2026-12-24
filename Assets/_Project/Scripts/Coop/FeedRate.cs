@@ -8,12 +8,12 @@ public static class FeedRate
     private const float MIN_EMPTY_SECONDS = 0.05f;
 
     /// <summary>
-    /// 1초에 넣을 목재 양. 가방 크기(넘치게 들었으면 든 양) ÷ 비우는 시간 × 배율, 최소 _minPerSecond.
+    /// 1초에 넣을 목재 양. 가방 크기(넘치게 들었으면 넣기 시작한 양 _load) ÷ 비우는 시간 × 배율, 최소 _minPerSecond.
     /// 덜 찬 가방도 가득 찬 가방과 같은 속도로 넣는다.
     /// </summary>
-    public static float PerSecond(int _capacity, int _count, float _emptySeconds, float _speedMultiplier, float _minPerSecond)
+    public static float PerSecond(int _capacity, int _load, float _emptySeconds, float _speedMultiplier, float _minPerSecond)
     {
-        int _size = Mathf.Max(_capacity, _count);
+        int _size = Mathf.Max(_capacity, _load);
         float _seconds = Mathf.Max(MIN_EMPTY_SECONDS, _emptySeconds);
         float _perSecond = _size / _seconds;
         return Mathf.Max(_minPerSecond, _perSecond) * Mathf.Max(0f, _speedMultiplier);

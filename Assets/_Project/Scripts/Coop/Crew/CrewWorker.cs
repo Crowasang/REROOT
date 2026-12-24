@@ -25,6 +25,8 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
     private readonly CompositeDisposable _serverDisposables = new();
     private Backpack _backpack;
     private Grinder _feeder;
+    // 이번에 넣기 시작한 양. 넣는 속도를 이 양으로 정한다(FeedRequest.Load와 같은 뜻).
+    private int _feedLoad;
     private CrewState _state = CrewState.Idle;
     private int _target = -1;
     private float _swingTimer;
@@ -185,6 +187,7 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
         if (_next == CrewState.Unload)
         {
             _feedDone = false;
+            _feedLoad = 0;
             _feeder.Stop();
         }
 
@@ -248,7 +251,8 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
     private void Unload(float _delta)
     {
         Face(_grindZone.DropPoint, _delta);
-        _feeder.SetWoodPerSecond(FeedRate.PerSecond(_backpack.Capacity, _backpack.Count, _coopSettings.FeedEmptySeconds, _feedMultiplier, _coopSettings.FeedWoodPerSecond));
+        _feedLoad = Mathf.Max(_feedLoad, _backpack.Count);
+        _feeder.SetWoodPerSecond(FeedRate.PerSecond(_backpack.Capacity, _feedLoad, _coopSettings.FeedEmptySeconds, _feedMultiplier, _coopSettings.FeedWoodPerSecond));
         int _available = Mathf.Min(_backpack.Count, _grindZone.ServerFreeSpace);
         int _amount = _feeder.Tick(_delta, _available);
         if (_amount > 0)
