@@ -19,8 +19,8 @@ MonoBehaviour:
   _category: 3
   _currency: 0
   _maxLevel: 5
-  _baseCost: 950000
-  _costGrowth: 1.5
+  _baseCost: 3000000
+  _costGrowth: 1.1
   _effects:
   - _stat: 19
     _modifierType: 0
