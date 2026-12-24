@@ -251,16 +251,11 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
 
         foreach (CoopPlayer _player in _playersInRange)
         {
-            PlayerBackpack _backpack = _player.Backpack;
-            float _feedPerSecond = FeedRate.PerSecond(_backpack.Capacity.Value, _backpack.Count.Value,
-                _settings.FeedEmptySeconds, _speedMultiplier, _settings.FeedWoodPerSecond);
             if (!_feeders.TryGetValue(_player, out Grinder _feeder))
             {
-                _feeder = new Grinder(_feedPerSecond);
+                _feeder = new Grinder(0f);
                 _feeders.Add(_player, _feeder);
             }
-
-            _feeder.SetWoodPerSecond(_feedPerSecond);
 
             // 꽉 차면 넣을 수 있는 양이 0이라 가방에서 빼지 않는다(목재는 가방에 남는다).
             int _available = Mathf.Min(_player.Backpack.Count.Value, ServerFreeSpace);
@@ -271,6 +266,9 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
             }
 
             _anyFeeding = true;
+            // 남은 양이 아니라 넣기 시작한 양으로 정한다. 용량을 넘겨 담아도 정한 초 안에 다 들어간다.
+            _feeder.SetWoodPerSecond(FeedRate.PerSecond(_player.Backpack.Capacity.Value, _player.ServerFeed.Load,
+                _settings.FeedEmptySeconds, _speedMultiplier, _settings.FeedWoodPerSecond));
             int _amount = _feeder.Tick(_delta, _available);
             if (_amount <= 0)
             {
