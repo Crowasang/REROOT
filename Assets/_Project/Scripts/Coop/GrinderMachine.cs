@@ -309,7 +309,7 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
         int _ground = _hopper.Take(_amount);
         if (_ground > 0)
         {
-            float _goldPerWood = _stats.Evaluate(StatType.MoneyPerWood, _settings.MoneyPerWood);
+            float _goldPerWood = GoldPerWood.Evaluate(_stats, _settings, NetworkManager.ConnectedClientsIds.Count);
             bool _isLucky = ChanceRoll.Hit(_stats.Evaluate(StatType.DoubleGoldChance, 0f), UnityEngine.Random.value);
             _wallet.AddWood(_payout.Take(_ground, _goldPerWood, _isLucky));
         }
