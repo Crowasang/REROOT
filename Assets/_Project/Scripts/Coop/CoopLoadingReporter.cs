@@ -13,8 +13,9 @@ public sealed class CoopLoadingReporter : IStartable, IDisposable
     private readonly ILoadingReporter _reporter;
     private readonly ILocalPlayer _localPlayer;
     private readonly IForestSync _forestSync;
-    // 미리 그린 연출이 사라질 때까지 로딩 화면을 덮어 두는 시간(ms)과 카메라 앞 거리(m)
-    private const int WARM_MILLISECONDS = 700;
+    /// <summary>미리 그린 연출이 다 사라질 때까지 로딩 화면을 덮어 두는 시간(초).</summary>
+    public const float WARM_SECONDS = 1.3f;
+    // 미리 그리는 자리: 카메라 앞 거리(m)
     private const float WARM_DISTANCE = 6f;
 
     private readonly INearTrees _nearTrees;
@@ -59,7 +60,8 @@ public sealed class CoopLoadingReporter : IStartable, IDisposable
         Vector3 _forward = Vector3.ProjectOnPlane(_player.Camera.transform.forward, Vector3.up).normalized;
         Vector3 _point = _player.transform.position + _forward * WARM_DISTANCE;
         WarmAll(_warmups, _point, _forward);
-        await UniTask.Delay(WARM_MILLISECONDS, DelayType.UnscaledDeltaTime, cancellationToken: _token);
+        // 연출과 같은 시계(DeltaTime)로 잰다. 실제 시간으로 재면 처음 그리느라 끊긴 만큼 먼저 지나가 연출이 남은 채 화면이 열린다.
+        await UniTask.Delay(TimeSpan.FromSeconds(WARM_SECONDS), DelayType.DeltaTime, cancellationToken: _token);
     }
 
     /// <summary>연출을 한 번씩 그려 둔다. 하나가 오류를 내도 나머지는 계속한다.</summary>

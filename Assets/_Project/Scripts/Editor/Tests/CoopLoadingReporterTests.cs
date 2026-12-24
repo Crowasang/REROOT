@@ -125,6 +125,16 @@ public class CoopLoadingReporterTests
         Assert.AreEqual((1, 1), (_first.Calls, _second.Calls));
     }
 
+    [Test]
+    public void WarmTime_CoversLongestWarmedEffect()
+    {
+        // 가장 오래 남는 황금 통나무가 사라지고 먼지가 걷힐 때까지 덮어야 들어가자마자 연출이 비치지 않는다.
+        GoldenLogSettings _golden = UnityEditor.AssetDatabase.LoadAssetAtPath<GoldenLogSettings>(
+            "Assets/_Project/Data/Coop/GoldenLogSettings_01_Default.asset");
+
+        Assert.GreaterOrEqual(CoopLoadingReporter.WARM_SECONDS, _golden.FlySeconds + 0.3f);
+    }
+
     private void SpawnPlayer()
     {
         _playerObject = new GameObject("Player");
