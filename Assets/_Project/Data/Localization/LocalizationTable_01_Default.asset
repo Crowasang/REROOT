@@ -142,14 +142,14 @@ MonoBehaviour:
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +50%"
   - _english: Grind speed +200%
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +200%"
-  - _english: Grind speed +2,000%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +2,000%"
+  - _english: Grind speed +700%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +700%"
   - _english: Grind speed +15,000%
     _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +15,000%"
-  - _english: Grind speed +30,000%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +30,000%"
-  - _english: Grind speed +400,000%
-    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +400,000%"
+  - _english: Grind speed +3,500%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +3,500%"
+  - _english: Grind speed +60,000%
+    _korean: "\uBD84\uC1C4 \uC18D\uB3C4 +60,000%"
   - _english: Prime Timber I
     _korean: "\uCD5C\uC0C1\uAE09 \uBAA9\uC7AC I"
   - _english: Prime Timber II
