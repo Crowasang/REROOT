@@ -40,6 +40,8 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(0.05f)] private float _feedFlightSeconds = 0.6f;
     [Tooltip("목재 1을 갈았을 때 받는 돈")]
     [SerializeField, Min(0)] private int _moneyPerWood = 1;
+    [Tooltip("접속 인원(1명, 2명, …)마다 목재당 골드 배율. 여럿이면 빨리 벌어 게임이 짧아지므로 덜 준다. 비우면 늘 1.")]
+    [SerializeField] private float[] _goldByPlayers = { };
     [Tooltip("분쇄기에 넣을 수 있는 거리")]
     [SerializeField, Min(0f)] private float _grindRange = 3f;
 
@@ -118,6 +120,7 @@ public class CoopSettings : ScriptableObject
     public IReadOnlyList<float> GrindSpeedByPlayers => _grindSpeedByPlayers;
     public float FeedFlightSeconds => _feedFlightSeconds;
     public int MoneyPerWood => _moneyPerWood;
+    public IReadOnlyList<float> GoldByPlayers => _goldByPlayers;
     public float GrindRange => _grindRange;
     public float RecallIntervalSeconds => _recallIntervalSeconds;
     public float WarpCooldownSeconds => _warpCooldownSeconds;

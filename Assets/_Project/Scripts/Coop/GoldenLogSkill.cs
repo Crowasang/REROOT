@@ -33,9 +33,10 @@ public sealed class GoldenLogSkill : ISwingSkill
         }
 
         // 나무 보상은 숲 어디서나 같아(IForest.RewardFor) 아무 자리로 구한다. 인원 보정은 가방 목재와 같게 곱한다(WoodChunkSpawner).
-        float _scale = PlayerCountScaling.Multiplier(Mathf.Max(1, _networkManager.ConnectedClientsIds.Count), _coopSettings.RewardPerExtraPlayer);
+        int _players = Mathf.Max(1, _networkManager.ConnectedClientsIds.Count);
+        float _scale = PlayerCountScaling.Multiplier(_players, _coopSettings.RewardPerExtraPlayer);
         int _wood = Mathf.RoundToInt(_stats.Evaluate(StatType.WoodGain, _forest.RewardFor(_forest.PlacementOf(0))) * _scale);
-        long _gold = GoldenLog.Gold(_context.FelledPositions.Count, _wood, _stats.Evaluate(StatType.MoneyPerWood, _coopSettings.MoneyPerWood),
+        long _gold = GoldenLog.Gold(_context.FelledPositions.Count, _wood, GoldPerWood.Evaluate(_stats, _coopSettings, _players),
             _settings.GoldMultiplier);
         _wallet.AddWood(_gold);
         _effects.PlayGoldenLog(_context.OwnerClientId, GoldenLog.Nearest(_context.FelledPositions, _context.AttackPoint), _gold);
