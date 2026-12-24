@@ -13,6 +13,7 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
 
     private ICrewRoster _roster;
     private CrewTreeFinder _finder;
+    private CrewSearchTurn _searchTurn;
     private IForest _forest;
     private IStatService _stats;
     private ServerHitDealer _hitDealer;
@@ -50,11 +51,12 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
     public int WoodCount => _backpack?.Count ?? 0;
 
     [Inject]
-    public void Construct(ICrewRoster _roster, CrewTreeFinder _finder, IForest _forest, IStatService _stats, ServerHitDealer _hitDealer,
+    public void Construct(ICrewRoster _roster, CrewTreeFinder _finder, CrewSearchTurn _searchTurn, IForest _forest, IStatService _stats, ServerHitDealer _hitDealer,
         IGrindZone _grindZone, CrewSettings _settings, CoopSettings _coopSettings, PlayerStatsData _playerStats, ICoopRun _run)
     {
         this._roster = _roster;
         this._finder = _finder;
+        this._searchTurn = _searchTurn;
         this._forest = _forest;
         this._stats = _stats;
         this._hitDealer = _hitDealer;
@@ -157,6 +159,12 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
                 MoveTowards(_stand, 0.2f, _delta);
                 break;
             case CrewState.GoToTree:
+                // 다시 찾아도 되는 때인데 이번 프레임은 다른 일꾼 차례면, 그 자리에서 다음 프레임을 기다린다.
+                if (_target < 0 && Time.time >= _retryAt && !_searchTurn.TryTake(Time.frameCount))
+                {
+                    break;
+                }
+
                 if (_target < 0 && !TryAssignTree(_position))
                 {
                     EnterState(CrewState.Idle);
