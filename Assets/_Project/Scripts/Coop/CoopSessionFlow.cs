@@ -12,6 +12,8 @@ public sealed class CoopSessionFlow : ICoopSession, IStartable, IDisposable
     private readonly ISceneLoader _sceneLoader;
     private readonly CompositeDisposable _disposables = new();
     private string _pendingMessage = string.Empty;
+    // 접속은 됐고 협동 씬이 아직 다 열리지 않았는지
+    private bool _isEntering;
 
     public CoopSessionFlow(IConnectionService _connection, ICoopSceneSwitcher _switcher, ISceneLoader _sceneLoader)
     {
@@ -24,6 +26,7 @@ public sealed class CoopSessionFlow : ICoopSession, IStartable, IDisposable
     {
         _connection.OnConnected.Subscribe(_ =>
         {
+            _isEntering = true;
             if (_connection.IsHost)
             {
                 _switcher.LoadCoopScene();
@@ -32,9 +35,17 @@ public sealed class CoopSessionFlow : ICoopSession, IStartable, IDisposable
 
         _connection.OnDisconnected.Subscribe(_reason =>
         {
-            // 메인 화면에서 실패한 것은 접속 창이 바로 띄운다.
+            bool _wasEntering = _isEntering;
+            _isEntering = false;
             if (!_switcher.IsInCoopScene)
             {
+                // 메인 화면에서 실패한 것은 접속 창이 바로 띄운다. 협동 씬을 불러오는 도중에 끊겼으면 그 씬이 열린 뒤
+                // CoopSceneGuard가 메인 화면으로 돌려보내므로, 새로 열린 접속 창이 띄울 이유를 맡겨 둔다.
+                if (_wasEntering)
+                {
+                    _pendingMessage = _reason ?? string.Empty;
+                }
+
                 return;
             }
 
