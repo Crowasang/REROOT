@@ -19,6 +19,9 @@ public class FirstPersonMovement : MonoBehaviour
     private readonly Subject<Unit> _onMoveInput = new();
     private readonly Subject<Unit> _onJumped = new();
     private readonly Subject<Unit> _onLanded = new();
+    // 공중에 뜬 채 연출이 시작될 때 땅을 찾는 거리(m)
+    private const float GROUND_SEARCH_DISTANCE = 60f;
+
     private readonly RaycastHit[] _groundHits = new RaycastHit[8];
 
     private Rigidbody _rb;
@@ -147,6 +150,23 @@ public class FirstPersonMovement : MonoBehaviour
         }
 
         _rb.linearVelocity = _velocity;
+    }
+
+    /// <summary>지금 자리 바로 아래 땅(뿌리·물건 위 포함). 아래에 아무것도 없으면 지금 자리.</summary>
+    public Vector3 GroundPoint()
+    {
+        Vector3 _origin = transform.TransformPoint(_body.center);
+        int _count = Physics.RaycastNonAlloc(_origin, Vector3.down, _groundHits, GROUND_SEARCH_DISTANCE, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        float _nearest = float.PositiveInfinity;
+        for (int _i = 0; _i < _count; _i++)
+        {
+            if (_groundHits[_i].rigidbody != _rb)
+            {
+                _nearest = Mathf.Min(_nearest, _groundHits[_i].distance);
+            }
+        }
+
+        return float.IsInfinity(_nearest) ? transform.position : new Vector3(transform.position.x, _origin.y - _nearest, transform.position.z);
     }
 
     // 몸통 캡슐 아래 반구에서 아래로 작은 구를 쏴 발밑에 무엇이 있는지 본다. 내 몸과 트리거는 빼고 센다.
