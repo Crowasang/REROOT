@@ -20,6 +20,21 @@ public class EndingStageTests
         Object.DestroyImmediate(_settings);
     }
 
+    // 연출 도중 다시 들어온 사람은 남이 서 있는 자리를 피해 빈자리에 선다.
+    [Test]
+    public void FreeWatcherIndex_SkipsTakenSpots()
+    {
+        Vector3 _plant = EndingStage.PlantPoint(GRINDER, GRINDER_FRONT, _settings);
+        Vector3[] _others =
+        {
+            EndingStage.WatcherSpot(_plant, GRINDER_FRONT, 1, _settings),
+            EndingStage.WatcherSpot(_plant, GRINDER_FRONT, 2, _settings),
+        };
+
+        Assert.AreEqual(3, EndingStage.FreeWatcherIndex(_plant, GRINDER_FRONT, 2, _others, _settings));
+        Assert.AreEqual(0, EndingStage.FreeWatcherIndex(_plant, GRINDER_FRONT, 0, _others, _settings));
+    }
+
     [Test]
     public void PlantPoint_BesideGrinderOnGround()
     {
