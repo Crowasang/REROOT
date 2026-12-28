@@ -27,6 +27,31 @@ public class PlayerAnimationMathTests
         Assert.AreEqual(0f, PlayerAnimationMath.SpeedRatio(3f, 0f), 1e-4f);
     }
 
+    // 엔딩에서 걸어올 때는 이동 속도 강화와 상관없이 걷기 동작이 다 나온다.
+    [Test]
+    public void WalkRatio_AtPace_IsWalkClip()
+    {
+        Assert.AreEqual(PlayerAnimationMath.WALK_RATIO, PlayerAnimationMath.WalkRatio(0.9f, 0.9f), 1e-4f);
+        Assert.AreEqual(PlayerAnimationMath.WALK_RATIO, PlayerAnimationMath.WalkRatio(30f, 0.9f), 1e-4f);
+        Assert.AreEqual(0f, PlayerAnimationMath.WalkRatio(0f, 0.9f), 1e-4f);
+    }
+
+    // 발이 미끄러지지 않게 빠른 만큼 발을 빨리 놀린다. 멈추면 원래 빠르기(심는 동작이 빨라지지 않게).
+    [Test]
+    public void WalkPlayback_FollowsPace()
+    {
+        Assert.AreEqual(2f, PlayerAnimationMath.WalkPlayback(PlayerAnimationMath.WALK_CLIP_SPEED * 2f, 5f), 1e-4f);
+        Assert.AreEqual(1f, PlayerAnimationMath.WalkPlayback(0f, 5f), 1e-4f);
+        Assert.AreEqual(1f / PlayerAnimationMath.WALK_CLIP_SPEED, PlayerAnimationMath.WalkPlayback(100f, 1f), 1e-4f);
+    }
+
+    // 순간이동한 뒤 제자리에서 달리지 않는다.
+    [Test]
+    public void SmoothedSpeed_Teleport_IsNotRunning()
+    {
+        Assert.AreEqual(0f, PlayerAnimationMath.SmoothedSpeed(0f, new Vector3(600f, 0f, 0f), FRAME, SMOOTH_TIME), 1e-4f);
+    }
+
     [Test]
     public void SmoothedSpeed_IgnoresVertical()
     {

@@ -3,6 +3,13 @@ using UnityEngine;
 // 협동 플레이어 애니 계산(순수). 네트워크로 옮겨지는 다른 사람도 같은 식으로 그리도록 위치 변화에서 빠르기를 구한다.
 public static class PlayerAnimationMath
 {
+    /// <summary>대기 ↔ 달리기 섞기에서 걷기 클립이 다 나오는 값(PlayerAnimator의 Locomotion)</summary>
+    public const float WALK_RATIO = 0.45f;
+    /// <summary>걷기 클립의 보폭에 맞는 빠르기(m/s, 치비 몸에서 잰 값)</summary>
+    public const float WALK_CLIP_SPEED = 0.54f;
+    // 한 프레임에 이보다 멀리(m) 가면 순간이동으로 보고 걸은 것으로 치지 않는다.
+    private const float TELEPORT_DISTANCE = 5f;
+
     /// <summary>빠르기(m/s)를 이동 속도로 나눈 0~1 비율(대기 ↔ 달리기 섞기 값).</summary>
     public static float SpeedRatio(float _speed, float _moveSpeed)
     {
@@ -26,7 +33,8 @@ public static class PlayerAnimationMath
         }
 
         _delta.y = 0f;
-        float _raw = _delta.magnitude / _deltaTime;
+        float _distance = _delta.magnitude;
+        float _raw = _distance > TELEPORT_DISTANCE ? 0f : _distance / _deltaTime;
         if (_smoothTime <= 0f)
         {
             return _raw;
@@ -34,6 +42,18 @@ public static class PlayerAnimationMath
 
         float _blend = 1f - Mathf.Exp(-_deltaTime / _smoothTime);
         return Mathf.Lerp(_current, _raw, _blend);
+    }
+
+    /// <summary>엔딩에서 _pace(m/s)로 걸어올 때의 섞기 값. 이동 속도 강화를 많이 사도 걷기 동작이 나온다.</summary>
+    public static float WalkRatio(float _speed, float _pace)
+    {
+        return SpeedRatio(_speed, _pace) * WALK_RATIO;
+    }
+
+    /// <summary>발이 미끄러지지 않게 하는 걷기 재생 속도. 멈추면 1.</summary>
+    public static float WalkPlayback(float _speed, float _pace)
+    {
+        return Mathf.Max(1f, Mathf.Min(_speed, _pace) / WALK_CLIP_SPEED);
     }
 
     /// <summary>베기 클립이 휘두르기 한 번(1 / 공격 속도) 안에 끝나도록 하는 재생 속도. 공격 속도를 아직 모르면 1.</summary>
