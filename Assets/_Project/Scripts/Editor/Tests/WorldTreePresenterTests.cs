@@ -20,7 +20,6 @@ public class WorldTreePresenterTests
     private Renderer _mistRenderer;
     private Renderer _beamRenderer;
     private BoxCollider _mistWall;
-    private Renderer _markRenderer;
     private WorldTreePresenter _presenter;
 
     [SetUp]
@@ -52,15 +51,12 @@ public class WorldTreePresenterTests
         _beamRenderer.transform.SetParent(_beam);
         _beamRenderer.sharedMaterial = _mistMaterial;
         _mistWall = new GameObject("MistWall").AddComponent<BoxCollider>();
-        _markRenderer = GameObject.CreatePrimitive(PrimitiveType.Sphere).GetComponent<Renderer>();
-        _markRenderer.transform.SetParent(_root.transform);
         _view = _root.AddComponent<WorldTreeView>();
         SerializedObject _serialized = new(_view);
         _serialized.FindProperty("_model").objectReferenceValue = _model;
         _serialized.FindProperty("_mist").objectReferenceValue = _mist;
         _serialized.FindProperty("_beam").objectReferenceValue = _beam;
         _serialized.FindProperty("_mistWall").objectReferenceValue = _mistWall;
-        _serialized.FindProperty("_mark").objectReferenceValue = _markRenderer.transform;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
 
         _presenter = new WorldTreePresenter(_forest, _run, _settings, _purifySettings, _materials, _view);
@@ -201,36 +197,12 @@ public class WorldTreePresenterTests
     }
 
     [Test]
-    public void Playing_MarkHidden()
-    {
-        Assert.IsFalse(_markRenderer.enabled);
-    }
-
-    [Test]
-    public void Cleared_MarkShown()
-    {
-        _run.StateValue.Value = CoopRunState.Cleared;
-
-        Assert.IsTrue(_markRenderer.enabled);
-    }
-
-    [Test]
-    public void Planting_MarkHiddenMistOpen()
+    public void Planting_MistWallOpens()
     {
         _run.StateValue.Value = CoopRunState.Cleared;
         _run.StateValue.Value = CoopRunState.Planting;
 
-        Assert.IsFalse(_markRenderer.enabled);
         Assert.IsFalse(_mistWall.enabled);
-    }
-
-    [Test]
-    public void Ended_MarkHidden()
-    {
-        _run.StateValue.Value = CoopRunState.Cleared;
-        _run.StateValue.Value = CoopRunState.Ended;
-
-        Assert.IsFalse(_markRenderer.enabled);
     }
 
     [Test]

@@ -222,7 +222,8 @@ public class FirstPersonAttack : NetworkBehaviour
         {
             if (_worldTree != null)
             {
-                _worldTree.ServerHit(OwnerClientId, _eyePosition + _forward.normalized * _data.AttackReach, _data.AttackRadius);
+                Vector3 _direction = _forward.normalized;
+                _worldTree.ServerHit(OwnerClientId, _eyePosition + _direction * _data.AttackReach, _direction, _data.AttackRadius);
             }
 
             return;

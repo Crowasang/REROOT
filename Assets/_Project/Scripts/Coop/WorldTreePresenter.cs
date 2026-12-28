@@ -70,7 +70,6 @@ public sealed class WorldTreePresenter : IStartable, IDisposable
         bool _isCleared = CoopRunStates.IsForestCleared(_state);
         _view.SetMistVisible(!_isCleared);
         _view.SetPassable(_isCleared);
-        _view.SetMarkVisible(_state == CoopRunState.Cleared);
         if (_state == CoopRunState.Planting)
         {
             // 막 쓰러지는 중: 심기 연출이 시간표에 맞춰 넘어뜨리고 치운다.

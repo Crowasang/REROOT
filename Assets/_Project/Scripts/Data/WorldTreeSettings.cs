@@ -39,8 +39,8 @@ public class WorldTreeSettings : ScriptableObject
 
     [Tooltip("세계수를 땅에 묻는 깊이(m). 모델 뿌리가 떠 있어 묻어야 땅에 닿는다.")]
     [SerializeField, Min(0f)] private float _sinkDepth = 25f;
-    [Tooltip("빛나는 표시(씬 WorldTree/Mark, 정면 눈높이 몸통) 중심에서 이 거리 + 타격 범위 안을 쳐야 맞는다(m). 씬 세계수 땅·둘레 벽은 안개 반지름 150m에 맞춰 놓았다.")]
-    [SerializeField, Min(0.1f)] private float _markRadius = 3f;
+    [Tooltip("기본 사거리 끝에서 이만큼(m) 더 앞까지 몸통·뿌리에 닿으면 맞는다. 뿌리가 비스듬해 바짝 붙어도 몸통이 조금 떨어져 있어서 둔다.")]
+    [SerializeField, Min(0f)] private float _hitReach = 2.5f;
     [Tooltip("세계수가 쓰러지는 데 필요한 사람당 타격 수(접속 인원 × 이 값).")]
     [SerializeField, Min(1)] private int _hitsPerPlayer = 10;
     [Tooltip("맞을 때 세계수가 흔들리는 각도(도).")]
@@ -57,7 +57,7 @@ public class WorldTreeSettings : ScriptableObject
     public float WarnDistance => _warnDistance;
     public float CheckSeconds => _checkSeconds;
     public float SinkDepth => _sinkDepth;
-    public float MarkRadius => _markRadius;
+    public float HitReach => _hitReach;
     public int HitsPerPlayer => _hitsPerPlayer;
     public float ShakeDegrees => _shakeDegrees;
     public float ShakeSeconds => _shakeSeconds;
