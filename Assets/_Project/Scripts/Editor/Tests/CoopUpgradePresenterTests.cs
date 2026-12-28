@@ -106,6 +106,9 @@ public class CoopUpgradePresenterTests
 
         public Observable<Unit> OnBlockedEscape => Observable.Empty<Unit>();
         public void SetMenuBlocked(bool _isBlocked) { }
+        public readonly ReactiveProperty<bool> WindowsBlocked = new(false);
+        public ReadOnlyReactiveProperty<bool> AreWindowsBlocked => WindowsBlocked;
+        public void SetWindowsBlocked(bool _isBlocked) => WindowsBlocked.Value = _isBlocked;
         public void CloseWindow(bool _relock)
         {
             if (_relock)
@@ -230,6 +233,28 @@ public class CoopUpgradePresenterTests
         {
             ObservableSystem.DefaultFrameProvider = _original;
         }
+    }
+
+    [Test]
+    public void WindowsBlocked_TabDoesNotOpen()
+    {
+        _cursor.WindowsBlocked.Value = true;
+
+        Open();
+
+        Assert.IsFalse(_view.IsVisible);
+        Assert.IsTrue(_cursor.Locked.Value);
+    }
+
+    [Test]
+    public void WindowsBlocked_WhileOpen_ClosesAndRelocks()
+    {
+        Open();
+
+        _cursor.WindowsBlocked.Value = true;
+
+        Assert.IsFalse(_view.IsVisible);
+        Assert.IsTrue(_cursor.Locked.Value);
     }
 
     // 강화창과 지도는 하나만 켜진다. M을 누르면 강화창은 조용히 닫히고(커서는 지도가 쓴다) 다시 Tab으로 열 수 있다.
