@@ -75,7 +75,7 @@ public sealed class WoodChunkSpawner : IWoodChunkSpawner, IStartable, IDisposabl
             return;
         }
 
-        WoodDrop.Split(_totalWood, _settings.WoodPerChunk, _amounts);
+        WoodDrop.Split(_totalWood, _settings.WoodPerChunk, _settings.MaxChunksPerDrop, _amounts);
         foreach (int _amount in _amounts)
         {
             SpawnChunk(_amount, _position);

@@ -16,6 +16,7 @@ MonoBehaviour:
   _backpackCapacity: 100
   _woodPerChunk: 5
   _floorChunkLimit: 300
+  _maxChunksPerDrop: 30
   _pickupRadius: 1
   _chunkSpawnHeight: 0.4
   _chunkScatterRadius: 0.3
@@ -40,6 +41,7 @@ MonoBehaviour:
   _recallIntervalSeconds: 30
   _warpCooldownSeconds: 30
   _maxEyeDistance: 3
+  _eyeLagSeconds: 0.2
   _hitRateTolerance: 0.8
   _lookSensitivity: 0.1
   _minPitch: -85
