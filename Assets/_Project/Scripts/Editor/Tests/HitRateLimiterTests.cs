@@ -36,6 +36,34 @@ public class HitRateLimiterTests
         Assert.IsTrue(_limiter.TryAccept(0.45, 2f, 0.8f));
     }
 
+    // 공격이 빠를 때 타격 하나가 네트워크에서 0.1초 늦어도, 제때 온 다음 타격을 버리지 않는다.
+    [Test]
+    public void LateHit_DoesNotDropNextOnTimeHit()
+    {
+        HitRateLimiter _limiter = new();
+        const float _rate = 3.84f;
+        double _interval = 1.0 / _rate;
+        for (int i = 0; i < 20; i++)
+        {
+            double _delay = i % 4 == 1 ? 0.1 : 0.0;
+            Assert.IsTrue(_limiter.TryAccept(i * _interval + _delay, _rate, 0.8f), $"{i}번째 타격");
+        }
+    }
+
+    // 늦게 온 것을 봐주더라도 오래 이어지는 연타는 공격 속도를 넘지 못한다.
+    [Test]
+    public void Spam_StaysAtAttackRate()
+    {
+        HitRateLimiter _limiter = new();
+        int _accepted = 0;
+        for (int i = 0; i < 1000; i++)
+        {
+            _accepted += _limiter.TryAccept(i * 0.01, 3.84f, 0.8f) ? 1 : 0;
+        }
+
+        Assert.LessOrEqual(_accepted, 41, "10초 동안 38번 남짓이어야 한다");
+    }
+
     [Test]
     public void Reset_AcceptsNextHitImmediately()
     {
