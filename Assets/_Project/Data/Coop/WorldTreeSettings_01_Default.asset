@@ -28,3 +28,26 @@ MonoBehaviour:
   _hitsPerPlayer: 10
   _shakeDegrees: 0.6
   _shakeSeconds: 0.35
+  _barkMap: {fileID: 2800000, guid: 087acff01a572fe41943e4afbdb8a315, type: 3}
+  _barkTile: 9
+  _barkStrength: 0.75
+  _barkBump: 0.7
+  _barkBrightness: 1.65
+  _crackMap: {fileID: 2800000, guid: 7f67e7c12c0ee854482cccaa89af4a8d, type: 3}
+  _crackHeight: 150
+  _crackColor: {r: 1.9, g: 0.65, b: 3.1, a: 1}
+  _crackGlowColor: {r: 3.4, g: 3.1, b: 3.8, a: 1}
+  _leafPrefab: {fileID: 6314292725565098071, guid: fa229f24c9ceae6409e5966b8147133e, type: 3}
+  _dustPrefab: {fileID: 4185352632136104084, guid: 9b73e484ec70a4243847517f2a4d8aea, type: 3}
+  _crackSeconds: 0.5
+  _creakFrom: 0.5
+  _fallDegrees: 75
+  _fallFogScale: 0.12
+  _cameraStartDistance: 118
+  _cameraEndDistance: 158
+  _cameraHeight: 5
+  _cameraFov: 76
+  _lookHeight: 92
+  _lookFallenHeight: 62
+  _lookFallenSide: 55
+  _impactShakeDegrees: 0.7

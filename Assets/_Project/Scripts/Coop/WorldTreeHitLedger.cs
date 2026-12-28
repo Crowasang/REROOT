@@ -27,6 +27,12 @@ public sealed class WorldTreeHitLedger
         return true;
     }
 
+    /// <summary>쓰러지기까지 맞은 비율(0~1). 쓰러졌으면 1.</summary>
+    public float Ratio(int _players, int _hitsPerPlayer)
+    {
+        return _isFelled ? 1f : Math.Min(1f, Hits / (float)(Math.Max(1, _players) * Math.Max(1, _hitsPerPlayer)));
+    }
+
     public void Reset()
     {
         Hits = 0;

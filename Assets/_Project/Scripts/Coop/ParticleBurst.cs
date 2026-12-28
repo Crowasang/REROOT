@@ -43,6 +43,12 @@ public sealed class ParticleBurst
         _system.Emit(_countPerBurst);
     }
 
+    /// <summary>떠 있는 것을 모두 지운다.</summary>
+    public void Clear()
+    {
+        _system.Clear(true);
+    }
+
     /// <summary>프리팹의 첫 Burst가 뿌리는 수(없으면 1).</summary>
     public static int CountOf(ParticleSystem _prefab)
     {

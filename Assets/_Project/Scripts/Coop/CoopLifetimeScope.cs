@@ -291,13 +291,18 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<ForestPurifier>().WithParameter(_floorRenderer).AsSelf();
         // 숲 북쪽 너머에 세계수를 세우고 정화 색·안개를 입힌다.
         _builder.RegisterEntryPoint<WorldTreePresenter>().WithParameter(_worldTreeView);
+        // 칠 때 뻗는 금·떨어지는 잎, 다 치면 쓰러지는 장면.
+        _builder.Register<WorldTreeEffects>(Lifetime.Singleton).As<IWorldTreeEffects, IEffectWarmup>();
+        _builder.RegisterEntryPoint<WorldTreeDamagePresenter>();
+        _builder.Register<WorldTreeFallScene>(Lifetime.Singleton);
         // 숲을 다 베기 전에 세계수 안개 경계에 다가가면 남은 나무 알림.
         _builder.RegisterEntryPoint<WorldTreeGatePresenter>().WithParameter(_worldTreeView);
         _builder.RegisterEntryPoint<WorldTreeZoneWatcher>().WithParameter(_worldTreeView);
-        _builder.RegisterComponent(_worldTreeSync);
+        _builder.RegisterComponent(_worldTreeSync).AsSelf().As<IWorldTreeHits>();
         _builder.RegisterInstance(_worldTreeView);
         _builder.RegisterInstance(_endingSettings);
         _builder.RegisterInstance(_endingCinematicView);
+        _builder.RegisterBuildCallback(_container => _endingCinematicView.BindGroundAxe(_container.Resolve<IAxeTier>(), _axeSkinSettings));
 
         // 뷰
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();

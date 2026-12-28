@@ -144,6 +144,73 @@ public class WorldTreePresenterTests
         Assert.AreEqual("Universal Render Pipeline/Lit", _treeSource.shader.name);
     }
 
+    // 엔딩에서 다시 보기로 들어와도 쓰러질 나무가 보인다.
+    [Test]
+    public void EndedThenPlanting_TreeIsBack()
+    {
+        _run.StateValue.Value = CoopRunState.Ended;
+        Assert.IsFalse(_view.ModelRoot.gameObject.activeSelf);
+
+        _run.StateValue.Value = CoopRunState.Planting;
+
+        Assert.IsTrue(_view.ModelRoot.gameObject.activeSelf);
+    }
+
+    // 쓰러질 때 밑동과 뿌리는 그 자리에 남고, 꺾인 줄기만 넘어간다. 서 있는 동안 남는 밑동은 땅속 멀리 치워 둔다.
+    [Test]
+    public void Fall_StumpStaysWhileTrunkTips()
+    {
+        Transform _stump = _root.transform.Find("Stump");
+        Vector3 _home = _view.ModelRoot.position;
+        Assert.AreEqual(ForestRendererPool.PARKED, _stump.position);
+        Assert.AreEqual(0f, _modelRenderer.sharedMaterial.GetVector("_WorldTreeCut").x, 1e-4f);
+
+        _view.SetFall(Vector3.right, 40f, _settings);
+
+        Assert.Less(Vector3.Distance(_home, _stump.position), 1e-3f);
+        Assert.AreEqual(0f, Quaternion.Angle(Quaternion.identity, _stump.rotation), 0.01f);
+        Assert.AreEqual(-1f, _modelRenderer.sharedMaterial.GetVector("_WorldTreeCut").x, 1e-4f);
+        Assert.AreEqual(1f, _stump.GetComponentInChildren<Renderer>().sharedMaterial.GetVector("_WorldTreeCut").x, 1e-4f);
+        Assert.IsNull(_stump.GetComponentInChildren<Collider>());
+
+        _view.SetFall(Vector3.right, 0f, _settings);
+
+        Assert.AreEqual(ForestRendererPool.PARKED, _stump.position);
+        Assert.Less(Vector3.Distance(_home, _view.ModelRoot.position), 1e-3f);
+        Assert.AreEqual(0f, _modelRenderer.sharedMaterial.GetVector("_WorldTreeCut").x, 1e-4f);
+    }
+
+    // 꺾이는 자리(경첩)는 그대로 있고 그 위가 돈다.
+    [Test]
+    public void Fall_PivotsAtHinge()
+    {
+        Vector3 _hinge = _view.Position + Vector3.right * _settings.HingeDistance + Vector3.up * _settings.CutHeight;
+        Vector3 _local = _view.ModelRoot.InverseTransformPoint(_hinge);
+
+        _view.SetFall(Vector3.right, 50f, _settings);
+
+        Assert.Less(Vector3.Distance(_hinge, _view.ModelRoot.TransformPoint(_local)), 0.01f);
+    }
+
+    // 껍질·금은 세계수 복제본에만 켠다(숲 나무 셰이더는 그대로 가볍다).
+    [Test]
+    public void Start_OnlyWorldTreeDrawsBarkAndCracks()
+    {
+        Assert.IsTrue(_modelRenderer.sharedMaterial.IsKeywordEnabled("_WORLD_TREE"));
+        Assert.IsFalse(_materials.Get(_forestSource).IsKeywordEnabled("_WORLD_TREE"));
+    }
+
+    [Test]
+    public void SetCrack_WritesModelMaterial()
+    {
+        _view.SetCrack(0.6f);
+        _view.SetCrackGlow(0.3f);
+
+        Vector4 _crack = _modelRenderer.sharedMaterial.GetVector("_WorldTreeCrack");
+        Assert.AreEqual(0.6f, _crack.x, 1e-4f);
+        Assert.AreEqual(0.3f, _crack.y, 1e-4f);
+    }
+
     [Test]
     public void Start_ForestCloneKeepsFogScaleOne()
     {
@@ -226,7 +293,8 @@ public class WorldTreePresenterTests
     public void BackToCleared_ModelStandsAgain()
     {
         _run.StateValue.Value = CoopRunState.Planting;
-        _view.SetFallAngle(30f);
+        _view.SetFall(Vector3.right, 30f, _settings);
+        _view.SetCrackGlow(1f);
         _view.SetModelVisible(false);
         Assert.AreEqual(30f, Quaternion.Angle(Quaternion.identity, _view.ModelRoot.localRotation), 0.01f);
         Assert.IsFalse(_view.ModelRoot.gameObject.activeSelf);
@@ -235,6 +303,7 @@ public class WorldTreePresenterTests
 
         Assert.IsTrue(_view.ModelRoot.gameObject.activeSelf);
         Assert.AreEqual(0f, Quaternion.Angle(Quaternion.identity, _view.ModelRoot.localRotation), 0.01f);
+        Assert.AreEqual(0f, _modelRenderer.sharedMaterial.GetVector("_WorldTreeCrack").y, 1e-4f);
     }
 
     // 막 쓰러지는 동안(화면이 어두워지는 동안)은 아직 보여야 한다. 치우는 것은 심기 연출이 까만 화면에서 한다.

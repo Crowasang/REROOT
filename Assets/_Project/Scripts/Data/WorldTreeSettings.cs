@@ -48,8 +48,67 @@ public class WorldTreeSettings : ScriptableObject
     [Tooltip("맞을 때 흔들리는 시간(초).")]
     [SerializeField, Min(0.05f)] private float _shakeSeconds = 0.35f;
 
-    [Tooltip("마지막 한 방 뒤 화면이 어두워지는 동안 숲 반대쪽으로 넘어가는 각도(도). 까만 화면에서 세계수를 치운다.")]
-    [SerializeField, Range(0f, 90f)] private float _fallDegrees = 35f;
+    [Header("나무껍질(가까이서 보이는 결)")]
+    [Tooltip("반복되는 껍질 결(R 높이, GB 기울기). 세계수가 300m라 모델 텍스처만으로는 가까이서 뭉개진다.")]
+    [SerializeField] private Texture2D _barkMap;
+    [Tooltip("껍질 결 한 장이 덮는 크기(m).")]
+    [SerializeField, Min(0.1f)] private float _barkTile = 9f;
+    [Tooltip("결의 밝고 어두운 차이(0 = 없음).")]
+    [SerializeField, Range(0f, 1f)] private float _barkStrength = 0.75f;
+    [Tooltip("결이 울퉁불퉁해 보이는 정도.")]
+    [SerializeField, Range(0f, 2f)] private float _barkBump = 0.7f;
+    [Tooltip("껍질 색에 곱하는 밝기(원래 텍스처가 어둡다).")]
+    [SerializeField, Range(0.5f, 3f)] private float _barkBrightness = 1.65f;
+
+    [Header("금과 잎")]
+    [Tooltip("금 그림: 가로 = 나무 둘레 한 바퀴, 세로 = 땅에서 CrackHeight까지. R 금까지 거리, G 닿는 때, B 굵기.")]
+    [SerializeField] private Texture2D _crackMap;
+    [Tooltip("금이 다 뻗었을 때 닿는 높이(m).")]
+    [SerializeField, Min(1f)] private float _crackHeight = 150f;
+    [ColorUsage(false, true)]
+    [Tooltip("칠 때 뻗는 금 색(오염된 보라 빛, 1보다 크면 번진다).")]
+    [SerializeField] private Color _crackColor = new(1.9f, 0.65f, 3.1f);
+    [ColorUsage(false, true)]
+    [Tooltip("마지막 한 방 뒤 밝아진 금 색.")]
+    [SerializeField] private Color _crackGlowColor = new(3.4f, 3.1f, 3.8f);
+    [Tooltip("칠 때 머리 위에서 떨어지는 잎(REROOT/Coop/Build World Tree Effects)")]
+    [SerializeField] private ParticleSystem _leafPrefab;
+    [Tooltip("쓰러질 때 나는 큰 먼지(REROOT/Coop/Build World Tree Effects)")]
+    [SerializeField] private ParticleSystem _dustPrefab;
+    [Tooltip("맞을 때마다 금이 다음 자리까지 뻗는 시간(초).")]
+    [SerializeField, Min(0f)] private float _crackSeconds = 0.5f;
+    [Tooltip("금이 이만큼(0~1) 뻗으면 칠 때마다 잎이 떨어지고 삐걱거린다.")]
+    [SerializeField, Range(0f, 1f)] private float _creakFrom = 0.5f;
+
+    [Header("쓰러지는 장면(시간은 EndingSettings)")]
+    [Tooltip("줄기가 꺾이는 높이(땅에서, m). 이 아래 밑동과 뿌리는 남는다.")]
+    [SerializeField, Min(0f)] private float _cutHeight = 13f;
+    [Tooltip("꺾인 줄기가 걸려 도는 자리(나무 가운데에서 쓰러지는 쪽으로, m).")]
+    [SerializeField, Min(0f)] private float _hingeDistance = 34f;
+    [Tooltip("가운데에서 이보다 멀고(m) RootHeight보다 낮으면 휘어 올라온 뿌리로 보고 남긴다.")]
+    [SerializeField, Min(0f)] private float _rootRadius = 80f;
+    [Tooltip("휘어 올라온 뿌리의 가장 높은 곳(땅에서, m).")]
+    [SerializeField, Min(0f)] private float _rootHeight = 70f;
+    [Tooltip("다 쓰러졌을 때 기운 각도(도). 가지가 땅에 닿는 만큼. 까만 화면에서 세계수를 치운다.")]
+    [SerializeField, Range(0f, 90f)] private float _fallDegrees = 75f;
+    [Tooltip("쓰러지는 장면에서 세계수가 안개를 받는 정도(0~1). 멀리서 찍어도 색이 또렷하게 평소보다 작다.")]
+    [SerializeField, Range(0f, 1f)] private float _fallFogScale = 0.12f;
+    [Tooltip("카메라가 처음 서는 거리(세계수 가운데에서, m).")]
+    [SerializeField, Min(1f)] private float _cameraStartDistance = 118f;
+    [Tooltip("카메라가 뒤로 빠져 멈추는 거리(m). 세계수 땅 반지름(160m)을 넘으면 땅 끝이 보인다.")]
+    [SerializeField, Min(1f)] private float _cameraEndDistance = 158f;
+    [Tooltip("카메라 높이(m).")]
+    [SerializeField, Min(0.5f)] private float _cameraHeight = 5f;
+    [Tooltip("카메라 화각(도).")]
+    [SerializeField, Range(20f, 100f)] private float _cameraFov = 76f;
+    [Tooltip("서 있을 때 카메라가 보는 높이(m).")]
+    [SerializeField] private float _lookHeight = 92f;
+    [Tooltip("다 쓰러졌을 때 카메라가 보는 높이(m).")]
+    [SerializeField] private float _lookFallenHeight = 62f;
+    [Tooltip("다 쓰러졌을 때 카메라가 쓰러진 쪽으로 돌아보는 거리(m).")]
+    [SerializeField] private float _lookFallenSide = 55f;
+    [Tooltip("땅에 부딪힐 때 카메라가 흔들리는 세기(도). 약하게 한 번만.")]
+    [SerializeField, Min(0f)] private float _impactShakeDegrees = 0.7f;
 
     public float Height => _height;
     public float MistRadius => _mistRadius;
@@ -61,7 +120,33 @@ public class WorldTreeSettings : ScriptableObject
     public int HitsPerPlayer => _hitsPerPlayer;
     public float ShakeDegrees => _shakeDegrees;
     public float ShakeSeconds => _shakeSeconds;
+    public Texture2D BarkMap => _barkMap;
+    public float BarkTile => _barkTile;
+    public float BarkStrength => _barkStrength;
+    public float BarkBump => _barkBump;
+    public float BarkBrightness => _barkBrightness;
+    public Texture2D CrackMap => _crackMap;
+    public float CrackHeight => _crackHeight;
+    public Color CrackColor => _crackColor;
+    public Color CrackGlowColor => _crackGlowColor;
+    public ParticleSystem LeafPrefab => _leafPrefab;
+    public ParticleSystem DustPrefab => _dustPrefab;
+    public float CrackSeconds => _crackSeconds;
+    public float CreakFrom => _creakFrom;
+    public float CutHeight => _cutHeight;
+    public float HingeDistance => _hingeDistance;
+    public float RootRadius => _rootRadius;
+    public float RootHeight => _rootHeight;
     public float FallDegrees => _fallDegrees;
+    public float FallFogScale => _fallFogScale;
+    public float CameraStartDistance => _cameraStartDistance;
+    public float CameraEndDistance => _cameraEndDistance;
+    public float CameraHeight => _cameraHeight;
+    public float CameraFov => _cameraFov;
+    public float LookHeight => _lookHeight;
+    public float LookFallenHeight => _lookFallenHeight;
+    public float LookFallenSide => _lookFallenSide;
+    public float ImpactShakeDegrees => _impactShakeDegrees;
     public Color MistColor => _mistColor;
     public float BeamRadius => _beamRadius;
     public float BeamHeight => _beamHeight;

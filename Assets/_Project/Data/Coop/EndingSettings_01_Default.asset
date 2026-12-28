@@ -26,7 +26,7 @@ MonoBehaviour:
   _creditsHoldSeconds: 6
   _plantForward: 4
   _plantSide: 7
-  _walkDistance: 4
+  _walkDistance: 2.2
   _planterStandOff: 0.29926026
   _planterStandSide: 0.39195105
   _groundAxeSide: 0.8

@@ -17,6 +17,7 @@ public static class PurifyVariantBuilder
     private const string WORLD_TREE = "Assets/_Project/Art/Varco/Trees/Tree_11_WorldTree/Mat_11_WorldTree.mat";
     private const string SHADER = "Assets/_Project/Art/Shaders/Shader_01_Purify.shader";
     private const string VARIANT_DIR = "Assets/_Project/Art/Shaders/Variants";
+    private const string WORLD_TREE_KEYWORD = "_WORLD_TREE";
     private const string LIT = "Universal Render Pipeline/Lit";
 
     [MenuItem("REROOT/Coop/Build Purify Variants")]
@@ -24,7 +25,7 @@ public static class PurifyVariantBuilder
     {
         PurifySettings _settings = AssetDatabase.LoadAssetAtPath<PurifySettings>(SETTINGS);
         Shader _shader = AssetDatabase.LoadAssetAtPath<Shader>(SHADER);
-        List<string> _keys = ForestSourceMaterials().Select(KeywordKey).Distinct().OrderBy(_k => _k).ToList();
+        List<string> _keys = ForestSourceMaterials().Select(KeywordKey).Append(WorldTreeKey()).Distinct().OrderBy(_k => _k).ToList();
 
         if (!AssetDatabase.IsValidFolder(VARIANT_DIR))
         {
@@ -99,6 +100,14 @@ public static class PurifyVariantBuilder
         _materials.Add(AssetDatabase.LoadAssetAtPath<Material>(FLOOR));
         _materials.Add(AssetDatabase.LoadAssetAtPath<Material>(WORLD_TREE));
         return _materials.Where(_m => _m != null && _m.shader != null && _m.shader.name == LIT).Distinct().ToList();
+    }
+
+    /// <summary>세계수 재질의 키워드 + 껍질·금(_WORLD_TREE, WorldTreePresenter가 실행 중에 켠다)</summary>
+    public static string WorldTreeKey()
+    {
+        Material _material = AssetDatabase.LoadAssetAtPath<Material>(WORLD_TREE);
+        IEnumerable<string> _keywords = _material != null ? _material.shaderKeywords : System.Array.Empty<string>();
+        return string.Join(" ", _keywords.Append(WORLD_TREE_KEYWORD).OrderBy(_k => _k));
     }
 
     /// <summary>재질이 켠 키워드를 정렬해 한 줄로(같은 줄 = 같은 셰이더 변형)</summary>

@@ -54,6 +54,15 @@ Shader "REROOT/Purify"
         [HideInInspector] _HitFlash("Hit Flash", Color) = (1, 0, 0, 0)
         // 1이면 맞은 나무 지도(TreeHitReactor)를 읽어 번쩍이고 흔들린다. 숲 나무 재질만 켠다(ForestModels).
         [HideInInspector] _HitReact("Hit React", Float) = 0.0
+        // 세계수(_WORLD_TREE)만 쓰는 값. WorldTreePresenter가 WorldTreeSettings에서 넣는다.
+        [HideInInspector] [NoScaleOffset] _BarkMap("Bark Map", 2D) = "grey" {}
+        [HideInInspector] [NoScaleOffset] _CrackMap("Crack Map", 2D) = "white" {}
+        [HideInInspector] _WorldTreeCrack("World Tree Crack", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _WorldTreeShape("World Tree Shape", Vector) = (300, 25, 150, 0)
+        [HideInInspector] _WorldTreeCut("World Tree Cut", Vector) = (0, 13, 80, 70)
+        [HideInInspector] _WorldTreeBark("World Tree Bark", Vector) = (0.1, 0, 0, 1)
+        [HideInInspector] [HDR] _CrackColor("Crack Color", Color) = (1, 0.4, 1.6, 1)
+        [HideInInspector] [HDR] _CrackGlowColor("Crack Glow Color", Color) = (3, 3, 3, 1)
         _Surface("__surface", Float) = 0.0
         _Blend("__blend", Float) = 0.0
         _Cull("__cull", Float) = 2.0
@@ -140,6 +149,8 @@ Shader "REROOT/Purify"
             #pragma shader_feature_local_fragment _OCCLUSIONMAP
             #pragma shader_feature_local_fragment _SPECULARHIGHLIGHTS_OFF
             #pragma shader_feature_local_fragment _ENVIRONMENTREFLECTIONS_OFF
+            // 세계수의 껍질 결과 금(WorldTreePresenter가 세계수 재질만 켠다)
+            #pragma shader_feature_local_fragment _WORLD_TREE
             #pragma shader_feature_local_fragment _SPECULAR_SETUP
 
             // -------------------------------------
@@ -186,6 +197,7 @@ Shader "REROOT/Purify"
             #include "PurifyLitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "PurifyHitReaction.hlsl"
+            #include "PurifyWorldTree.hlsl"
             #include "PurifyForwardPass.hlsl"
             ENDHLSL
         }

@@ -1,10 +1,16 @@
 using UnityEngine;
 
-// 씨앗 심기 엔딩 연출 숫자(시간표, 자리, 카메라). 전체 20초 안팎.
+// 엔딩 연출 숫자(시간표, 자리, 카메라). 세계수가 쓰러지는 7초쯤 + 씨앗 심기 20초쯤. 쓰러지는 장면의 카메라는 WorldTreeSettings에 있다.
 [CreateAssetMenu(fileName = "EndingSettings", menuName = "REROOT/Ending Settings")]
 public class EndingSettings : ScriptableObject
 {
     [Header("시간표(초)")]
+    [Tooltip("마지막 한 방 뒤 세계수의 금이 하얗게 밝아지는 시간(아직 1인칭)")]
+    [SerializeField, Min(0f)] private float _glowSeconds = 1.2f;
+    [Tooltip("세계수가 기울어 땅에 닿기까지 걸리는 시간")]
+    [SerializeField, Min(0.1f)] private float _toppleSeconds = 4.6f;
+    [Tooltip("땅에 부딪힌 뒤 먼지가 퍼지는 시간(이 뒤에 화면이 까매진다)")]
+    [SerializeField, Min(0f)] private float _impactSeconds = 1.9f;
     [Tooltip("화면이 까매지는 시간")]
     [SerializeField, Min(0f)] private float _fadeOutSeconds = 0.8f;
     [Tooltip("까만 화면으로 머무는 시간(이때 모두를 분쇄기 옆으로 옮긴다)")]
@@ -36,7 +42,7 @@ public class EndingSettings : ScriptableObject
     [Tooltip("심는 자리: 분쇄기 오른쪽으로 이만큼")]
     [SerializeField] private float _plantSide = 7f;
     [Tooltip("심는 사람이 걸어오는 거리")]
-    [SerializeField, Min(0.5f)] private float _walkDistance = 4f;
+    [SerializeField, Min(0.5f)] private float _walkDistance = 2.2f;
     [Tooltip("심는 사람이 서는 곳에서 씨앗 자리까지 앞으로(꿇어 앉은 오른손이 땅에 닿는 곳). REROOT/Coop/Build Plant Clip이 클립에서 재서 넣는다")]
     [SerializeField, Min(0.1f)] private float _planterStandOff = 0.6f;
     [Tooltip("심는 사람이 서는 곳에서 씨앗 자리까지 오른쪽으로(오른손이 오른무릎 바깥을 짚는다). Build Plant Clip이 재서 넣는다")]
@@ -62,6 +68,9 @@ public class EndingSettings : ScriptableObject
     [Tooltip("끝 카메라가 보는 곳: 심는 자리에서 세계수 쪽(정면 반대)으로 이만큼")]
     [SerializeField] private float _cameraEndLookAhead = 120f;
 
+    public float GlowSeconds => _glowSeconds;
+    public float ToppleSeconds => _toppleSeconds;
+    public float ImpactSeconds => _impactSeconds;
     public float FadeOutSeconds => _fadeOutSeconds;
     public float BlackSeconds => _blackSeconds;
     public float FadeInSeconds => _fadeInSeconds;

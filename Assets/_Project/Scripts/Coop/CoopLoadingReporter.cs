@@ -62,6 +62,23 @@ public sealed class CoopLoadingReporter : IStartable, IDisposable
         WarmAll(_warmups, _point, _forward);
         // 연출과 같은 시계(DeltaTime)로 잰다. 실제 시간으로 재면 처음 그리느라 끊긴 만큼 먼저 지나가 연출이 남은 채 화면이 열린다.
         await UniTask.Delay(TimeSpan.FromSeconds(WARM_SECONDS), DelayType.DeltaTime, cancellationToken: _token);
+        EndWarmAll(_warmups);
+    }
+
+    /// <summary>아직 남은 연출을 치운다. 하나가 오류를 내도 나머지는 계속한다.</summary>
+    public static void EndWarmAll(IReadOnlyList<IEffectWarmup> _warmups)
+    {
+        foreach (IEffectWarmup _warmup in _warmups)
+        {
+            try
+            {
+                _warmup.EndWarm();
+            }
+            catch (Exception _e)
+            {
+                Debug.LogException(_e);
+            }
+        }
     }
 
     /// <summary>연출을 한 번씩 그려 둔다. 하나가 오류를 내도 나머지는 계속한다.</summary>

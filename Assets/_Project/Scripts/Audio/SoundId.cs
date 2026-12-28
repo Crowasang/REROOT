@@ -17,4 +17,8 @@ public enum SoundId
     GiantAxe,
     // 정화의 물결이 퍼지는 소리(쓴 사람 자리에서)
     CleansingWave,
+    // 세계수: 절반 넘게 맞으면 칠 때마다 삐걱(그 자리에서), 쓰러지며 우지끈, 땅에 부딪힘(화면 전체)
+    WorldTreeCreak,
+    WorldTreeFall,
+    WorldTreeImpact,
 }

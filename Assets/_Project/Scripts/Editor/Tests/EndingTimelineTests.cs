@@ -23,29 +23,29 @@ public class EndingTimelineTests
     [Test]
     public void Total_IsSumOfPhases()
     {
-        float _sum = _settings.FadeOutSeconds + _settings.BlackSeconds + _settings.FadeInSeconds + _settings.WalkSeconds
+        float _sum = _settings.GlowSeconds + _settings.ToppleSeconds + _settings.ImpactSeconds + _settings.FadeOutSeconds + _settings.BlackSeconds + _settings.FadeInSeconds + _settings.WalkSeconds
             + _settings.PlantSeconds + _settings.SproutSeconds + _settings.RingSeconds + _settings.HoldSeconds + _settings.CreditsSeconds;
 
         Assert.AreEqual(_sum, _timeline.TotalSeconds, 1e-4f);
     }
 
     [Test]
-    public void Cinematic_AroundTwentySecondsBeforeCredits()
+    public void Cinematic_AroundHalfMinuteBeforeCredits()
     {
-        Assert.That(_timeline.StartOf(EndingPhase.Credits), Is.InRange(15f, 25f));
+        Assert.That(_timeline.StartOf(EndingPhase.Credits), Is.InRange(22f, 32f));
     }
 
     [Test]
-    public void Start_FadeOutAtZero()
+    public void Start_GlowAtZero()
     {
-        Assert.AreEqual(EndingPhase.FadeOut, _timeline.PhaseAt(0d));
+        Assert.AreEqual(EndingPhase.Glow, _timeline.PhaseAt(0d));
         Assert.AreEqual(0f, _timeline.ProgressAt(0d), 1e-4f);
     }
 
     [Test]
-    public void Negative_FadeOutAtZero()
+    public void Negative_GlowAtZero()
     {
-        Assert.AreEqual(EndingPhase.FadeOut, _timeline.PhaseAt(-3d));
+        Assert.AreEqual(EndingPhase.Glow, _timeline.PhaseAt(-3d));
         Assert.AreEqual(0f, _timeline.ProgressAt(-3d), 1e-4f);
     }
 
@@ -60,7 +60,7 @@ public class EndingTimelineTests
     [Test]
     public void Boundaries_MoveToNextPhase()
     {
-        double _t = _settings.FadeOutSeconds;
+        double _t = _timeline.StartOf(EndingPhase.Black);
         Assert.AreEqual(EndingPhase.Black, _timeline.PhaseAt(_t + 1e-3));
         _t += _settings.BlackSeconds;
         Assert.AreEqual(EndingPhase.FadeIn, _timeline.PhaseAt(_t + 1e-3));
@@ -86,9 +86,9 @@ public class EndingTimelineTests
     }
 
     [Test]
-    public void StartOf_FadeOutZero_DoneTotal()
+    public void StartOf_GlowZero_DoneTotal()
     {
-        Assert.AreEqual(0d, _timeline.StartOf(EndingPhase.FadeOut), 1e-6);
+        Assert.AreEqual(0d, _timeline.StartOf(EndingPhase.Glow), 1e-6);
         Assert.AreEqual(_timeline.TotalSeconds, _timeline.StartOf(EndingPhase.Done), 1e-4);
     }
 

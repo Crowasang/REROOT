@@ -61,6 +61,24 @@ public class WorldTreeHitLedgerTests
         Assert.IsTrue(_ledger.Hit(1, 0, 10));
     }
 
+    // 금이 뻗은 정도 = 맞은 비율. 다 맞으면 1, 되돌리면 0.
+    [Test]
+    public void Ratio_HitsOverNeeded()
+    {
+        WorldTreeHitLedger _ledger = new();
+        Assert.AreEqual(0f, _ledger.Ratio(2, 10), 1e-5f);
+
+        HitTimes(_ledger, 5, 2);
+        Assert.AreEqual(0.25f, _ledger.Ratio(2, 10), 1e-5f);
+
+        HitTimes(_ledger, 15, 2);
+        Assert.AreEqual(1f, _ledger.Ratio(2, 10), 1e-5f);
+        Assert.AreEqual(1f, _ledger.Ratio(4, 10), 1e-5f, "쓰러진 뒤 인원이 늘어도 그대로");
+
+        _ledger.Reset();
+        Assert.AreEqual(0f, _ledger.Ratio(2, 10), 1e-5f);
+    }
+
     [Test]
     public void Reset_ClearsHits()
     {

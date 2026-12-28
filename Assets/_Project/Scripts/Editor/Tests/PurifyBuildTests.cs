@@ -38,6 +38,21 @@ public class PurifyBuildTests
         }
     }
 
+    // 세계수의 껍질·금(_WORLD_TREE)은 실행 중에만 켜져, 대리 재질이 없으면 빌드에서 통째로 빠진다.
+    [Test]
+    public void DefaultSettings_CoversWorldTreeBarkAndCracks()
+    {
+        PurifySettings _settings = AssetDatabase.LoadAssetAtPath<PurifySettings>(SETTINGS);
+        if (PurifyVariantBuilder.ForestSourceMaterials().Count == 0)
+        {
+            Assert.Ignore("숲 재질(Art/Varco, 깃 밖)이 없는 컴퓨터");
+        }
+
+        IEnumerable<string> _covered = _settings.VariantMaterials.Where(_m => _m != null).Select(PurifyVariantBuilder.KeywordKey);
+
+        CollectionAssert.Contains(_covered, PurifyVariantBuilder.WorldTreeKey());
+    }
+
     // 세계수는 안개를 덜 받는다: 재질 값 _PurifyFogScale(기본 1 = 숲 나무는 그대로).
     [Test]
     public void PurifyShader_HasFogScaleDefaultOne()

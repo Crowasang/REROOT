@@ -1,17 +1,27 @@
+using System;
 using DG.Tweening;
+using R3;
 using Unity.Netcode;
 using UnityEngine;
 using VContainer;
 
 // 세계수 베기(씬 NetworkObject, CoopScene의 WorldTree). 숲을 다 벤 뒤(Cleared) 세계수 구역 안에서 휘두른 도끼가 몸통이나 뿌리 어디든 닿으면
 // 서버가 세고((접속 인원 × 사람당 횟수)번이면 쓰러짐 → 씨앗 심기 연출 → 엔딩), 맞을 때마다 모든 화면에서 세계수가 흔들리고 소리가 난다.
-public class WorldTreeSync : NetworkBehaviour
+// 맞은 비율은 NetworkVariable로 나눠, 늦게 들어온 사람도 금이 뻗은 만큼 본다(금·잎은 WorldTreeDamagePresenter).
+public class WorldTreeSync : NetworkBehaviour, IWorldTreeHits
 {
     private readonly WorldTreeHitLedger _ledger = new();
+    private readonly NetworkVariable<float> _ratio = new();
+    private readonly ReactiveProperty<float> _ratioView = new(0f);
+    private readonly Subject<WorldTreeHit> _onHit = new();
+    private IDisposable _stateSubscription;
     private CoopRunSync _run;
     private WorldTreeSettings _settings;
     private WorldTreeView _view;
     private IAudioService _audio;
+
+    public ReadOnlyReactiveProperty<float> Ratio => _ratioView;
+    public Observable<WorldTreeHit> OnHit => _onHit;
 
     [Inject]
     public void Construct(CoopRunSync _run, WorldTreeSettings _settings, WorldTreeView _view, IAudioService _audio)
@@ -22,6 +32,40 @@ public class WorldTreeSync : NetworkBehaviour
         this._audio = _audio;
     }
 
+    public override void OnNetworkSpawn()
+    {
+        _ratio.OnValueChanged += HandleRatioChanged;
+        _ratioView.Value = _ratio.Value;
+        if (IsServer && _run != null)
+        {
+            // 쓰러졌는데 다시 "다 벴음"이나 "베는 중"이면(개발 메뉴로 되돌림) 금을 지우고 처음부터 센다.
+            _stateSubscription?.Dispose();
+            _stateSubscription = _run.State
+                .Where(_state => _ledger.IsFelled && _state is CoopRunState.Playing or CoopRunState.Cleared)
+                .Subscribe(_ => ResetHits());
+        }
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        _ratio.OnValueChanged -= HandleRatioChanged;
+        _stateSubscription?.Dispose();
+        _stateSubscription = null;
+        _ledger.Reset();
+        _ratioView.Value = 0f;
+    }
+
+    private void HandleRatioChanged(float _before, float _now)
+    {
+        _ratioView.Value = _now;
+    }
+
+    private void ResetHits()
+    {
+        _ledger.Reset();
+        _ratio.Value = 0f;
+    }
+
     /// <summary>서버 전용. 세계수 구역 안의 도끼질: 타격점에서 바라보는 쪽(_direction, 길이 1)으로 HitReach까지 몸통·뿌리에 닿으면 한 번 센다.</summary>
     public void ServerHit(ulong _attacker, Vector3 _attackPoint, Vector3 _direction, float _attackRadius)
     {
@@ -30,19 +74,15 @@ public class WorldTreeSync : NetworkBehaviour
             return;
         }
 
-        // 쓰러졌는데 다시 "다 벴음"이면(개발 메뉴로 되돌림) 처음부터 센다.
-        if (_ledger.IsFelled)
-        {
-            _ledger.Reset();
-        }
-
         if (!_view.IsHitBy(_attackPoint, _attackPoint + _direction * _settings.HitReach, _attackRadius))
         {
             return;
         }
 
-        bool _isFelled = _ledger.Hit(_attacker, NetworkManager.ConnectedClientsIds.Count, _settings.HitsPerPlayer);
-        HitRpc(_attackPoint, _isFelled);
+        int _players = NetworkManager.ConnectedClientsIds.Count;
+        bool _isFelled = _ledger.Hit(_attacker, _players, _settings.HitsPerPlayer);
+        _ratio.Value = _ledger.Ratio(_players, _settings.HitsPerPlayer);
+        HitRpc(_attackPoint, _ratio.Value, _isFelled);
         if (_isFelled)
         {
             _run.ServerPlant(_ledger.LastHitter);
@@ -50,7 +90,7 @@ public class WorldTreeSync : NetworkBehaviour
     }
 
     [Rpc(SendTo.Everyone)]
-    private void HitRpc(Vector3 _point, bool _isFelled)
+    private void HitRpc(Vector3 _point, float _hitRatio, bool _isFelled)
     {
         if (_view == null)
         {
@@ -60,10 +100,10 @@ public class WorldTreeSync : NetworkBehaviour
         Transform _model = _view.ModelRoot;
         _model.DOComplete();
         _audio?.PlaySfxAt(SoundId.Chop, _point);
+        _onHit.OnNext(new WorldTreeHit(_point, _hitRatio, _isFelled));
         if (_isFelled)
         {
-            // 마지막 한 방은 흔들리지 않고 넘어간다(EndingCinematicPresenter가 기울인다).
-            _audio?.PlaySfxAt(SoundId.TreeFall, _point);
+            // 마지막 한 방은 흔들리지 않고 조용해진 뒤 넘어간다(WorldTreeFallScene).
             return;
         }
 
@@ -104,6 +144,9 @@ public class WorldTreeSync : NetworkBehaviour
             _view.ModelRoot.DOKill();
         }
 
+        _stateSubscription?.Dispose();
+        _ratioView.Dispose();
+        _onHit.Dispose();
         base.OnDestroy();
     }
 }
