@@ -23,6 +23,12 @@ public interface ICoopCursor
     /// <summary>ESC 메뉴를 막거나 푼다(엔딩 크레딧 중). 막는 순간 열린 메뉴는 닫힌다.</summary>
     void SetMenuBlocked(bool _isBlocked);
 
+    /// <summary>강화창·숲 지도를 막았는지(엔딩 연출·크레딧·엔딩 창 동안). 막히면 열린 것도 닫힌다.</summary>
+    ReadOnlyReactiveProperty<bool> AreWindowsBlocked { get; }
+
+    /// <summary>강화창·숲 지도를 막거나 푼다.</summary>
+    void SetWindowsBlocked(bool _isBlocked);
+
     /// <summary>메뉴가 막힌 동안 ESC를 눌렀을 때(크레딧 건너뛰기 표)</summary>
     Observable<Unit> OnBlockedEscape { get; }
 }

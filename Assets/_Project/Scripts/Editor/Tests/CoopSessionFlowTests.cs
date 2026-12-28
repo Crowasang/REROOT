@@ -87,6 +87,20 @@ public class CoopSessionFlowTests
         Assert.AreEqual(string.Empty, _flow.TakePendingMessage());
     }
 
+    // 참가자가 협동 씬을 불러오는 도중 호스트가 나가면, 씬이 다 열린 뒤 메인 화면으로 돌려보내질 때 이유가 보여야 한다.
+    [Test]
+    public void DisconnectedWhileEntering_KeepsReasonForTitle()
+    {
+        _connection.IsHost = false;
+        _connection.Connected.OnNext(Unit.Default);
+        _switcher.IsInCoopScene = false;
+
+        _connection.Disconnected.OnNext(CoopDisconnectReason.HOST_LEFT);
+
+        CollectionAssert.IsEmpty(_sceneLoader.Loaded);
+        Assert.AreEqual(CoopDisconnectReason.HOST_LEFT, _flow.TakePendingMessage());
+    }
+
     [Test]
     public void DisconnectedOnTitle_StaysAndKeepsNoMessage()
     {

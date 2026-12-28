@@ -28,6 +28,7 @@ public sealed class EndingPresenter : IStartable, IDisposable
     public void Start()
     {
         _view.Hide();
+        _run.State.Subscribe(BlockOtherWindows).AddTo(_disposables);
         _run.State
             .Pairwise()
             .Where(_pair => _pair.Previous == CoopRunState.Planting && _pair.Current == CoopRunState.Ended)
@@ -41,6 +42,16 @@ public sealed class EndingPresenter : IStartable, IDisposable
     public void Dispose()
     {
         _disposables.Dispose();
+    }
+
+    // 심기 연출부터 엔딩 창을 닫을 때까지 강화창(Tab)·지도(M)를 막는다. 엔딩 창 위에서 열고 닫으면 커서가 잠겨 버튼을 못 누른다.
+    // 엔딩은 창을 닫을 때(Close) 풀고, 엔딩이 끝난 방에 늦게 들어온 사람은 처음부터 막히지 않는다.
+    private void BlockOtherWindows(CoopRunState _state)
+    {
+        if (_state != CoopRunState.Ended)
+        {
+            _cursor.SetWindowsBlocked(_state == CoopRunState.Planting);
+        }
     }
 
     private void Show()
@@ -68,6 +79,7 @@ public sealed class EndingPresenter : IStartable, IDisposable
 
         _isShown = false;
         _view.Hide();
+        _cursor.SetWindowsBlocked(false);
         _cursor.CloseWindow(_relock);
     }
 

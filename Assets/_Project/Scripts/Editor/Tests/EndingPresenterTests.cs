@@ -72,6 +72,9 @@ public class EndingPresenterTests
 
         public Observable<Unit> OnBlockedEscape => Observable.Empty<Unit>();
         public void SetMenuBlocked(bool _isBlocked) { }
+        public readonly ReactiveProperty<bool> WindowsBlocked = new(false);
+        public ReadOnlyReactiveProperty<bool> AreWindowsBlocked => WindowsBlocked;
+        public void SetWindowsBlocked(bool _isBlocked) => WindowsBlocked.Value = _isBlocked;
         public void CloseWindow(bool _relock) => Locked.Value = _relock;
 
         public void CloseMenu() => Locked.Value = true;
@@ -211,6 +214,33 @@ public class EndingPresenterTests
         _view.TitleClicks.OnNext(Unit.Default);
 
         CollectionAssert.AreEqual(new[] { "shutdown" }, _connection.Calls);
+    }
+
+    // 연출·크레딧·엔딩 창 동안 Tab·M을 누르면 커서가 잠겨 엔딩 창 버튼을 못 누르게 되던 버그
+    [Test]
+    public void Planting_BlocksOtherWindows_UntilEndingClosed()
+    {
+        CreatePresenter();
+        _run.StateValue.Value = CoopRunState.Cleared;
+        Assert.IsFalse(_cursor.WindowsBlocked.Value);
+
+        _run.StateValue.Value = CoopRunState.Planting;
+        Assert.IsTrue(_cursor.WindowsBlocked.Value);
+        _run.StateValue.Value = CoopRunState.Ended;
+        Assert.IsTrue(_cursor.WindowsBlocked.Value);
+
+        _view.ContinueClicks.OnNext(Unit.Default);
+        Assert.IsFalse(_cursor.WindowsBlocked.Value);
+    }
+
+    [Test]
+    public void AlreadyEndedAtStart_DoesNotBlockOtherWindows()
+    {
+        _run.StateValue.Value = CoopRunState.Ended;
+
+        CreatePresenter();
+
+        Assert.IsFalse(_cursor.WindowsBlocked.Value);
     }
 
     [Test]

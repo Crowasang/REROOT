@@ -58,6 +58,8 @@ public sealed class ForestMapPresenter : IStartable, IEffectWarmup, IDisposable
         _view.OnCancelRequested.Subscribe(_ => Close(true)).AddTo(_disposables);
         _view.OnZoomRequested.Subscribe(Zoom).AddTo(_disposables);
         _upgradeView.OnToggleRequested.Subscribe(_ => HideForOtherWindow()).AddTo(_disposables);
+        // 엔딩 연출·크레딧·엔딩 창 동안은 닫고 열지 않는다.
+        _cursor.AreWindowsBlocked.Where(_isBlocked => _isBlocked).Subscribe(_ => Close(true)).AddTo(_disposables);
         // 나가거나 연결이 끊겨 내 플레이어가 없어지면 닫는다.
         _localPlayer.Player.Where(_player => _player == null).Subscribe(_ => Close(false)).AddTo(_disposables);
         // 지도 위에서 Tab 창을 열고 닫으면 커서가 다시 잠긴다(창 상태는 하나). 그러면 지도도 닫는다(안 그러면 어두운 지도 밑에서 게임이 움직인다).
@@ -92,7 +94,7 @@ public sealed class ForestMapPresenter : IStartable, IEffectWarmup, IDisposable
             return;
         }
 
-        if (_localPlayer.Player.CurrentValue == null || _cursor.IsMenuOpen.CurrentValue)
+        if (_localPlayer.Player.CurrentValue == null || _cursor.IsMenuOpen.CurrentValue || _cursor.AreWindowsBlocked.CurrentValue)
         {
             return;
         }

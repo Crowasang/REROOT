@@ -205,8 +205,8 @@ public class FirstPersonAttack : NetworkBehaviour
             return;
         }
 
-        float _maxEyeDistance = _settings.MaxEyeDistance;
-        if ((_eyePosition - transform.position).sqrMagnitude > _maxEyeDistance * _maxEyeDistance || _forward.sqrMagnitude < 1e-6f)
+        if (!EyeCheck.IsNearBody(_eyePosition, transform.position, _settings.MaxEyeDistance, _player.MoveSpeed, _settings.EyeLagSeconds)
+            || _forward.sqrMagnitude < 1e-6f)
         {
             return;
         }

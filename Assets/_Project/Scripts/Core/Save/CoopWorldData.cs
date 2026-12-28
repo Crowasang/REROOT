@@ -50,8 +50,18 @@ public sealed class CoopWorldData
     /// </summary>
     public int RestoredTreesFelled(int _layoutVersion)
     {
-        bool _isForestKept = Forest != null && Forest.LayoutVersion == _layoutVersion && !string.IsNullOrEmpty(Forest.FelledBits);
-        return _isForestKept ? Math.Max(0, TreesFelled) : 0;
+        return IsForestKept(_layoutVersion) ? Math.Max(0, TreesFelled) : 0;
+    }
+
+    /// <summary>다시 열 때 "숲을 다 벴음"으로 이어받을지. 저장된 숲을 이어 깔 수 없으면 숲이 새로 깔리므로 false.</summary>
+    public bool RestoredCleared(int _layoutVersion)
+    {
+        return IsCleared && IsForestKept(_layoutVersion);
+    }
+
+    private bool IsForestKept(int _layoutVersion)
+    {
+        return Forest != null && Forest.LayoutVersion == _layoutVersion && !string.IsNullOrEmpty(Forest.FelledBits);
     }
 
     /// <summary>팀 지갑·강화가 쓰는 SaveData 모양으로 바꾼다(Wallet.Load, UpgradeService.Load에 넘긴다).</summary>

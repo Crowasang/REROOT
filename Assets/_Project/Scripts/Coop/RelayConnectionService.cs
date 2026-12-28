@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using R3;
 using Unity.Netcode;
@@ -24,9 +25,11 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
     private readonly Subject<Unit> _onConnected = new();
     private readonly Subject<string> _onDisconnected = new();
     private readonly ReactiveProperty<string> _joinCode = new(string.Empty);
-    private readonly CancellationTokenSource _lifetime = new();
+    // 로그인·Relay 자리를 받는 동안의 접속 시도. Back이나 게임 종료로 취소한다.
+    private readonly ConnectAttempt _attempt = new();
 
-    private bool _isStarting;
+    // 진행 중인 로그인. 취소하고 바로 다시 접속해도 로그인을 겹쳐 부르지 않게 함께 기다린다.
+    private Task _signIn;
     private bool _isClientOnly;
     private bool _wasConnected;
     private bool _isLeaving;
@@ -46,23 +49,37 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
         _networkManager.ConnectionApprovalCallback = ApproveConnection;
         _networkManager.OnClientConnectedCallback += HandleClientConnected;
         _networkManager.OnClientDisconnectCallback += HandleClientDisconnected;
+        _networkManager.OnTransportFailure += HandleTransportFailure;
     }
 
     private UnityTransport Transport => (UnityTransport)_networkManager.NetworkConfig.NetworkTransport;
 
     public void StartHost()
     {
-        StartHostAsync(_lifetime.Token).Forget();
+        if (TryBegin(false, out CancellationToken _token))
+        {
+            StartHostAsync(_token).Forget();
+        }
     }
 
     public void StartClient(string _input)
     {
-        StartClientAsync(_input, _lifetime.Token).Forget();
+        if (TryBegin(true, out CancellationToken _token))
+        {
+            StartClientAsync(_input, _token).Forget();
+        }
     }
 
-    /// <summary>접속을 끊는다. 내가 나간 것은 NGO가 알려 주지 않으므로 빈 이유로 직접 알려 접속 화면이 돌아오게 한다.</summary>
+    /// <summary>접속을 끊거나 준비 중인 접속을 취소한다. 내가 나간 것은 NGO가 알려 주지 않으므로 빈 이유로 직접 알려 접속 화면이 돌아오게 한다.</summary>
     public void Shutdown()
     {
+        if (_attempt.Cancel())
+        {
+            _pendingCode = string.Empty;
+            _onDisconnected.OnNext(CoopDisconnectReason.LOCAL_LEFT);
+            return;
+        }
+
         // 이미 끊겼거나 끊는 중(호스트가 나가 NGO가 정리하는 중 등)이면 두 번째 알림으로 "Host left"를 지우지 않는다.
         if (!_networkManager.IsListening || _networkManager.ShutdownInProgress)
         {
@@ -77,8 +94,7 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
 
     public void Dispose()
     {
-        _lifetime.Cancel();
-        _lifetime.Dispose();
+        _attempt.Dispose();
 
         // 게임을 끌 때 NetworkManager가 먼저 사라졌을 수 있다.
         if (_networkManager != null)
@@ -93,6 +109,7 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
             _networkManager.ConnectionApprovalCallback = null;
             _networkManager.OnClientConnectedCallback -= HandleClientConnected;
             _networkManager.OnClientDisconnectCallback -= HandleClientDisconnected;
+            _networkManager.OnTransportFailure -= HandleTransportFailure;
         }
 
         _onConnected.Dispose();
@@ -102,11 +119,6 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
 
     private async UniTaskVoid StartHostAsync(CancellationToken _token)
     {
-        if (!TryBegin(false))
-        {
-            return;
-        }
-
         string _failReason = null;
         try
         {
@@ -121,6 +133,7 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
             Allocation _allocation = await RelayService.Instance.CreateAllocationAsync(_maxConnections).AsUniTask().AttachExternalCancellation(_token);
             string _code = await RelayService.Instance.GetJoinCodeAsync(_allocation.AllocationId).AsUniTask().AttachExternalCancellation(_token);
 
+            _token.ThrowIfCancellationRequested();
             Transport.SetRelayServerData(_allocation.ToRelayServerData(RelayProtocol.Default));
             _pendingCode = global::JoinCode.Normalize(_code);
             if (!_networkManager.StartHost())
@@ -130,7 +143,7 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
         }
         catch (OperationCanceledException)
         {
-            // 게임을 꺼 취소됐다. 알릴 화면이 없다.
+            // Back을 눌렀거나(Shutdown이 이미 알렸다) 게임을 껐다.
         }
         catch (Exception _exception)
         {
@@ -139,18 +152,12 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
         }
         finally
         {
-            _isStarting = false;
-            Fail(_failReason);
+            Finish(_token, _failReason);
         }
     }
 
     private async UniTaskVoid StartClientAsync(string _input, CancellationToken _token)
     {
-        if (!TryBegin(true))
-        {
-            return;
-        }
-
         string _failReason = null;
         try
         {
@@ -168,6 +175,7 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
             }
 
             JoinAllocation _allocation = await RelayService.Instance.JoinAllocationAsync(_code).AsUniTask().AttachExternalCancellation(_token);
+            _token.ThrowIfCancellationRequested();
             Transport.SetRelayServerData(_allocation.ToRelayServerData(RelayProtocol.Default));
             _pendingCode = _code;
             if (!_networkManager.StartClient())
@@ -190,21 +198,31 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
         }
         finally
         {
-            _isStarting = false;
-            Fail(_failReason);
+            Finish(_token, _failReason);
         }
     }
 
-    // 접속 준비를 시작한다. 이미 접속 중이거나 준비 중이면(방금 나간 뒤 NGO가 정리를 끝내기 전 등) 실패로 알려 접속 화면이 "Connecting..."에 멈추지 않게 한다.
-    private bool TryBegin(bool _clientOnly)
+    // 접속 준비를 시작한다. 준비 중이거나 접속 중이면(버튼을 연달아 누름) 하던 접속을 그대로 두고 무시한다.
+    // 방금 나간 뒤 NGO가 정리를 끝내기 전이면 실패로 알려 접속 화면이 "Connecting..."에 멈추지 않게 한다.
+    private bool TryBegin(bool _clientOnly, out CancellationToken _token)
     {
-        if (_isStarting || _networkManager.IsListening)
+        _token = default;
+        if (_attempt.IsRunning)
         {
-            _onDisconnected.OnNext(CoopDisconnectReason.CONNECT_FAILED);
             return false;
         }
 
-        _isStarting = true;
+        if (_networkManager.IsListening)
+        {
+            if (_networkManager.ShutdownInProgress)
+            {
+                _onDisconnected.OnNext(CoopDisconnectReason.CONNECT_FAILED);
+            }
+
+            return false;
+        }
+
+        _token = _attempt.Begin();
         _isClientOnly = _clientOnly;
         _wasConnected = false;
         _isLeaving = false;
@@ -212,9 +230,10 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
         return true;
     }
 
-    private void Fail(string _reason)
+    // 시도를 끝내고, 실패했으면 이유를 알린다. 취소된 시도는 아무것도 알리지 않는다.
+    private void Finish(CancellationToken _token, string _reason)
     {
-        if (_reason == null || _lifetime.IsCancellationRequested)
+        if (!_attempt.End(_token) || _reason == null)
         {
             return;
         }
@@ -224,20 +243,16 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
     }
 
     // Unity Gaming Services를 켜고 익명으로 로그인한다. 프로젝트가 Unity Cloud에 연결되지 않았거나 인터넷이 없으면 false.
-    private static async UniTask<bool> SignInAsync(CancellationToken _token)
+    private async UniTask<bool> SignInAsync(CancellationToken _token)
     {
         try
         {
-            if (UnityServices.State != ServicesInitializationState.Initialized)
+            if (_signIn == null || _signIn.IsCompleted)
             {
-                await UnityServices.InitializeAsync(new InitializationOptions().SetProfile(PROFILE)).AsUniTask().AttachExternalCancellation(_token);
+                _signIn = SignInToServicesAsync();
             }
 
-            if (!AuthenticationService.Instance.IsSignedIn)
-            {
-                await AuthenticationService.Instance.SignInAnonymouslyAsync().AsUniTask().AttachExternalCancellation(_token);
-            }
-
+            await _signIn.AsUniTask().AttachExternalCancellation(_token);
             return true;
         }
         catch (OperationCanceledException)
@@ -248,6 +263,20 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
         {
             Debug.LogWarning($"[RelayConnectionService] Unity Gaming Services 로그인 실패(Unity Cloud 프로젝트 연결·인터넷 확인): {_exception.Message}");
             return false;
+        }
+    }
+
+    private static async Task SignInToServicesAsync()
+    {
+        if (UnityServices.State != ServicesInitializationState.Initialized)
+        {
+            await UnityServices.InitializeAsync(new InitializationOptions().SetProfile(PROFILE));
+        }
+
+        // IsSignedIn은 로그인이 만료돼도 true라, 오래 켜 두거나 절전에서 깨면 다시 로그인하지 않아 접속이 계속 실패한다.
+        if (!AuthenticationService.Instance.IsAuthorized)
+        {
+            await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
     }
 
@@ -274,6 +303,21 @@ public sealed class RelayConnectionService : IConnectionService, IDisposable
         _wasConnected = true;
         _joinCode.Value = _pendingCode;
         _onConnected.OnNext(Unit.Default);
+    }
+
+    // 전송 계층이 죽음(인터넷 끊김, 절전 뒤 Relay 자리 만료). NGO는 이걸 알린 바로 뒤 스스로 끄고 호스트에게는 다른 알림을 주지 않는다.
+    // 아직 접속이 살아 있는 지금 알려야 메인 화면으로 가기 전 저장이 온전하다. 시작하다 실패한 것은 StartHost/StartClient가 false로 알린다.
+    private void HandleTransportFailure()
+    {
+        if (_attempt.IsRunning || _isLeaving)
+        {
+            return;
+        }
+
+        // 뒤따라오는 끊김 콜백이 이유를 덮어쓰지 않게 한다.
+        _isLeaving = true;
+        _joinCode.Value = string.Empty;
+        _onDisconnected.OnNext(_wasConnected ? CoopDisconnectReason.CONNECTION_LOST : CoopDisconnectReason.CONNECT_FAILED);
     }
 
     // 참가자 쪽에서 내가 끊겼을 때만 알린다(호스트에서 다른 참가자가 나간 것, 내가 나간 것은 알리지 않는다).

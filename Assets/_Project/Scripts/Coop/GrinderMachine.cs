@@ -61,7 +61,8 @@ public class GrinderMachine : NetworkBehaviour, IGrindZone
     // 투입구에 제한이 없으므로 서버가 돌고 있으면 늘 받을 수 있다.
     public int ServerFreeSpace => _hopper == null ? 0 : int.MaxValue;
 
-    public int? ServerSavedStored => _hopper == null ? null : _hopper.Stored;
+    // 투입구로 날아가는 중인 목재도 넣은 것이므로 함께 저장한다(넣자마자 나가도 사라지지 않게).
+    public int? ServerSavedStored => _hopper == null ? null : _hopper.Stored + _feedQueue.Pending;
 
     [Inject]
     public void Construct(CoopSettings _settings, IWallet _wallet, IStatService _stats, ILocalPlayer _localPlayer, ICoopWorldStore _worldStore)

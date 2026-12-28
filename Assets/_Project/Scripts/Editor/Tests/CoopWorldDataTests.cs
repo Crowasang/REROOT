@@ -126,6 +126,16 @@ public class CoopWorldDataTests
         Assert.AreEqual(50, _world.RestoredTreesFelled(1));
     }
 
+    // 배치 버전이 바뀌어 숲이 새로 깔리면 다 벤 상태(안개 열림)도 이어받지 않는다.
+    [Test]
+    public void RestoredCleared_OnlyWithSameForest()
+    {
+        CoopWorldData _world = new() { IsCleared = true, Forest = new ForestSaveData { LayoutVersion = 1, FelledBits = "AA==" } };
+
+        Assert.IsTrue(_world.RestoredCleared(1));
+        Assert.IsFalse(_world.RestoredCleared(2));
+    }
+
     [Test]
     public void ToSaveData_MoneyPastIntMax_LoadsIntoWallet()
     {

@@ -69,7 +69,7 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
             // 저장된 숲을 이어 깔 수 없으면(NetworkForest가 새 숲을 깐다) 벤 수도 0부터.
             _ledger = new CoopRunLedger();
             CoopWorldData _world = _worldStore.Snapshot;
-            _ledger.Restore(RestoredState(_world), _world.RestoredTreesFelled(_coopSettings.ForestLayoutVersion));
+            _ledger.Restore(RestoredState(_world, _coopSettings.ForestLayoutVersion), _world.RestoredTreesFelled(_coopSettings.ForestLayoutVersion));
             // 플레이 시간은 호스트가 방을 연 동안 센다.
             _clock = new PlayClock(_world.PlaySeconds, Time.realtimeSinceStartupAsDouble);
             _endingPlaySeconds.Value = _world.HasSeenEnding ? _world.PlaySeconds : 0d;
@@ -201,14 +201,14 @@ public class CoopRunSync : NetworkBehaviour, ICoopRun
 #endif
 
     // 세이브 → 판 상태: 엔딩을 봤으면 엔딩 뒤, 숲을 다 벴으면 세계수를 기다림, 아니면 베는 중(옛 세이브의 REROOT 화면도 베는 중).
-    private static CoopRunState RestoredState(CoopWorldData _world)
+    private static CoopRunState RestoredState(CoopWorldData _world, int _layoutVersion)
     {
         if (_world.HasSeenEnding)
         {
             return CoopRunState.Ended;
         }
 
-        if (_world.IsCleared)
+        if (_world.RestoredCleared(_layoutVersion))
         {
             return CoopRunState.Cleared;
         }

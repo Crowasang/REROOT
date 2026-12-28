@@ -20,12 +20,15 @@ public sealed class CoopCursorLock : ICoopCursor, IStartable, IDisposable
 
     private readonly List<RaycastResult> _raycastResults = new();
     private PointerEventData _pointerData;
+    private readonly ReactiveProperty<bool> _areWindowsBlocked = new(false);
 
     public ReadOnlyReactiveProperty<bool> IsLocked => _state.IsLocked;
 
     public ReadOnlyReactiveProperty<bool> IsMenuOpen => _state.IsMenuOpen;
 
     public Observable<Unit> OnBlockedEscape => _state.OnBlockedEscape;
+
+    public ReadOnlyReactiveProperty<bool> AreWindowsBlocked => _areWindowsBlocked;
 
     public CoopCursorLock(ILocalPlayer _localPlayer)
     {
@@ -53,6 +56,7 @@ public sealed class CoopCursorLock : ICoopCursor, IStartable, IDisposable
         _disposables.Dispose();
         ApplyLock(false);
         _state.Dispose();
+        _areWindowsBlocked.Dispose();
     }
 
     public void CloseMenu()
@@ -63,6 +67,11 @@ public sealed class CoopCursorLock : ICoopCursor, IStartable, IDisposable
     public void SetMenuBlocked(bool _isBlocked)
     {
         _state.SetMenuBlocked(_isBlocked);
+    }
+
+    public void SetWindowsBlocked(bool _isBlocked)
+    {
+        _areWindowsBlocked.Value = _isBlocked;
     }
 
     public void OpenWindow()

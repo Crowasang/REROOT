@@ -71,6 +71,9 @@ public sealed class CoopUpgradePresenter : IStartable, IEffectWarmup, IDisposabl
             .ThrottleLast(TimeSpan.FromSeconds(FOREST_PROGRESS_INTERVAL))
             .Subscribe(_ => RefreshForestProgressIfOpen()).AddTo(_disposables);
 
+        // 엔딩 연출·크레딧·엔딩 창 동안은 닫고 열지 않는다.
+        _cursor.AreWindowsBlocked.Where(_isBlocked => _isBlocked).Subscribe(_ => Close(true)).AddTo(_disposables);
+
         // 나가거나 연결이 끊겨 내 플레이어가 없어지면 닫는다.
         _localPlayer.Player.Where(_player => _player == null).Subscribe(_ => Close(false)).AddTo(_disposables);
     }
@@ -107,7 +110,7 @@ public sealed class CoopUpgradePresenter : IStartable, IEffectWarmup, IDisposabl
             return;
         }
 
-        if (_localPlayer.Player.CurrentValue == null)
+        if (_localPlayer.Player.CurrentValue == null || _cursor.AreWindowsBlocked.CurrentValue)
         {
             return;
         }

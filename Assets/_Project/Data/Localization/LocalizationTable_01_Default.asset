@@ -50,7 +50,7 @@ MonoBehaviour:
   - _english: Host
     _korean: "\uD638\uC2A4\uD2B8"
   - _english: Join
-    _korean: "\uCC38\uAC00"
+    _korean: "\uCC38\uAC00\uD558\uAE30"
   - _english: Play
     _korean: "\uC2DC\uC791"
   - _english: Settings
@@ -65,6 +65,8 @@ MonoBehaviour:
     _korean: "\uC790\uB9AC\uAC00 \uAC00\uB4DD \uCC3C\uC2B5\uB2C8\uB2E4"
   - _english: Host left
     _korean: "\uD638\uC2A4\uD2B8\uAC00 \uB098\uAC14\uC2B5\uB2C8\uB2E4"
+  - _english: Connection lost
+    _korean: "\uC5F0\uACB0\uC774 \uB04A\uACBC\uC2B5\uB2C8\uB2E4"
   - _english: Could not connect
     _korean: "\uC811\uC18D\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4"
   - _english: Wrong code
@@ -431,6 +433,8 @@ MonoBehaviour:
     _korean: "\uC624\uD508 \uC18C\uC2A4 \uB77C\uC774\uBE0C\uB7EC\uB9AC"
   - _english: FONTS
     _korean: "\uAE00\uAF34"
+  - _english: And you, for playing.
+    _korean: "\uADF8\uB9AC\uACE0 \uD50C\uB808\uC774\uD574 \uC8FC\uC2E0 \uB2F9\uC2E0"
   - _english: SPECIAL THANKS
     _korean: "\uD2B9\uBCC4\uD788 \uAC10\uC0AC\uD55C \uBD84"
   - _english: THANK YOU FOR PLAYING

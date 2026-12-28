@@ -16,6 +16,8 @@ public class CoopSettings : ScriptableObject
     [SerializeField, Min(1)] private int _woodPerChunk = 5;
     [Tooltip("바닥에 동시에 놓일 수 있는 목재 조각 수")]
     [SerializeField, Min(1)] private int _floorChunkLimit = 300;
+    [Tooltip("한 번에 떨구는 조각 수의 한도. 큰 가방을 떨구면(나간 사람) 조각 수 대신 조각 하나에 담긴 양이 커진다.")]
+    [SerializeField, Min(1)] private int _maxChunksPerDrop = 30;
     [Tooltip("목재 조각을 줍는 거리(m). 조각의 줍기 트리거 반지름으로 쓴다.")]
     [SerializeField, Min(0.1f)] private float _pickupRadius = 1f;
     [Tooltip("나무가 쓰러진 자리에서 조각이 생기는 높이(m)")]
@@ -56,6 +58,8 @@ public class CoopSettings : ScriptableObject
     [Header("전투 검사(서버)")]
     [Tooltip("보낸 눈 위치가 서버가 아는 플레이어 위치에서 이만큼 넘게 떨어지면 타격을 무시한다(m)")]
     [SerializeField, Min(0.1f)] private float _maxEyeDistance = 3f;
+    [Tooltip("서버가 아는 위치가 실제보다 늦는 시간(초). 이동 속도 × 이 값만큼 위 거리를 늘려, 빨리 달리며 벤 타격이 버려지지 않게 한다.")]
+    [SerializeField, Min(0f)] private float _eyeLagSeconds = 0.2f;
     [Tooltip("타격 간격 하한 비율. 공격 속도 간격(1/APS)에 곱해, 이보다 빨리 온 타격은 버린다(0.8 = 20% 여유).")]
     [SerializeField, Range(0.1f, 1f)] private float _hitRateTolerance = 0.8f;
 
@@ -109,6 +113,7 @@ public class CoopSettings : ScriptableObject
     public int BackpackCapacity => _backpackCapacity;
     public int WoodPerChunk => _woodPerChunk;
     public int FloorChunkLimit => _floorChunkLimit;
+    public int MaxChunksPerDrop => _maxChunksPerDrop;
     public float PickupRadius => _pickupRadius;
     public float ChunkSpawnHeight => _chunkSpawnHeight;
     public float ChunkScatterRadius => _chunkScatterRadius;
@@ -125,6 +130,7 @@ public class CoopSettings : ScriptableObject
     public float RecallIntervalSeconds => _recallIntervalSeconds;
     public float WarpCooldownSeconds => _warpCooldownSeconds;
     public float MaxEyeDistance => _maxEyeDistance;
+    public float EyeLagSeconds => _eyeLagSeconds;
     public float HitRateTolerance => _hitRateTolerance;
     public float LookSensitivity => _lookSensitivity;
     public float MinPitch => _minPitch;

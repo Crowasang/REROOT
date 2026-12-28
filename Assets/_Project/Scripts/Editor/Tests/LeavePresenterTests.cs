@@ -73,6 +73,9 @@ public class LeavePresenterTests
 
         public Observable<Unit> OnBlockedEscape => Observable.Empty<Unit>();
         public void SetMenuBlocked(bool _isBlocked) { }
+        public readonly ReactiveProperty<bool> WindowsBlocked = new(false);
+        public ReadOnlyReactiveProperty<bool> AreWindowsBlocked => WindowsBlocked;
+        public void SetWindowsBlocked(bool _isBlocked) => WindowsBlocked.Value = _isBlocked;
         public void CloseWindow(bool _relock) => Locked.Value = _relock;
 
         public void CloseMenu()

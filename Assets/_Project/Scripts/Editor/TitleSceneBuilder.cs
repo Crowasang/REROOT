@@ -23,7 +23,7 @@ public static class TitleSceneBuilder
 
     private static readonly Color BACKGROUND_COLOR = new(0.04f, 0.07f, 0.05f);
     private static readonly Color DIM_COLOR = new(0.02f, 0.03f, 0.02f, 0.82f);
-    private static readonly Color CARD_COLOR = new(0.09f, 0.11f, 0.1f, 0.97f);
+    private static readonly Color CARD_COLOR = new(0.09f, 0.11f, 0.1f, 1f);
     private static readonly Color BUTTON_COLOR = new(0.16f, 0.2f, 0.17f, 1f);
     private static readonly Color GOLD_COLOR = new(0.95f, 0.78f, 0.4f);
     private static readonly Color TEXT_COLOR = new(0.93f, 0.92f, 0.86f);
@@ -242,9 +242,9 @@ public static class TitleSceneBuilder
         _newGame.gameObject.SetActive(false);
 
         TMP_InputField _code = CreateCodeInput(_card.transform, _bodyFont);
-        EditorUiFactory.Place((RectTransform)_code.transform, new Vector2(0.5f, 0.5f), new Vector2(-110f, -50f), new Vector2(260f, 76f));
+        EditorUiFactory.Place((RectTransform)_code.transform, new Vector2(0.5f, 0.5f), new Vector2(-130f, -50f), new Vector2(220f, 76f));
         Button _join = EditorUiFactory.CreateButton("JoinButton", _card.transform, "Join", _bodyFont, 34f, BUTTON_COLOR, TEXT_COLOR, true);
-        EditorUiFactory.Place((RectTransform)_join.transform, new Vector2(0.5f, 0.5f), new Vector2(140f, -50f), new Vector2(200f, 76f));
+        EditorUiFactory.Place((RectTransform)_join.transform, new Vector2(0.5f, 0.5f), new Vector2(115f, -50f), new Vector2(250f, 76f));
 
         // 안내 문구는 ConnectPanel이 번역해 넣는다(LocalizedText를 붙이지 않는다).
         TMP_Text _message = EditorUiFactory.CreateText("MessageText", _card.transform, string.Empty, _bodyFont, 28f, GOLD_COLOR, false);
