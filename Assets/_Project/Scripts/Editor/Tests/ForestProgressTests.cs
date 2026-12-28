@@ -28,4 +28,13 @@ public class ForestProgressTests
     {
         Assert.AreEqual("0.0000", ForestProgress.PercentText(0, 0));
     }
+
+    // 숲 지도의 %도 내림이다: 나무가 남아 있으면 100.0이 뜨지 않는다.
+    [Test]
+    public void FlooredPercent_NeverShows100Early()
+    {
+        Assert.AreEqual(99.9f, ForestProgress.FlooredPercent(999_999, 1_000_000), 1e-4f);
+        Assert.AreEqual(100f, ForestProgress.FlooredPercent(1_000_000, 1_000_000), 1e-4f);
+        Assert.AreEqual(12.3f, ForestProgress.FlooredPercent(123_999, 1_000_000), 1e-4f);
+    }
 }

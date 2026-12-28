@@ -173,7 +173,7 @@ public sealed class ForestMapPresenter : IStartable, IEffectWarmup, IDisposable
 
         int _goal = Math.Max(1, _settings.TreeGoal);
         int _felled = Math.Min(_run.TreesFelled.CurrentValue, _goal);
-        _view.SetStats(_felled * 100f / _goal, _goal - _felled);
+        _view.SetStats(ForestProgress.FlooredPercent(_felled, _goal), _goal - _felled);
 
         Bounds _area = _forest.Grid.Area;
         float _auto = AutoSize(_me);
