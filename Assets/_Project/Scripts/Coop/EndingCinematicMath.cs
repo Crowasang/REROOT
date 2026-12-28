@@ -7,6 +7,9 @@ public static class EndingCinematicMath
     // 싹이 튀어나올 때 살짝 커졌다 돌아오는 정도(Back 감속)
     private const float SPROUT_OVERSHOOT = 1.70158f;
 
+    // 세계수가 땅에 부딪히고 튀어 오르는 정도(넘어간 각도에 대한 비율)
+    private const float IMPACT_BOUNCE = 0.06f;
+
     /// <summary>검은 판 진하기(0 = 안 보임, 1 = 새까맘). 어두워짐 → 까만 동안 → 밝아짐, 그 뒤는 0.</summary>
     public static float FadeAlpha(EndingPhase _phase, float _progress)
     {
@@ -30,16 +33,45 @@ public static class EndingCinematicMath
         return _arrival <= EndingPhase.Black ? FadeAlpha(_phase, _progress) : 0f;
     }
 
-    /// <summary>세계수가 쓰러진 정도(0 = 서 있음, 1 = 다 넘어감). 화면이 어두워지는 동안 점점 빠르게 넘어간다.</summary>
+    /// <summary>세계수가 쓰러진 정도(0 = 서 있음, 1 = 다 넘어감). 천천히 기울다 점점 빨라지고, 땅에 부딪히면 살짝 튀었다 눕는다.</summary>
     public static float WorldTreeFall(EndingPhase _phase, float _progress)
     {
-        if (_phase != EndingPhase.FadeOut)
+        float _t = Mathf.Clamp01(_progress);
+        switch (_phase)
         {
-            return 1f;
+            case EndingPhase.Glow:
+                return 0f;
+            case EndingPhase.Topple:
+                return _t * _t * _t;
+            case EndingPhase.Impact:
+                return 1f - IMPACT_BOUNCE * (1f - _t) * Mathf.Sin(_t * Mathf.PI);
+            default:
+                return 1f;
+        }
+    }
+
+    /// <summary>세계수의 금이 하얗게 밝아진 정도(0~1). 번쩍이지 않고 서서히 밝아져 쓰러지는 동안 그대로다.</summary>
+    public static float CrackGlow(EndingPhase _phase, float _progress)
+    {
+        return _phase == EndingPhase.Glow ? Mathf.SmoothStep(0f, 1f, _progress) : 1f;
+    }
+
+    /// <summary>땅에 부딪힐 때 카메라가 흔들리는 세기(1 → 0). 부딪히는 순간 한 번뿐이다.</summary>
+    public static float ImpactShake(EndingPhase _phase, float _progress)
+    {
+        if (_phase != EndingPhase.Impact)
+        {
+            return 0f;
         }
 
-        float _t = Mathf.Clamp01(_progress);
-        return _t * _t;
+        float _left = 1f - Mathf.Clamp01(_progress);
+        return _left * _left;
+    }
+
+    /// <summary>쓰러지는 세계수를 멀리서 찍는 단계인지(기울기 시작부터 까매질 때까지).</summary>
+    public static bool IsFallShot(EndingPhase _phase)
+    {
+        return _phase >= EndingPhase.Topple && _phase < EndingPhase.Black;
     }
 
     /// <summary>세계수를 치웠는지. 화면이 까매진 뒤부터 없다(밝아지면 이미 사라져 있다).</summary>

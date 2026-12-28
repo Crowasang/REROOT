@@ -176,6 +176,17 @@ public class CoopSoundPresenterTests
         Assert.AreEqual(MusicId.Forest, _audio.Music);
     }
 
+    // 크레딧 도중에 들어온 사람도 크레딧 곡을 듣는다(내 플레이어는 크레딧보다 늦게 생긴다).
+    [Test]
+    public void LocalPlayerSpawned_DuringCredits_KeepsCreditsMusic()
+    {
+        _credits.Value.Value = true;
+        _playerObject = new GameObject("Player");
+        _localPlayer.Value.Value = _playerObject.AddComponent<CoopPlayer>();
+
+        Assert.AreEqual(MusicId.Credits, _audio.Music);
+    }
+
     [Test]
     public void CreditsRolling_PlaysCreditsMusic_ThenForestAfter()
     {

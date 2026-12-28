@@ -12,14 +12,73 @@ public class EndingCinematicMathTests
     }
 
     [Test]
-    public void WorldTreeFall_SpeedsUpDuringFadeOut()
+    public void Fade_WhileTreeFalls_StaysClear()
     {
-        Assert.AreEqual(0f, EndingCinematicMath.WorldTreeFall(EndingPhase.FadeOut, 0f), 1e-4f);
-        Assert.AreEqual(0.25f, EndingCinematicMath.WorldTreeFall(EndingPhase.FadeOut, 0.5f), 1e-4f);
-        Assert.AreEqual(1f, EndingCinematicMath.WorldTreeFall(EndingPhase.FadeOut, 1f), 1e-4f);
+        Assert.AreEqual(0f, EndingCinematicMath.FadeAlpha(EndingPhase.Glow, 0.5f), 1e-4f);
+        Assert.AreEqual(0f, EndingCinematicMath.FadeAlpha(EndingPhase.Topple, 0.5f), 1e-4f);
+        Assert.AreEqual(0f, EndingCinematicMath.FadeAlpha(EndingPhase.Impact, 1f), 1e-4f);
+    }
+
+    // 땅에 부딪히면 살짝 튀었다가 다시 눕는다(더 깊이 파고들지는 않는다).
+    [Test]
+    public void WorldTreeFall_BouncesALittleOnImpact()
+    {
+        float _middle = EndingCinematicMath.WorldTreeFall(EndingPhase.Impact, 0.3f);
+
+        Assert.AreEqual(1f, EndingCinematicMath.WorldTreeFall(EndingPhase.Impact, 0f), 1e-4f);
+        Assert.That(_middle, Is.InRange(0.93f, 0.999f));
+        Assert.AreEqual(1f, EndingCinematicMath.WorldTreeFall(EndingPhase.Impact, 1f), 1e-4f);
+    }
+
+    // 번쩍이지 않고 서서히 밝아진다(번쩍임에 민감한 사람).
+    [Test]
+    public void CrackGlow_RisesSmoothlyDuringGlow()
+    {
+        float _previous = 0f;
+        for (int i = 0; i <= 20; i++)
+        {
+            float _glow = EndingCinematicMath.CrackGlow(EndingPhase.Glow, i / 20f);
+            Assert.That(_glow - _previous, Is.InRange(0f, 0.1f));
+            _previous = _glow;
+        }
+
+        Assert.AreEqual(1f, _previous, 1e-4f);
+        Assert.AreEqual(1f, EndingCinematicMath.CrackGlow(EndingPhase.Topple, 0.5f), 1e-4f);
+    }
+
+    [Test]
+    public void ImpactShake_StrongestAtHit_GoneAtEnd()
+    {
+        Assert.AreEqual(0f, EndingCinematicMath.ImpactShake(EndingPhase.Topple, 1f), 1e-4f);
+        Assert.AreEqual(1f, EndingCinematicMath.ImpactShake(EndingPhase.Impact, 0f), 1e-4f);
+        Assert.Less(EndingCinematicMath.ImpactShake(EndingPhase.Impact, 0.5f), 0.5f);
+        Assert.AreEqual(0f, EndingCinematicMath.ImpactShake(EndingPhase.Impact, 1f), 1e-4f);
+    }
+
+    [TestCase(EndingPhase.Glow, false)]
+    [TestCase(EndingPhase.Topple, true)]
+    [TestCase(EndingPhase.Impact, true)]
+    [TestCase(EndingPhase.FadeOut, true)]
+    [TestCase(EndingPhase.Black, false)]
+    public void IsFallShot_FromToppleUntilBlack(EndingPhase _phase, bool _isFallShot)
+    {
+        Assert.AreEqual(_isFallShot, EndingCinematicMath.IsFallShot(_phase));
+    }
+
+    [Test]
+    public void WorldTreeFall_SpeedsUpDuringTopple()
+    {
+        Assert.AreEqual(0f, EndingCinematicMath.WorldTreeFall(EndingPhase.Glow, 1f), 1e-4f);
+        Assert.AreEqual(0f, EndingCinematicMath.WorldTreeFall(EndingPhase.Topple, 0f), 1e-4f);
+        float _firstHalf = EndingCinematicMath.WorldTreeFall(EndingPhase.Topple, 0.5f);
+        Assert.That(_firstHalf, Is.InRange(0.05f, 0.25f), "앞 절반은 천천히 기운다");
+        Assert.AreEqual(1f, EndingCinematicMath.WorldTreeFall(EndingPhase.Topple, 1f), 1e-4f);
+        Assert.AreEqual(1f, EndingCinematicMath.WorldTreeFall(EndingPhase.FadeOut, 0.5f), 1e-4f);
         Assert.AreEqual(1f, EndingCinematicMath.WorldTreeFall(EndingPhase.Walk, 0f), 1e-4f);
     }
 
+    [TestCase(EndingPhase.Topple, false)]
+    [TestCase(EndingPhase.Impact, false)]
     [TestCase(EndingPhase.FadeOut, false)]
     [TestCase(EndingPhase.Black, true)]
     [TestCase(EndingPhase.FadeIn, true)]

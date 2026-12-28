@@ -230,6 +230,12 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
             _forest.QueryHittable(_treePosition, _attackRadius, _hitTargets);
             foreach (int _index in _hitTargets)
             {
+                // 유물 나무는 플레이어가 찾아 벤다. 범위가 넓어지면 옆의 유물까지 닿으므로 여기서도 거른다.
+                if (_forest.IsRelic(_index))
+                {
+                    continue;
+                }
+
                 _hitDealer.DealTree(CrewIds.ToAttackerId(Slot), _index, _dealt, 0f, 1f);
             }
 

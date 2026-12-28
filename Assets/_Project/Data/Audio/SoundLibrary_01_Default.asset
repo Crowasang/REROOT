@@ -22,6 +22,7 @@ MonoBehaviour:
     _volume: 0.35
     _pitchVariation: 0.08
     _minInterval: 0.05
+    _holdsVoice: 0
   - _id: 1
     _clips:
     - {fileID: 8300000, guid: 5b05806b2fe255d4c9317582a2302d1b, type: 3}
@@ -31,6 +32,7 @@ MonoBehaviour:
     _volume: 0.55
     _pitchVariation: 0.08
     _minInterval: 0.04
+    _holdsVoice: 0
   - _id: 2
     _clips:
     - {fileID: 8300000, guid: bc2961bb84c1ecd44bc6ba2c0fe5dbb2, type: 3}
@@ -38,6 +40,7 @@ MonoBehaviour:
     _volume: 0.5
     _pitchVariation: 0.05
     _minInterval: 0.1
+    _holdsVoice: 0
   - _id: 3
     _clips:
     - {fileID: 8300000, guid: 4f3c4006a6398f64cb9c58ed7d8a61a3, type: 3}
@@ -46,30 +49,35 @@ MonoBehaviour:
     _volume: 0.35
     _pitchVariation: 0.06
     _minInterval: 0.05
+    _holdsVoice: 0
   - _id: 4
     _clips:
     - {fileID: 8300000, guid: 4f802cf158951504fbbb2d46c34d9b32, type: 3}
     _volume: 0.45
     _pitchVariation: 0.03
     _minInterval: 0.05
+    _holdsVoice: 0
   - _id: 5
     _clips:
     - {fileID: 8300000, guid: 1206e1c79d0c52c4981658b828489cfe, type: 3}
     _volume: 0.5
     _pitchVariation: 0
     _minInterval: 0.5
+    _holdsVoice: 0
   - _id: 6
     _clips:
     - {fileID: 8300000, guid: b8a9f46b655dfb24cb58ab14839ef616, type: 3}
     _volume: 0.5
     _pitchVariation: 0
     _minInterval: 0.5
+    _holdsVoice: 0
   - _id: 7
     _clips:
     - {fileID: 8300000, guid: 6fadaf34231026642b258c9590e39070, type: 3}
     _volume: 0.5
     _pitchVariation: 0
     _minInterval: 0.2
+    _holdsVoice: 0
   - _id: 8
     _clips:
     - {fileID: 8300000, guid: 4914aa100e8a0fb4786b9e39836de611, type: 3}
@@ -77,12 +85,14 @@ MonoBehaviour:
     _volume: 0.45
     _pitchVariation: 0.08
     _minInterval: 0.12
+    _holdsVoice: 0
   - _id: 9
     _clips:
     - {fileID: 8300000, guid: 702413e6495776146801307966f00c06, type: 3}
     _volume: 0.3
     _pitchVariation: 0.06
     _minInterval: 0.1
+    _holdsVoice: 0
   - _id: 10
     _clips:
     - {fileID: 8300000, guid: 152e824a48a55c7499e998a072dd41a7, type: 3}
@@ -91,6 +101,7 @@ MonoBehaviour:
     _volume: 0.4
     _pitchVariation: 0.06
     _minInterval: 0.15
+    _holdsVoice: 0
   - _id: 11
     _clips:
     - {fileID: 8300000, guid: 33a1910aebc926f4faf8fb443615e366, type: 3}
@@ -104,6 +115,27 @@ MonoBehaviour:
     _volume: 0.6
     _pitchVariation: 0.03
     _minInterval: 0.1
+    _holdsVoice: 1
+  - _id: 13
+    _clips:
+    - {fileID: 8300000, guid: 9d42938ff34b1714b84c9e483ab75bb3, type: 3}
+    _volume: 0.8
+    _pitchVariation: 0.08
+    _minInterval: 0.9
+    _holdsVoice: 0
+  - _id: 14
+    _clips:
+    - {fileID: 8300000, guid: 5d78e97f7c81aaa40bb727cd380cbb5e, type: 3}
+    _volume: 0.7
+    _pitchVariation: 0
+    _minInterval: 0.5
+    _holdsVoice: 1
+  - _id: 15
+    _clips:
+    - {fileID: 8300000, guid: be3f65afdfe13534798c207302ed2298, type: 3}
+    _volume: 0.85
+    _pitchVariation: 0
+    _minInterval: 0.5
     _holdsVoice: 1
   _music:
   - _id: 0

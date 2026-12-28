@@ -6,7 +6,7 @@ using UnityEngine;
 using VContainer.Unity;
 
 // 엔딩 씨앗 심기 연출(모든 컴퓨터). 판이 Planting이 되면 서버 시각(PlantStartTime부터 지난 초)으로 같은 장면을 재생한다:
-// 세계수가 넘어가며 암전(까만 화면에서 세계수를 치운다) → 자리 잡기(심는 사람은 조금 떨어진 곳, 나머지는 심는 자리 앞 반원) → 걷기 → 쪼그려 심기 → 싹 → 초록 물결 → 머묾.
+// 세계수의 금이 하얗게 빛나고 쓰러짐(WorldTreeFallScene, 멀리서 찍는다) → 암전(까만 화면에서 세계수를 치운다) → 자리 잡기(심는 사람은 조금 떨어진 곳, 나머지는 심는 자리 앞 반원) → 걷기 → 쪼그려 심기 → 싹 → 초록 물결 → 머묾.
 // 끝나면 호스트가 판을 끝내고(Ended) 엔딩 창이 열린다. 늦게 들어온 사람은 지금 단계부터 본다.
 // 각자 자기 플레이어만 옮긴다(소유자 권한 NetworkTransform). 심는 동작은 모든 화면이 그 사람 몸에 각자 튼다.
 public sealed class EndingCinematicPresenter : IStartable, IDisposable
@@ -25,9 +25,11 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
     private readonly WorldTreeView _worldTree;
     private readonly EndingCinematicView _view;
     private readonly IScreenFadeView _fade;
+    private readonly WorldTreeFallScene _fallScene;
     private readonly EndingTimeline _timeline;
     private readonly CompositeDisposable _disposables = new();
     private readonly List<ulong> _playerIds = new();
+    private readonly List<Vector3> _otherSpots = new();
 
     private IDisposable _frame;
     private bool _isPlaying;
@@ -40,10 +42,12 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
     private CoopPlayer _planter;
     // 도끼를 내려놓은 심는 사람(나가서 _planter가 비어도 끝날 때 되돌리려고 따로 든다)
     private CoopPlayer _axeDownPlayer;
+    // 걷기 빠르기를 맞춰 둔 심는 사람(끝날 때 되돌린다)
+    private CoopPlayer _walkPlayer;
 
     public EndingCinematicPresenter(ICoopRun _run, CoopRunSync _runSync, NetworkManager _networkManager, ILocalPlayer _localPlayer,
         IForest _forest, ForestPurifier _purifier, EndingSettings _settings, WorldTreeSettings _worldTreeSettings,
-        WorldTreeView _worldTree, EndingCinematicView _view, IScreenFadeView _fade)
+        WorldTreeView _worldTree, EndingCinematicView _view, IScreenFadeView _fade, WorldTreeFallScene _fallScene)
     {
         this._run = _run;
         this._runSync = _runSync;
@@ -56,6 +60,7 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         this._worldTree = _worldTree;
         this._view = _view;
         this._fade = _fade;
+        this._fallScene = _fallScene;
         _timeline = new EndingTimeline(_settings);
     }
 
@@ -71,7 +76,7 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
 
     public void Dispose()
     {
-        Stop();
+        Stop(true);
         _disposables.Dispose();
     }
 
@@ -89,7 +94,8 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
                 break;
             default:
                 // 개발 메뉴 Back To Playing 등으로 심기가 풀리면 원래대로.
-                Stop();
+                // 방을 나갈 때도 상태가 Playing으로 돌아오며 여기로 온다. 그때는 숲 음악을 다시 틀지 않는다.
+                Stop(_networkManager == null || !_networkManager.IsListening || _networkManager.ShutdownInProgress);
                 _view.HideSprout();
                 _purifier.SetRing(0f, 0f);
                 break;
@@ -109,13 +115,14 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         _hasRequestedEnd = false;
         _hasArrived = false;
         _planter = null;
+        _fallScene.Begin();
         _purifier.SetRing(0f, 0f);
         // 엔딩에서 다시 보기(개발 메뉴)로 들어오면 다 자란 싹이 남아 있다.
         _view.HideSprout();
         _frame = Observable.EveryUpdate().Subscribe(_ => Tick());
     }
 
-    private void Stop()
+    private void Stop(bool _isLeaving = false)
     {
         _frame?.Dispose();
         _frame = null;
@@ -125,6 +132,7 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         }
 
         _isPlaying = false;
+        _fallScene.Stop(_isLeaving);
         _fade.SetAlpha(0f);
         _view.SetCameraActive(false);
         _view.HideSeed();
@@ -133,6 +141,12 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         {
             _axeDownPlayer.BodyAnimation.SetAxeHeld(true);
             _axeDownPlayer = null;
+        }
+
+        if (_walkPlayer != null)
+        {
+            _walkPlayer.BodyAnimation.SetWalkPace(0f);
+            _walkPlayer = null;
         }
 
         if (_placedPlayer != null)
@@ -161,7 +175,23 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         }
 
         _fade.SetAlpha(EndingCinematicMath.ScreenAlpha(_arrivalPhase, _phase, _progress));
-        UpdateWorldTree(_phase, _progress);
+        if (EndingCinematicMath.IsFallShot(_phase))
+        {
+            // 조작을 막고 멀리서 찍는다. 플레이어는 세계수 밑에 선 그대로 화면에 보인다.
+            EnterView();
+            if (_planter == null)
+            {
+                _planter = FindPlayers(_run.PlanterClientId.CurrentValue);
+            }
+        }
+
+        // 막 들어와 내 플레이어가 아직 없으면 기다린다: 플레이어가 생길 때 숲 음악이 켜지므로 그 뒤에 멈춰야 한다.
+        if (_localPlayer.Player.CurrentValue == null)
+        {
+            return;
+        }
+
+        _fallScene.Tick(_phase, _progress, _planter != null ? _planter.transform.position : null);
         if (_phase < EndingPhase.Black)
         {
             return;
@@ -193,27 +223,37 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         }
     }
 
-    // 벤 세계수는 어두워지는 동안 숲 반대쪽으로 넘어가고, 까만 화면부터 없다(늦게 들어온 사람도 없는 숲을 본다).
-    private void UpdateWorldTree(EndingPhase _phase, float _progress)
+    // 내 플레이어의 조작을 막고 연출 카메라로 바꾼다(이미 바꿨으면 그대로). 내 플레이어가 아직 없으면 false.
+    private bool EnterView()
     {
-        _worldTree.SetFallAngle(EndingCinematicMath.WorldTreeFall(_phase, _progress) * _worldTreeSettings.FallDegrees);
-        _worldTree.SetModelVisible(!EndingCinematicMath.IsWorldTreeGone(_phase));
-    }
+        if (_placedPlayer != null)
+        {
+            return true;
+        }
 
-    // 까만 동안(또는 늦게 들어온 순간) 한 번: 내 플레이어를 자리에 놓고 연출 카메라로 바꾼다.
-    private void Place(EndingPhase _phase)
-    {
         CoopPlayer _me = _localPlayer.Player.CurrentValue;
         if (_me == null)
+        {
+            return false;
+        }
+
+        _view.SetCameraActive(true);
+        _me.EnterCinematic(_view.Camera);
+        _placedPlayer = _me;
+        return true;
+    }
+
+    // 까만 동안(또는 늦게 들어온 순간) 한 번: 내 플레이어를 자리에 놓는다.
+    private void Place(EndingPhase _phase)
+    {
+        if (!EnterView())
         {
             return;
         }
 
+        CoopPlayer _me = _placedPlayer;
         _isPlaced = true;
         _planter = FindPlayers(_run.PlanterClientId.CurrentValue);
-        _view.SetCameraActive(true);
-        _me.EnterCinematic(_view.Camera);
-        _placedPlayer = _me;
 
         Vector3 _plant = PlantPoint;
         if (_me.OwnerClientId == _run.PlanterClientId.CurrentValue)
@@ -227,6 +267,12 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         else
         {
             int _index = EndingCinematicMath.WatcherIndex(_me.OwnerClientId, _run.PlanterClientId.CurrentValue, _playerIds);
+            if (_arrivalPhase > EndingPhase.Black)
+            {
+                // 도중에 들어왔다: 먼저 선 사람들은 자리를 바꾸지 않으므로 빈자리를 찾는다.
+                _index = EndingStage.FreeWatcherIndex(_plant, Front, _index, _otherSpots, _settings);
+            }
+
             _me.CinematicPlace(EndingStage.WatcherSpot(_plant, Front, _index, _settings), _plant);
         }
     }
@@ -244,10 +290,11 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         _view.ShowGroundAxe(EndingStage.GroundAxeSpot(PlantPoint, Front, _settings), Front);
     }
 
-    // 지금 있는 플레이어 번호를 모으고, 심는 사람을 돌려준다(없으면 null).
+    // 지금 있는 플레이어 번호와 남들이 선 자리를 모으고, 심는 사람을 돌려준다(없으면 null).
     private CoopPlayer FindPlayers(ulong _planterId)
     {
         _playerIds.Clear();
+        _otherSpots.Clear();
         CoopPlayer _found = null;
         foreach (NetworkObject _object in _networkManager.SpawnManager.SpawnedObjectsList)
         {
@@ -257,6 +304,11 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
             }
 
             _playerIds.Add(_player.OwnerClientId);
+            if (!_player.IsOwner)
+            {
+                _otherSpots.Add(_player.transform.position);
+            }
+
             if (_player.OwnerClientId == _planterId)
             {
                 _found = _player;
@@ -271,6 +323,12 @@ public sealed class EndingCinematicPresenter : IStartable, IDisposable
         if (_planter == null)
         {
             return;
+        }
+
+        if (_walkPlayer == null)
+        {
+            _walkPlayer = _planter;
+            _planter.BodyAnimation.SetWalkPace(_settings.WalkDistance / _settings.WalkSeconds);
         }
 
         Vector3 _plant = PlantPoint;

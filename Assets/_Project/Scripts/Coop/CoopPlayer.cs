@@ -207,6 +207,8 @@ public class CoopPlayer : NetworkBehaviour
         _rb.linearVelocity = Vector3.zero;
         _rb.isKinematic = true;
         _rb.interpolation = RigidbodyInterpolation.None;
+        // 뛰던 중이면 물리가 멈춰 공중에 떠 있게 되므로 땅에 내려놓는다.
+        transform.position = _movement.GroundPoint();
     }
 
     /// <summary>주인만. 연출을 끝내고 조작·1인칭 시점으로 돌아간다. 바라보던 방향은 지킨다.</summary>

@@ -41,6 +41,8 @@ public class CoopPlayerAnimator : NetworkBehaviour
     private readonly CompositeDisposable _spawnDisposables = new();
     private Vector3 _lastPosition;
     private float _smoothedSpeed;
+    // 엔딩에서 걸어오는 빠르기(m/s). 0이면 평소처럼 이동 속도에 견준다.
+    private float _walkPace;
     private CancellationTokenSource _hitStopCts;
 
     private void Awake()
@@ -56,6 +58,7 @@ public class CoopPlayerAnimator : NetworkBehaviour
         _smoothedSpeed = 0f;
         _bodyAnimator.SetFloat(SPEED_ID, 0f);
         _armsAnimator.SetFloat(SPEED_ID, 0f);
+        SetWalkPace(0f);
         // 풀에서 다시 나온 플레이어가 엔딩 연출 중 내려놓은 도끼를 그대로 두지 않게.
         SetAxeHeld(true);
 
@@ -104,7 +107,21 @@ public class CoopPlayerAnimator : NetworkBehaviour
         Vector3 _position = transform.position;
         _smoothedSpeed = PlayerAnimationMath.SmoothedSpeed(_smoothedSpeed, _position - _lastPosition, Time.deltaTime, _speedSmoothTime);
         _lastPosition = _position;
+        if (_walkPace > 0f)
+        {
+            _bodyAnimator.SetFloat(SPEED_ID, PlayerAnimationMath.WalkRatio(_smoothedSpeed, _walkPace));
+            _bodyAnimator.speed = PlayerAnimationMath.WalkPlayback(_smoothedSpeed, _walkPace);
+            return;
+        }
+
         _bodyAnimator.SetFloat(SPEED_ID, PlayerAnimationMath.SpeedRatio(_smoothedSpeed, _player.MoveSpeed));
+    }
+
+    /// <summary>엔딩 연출: 몸이 _pace(m/s)로 움직이면 걷기 동작을 튼다. 0이면 평소로. 모든 컴퓨터가 각자 부른다.</summary>
+    public void SetWalkPace(float _pace)
+    {
+        _walkPace = _pace;
+        _bodyAnimator.speed = 1f;
     }
 
     /// <summary>몸의 오른손(엔딩에서 도끼를 내려놓고 씨앗을 쥔다)</summary>

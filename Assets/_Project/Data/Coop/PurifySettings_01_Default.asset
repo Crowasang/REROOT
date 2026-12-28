@@ -17,6 +17,7 @@ MonoBehaviour:
   - {fileID: 2100000, guid: bec9de9c16e8cba46ad62c35d80e356c, type: 2}
   - {fileID: 2100000, guid: 7fe487b5ee5bd9a4cae93f8c45ac69c8, type: 2}
   - {fileID: 2100000, guid: 8fb4062f363dd7343a57aacfe2c2f101, type: 2}
+  - {fileID: 2100000, guid: d31bbf96b6c9e714985f601f5e4256a8, type: 2}
   _corruptColor: {r: 0.52, g: 0.32, b: 0.68, a: 1}
   _nearCorruption: 0.45
   _farDistance: 1250

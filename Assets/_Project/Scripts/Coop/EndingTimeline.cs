@@ -9,6 +9,7 @@ public sealed class EndingTimeline
     {
         _durations = new[]
         {
+            _settings.GlowSeconds, _settings.ToppleSeconds, _settings.ImpactSeconds,
             _settings.FadeOutSeconds, _settings.BlackSeconds, _settings.FadeInSeconds, _settings.WalkSeconds,
             _settings.PlantSeconds, _settings.SproutSeconds, _settings.RingSeconds, _settings.HoldSeconds,
             _settings.CreditsSeconds,

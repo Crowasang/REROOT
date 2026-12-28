@@ -125,6 +125,26 @@ public class CoopLoadingReporterTests
         Assert.AreEqual((1, 1), (_first.Calls, _second.Calls));
     }
 
+    private sealed class LongWarmup : IEffectWarmup
+    {
+        public bool IsEnded;
+
+        public void Warm(Vector3 _point, Vector3 _forward) { }
+
+        public void EndWarm() => IsEnded = true;
+    }
+
+    // 오래 떠 있는 연출(세계수 먼지·잎)은 로딩 화면이 열리기 전에 치운다. 하나가 오류를 내도 나머지는 치운다.
+    [Test]
+    public void EndWarmAll_ClearsLongEffects()
+    {
+        LongWarmup _long = new();
+
+        CoopLoadingReporter.EndWarmAll(new IEffectWarmup[] { new BrokenWarmup(), _long });
+
+        Assert.IsTrue(_long.IsEnded);
+    }
+
     [Test]
     public void WarmTime_CoversLongestWarmedEffect()
     {

@@ -1,8 +1,12 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 엔딩 연출 자리 계산(순수 계산). "정면" = 분쇄기 정면 방향 = 카메라가 있는 쪽. 세계수는 그 반대쪽(뒤)에 보인다.
 public static class EndingStage
 {
+    // 이보다 가까우면(m) 이미 누가 선 자리로 본다.
+    private const float SPOT_GAP = 0.8f;
+
     /// <summary>씨앗을 심는 자리: 분쇄기 옆 땅 위</summary>
     public static Vector3 PlantPoint(Vector3 _grinder, Vector3 _grinderFront, EndingSettings _settings)
     {
@@ -38,6 +42,31 @@ public static class EndingStage
         Vector3 _right = Vector3.Cross(Vector3.up, Flat(_grinderFront));
         Vector3 _spot = PlanterStand(_plant, _grinderFront, _settings) + _right * _settings.GroundAxeSide;
         return new Vector3(_spot.x, 0f, _spot.z);
+    }
+
+    /// <summary>_first 자리부터 차례로 보아 _others(다른 플레이어 자리)와 겹치지 않는 첫 번호. 모두 찼으면 _first.</summary>
+    public static int FreeWatcherIndex(Vector3 _plant, Vector3 _grinderFront, int _first, IReadOnlyList<Vector3> _others, EndingSettings _settings)
+    {
+        int _count = _settings.WatcherAngles == null ? 0 : _settings.WatcherAngles.Length;
+        for (int i = 0; i < _count; i++)
+        {
+            int _index = (_first + i) % _count;
+            Vector3 _spot = WatcherSpot(_plant, _grinderFront, _index, _settings);
+            bool _isTaken = false;
+            foreach (Vector3 _other in _others)
+            {
+                Vector3 _gap = _other - _spot;
+                _gap.y = 0f;
+                _isTaken |= _gap.magnitude < SPOT_GAP;
+            }
+
+            if (!_isTaken)
+            {
+                return _index;
+            }
+        }
+
+        return _first;
     }
 
     /// <summary>지켜보는 사람 자리: 심는 자리 뒤쪽 반원(카메라에 보이게), 순서대로 각도를 쓰고 넘치면 처음부터.</summary>
