@@ -4,7 +4,7 @@ using UnityEngine;
 // 모델은 높이 1m(바닥 중심이 원점)로 들어와 _model 크기 = 높이, 안개 덩어리는 지름 1 구라 _mist 크기 = 반지름 × 2.
 // 빛기둥(_beam)은 세계수 가운데의 얇은 보라 빛(원기둥, 안개 셰이더라 위로 옅어짐). 크기 = (반지름 × 2, 높이 × 2, 반지름 × 2): 셰이더가 물체 높이 0.5에서 다 옅어지므로 그 지점이 높이가 된다.
 // 다 베기 전에는 짙은 안개 속 보이지 않는 벽(북쪽 벽 가운데)이 막고, 다 베면 안개와 함께 열린다.
-// 세계수 땅과 둘레의 보이지 않는 벽(_zone)과 빛나는 표시(_mark)는 씬에 안개 반지름 150m·묻는 깊이 25m에 맞춰 놓았다.
+// 세계수 땅과 둘레의 보이지 않는 벽(_zone)은 씬에 안개 반지름 150m에 맞춰 놓았다.
 public class WorldTreeView : MonoBehaviour
 {
     [Tooltip("세계수 모델의 부모(크기 = 높이).")]
@@ -19,18 +19,17 @@ public class WorldTreeView : MonoBehaviour
     [Tooltip("북쪽 벽 가운데. 안개 속 보이지 않는 벽으로, 숲을 다 베면 꺼진다.")]
     [SerializeField] private Collider _mistWall;
 
-    [Tooltip("정면 눈높이 몸통의 빛나는 상처 자국. 숲을 다 벤 뒤에만 보이고, 이 근처를 쳐야 맞는다.")]
-    [SerializeField] private Transform _mark;
-
     [Tooltip("세계수 땅과 둘레의 보이지 않는 벽.")]
     [SerializeField] private Transform _zone;
+
+    // 도끼가 닿은 충돌체를 받는 칸. 세계수 둘레에는 땅·보이지 않는 벽·플레이어뿐이라 이 정도면 넉넉하다.
+    private readonly Collider[] _touched = new Collider[16];
 
     public Vector3 Position => transform.position;
     public Transform ModelRoot => _model;
     public Transform MistRoot => _mist;
     public Transform BeamRoot => _beam;
     public Transform ZoneRoot => _zone;
-    public Vector3 MarkPosition => _mark != null ? _mark.position : transform.position;
     public Renderer[] ModelRenderers => _model.GetComponentsInChildren<Renderer>(true);
     public Renderer[] MistRenderers => _mist.GetComponentsInChildren<Renderer>(true);
     public Renderer[] BeamRenderers => _beam != null ? _beam.GetComponentsInChildren<Renderer>(true) : System.Array.Empty<Renderer>();
@@ -65,17 +64,19 @@ public class WorldTreeView : MonoBehaviour
         _model.gameObject.SetActive(_isVisible);
     }
 
-    public void SetMarkVisible(bool _isVisible)
+    /// <summary>도끼가 지나간 자리(_from에서 _to까지, 굵기 _radius)가 세계수 몸통이나 뿌리에 닿았는지. 모델 모양 그대로 보므로 둘레 어디서 쳐도 된다.</summary>
+    public bool IsHitBy(Vector3 _from, Vector3 _to, float _radius)
     {
-        if (_mark == null)
+        int _count = Physics.OverlapCapsuleNonAlloc(_from, _to, _radius, _touched, Physics.AllLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < _count; i++)
         {
-            return;
+            if (_touched[i].transform.IsChildOf(_model))
+            {
+                return true;
+            }
         }
 
-        foreach (Renderer _renderer in _mark.GetComponentsInChildren<Renderer>(true))
-        {
-            _renderer.enabled = _isVisible;
-        }
+        return false;
     }
 
     public void SetMistVisible(bool _isVisible)

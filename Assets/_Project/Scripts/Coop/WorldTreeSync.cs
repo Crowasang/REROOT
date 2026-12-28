@@ -3,7 +3,7 @@ using Unity.Netcode;
 using UnityEngine;
 using VContainer;
 
-// 세계수 베기(씬 NetworkObject, CoopScene의 WorldTree). 숲을 다 벤 뒤(Cleared) 세계수 구역 안에서 휘두른 도끼가 정면 몸통의 빛나는 표시에 닿으면
+// 세계수 베기(씬 NetworkObject, CoopScene의 WorldTree). 숲을 다 벤 뒤(Cleared) 세계수 구역 안에서 휘두른 도끼가 몸통이나 뿌리 어디든 닿으면
 // 서버가 세고((접속 인원 × 사람당 횟수)번이면 쓰러짐 → 씨앗 심기 연출 → 엔딩), 맞을 때마다 모든 화면에서 세계수가 흔들리고 소리가 난다.
 public class WorldTreeSync : NetworkBehaviour
 {
@@ -22,8 +22,8 @@ public class WorldTreeSync : NetworkBehaviour
         this._audio = _audio;
     }
 
-    /// <summary>서버 전용. 세계수 구역 안의 도끼질: 타격점이 빛나는 표시(반지름 + 타격 범위)에 닿으면 한 번 센다.</summary>
-    public void ServerHit(ulong _attacker, Vector3 _attackPoint, float _attackRadius)
+    /// <summary>서버 전용. 세계수 구역 안의 도끼질: 타격점에서 바라보는 쪽(_direction, 길이 1)으로 HitReach까지 몸통·뿌리에 닿으면 한 번 센다.</summary>
+    public void ServerHit(ulong _attacker, Vector3 _attackPoint, Vector3 _direction, float _attackRadius)
     {
         if (!IsServer || _run == null || _run.State.CurrentValue != CoopRunState.Cleared)
         {
@@ -36,14 +36,13 @@ public class WorldTreeSync : NetworkBehaviour
             _ledger.Reset();
         }
 
-        Vector3 _mark = _view.MarkPosition;
-        if (!WorldTreeZone.HitsMark(_attackPoint, _mark, _settings.MarkRadius + _attackRadius))
+        if (!_view.IsHitBy(_attackPoint, _attackPoint + _direction * _settings.HitReach, _attackRadius))
         {
             return;
         }
 
         bool _isFelled = _ledger.Hit(_attacker, NetworkManager.ConnectedClientsIds.Count, _settings.HitsPerPlayer);
-        HitRpc(_mark, _isFelled);
+        HitRpc(_attackPoint, _isFelled);
         if (_isFelled)
         {
             _run.ServerPlant(_ledger.LastHitter);
@@ -72,8 +71,10 @@ public class WorldTreeSync : NetworkBehaviour
     }
 
 #if UNITY_EDITOR
-    // 개발용(에디터 전용): 플레이 중 호스트에서 이 컴포넌트를 오른쪽 클릭해 모두를 세계수의 빛나는 표시 앞으로 옮긴다.
+    // 개발용(에디터 전용): 플레이 중 호스트에서 이 컴포넌트를 오른쪽 클릭해 모두를 세계수 정면 앞으로 옮긴다.
     // Dev/Clear Forest만으로는 숲 나무가 그대로 서 있어 걸어갈 수 없다.
+    private const float DEV_FRONT_DISTANCE = 66f;
+
     [ContextMenu("Dev/Warp Everyone To World Tree")]
     private void DevWarpToWorldTree()
     {
@@ -83,7 +84,7 @@ public class WorldTreeSync : NetworkBehaviour
             return;
         }
 
-        Vector3 _front = new Vector3(_view.MarkPosition.x, 1f, _view.MarkPosition.z - 8f);
+        Vector3 _front = new Vector3(_view.Position.x, 1f, _view.Position.z - DEV_FRONT_DISTANCE);
         int _order = 0;
         foreach (NetworkClient _client in NetworkManager.ConnectedClientsList)
         {
