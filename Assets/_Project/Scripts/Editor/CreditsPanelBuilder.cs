@@ -21,12 +21,13 @@ public static class CreditsPanelBuilder
     private static readonly Color HEADING_COLOR = new(0.78f, 0.86f, 0.62f);
     private static readonly Color TEXT_COLOR = new(0.95f, 0.94f, 0.88f);
 
-    // 줄 종류: 큰 묶음 제목(Section, 번역), 역할 제목(Role, 번역), 이름(Name, 그대로), 저작권·라이선스(Notice, 원문 그대로), 빈칸(Gap)
+    // 줄 종류: 큰 묶음 제목(Section, 번역), 역할 제목(Role, 번역), 이름(Name, 그대로), 인사말(Message, 이름 모양·번역), 저작권·라이선스(Notice, 원문 그대로), 빈칸(Gap)
     private enum Line
     {
         Section,
         Role,
         Name,
+        Message,
         Notice,
         Gap,
     }
@@ -62,7 +63,7 @@ public static class CreditsPanelBuilder
         (Line.Notice, "Noto Sans KR - © 2014-2021 Adobe (http://www.adobe.com/)."),
         (Line.Notice, "Licensed under the SIL Open Font License, Version 1.1"),
         (Line.Gap, null),
-        (Line.Role, "SPECIAL THANKS"), (Line.Name, "And you, for playing."),
+        (Line.Role, "SPECIAL THANKS"), (Line.Message, "And you, for playing."),
     };
 
     [MenuItem("REROOT/Coop/Build Credits Panel")]
@@ -126,6 +127,10 @@ public static class CreditsPanelBuilder
                     break;
                 case Line.Name:
                     AddLine(_content, $"Name{i}", _text, _bodyFont, 38f, TEXT_COLOR, false, 56f, ref _y);
+                    _y -= 14f;
+                    break;
+                case Line.Message:
+                    AddLine(_content, $"Message{i}", _text, _bodyFont, 38f, TEXT_COLOR, true, 56f, ref _y);
                     _y -= 14f;
                     break;
                 case Line.Notice:
