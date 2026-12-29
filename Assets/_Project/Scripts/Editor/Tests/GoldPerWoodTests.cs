@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEditor;
 
-// 목재당 골드의 인원 보정: 여럿이면 빨리 벌어 게임이 짧아지므로 3명부터 덜 준다. 1·2명은 그대로다.
+// 목재당 골드의 인원 보정: 여럿이면 빨리 벌어 게임이 짧아지므로 3명부터 덜 준다. 혼자는 모든 일을 도맡아 오래 걸리므로 조금 더 준다.
 public class GoldPerWoodTests
 {
     private const string PATH = "Assets/_Project/Data/Coop/CoopSettings_01_Default.asset";
@@ -34,7 +34,7 @@ public class GoldPerWoodTests
     }
 
     // 강화까지 더한 목재당 골드(기본 1 + 4)에 인원 배율을 곱한다.
-    [TestCase(1, 5f)]
+    [TestCase(1, 6.25f)]
     [TestCase(2, 5f)]
     [TestCase(3, 3.75f)]
     [TestCase(4, 2.75f)]

@@ -33,7 +33,7 @@ MonoBehaviour:
   _feedFlightSeconds: 0.6
   _moneyPerWood: 1
   _goldByPlayers:
-  - 1
+  - 1.25
   - 1
   - 0.75
   - 0.55

@@ -42,7 +42,7 @@ public class EndingSettings : ScriptableObject
     [Tooltip("심는 자리: 분쇄기 오른쪽으로 이만큼")]
     [SerializeField] private float _plantSide = 7f;
     [Tooltip("심는 사람이 걸어오는 거리")]
-    [SerializeField, Min(0.5f)] private float _walkDistance = 2.2f;
+    [SerializeField, Min(0.5f)] private float _walkDistance = 1.6f;
     [Tooltip("심는 사람이 서는 곳에서 씨앗 자리까지 앞으로(꿇어 앉은 오른손이 땅에 닿는 곳). REROOT/Coop/Build Plant Clip이 클립에서 재서 넣는다")]
     [SerializeField, Min(0.1f)] private float _planterStandOff = 0.6f;
     [Tooltip("심는 사람이 서는 곳에서 씨앗 자리까지 오른쪽으로(오른손이 오른무릎 바깥을 짚는다). Build Plant Clip이 재서 넣는다")]
