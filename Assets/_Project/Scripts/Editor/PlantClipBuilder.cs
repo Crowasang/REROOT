@@ -29,7 +29,7 @@ public static class PlantClipBuilder
     private const float FRAME_RATE = 30f;
     private const float REST_SECONDS = 1f / FRAME_RATE;
     private const float LENGTH_TOLERANCE = 0.05f;
-    private static readonly string[] ROOT_CURVES = { "RootT.x", "RootT.y", "RootT.z", "RootQ.x", "RootQ.y", "RootQ.z", "RootQ.w" };
+    internal static readonly string[] ROOT_CURVES = { "RootT.x", "RootT.y", "RootT.z", "RootQ.x", "RootQ.y", "RootQ.z", "RootQ.w" };
 
     [MenuItem("REROOT/Coop/Build Plant Clip")]
     public static void Build()
@@ -414,7 +414,7 @@ public static class PlantClipBuilder
         }
     }
 
-    private static void AddRootKeys(AnimationCurve[] _curves, float _time, HumanPose _pose)
+    internal static void AddRootKeys(AnimationCurve[] _curves, float _time, HumanPose _pose)
     {
         _curves[0].AddKey(_time, _pose.bodyPosition.x);
         _curves[1].AddKey(_time, _pose.bodyPosition.y);
@@ -425,7 +425,7 @@ public static class PlantClipBuilder
         _curves[6].AddKey(_time, _pose.bodyRotation.w);
     }
 
-    private static bool IsFinger(string _name)
+    internal static bool IsFinger(string _name)
     {
         return _name.Contains("Thumb") || _name.Contains("Index") || _name.Contains("Middle")
             || _name.Contains("Ring") || _name.Contains("Little");

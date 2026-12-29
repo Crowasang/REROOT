@@ -6,7 +6,7 @@ public static class PlayerAnimationMath
     /// <summary>대기 ↔ 달리기 섞기에서 걷기 클립이 다 나오는 값(PlayerAnimator의 Locomotion)</summary>
     public const float WALK_RATIO = 0.45f;
     /// <summary>걷기 클립의 보폭에 맞는 빠르기(m/s, 치비 몸에서 잰 값)</summary>
-    public const float WALK_CLIP_SPEED = 0.54f;
+    public const float WALK_CLIP_SPEED = 0.51f;
     // 한 프레임에 이보다 멀리(m) 가면 순간이동으로 보고 걸은 것으로 치지 않는다.
     private const float TELEPORT_DISTANCE = 5f;
 
