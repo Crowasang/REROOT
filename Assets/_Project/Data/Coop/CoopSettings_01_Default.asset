@@ -33,10 +33,10 @@ MonoBehaviour:
   _feedFlightSeconds: 0.6
   _moneyPerWood: 1
   _goldByPlayers:
-  - 1.25
-  - 1
+  - 1.2
+  - 0.95
   - 0.75
-  - 0.55
+  - 0.6
   _grindRange: 7
   _recallIntervalSeconds: 30
   _warpCooldownSeconds: 30

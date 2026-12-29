@@ -342,12 +342,12 @@ MonoBehaviour:
     _korean: "\uD30C\uD3B8 \uBC18\uC9C0\uB984 +13%"
   - _english: Giant Pack
     _korean: "\uAC70\uB300 \uBC30\uB0AD"
-  - _english: Backpack +8,000%
-    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +8,000%"
+  - _english: Backpack +2,000%
+    _korean: "\uAC00\uBC29 \uC6A9\uB7C9 +2,000%"
   - _english: Quick Roots III
     _korean: "\uBE60\uB978 \uBFCC\uB9AC III"
-  - _english: Wood recall comes 30% sooner
-    _korean: "\uBAA9\uC7AC \uD68C\uC218 \uAC04\uACA9 -30%"
+  - _english: Wood recall comes 15% sooner
+    _korean: "\uBAA9\uC7AC \uD68C\uC218 \uAC04\uACA9 -15%"
   - _english: Chain Collapse I
     _korean: "\uC5F0\uC1C4 \uBD95\uAD34 I"
   - _english: Chain Collapse II
