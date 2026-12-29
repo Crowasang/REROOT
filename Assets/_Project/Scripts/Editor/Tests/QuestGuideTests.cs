@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 
-// 퀘스트 칸 고르기: 움직이기(개인) → 베기(개인, 팀이 베기 단계면 건너뜀) → 팀 튜토리얼 단계.
+// 퀘스트 칸 고르기: 움직이기(개인) → 베기(개인, 팀이 베기 단계면 건너뜀) → 팀 튜토리얼 단계 → 씨앗 강화 → 숲 지도(개인).
 public class QuestGuideTests
 {
     private static readonly List<TutorialStep> STEPS = new()
@@ -62,6 +62,21 @@ public class QuestGuideTests
         Assert.AreEqual("buy", _during.Text);
         Assert.AreEqual(QuestGuide.SEED_TEXT, _after.Text);
         Assert.AreEqual(QuestKey.Upgrades, _after.Key);
+    }
+
+    // 지도 키는 다른 안내가 다 끝난 뒤에, 지도를 한 번 열 때까지 보인다.
+    [Test]
+    public void ForestMap_ShownLast_UntilOpened()
+    {
+        Quest _duringSteps = QuestGuide.Pick(true, true, STEPS, 2, 0, false, true).Value;
+        Quest _withSeeds = QuestGuide.Pick(true, true, STEPS, 3, 0, true, true).Value;
+        Quest _after = QuestGuide.Pick(true, true, STEPS, 3, 0, false, true).Value;
+
+        Assert.AreEqual("buy", _duringSteps.Text);
+        Assert.AreEqual(QuestGuide.SEED_TEXT, _withSeeds.Text);
+        Assert.AreEqual(QuestKey.Map, _after.Key);
+        Assert.AreEqual(QuestGuide.MAP_TEXT, _after.Text);
+        Assert.IsFalse(_after.HasCount);
     }
 
     [Test]

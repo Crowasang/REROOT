@@ -11,6 +11,21 @@ public class LearnedControlsTests
 
         Assert.IsFalse(_controls.HasMoved.CurrentValue);
         Assert.IsFalse(_controls.HasSwung.CurrentValue);
+        Assert.IsFalse(_controls.HasOpenedMap.CurrentValue);
+    }
+
+    [Test]
+    public void SaveAndLoad_KeepsOpenedMap()
+    {
+        LearnedControls _before = new();
+        _before.MarkMapOpened();
+        SaveData _data = new();
+        _before.Write(_data);
+
+        LearnedControls _after = new();
+        _after.Load(_data);
+
+        Assert.IsTrue(_after.HasOpenedMap.CurrentValue);
     }
 
     [Test]
@@ -29,14 +44,16 @@ public class LearnedControlsTests
     }
 
     [Test]
-    public void Reset_ClearsBoth()
+    public void Reset_ClearsAll()
     {
         LearnedControls _controls = new();
         _controls.MarkMoved();
         _controls.MarkSwung();
+        _controls.MarkMapOpened();
         _controls.Reset();
 
         Assert.IsFalse(_controls.HasMoved.CurrentValue);
         Assert.IsFalse(_controls.HasSwung.CurrentValue);
+        Assert.IsFalse(_controls.HasOpenedMap.CurrentValue);
     }
 }

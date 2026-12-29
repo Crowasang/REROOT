@@ -5,4 +5,5 @@ public enum QuestKey
     MouseLeft,
     Interact,
     Upgrades,
+    Map,
 }

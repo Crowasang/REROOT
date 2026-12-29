@@ -47,9 +47,9 @@ public sealed class QuestPresenter : IStartable, IDisposable
             .CombineLatest(_upgrades.OnLevelChanged.AsUnitObservable().Prepend(Unit.Default), (_seeds, _) => _seeds)
             .Select(_seeds => QuestGuide.NeedsSeedUpgrade(_seeds, _catalog.Upgrades, _upgrades));
 
-        Observable.CombineLatest(_tutorial.StepIndex, _tutorial.Progress, _run.State, _localPlayer.Player, _loadingGate.IsVisible, _learned.HasMoved, _learned.HasSwung, _needsSeedUpgrade,
-                (_step, _progress, _state, _player, _isLoading, _moved, _swung, _needsSeed) =>
-                    IsVisible(_player != null, _isLoading, _state) ? QuestGuide.Pick(_moved, _swung, _tutorial.Steps, _step, _progress, _needsSeed) : null)
+        Observable.CombineLatest(_tutorial.StepIndex, _tutorial.Progress, _run.State, _localPlayer.Player, _loadingGate.IsVisible, _learned.HasMoved, _learned.HasSwung, _needsSeedUpgrade, _learned.HasOpenedMap,
+                (_step, _progress, _state, _player, _isLoading, _moved, _swung, _needsSeed, _openedMap) =>
+                    IsVisible(_player != null, _isLoading, _state) ? QuestGuide.Pick(_moved, _swung, _tutorial.Steps, _step, _progress, _needsSeed, !_openedMap) : null)
             .Subscribe(Draw)
             .AddTo(_disposables);
 

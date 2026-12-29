@@ -100,6 +100,7 @@ public class QuestBarView : MonoBehaviour, IQuestBarView
             QuestKey.Move => "WASD",
             QuestKey.Interact => "E",
             QuestKey.Upgrades => "Tab",
+            QuestKey.Map => "M",
             _ => string.Empty,
         };
     }
