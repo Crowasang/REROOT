@@ -72,6 +72,7 @@ void PurifyLitPassFragment(
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
 #ifdef _WORLD_TREE
     color.rgb = PaintWorldTreeCrack(color.rgb, worldTree, isFront);
+    color.rgb = PaintWorldTreeOutline(color.rgb, input.positionWS, input.normalWS);
 #endif
     // 안개는 재질 값만큼만(세계수는 덜 받는다)
     color.rgb = lerp(color.rgb, MixFog(color.rgb, inputData.fogCoord), _PurifyFogScale);

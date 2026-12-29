@@ -61,6 +61,8 @@ Shader "REROOT/Purify"
         [HideInInspector] _WorldTreeShape("World Tree Shape", Vector) = (300, 25, 150, 0)
         [HideInInspector] _WorldTreeCut("World Tree Cut", Vector) = (0, 13, 80, 70)
         [HideInInspector] _WorldTreeBark("World Tree Bark", Vector) = (0.1, 0, 0, 1)
+        [HideInInspector] _WorldTreeOutline("World Tree Outline", Vector) = (0.14, 12, 26, 0)
+        [HideInInspector][HDR] _OutlineColor("Outline Color", Color) = (2.2, 1.5, 0.5, 1)
         [HideInInspector] [HDR] _CrackColor("Crack Color", Color) = (1, 0.4, 1.6, 1)
         [HideInInspector] [HDR] _CrackGlowColor("Crack Glow Color", Color) = (3, 3, 3, 1)
         _Surface("__surface", Float) = 0.0

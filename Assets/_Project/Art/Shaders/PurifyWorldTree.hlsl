@@ -90,22 +90,33 @@ WorldTreeSurface ShadeWorldTree(float3 positionWS, half3 normalWS)
         s.ring = 0.5 + 0.5 * sin(r * 0.85 + sin(atan2(q.y, q.x) * 5) * 0.9);
     }
 
-    // 금: 나무 둘레(각도) x 땅에서부터의 높이. 각도가 한 바퀴 도는 자리에서 밉맵이 튀지 않게 기울기를 직접 잰다.
-    float up = (p.z - _WorldTreeShape.y) / _WorldTreeShape.z;
-    float2 uv = float2(atan2(p.y, p.x) * INV_TWO_PI, up);
-    float r2 = max(dot(p.xy, p.xy), 1.0);
-    float2 gx = float2((p.x * ddx(p.y) - p.y * ddx(p.x)) / r2 * INV_TWO_PI, ddx(up));
-    float2 gy = float2((p.x * ddy(p.y) - p.y * ddy(p.x)) / r2 * INV_TWO_PI, ddy(up));
-    half3 crack = SAMPLE_TEXTURE2D_GRAD(_CrackMap, sampler_CrackMap, uv, gx, gy).rgb;
+    s.core = 0;
+    s.rim = 0;
+    s.halo = 0;
+    // 아직 금이 없으면(세계수를 치기 전, 게임 거의 내내) 아래 계산을 건너뛴다. 기울기(ddx·ddy)는 갈림길 안에서 잴 수 없어 먼저 잰다.
+    float3 px = ddx(p), py = ddy(p);
+    half pixel = length(float2(ddx(positionWS.x), ddy(positionWS.y)));
+    UNITY_BRANCH
+    if (_WorldTreeCrack.x > 0)
+    {
+        // 금: 나무 둘레(각도) x 땅에서부터의 높이. 각도가 한 바퀴 도는 자리에서 밉맵이 튀지 않게 기울기를 직접 넣는다.
+        float up = (p.z - _WorldTreeShape.y) / _WorldTreeShape.z;
+        float2 uv = float2(atan2(p.y, p.x) * INV_TWO_PI, up);
+        float r2 = max(dot(p.xy, p.xy), 1.0);
+        float2 gx = float2((p.x * px.y - p.y * px.x) / r2 * INV_TWO_PI, px.z / _WorldTreeShape.z);
+        float2 gy = float2((p.x * py.y - p.y * py.x) / r2 * INV_TWO_PI, py.z / _WorldTreeShape.z);
+        half3 crack = SAMPLE_TEXTURE2D_GRAD(_CrackMap, sampler_CrackMap, uv, gx, gy).rgb;
 
-    // 뻗는 끝은 가늘어지고, 하얗게 밝아지면 더 벌어진다. 껍질 결을 따라 가장자리가 들쭉날쭉하다.
-    half alive = saturate((_WorldTreeCrack.x * 1.04 - crack.g) / 0.05) * step(0.0001, _WorldTreeCrack.x) * step(up, 1);
-    half d = crack.r * CRACK_DISTANCE * clamp(sqrt(r2) / CRACK_RADIUS, 1, 3) + (s.height - 0.5) * 0.28;
-    half width = crack.b * CRACK_WIDTH * alive * (0.3 + 0.2 * _WorldTreeCrack.x + 0.5 * _WorldTreeCrack.y);
-    half soft = max(width * 0.45, length(float2(ddx(positionWS.x), ddy(positionWS.y))) + 0.01);
-    s.core = (1 - smoothstep(width - soft, width + soft * 0.35, d)) * saturate(alive * 3);
-    s.rim = (1 - smoothstep(width, width * 2.4 + 0.12, d)) * alive;
-    s.halo = exp2(-max(d - width, 0) * 2.2) * alive;
+        // 뻗는 끝은 가늘어지고, 하얗게 밝아지면 더 벌어진다. 껍질 결을 따라 가장자리가 들쭉날쭉하다.
+        half alive = saturate((_WorldTreeCrack.x * 1.04 - crack.g) / 0.05) * step(up, 1);
+        half d = crack.r * CRACK_DISTANCE * clamp(sqrt(r2) / CRACK_RADIUS, 1, 3) + (s.height - 0.5) * 0.28;
+        half width = crack.b * CRACK_WIDTH * alive * (0.3 + 0.2 * _WorldTreeCrack.x + 0.5 * _WorldTreeCrack.y);
+        half soft = max(width * 0.45, pixel + 0.01);
+        s.core = (1 - smoothstep(width - soft, width + soft * 0.35, d)) * saturate(alive * 3);
+        s.rim = (1 - smoothstep(width, width * 2.4 + 0.12, d)) * alive;
+        s.halo = exp2(-max(d - width, 0) * 2.2) * alive;
+    }
+
     return s;
 }
 
@@ -127,6 +138,27 @@ half3 PaintWorldTreeCrack(half3 color, WorldTreeSurface s, bool isFront)
     color *= 1 - 0.7 * s.rim;
     color += light * s.halo * (0.07 + 0.03 * _WorldTreeCrack.y);
     return lerp(color, light * (0.6 + 0.7 * s.height), s.core);
+}
+
+// 벨 수 있을 때 가까이 가면 뿌리가 땅과 만나는 자리를 따라 빛나는 선을 그린다(뿌리와 땅이 둘 다 보라색이라).
+// _WorldTreeOutline: x 선 굵기(m), y 다 보이는 거리(m), z 안 보이기 시작하는 거리(m), w 켜짐. 멀거나 꺼져 있으면 아무 계산도 하지 않는다.
+half3 PaintWorldTreeOutline(half3 color, float3 positionWS, half3 normalWS)
+{
+    float3 toEye = GetCameraPositionWS() - positionWS;
+    float distance2 = dot(toEye, toEye);
+    UNITY_BRANCH
+    if (_WorldTreeOutline.w > 0 && distance2 < _WorldTreeOutline.z * _WorldTreeOutline.z)
+    {
+        // 땅과 만나는 선. 비스듬한 뿌리에서도 굵기가 비슷하게 높이를 기울기로 나눈다.
+        half3 n = normalize(normalWS);
+        float up = max(positionWS.y - TransformObjectToWorld(float3(0, 0, 0)).y - _WorldTreeShape.y, 0) / max(length(n.xz), 0.25);
+        half ground = 1 - smoothstep(_WorldTreeOutline.x * 0.6, _WorldTreeOutline.x, up);
+        half glow = exp2(-up / _WorldTreeOutline.x) * 0.2;
+        half near = 1 - smoothstep(_WorldTreeOutline.y, _WorldTreeOutline.z, sqrt(distance2));
+        color += _OutlineColor.rgb * (saturate(ground + glow) * near * _WorldTreeOutline.w);
+    }
+
+    return color;
 }
 
 #endif

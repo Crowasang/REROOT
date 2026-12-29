@@ -342,7 +342,7 @@ public class CoopLifetimeScope : LifetimeScope
         // 세계수가 쓰러지면 씨앗 심기 연출(끝나면 호스트가 판을 끝내 엔딩 창이 열린다)
         _builder.RegisterEntryPoint<EndingCinematicPresenter>();
         // 연출 끝의 크레딧(모두 ESC를 누르면 건너뛰기)
-        _builder.RegisterEntryPoint<CreditsPresenter>().As<ICreditsRoll>();
+        _builder.RegisterEntryPoint<CreditsPresenter>().As<ICreditsRoll, IEffectWarmup>();
 
         // 호스트 세이브(호스트만: 자동 저장 시점, 저장 값은 Root의 ICoopWorldStore)
         _builder.RegisterEntryPoint<CoopWorldSaver>();

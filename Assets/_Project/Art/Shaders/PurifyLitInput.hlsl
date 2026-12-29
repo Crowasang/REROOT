@@ -1,4 +1,4 @@
-// REROOT 숲 정화: URP LitInput.hlsl 복사본. 재질 값 묶음(UnityPerMaterial)에 정화 세기(_PurifyStrength), 안개 받는 정도(_PurifyFogScale), 맞은 번쩍임(_HitFlash), 맞은 나무 지도를 읽을지(_HitReact), 세계수의 껍질·금 값(_WorldTree~, _Crack~)만 더했다(SRP Batcher 유지).
+// REROOT 숲 정화: URP LitInput.hlsl 복사본. 재질 값 묶음(UnityPerMaterial)에 정화 세기(_PurifyStrength), 안개 받는 정도(_PurifyFogScale), 맞은 번쩍임(_HitFlash), 맞은 나무 지도를 읽을지(_HitReact), 세계수의 껍질·금·테두리 값(_WorldTree~, _Crack~, _OutlineColor)만 더했다(SRP Batcher 유지).
 #ifndef UNIVERSAL_LIT_INPUT_INCLUDED
 #define UNIVERSAL_LIT_INPUT_INCLUDED
 
@@ -42,6 +42,8 @@ half4 _WorldTreeCrack;
 float4 _WorldTreeShape;
 float4 _WorldTreeCut;
 half4 _WorldTreeBark;
+half4 _WorldTreeOutline;
+half4 _OutlineColor;
 half4 _CrackColor;
 half4 _CrackGlowColor;
 CBUFFER_END
