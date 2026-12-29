@@ -27,6 +27,7 @@ public sealed class ForestMapPresenter : IStartable, IEffectWarmup, IDisposable
     private readonly ICoopCursor _cursor;
     private readonly NetworkManager _networkManager;
     private readonly WorldTreeView _worldTree;
+    private readonly ILearnedControls _learned;
     private readonly CompositeDisposable _disposables = new();
     private readonly List<Vector2> _others = new();
     private readonly List<Vector2> _relics = new();
@@ -36,7 +37,7 @@ public sealed class ForestMapPresenter : IStartable, IEffectWarmup, IDisposable
     private float _zoom = 1f;
 
     public ForestMapPresenter(IForestMapView _view, ICoopUpgradeView _upgradeView, ForestMapPainter _painter, IForest _forest, ICoopRun _run, CoopSettings _settings,
-        ForestMapSettings _mapSettings, ILocalPlayer _localPlayer, ICoopCursor _cursor, NetworkManager _networkManager, WorldTreeView _worldTree)
+        ForestMapSettings _mapSettings, ILocalPlayer _localPlayer, ICoopCursor _cursor, NetworkManager _networkManager, WorldTreeView _worldTree, ILearnedControls _learned)
     {
         this._view = _view;
         this._upgradeView = _upgradeView;
@@ -49,6 +50,7 @@ public sealed class ForestMapPresenter : IStartable, IEffectWarmup, IDisposable
         this._cursor = _cursor;
         this._networkManager = _networkManager;
         this._worldTree = _worldTree;
+        this._learned = _learned;
     }
 
     public void Start()
@@ -100,6 +102,8 @@ public sealed class ForestMapPresenter : IStartable, IEffectWarmup, IDisposable
         }
 
         _isOpen = true;
+        // 직접 열어 봤으니 퀘스트 칸이 지도 키를 더 알려 주지 않는다.
+        _learned.MarkMapOpened();
         _zoom = 1f;
         _view.SetMap(_painter.Texture);
         _view.Show();

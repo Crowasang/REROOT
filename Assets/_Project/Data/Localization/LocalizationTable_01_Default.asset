@@ -486,6 +486,8 @@ MonoBehaviour:
   - _english: Buy an upgrade in the Seeds tab
     _korean: "\uC528\uC557 \uD0ED\uC5D0\uC11C \uAC15\uD654\uB97C \uAD6C\uB9E4\uD574
       \uBCF4\uC138\uC694"
+  - _english: Open the forest map
+    _korean: "\uC232 \uC9C0\uB3C4\uB97C \uC5F4\uC5B4 \uBCF4\uC138\uC694"
   - _english: Big swing area +25%
     _korean: "\uD06C\uAC8C \uBCA0\uAE30 \uB113\uC774 +25%"
   - _english: Big swing area +50%
