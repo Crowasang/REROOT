@@ -200,6 +200,31 @@ public class WorldTreePresenterTests
         Assert.IsFalse(_materials.Get(_forestSource).IsKeywordEnabled("_WORLD_TREE"));
     }
 
+    // 벨 수 있을 때만 뿌리와 땅의 경계가 빛난다. 쓰러지기 시작하면 꺼진다.
+    [Test]
+    public void Outline_OnlyWhileTreeCanBeHit()
+    {
+        Material _model = _modelRenderer.sharedMaterial;
+        Assert.IsTrue(_model.HasProperty("_WorldTreeOutline"));
+        Assert.AreEqual(0f, _model.GetVector("_WorldTreeOutline").w, 1e-4f, "숲을 다 베기 전");
+
+        _run.StateValue.Value = CoopRunState.Cleared;
+        Assert.AreEqual(1f, _model.GetVector("_WorldTreeOutline").w, 1e-4f, "벨 수 있을 때");
+
+        _run.StateValue.Value = CoopRunState.Planting;
+        Assert.AreEqual(0f, _model.GetVector("_WorldTreeOutline").w, 1e-4f, "쓰러질 때");
+    }
+
+    [Test]
+    public void Outline_StumpNeverGlows()
+    {
+        _run.StateValue.Value = CoopRunState.Cleared;
+
+        Material _stump = _root.transform.Find("Stump").GetComponentInChildren<Renderer>().sharedMaterial;
+        Assert.IsTrue(_stump.HasProperty("_WorldTreeOutline"));
+        Assert.AreEqual(0f, _stump.GetVector("_WorldTreeOutline").w, 1e-4f);
+    }
+
     [Test]
     public void SetCrack_WritesModelMaterial()
     {

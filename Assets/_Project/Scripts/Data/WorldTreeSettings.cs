@@ -80,6 +80,17 @@ public class WorldTreeSettings : ScriptableObject
     [Tooltip("금이 이만큼(0~1) 뻗으면 칠 때마다 잎이 떨어지고 삐걱거린다.")]
     [SerializeField, Range(0f, 1f)] private float _creakFrom = 0.5f;
 
+    [Header("뿌리 테두리(벨 수 있을 때, 가까이에서만)")]
+    [ColorUsage(false, true)]
+    [Tooltip("뿌리와 땅의 경계에 그리는 빛 색(1보다 크면 번진다). 땅·금이 보라라 따뜻한 색으로 갈라 보인다.")]
+    [SerializeField] private Color _outlineColor = new(1.9f, 1.25f, 0.4f);
+    [Tooltip("땅과 만나는 선의 굵기(m).")]
+    [SerializeField, Min(0.01f)] private float _outlineWidth = 0.14f;
+    [Tooltip("이 거리(m)보다 가까우면 다 보인다.")]
+    [SerializeField, Min(0f)] private float _outlineNear = 12f;
+    [Tooltip("이 거리(m)부터는 보이지 않는다(계산도 안 한다).")]
+    [SerializeField, Min(0.1f)] private float _outlineFar = 26f;
+
     [Header("쓰러지는 장면(시간은 EndingSettings)")]
     [Tooltip("줄기가 꺾이는 높이(땅에서, m). 이 아래 밑동과 뿌리는 남는다.")]
     [SerializeField, Min(0f)] private float _cutHeight = 13f;
@@ -131,6 +142,10 @@ public class WorldTreeSettings : ScriptableObject
     public Color CrackGlowColor => _crackGlowColor;
     public ParticleSystem LeafPrefab => _leafPrefab;
     public ParticleSystem DustPrefab => _dustPrefab;
+    public Color OutlineColor => _outlineColor;
+    public float OutlineWidth => _outlineWidth;
+    public float OutlineNear => _outlineNear;
+    public float OutlineFar => _outlineFar;
     public float CrackSeconds => _crackSeconds;
     public float CreakFrom => _creakFrom;
     public float CutHeight => _cutHeight;

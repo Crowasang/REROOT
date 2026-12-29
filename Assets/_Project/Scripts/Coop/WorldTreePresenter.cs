@@ -20,6 +20,8 @@ public sealed class WorldTreePresenter : IStartable, IDisposable
     private static readonly int SHAPE_ID = Shader.PropertyToID("_WorldTreeShape");
     private static readonly int CUT_ID = Shader.PropertyToID("_WorldTreeCut");
     private static readonly int BARK_ID = Shader.PropertyToID("_WorldTreeBark");
+    private static readonly int OUTLINE_ID = Shader.PropertyToID("_WorldTreeOutline");
+    private static readonly int OUTLINE_COLOR_ID = Shader.PropertyToID("_OutlineColor");
     private static readonly int CRACK_COLOR_ID = Shader.PropertyToID("_CrackColor");
     private static readonly int CRACK_GLOW_COLOR_ID = Shader.PropertyToID("_CrackGlowColor");
     private static readonly int MIST_COLOR_ID = Shader.PropertyToID("_Color");
@@ -91,6 +93,7 @@ public sealed class WorldTreePresenter : IStartable, IDisposable
         bool _isCleared = CoopRunStates.IsForestCleared(_state);
         _view.SetMistVisible(!_isCleared);
         _view.SetPassable(_isCleared);
+        _view.SetOutlined(_state == CoopRunState.Cleared);
         if (_state == CoopRunState.Planting)
         {
             // 막 쓰러지는 중: 심기 연출이 시간표에 맞춰 넘어뜨리고 치운다. 엔딩에서 다시 보면 치워 둔 나무부터 세운다.
@@ -129,6 +132,8 @@ public sealed class WorldTreePresenter : IStartable, IDisposable
             _material.SetVector(SHAPE_ID, new Vector4(_settings.Height, _settings.SinkDepth, _settings.CrackHeight, 0f));
             _material.SetVector(CUT_ID, new Vector4(0f, _settings.CutHeight, _settings.RootRadius, _settings.RootHeight));
             _material.SetVector(BARK_ID, new Vector4(1f / _settings.BarkTile, _settings.BarkStrength, _settings.BarkBump, _settings.BarkBrightness));
+            _material.SetVector(OUTLINE_ID, new Vector4(_settings.OutlineWidth, _settings.OutlineNear, _settings.OutlineFar, 0f));
+            _material.SetColor(OUTLINE_COLOR_ID, _settings.OutlineColor);
             _material.SetColor(CRACK_COLOR_ID, _settings.CrackColor);
             _material.SetColor(CRACK_GLOW_COLOR_ID, _settings.CrackGlowColor);
         }

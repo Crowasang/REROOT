@@ -28,6 +28,7 @@ public class WorldTreeView : MonoBehaviour
 
     private static readonly int CRACK_ID = Shader.PropertyToID("_WorldTreeCrack");
     private static readonly int CUT_ID = Shader.PropertyToID("_WorldTreeCut");
+    private static readonly int OUTLINE_ID = Shader.PropertyToID("_WorldTreeOutline");
     private static readonly int CULL_ID = Shader.PropertyToID("_Cull");
     private static readonly int FOG_SCALE_ID = Shader.PropertyToID("_PurifyFogScale");
 
@@ -128,6 +129,17 @@ public class WorldTreeView : MonoBehaviour
     {
         _glow = _amount;
         ApplyCrack();
+    }
+
+    /// <summary>벨 수 있을 때 뿌리와 땅의 경계를 빛나는 선으로 그릴지. 선은 가까이 가야 보인다(거리는 WorldTreeSettings).</summary>
+    public void SetOutlined(bool _isOutlined)
+    {
+        foreach (Material _material in _materials)
+        {
+            Vector4 _outline = _material.GetVector(OUTLINE_ID);
+            _outline.w = _isOutlined ? 1f : 0f;
+            _material.SetVector(OUTLINE_ID, _outline);
+        }
     }
 
     /// <summary>안개를 받는 정도(1 = 숲 나무만큼).</summary>
