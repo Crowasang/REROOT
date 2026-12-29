@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc4c8aa6bb4a15444bc9a09381c25602, type: 3}
+  m_Name: CoopSettings_01_Default
+  m_EditorClassIdentifier: Assembly-CSharp::CoopSettings
+  _maxPlayers: 4
+  _backpackCapacity: 100
+  _woodPerChunk: 5
+  _floorChunkLimit: 300
+  _maxChunksPerDrop: 30
+  _pickupRadius: 1
+  _chunkSpawnHeight: 0.4
+  _chunkScatterRadius: 0.3
+  _chunkLaunchOutward: 2.5
+  _chunkLaunchUp: 3
+  _feedWoodPerSecond: 10
+  _feedEmptySeconds: 4
+  _grindWoodPerSecond: 2
+  _grindSpeedByPlayers:
+  - 1
+  - 1.6
+  - 2.35
+  - 3.3
+  _feedFlightSeconds: 0.6
+  _moneyPerWood: 1
+  _goldByPlayers:
+  - 1.2
+  - 0.95
+  - 0.75
+  - 0.6
+  _grindRange: 7
+  _recallIntervalSeconds: 30
+  _warpCooldownSeconds: 30
+  _maxEyeDistance: 3
+  _eyeLagSeconds: 0.2
+  _hitRateTolerance: 0.8
+  _lookSensitivity: 0.1
+  _minPitch: -85
+  _maxPitch: 85
+  _spawnSpacing: 1.5
+  _hpPerExtraPlayer: 0
+  _rewardPerExtraPlayer: 0
+  _treeLayoutStage: {fileID: 11400000, guid: 14bb533c639bd344db485a25cca8fa41, type: 2}
+  _treeGoal: 1000000
+  _treeSpacing: 2.5
+  _treeChunkCells: 20
+  _treeClearRadius: 14
+  _treeJitter: 0.6
+  _treeBaseScale: 2.5
+  _treeScaleVariation: 0.2
+  _treeTrunkRadius: 0.3
+  _forestLayoutVersion: 3
+  _hitBatchSize: 480
+  _autoSaveSeconds: 30

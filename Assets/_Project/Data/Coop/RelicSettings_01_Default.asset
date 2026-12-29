@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 891b20c4218711f4089a00376c6240fd, type: 3}
+  m_Name: RelicSettings_01_Default
+  m_EditorClassIdentifier: Assembly-CSharp::RelicSettings
+  _relics:
+  - _distance: 45
+    _seeds: 2
+    _hpMultiplier: 2
+  - _distance: 58
+    _seeds: 2
+    _hpMultiplier: 4
+  - _distance: 72
+    _seeds: 3
+    _hpMultiplier: 4
+  - _distance: 90
+    _seeds: 3
+    _hpMultiplier: 4
+  - _distance: 110
+    _seeds: 3
+    _hpMultiplier: 4
+  - _distance: 135
+    _seeds: 4
+    _hpMultiplier: 4
+  - _distance: 165
+    _seeds: 4
+    _hpMultiplier: 4
+  - _distance: 200
+    _seeds: 5
+    _hpMultiplier: 4
+  - _distance: 245
+    _seeds: 5
+    _hpMultiplier: 4
+  - _distance: 300
+    _seeds: 6
+    _hpMultiplier: 4
+  - _distance: 380
+    _seeds: 6
+    _hpMultiplier: 4
+  - _distance: 600
+    _seeds: 6
+    _hpMultiplier: 4
+  - _distance: 700
+    _seeds: 7
+    _hpMultiplier: 4
+  _tree: {fileID: 11400000, guid: 3658d60f2a1602d49a1fce05eeac8a84, type: 2}

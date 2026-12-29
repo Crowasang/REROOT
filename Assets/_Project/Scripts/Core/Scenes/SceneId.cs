@@ -2,6 +2,5 @@
 public enum SceneId
 {
     Title,
-    Game,
-    Ending,
+    Coop,
 }

@@ -2,7 +2,8 @@ using System;
 using R3;
 
 // 강화 단계에서 수치 수정자를 모아 최종값을 계산한다.
-// 나중에 장비, 버프, 환생 보너스가 생기면 같은 방식으로 수정자를 더하는 곳만 늘리면 된다.
+// 최종값 = (기본값 + flat) × (1 + percent).
+// 나중에 장비, 버프가 생기면 같은 방식으로 수정자를 더하는 곳만 늘리면 된다.
 public sealed class StatService : IStatService, IDisposable
 {
     private static readonly int STAT_COUNT = Enum.GetValues(typeof(StatType)).Length;
@@ -12,28 +13,28 @@ public sealed class StatService : IStatService, IDisposable
     private readonly float[] _flat = new float[STAT_COUNT];
     private readonly float[] _percent = new float[STAT_COUNT];
     private readonly Subject<Unit> _onChanged = new();
-    private readonly IDisposable _subscription;
+    private readonly CompositeDisposable _subscriptions = new();
 
-    public StatService(UpgradeCatalog catalog, IUpgradeService upgrades)
+    public StatService(UpgradeCatalog _catalog, IUpgradeService _upgrades)
     {
-        _catalog = catalog;
-        _upgrades = upgrades;
+        this._catalog = _catalog;
+        this._upgrades = _upgrades;
 
         Rebuild();
-        _subscription = _upgrades.OnLevelChanged.Subscribe(_ => Rebuild());
+        this._upgrades.OnLevelChanged.Subscribe(_ => Rebuild()).AddTo(_subscriptions);
     }
 
     public Observable<Unit> OnChanged => _onChanged;
 
-    public float Evaluate(StatType stat, float baseValue)
+    public float Evaluate(StatType _stat, float _baseValue)
     {
-        int index = (int)stat;
-        return (baseValue + _flat[index]) * (1f + _percent[index]);
+        int _index = (int)_stat;
+        return (_baseValue + _flat[_index]) * (1f + _percent[_index]);
     }
 
     public void Dispose()
     {
-        _subscription.Dispose();
+        _subscriptions.Dispose();
         _onChanged.Dispose();
     }
 
@@ -43,24 +44,24 @@ public sealed class StatService : IStatService, IDisposable
         Array.Clear(_flat, 0, STAT_COUNT);
         Array.Clear(_percent, 0, STAT_COUNT);
 
-        foreach (UpgradeData upgrade in _catalog.Upgrades)
+        foreach (UpgradeData _upgrade in _catalog.Upgrades)
         {
-            int level = _upgrades.GetLevel(upgrade);
-            if (level <= 0)
+            int _level = _upgrades.GetLevel(_upgrade);
+            if (_level <= 0)
             {
                 continue;
             }
 
-            foreach (UpgradeEffect effect in upgrade.Effects)
+            foreach (UpgradeEffect _effect in _upgrade.Effects)
             {
-                float amount = effect.ValuePerLevel * level;
-                if (effect.ModifierType == StatModifierType.Flat)
+                float _amount = _effect.ValuePerLevel * _effect.ActiveLevels(_level);
+                if (_effect.ModifierType == StatModifierType.Flat)
                 {
-                    _flat[(int)effect.Stat] += amount;
+                    _flat[(int)_effect.Stat] += _amount;
                 }
                 else
                 {
-                    _percent[(int)effect.Stat] += amount;
+                    _percent[(int)_effect.Stat] += _amount;
                 }
             }
         }

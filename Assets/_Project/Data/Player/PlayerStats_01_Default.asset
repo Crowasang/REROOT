@@ -12,10 +12,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51a1b85a7686e7345b4f536172165efc, type: 3}
   m_Name: PlayerStats_01_Default
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStatsData
-  _moveSpeed: 5
-  _turnSpeed: 900
+  _moveSpeed: 7
+  _jumpHeight: 1.4
+  _airGravityScale: 0.85
+  _jumpBufferSeconds: 0.12
+  _coyoteSeconds: 0.1
   _damage: 1
   _attacksPerSecond: 1.4
   _attackReach: 0.75
-  _attackRadius: 0.35
-  _attackHeight: 0.5
+  _attackRadius: 0.8
+  _critChance: 0
+  _critMultiplier: 2
+  _axeThrowRange: 6
+  _axeThrowDuration: 0.7
+  _axeThrowRadius: 1.2
+  _axeThrowSpin: 1080
+  _lightningRadius: 10
+  _lightningBlastShare: 0.15
+  _lightningMaxTargets: 5
+  _lightningDamageMultiplier: 2
+  _lightningChainRadius: 6
+  _splinterRadius: 3
+  _splinterMaxHits: 60

@@ -11,68 +11,112 @@ public sealed class UpgradeService : IUpgradeService, ISaveable, IDisposable
     private readonly Dictionary<string, int> _levels = new();
     private readonly Subject<UpgradeData> _onLevelChanged = new();
 
-    public UpgradeService(UpgradeCatalog catalog, IWallet wallet)
+    public UpgradeService(UpgradeCatalog _catalog, IWallet _wallet)
     {
-        _catalog = catalog;
-        _wallet = wallet;
+        this._catalog = _catalog;
+        this._wallet = _wallet;
     }
 
     public Observable<UpgradeData> OnLevelChanged => _onLevelChanged;
 
-    public int GetLevel(UpgradeData upgrade)
+    public int GetLevel(UpgradeData _upgrade)
     {
-        return upgrade != null && _levels.TryGetValue(upgrade.Id, out int level) ? level : 0;
+        return _upgrade != null && _levels.TryGetValue(_upgrade.Id, out int _level) ? _level : 0;
     }
 
-    public bool IsMaxLevel(UpgradeData upgrade)
+    public bool IsMaxLevel(UpgradeData _upgrade)
     {
-        return GetLevel(upgrade) >= upgrade.MaxLevel;
+        return GetLevel(_upgrade) >= _upgrade.MaxLevel;
     }
 
-    public int GetNextCost(UpgradeData upgrade)
+    public bool IsUnlocked(UpgradeData _upgrade)
     {
-        return IsMaxLevel(upgrade) ? -1 : upgrade.GetCost(GetLevel(upgrade));
-    }
-
-    public bool CanPurchase(UpgradeData upgrade)
-    {
-        return upgrade != null && !IsMaxLevel(upgrade) && _wallet.Wood.CurrentValue >= GetNextCost(upgrade);
-    }
-
-    public bool TryPurchase(UpgradeData upgrade)
-    {
-        if (!CanPurchase(upgrade) || !_wallet.TrySpendWood(GetNextCost(upgrade)))
+        if (_upgrade == null)
         {
             return false;
         }
 
-        _levels[upgrade.Id] = GetLevel(upgrade) + 1;
-        _onLevelChanged.OnNext(upgrade);
-        return true;
-    }
-
-    public void Load(SaveData data)
-    {
-        _levels.Clear();
-        foreach (KeyValuePair<string, int> pair in data.UpgradeLevels)
+        foreach (UpgradeData _prerequisite in _upgrade.Prerequisites)
         {
-            // 출시 후 지워진 강화가 세이브에 남아 있어도 무시한다.
-            UpgradeData upgrade = _catalog.Find(pair.Key);
-            if (upgrade != null)
+            if (_prerequisite != null && GetLevel(_prerequisite) < _upgrade.RequiredLevelOf(_prerequisite))
             {
-                _levels[pair.Key] = Math.Min(pair.Value, upgrade.MaxLevel);
+                return false;
             }
         }
 
-        foreach (UpgradeData upgrade in _catalog.Upgrades)
+        return true;
+    }
+
+    public long GetNextCost(UpgradeData _upgrade)
+    {
+        return IsMaxLevel(_upgrade) ? -1 : _upgrade.GetCost(GetLevel(_upgrade));
+    }
+
+    public bool CanPurchase(UpgradeData _upgrade)
+    {
+        return _upgrade != null && IsUnlocked(_upgrade) && !IsMaxLevel(_upgrade) && Balance(_upgrade.Currency) >= GetNextCost(_upgrade);
+    }
+
+    public bool TryPurchase(UpgradeData _upgrade)
+    {
+        if (!CanPurchase(_upgrade) || !Spend(_upgrade.Currency, GetNextCost(_upgrade)))
         {
-            _onLevelChanged.OnNext(upgrade);
+            return false;
+        }
+
+        _levels[_upgrade.Id] = GetLevel(_upgrade) + 1;
+        _onLevelChanged.OnNext(_upgrade);
+        return true;
+    }
+
+    public void ResetRunUpgrades()
+    {
+        foreach (UpgradeData _upgrade in _catalog.Upgrades)
+        {
+            if (_upgrade != null && _upgrade.Currency == UpgradeCurrency.Wood && _levels.Remove(_upgrade.Id))
+            {
+                _onLevelChanged.OnNext(_upgrade);
+            }
         }
     }
 
-    public void Write(SaveData data)
+    private long Balance(UpgradeCurrency _currency)
     {
-        data.UpgradeLevels = new Dictionary<string, int>(_levels);
+        return _currency == UpgradeCurrency.Seed ? _wallet.Seeds.CurrentValue : _wallet.Wood.CurrentValue;
+    }
+
+    private bool Spend(UpgradeCurrency _currency, long _amount)
+    {
+        if (_currency == UpgradeCurrency.Seed)
+        {
+            return _amount <= int.MaxValue && _wallet.TrySpendSeeds((int)_amount);
+        }
+
+        return _wallet.TrySpendWood(_amount);
+    }
+
+    public void Load(SaveData _data)
+    {
+        _levels.Clear();
+        foreach (KeyValuePair<string, int> _pair in _data.UpgradeLevels)
+        {
+            // 출시 후 지워진 강화가 세이브에 남아 있어도 무시한다.
+            UpgradeData _upgrade = _catalog.Find(_pair.Key);
+            if (_upgrade != null)
+            {
+                _levels[_pair.Key] = Math.Min(_pair.Value, _upgrade.MaxLevel);
+            }
+        }
+
+        foreach (UpgradeData _upgrade in _catalog.Upgrades)
+        {
+            _onLevelChanged.OnNext(_upgrade);
+        }
+    }
+
+    public void Write(SaveData _data)
+    {
+        _data.UpgradeLevels = new Dictionary<string, int>(_levels);
     }
 
     public void Dispose()

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: CoopUpgrade_16_SwiftSwing1
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: coop_swift_swing_1
+  _displayName: Gale Swing I
+  _description: +12% swing speed
+  _icon: {fileID: 21300000, guid: 21537fb1f0797c6459e2cde50dd8d515, type: 3}
+  _category: 1
+  _currency: 0
+  _maxLevel: 3
+  _baseCost: 300
+  _costGrowth: 1.5
+  _effects:
+  - _stat: 2
+    _modifierType: 1
+    _valuePerLevel: 0.12
+    _startLevel: 0
+  _prerequisites: []
+  _requiredRelics: 0

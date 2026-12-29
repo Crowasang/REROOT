@@ -81,3 +81,18 @@ crashlytics-build.properties
 
 # 블렌더 원본(.blend)과 내려받은 원본 모델. Unity 밖(Assets 밖)에 두고 깃에 올리지 않는다.
 /ArtSource/
+
+# 플러그인 폴더는 올리지 않는다. NuGet 패키지는 Assets/packages.config를 보고 NuGetForUnity가 복원한다.
+/[Aa]ssets/[Pp]ackages/
+/[Aa]ssets/[Pp]ackages.meta
+/[Aa]ssets/[Pp]lugins/[Dd]emigiant/
+/[Aa]ssets/[Pp]lugins/[Dd]emigiant.meta
+# Plugins 폴더에는 지금 DOTween(위에서 제외)만 있어서 폴더 메타도 올리지 않는다. 깃에 올릴 플러그인이 생기면 이 줄을 지운다.
+/[Aa]ssets/[Pp]lugins.meta
+
+# 에셋은 따로 공유한다.
+/[Aa]ssets/[Rr]esources/
+/[Aa]ssets/[Rr]esources.meta
+
+# Multiplayer Play Mode가 만드는 로컬 설정 파일
+/ProjectSettings/VirtualProjectsConfig.json

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: CoopUpgrade_33_QuickFeed1
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: coop_quick_feed_1
+  _displayName: Rapid Feed
+  _description: Feed speed +100%
+  _icon: {fileID: 21300000, guid: 0f612d37190e0c24f9da5c31607ce4a9, type: 3}
+  _category: 3
+  _currency: 0
+  _maxLevel: 3
+  _baseCost: 8300
+  _costGrowth: 1.75
+  _effects:
+  - _stat: 22
+    _modifierType: 1
+    _valuePerLevel: 1
+    _startLevel: 0
+  _prerequisites: []
+  _requiredRelics: 0

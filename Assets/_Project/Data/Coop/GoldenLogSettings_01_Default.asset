@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4992c54b7166aec409efaa6844fbc9ca, type: 3}
+  m_Name: GoldenLogSettings_01_Default
+  m_EditorClassIdentifier: Assembly-CSharp::GoldenLogSettings
+  _goldMultiplier: 10
+  _logMaterial: {fileID: 2100000, guid: 601e166f49bee5d4b912eef07ddc923a, type: 2}
+  _logScale: 2
+  _flySeconds: 0.8
