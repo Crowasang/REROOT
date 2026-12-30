@@ -15,7 +15,7 @@ public sealed class SaveService : ISaveService, IInitializable, IDisposable
 
     private readonly IReadOnlyList<ISaveable> _saveables;
     private readonly string _path;
-    private readonly string _tempPath;
+    private readonly SaveFileWriter _writer;
     private bool _isSaving;
     private bool _hasPendingSave;
 
@@ -23,7 +23,7 @@ public sealed class SaveService : ISaveService, IInitializable, IDisposable
     {
         this._saveables = _saveables;
         _path = Path.Combine(Application.persistentDataPath, FILE_NAME);
-        _tempPath = _path + ".tmp";
+        _writer = new SaveFileWriter(_path);
     }
 
     // 컨테이너가 만들어지자마자(게임 씬보다 먼저) 불러온다.
@@ -59,7 +59,8 @@ public sealed class SaveService : ISaveService, IInitializable, IDisposable
             {
                 _hasPendingSave = false;
                 SaveData _data = Collect();
-                await UniTask.RunOnThreadPool(() => WriteAtomically(ToJson(_data)));
+                int _order = _writer.NextOrder();
+                await UniTask.RunOnThreadPool(() => _writer.Write(_order, ToJson(_data)));
             }
             while (_hasPendingSave);
         }
@@ -91,7 +92,9 @@ public sealed class SaveService : ISaveService, IInitializable, IDisposable
     {
         try
         {
-            WriteAtomically(ToJson(Collect()));
+            // 뒤에서 쓰던 저장이 있으면 끝나기를 기다렸다가 쓴다(SaveFileWriter).
+            SaveData _data = Collect();
+            _writer.Write(_writer.NextOrder(), ToJson(_data));
         }
         catch (Exception _e)
         {
@@ -113,20 +116,6 @@ public sealed class SaveService : ISaveService, IInitializable, IDisposable
     }
 
     private static string ToJson(SaveData _data) => JsonConvert.SerializeObject(_data, Formatting.Indented);
-
-    // 임시 파일에 다 쓴 뒤 바꿔 끼운다. 쓰는 도중 꺼져도 기존 세이브는 멀쩡하다.
-    private void WriteAtomically(string _json)
-    {
-        File.WriteAllText(_tempPath, _json, Encoding.UTF8);
-        if (File.Exists(_path))
-        {
-            File.Replace(_tempPath, _path, null);
-        }
-        else
-        {
-            File.Move(_tempPath, _path);
-        }
-    }
 
     private SaveData ReadOrDefault()
     {
