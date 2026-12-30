@@ -29,6 +29,12 @@ public class CrewBrainTests
         Assert.AreEqual(CrewState.Idle, CrewBrain.Next(CrewState.Unload, Snap(_canWork: false, _feedDone: true)));
     }
 
+    // 벨 나무를 못 찾으면(남은 게 유물뿐이거나 다른 일꾼이 다 맡음) 가방에 든 것은 넣고 쉰다.
+    [TestCase(false, CrewState.GoToGrinder)]
+    [TestCase(true, CrewState.Idle)]
+    public void NoTreeFound_UnloadsBeforeResting(bool _isBackpackEmpty, CrewState _expected)
+        => Assert.AreEqual(_expected, CrewBrain.WhenNoTree(_isBackpackEmpty));
+
     [Test]
     public void Arrived_StartsChop()
     {
