@@ -167,7 +167,7 @@ public class CrewWorker : NetworkBehaviour, ICrewMember
 
                 if (_target < 0 && !TryAssignTree(_position))
                 {
-                    EnterState(CrewState.Idle);
+                    EnterState(CrewBrain.WhenNoTree(_backpack.Count <= 0));
                     MoveTowards(_stand, 0.2f, _delta);
                     break;
                 }

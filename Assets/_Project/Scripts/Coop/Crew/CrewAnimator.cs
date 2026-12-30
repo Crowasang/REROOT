@@ -127,7 +127,13 @@ public class CrewAnimator : NetworkBehaviour
         }
 
         float _ground = transform.position.y;
-        float _lowest = _feet.Min(_foot => _foot.position.y) - _ground;
+        float _lowest = float.MaxValue;
+        foreach (Transform _foot in _feet)
+        {
+            _lowest = Mathf.Min(_lowest, _foot.position.y);
+        }
+
+        _lowest -= _ground;
         if (!_soleMeasured)
         {
             // 나온 뒤 몇 프레임 서 있는 자세에서 발 높이를 한 번 잰다

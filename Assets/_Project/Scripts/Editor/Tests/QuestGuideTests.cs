@@ -79,6 +79,13 @@ public class QuestGuideTests
         Assert.IsFalse(_after.HasCount);
     }
 
+    // 처음 뜬 판에서는 열어 볼 때까지 보이고, 지난 판에서 이미 봤으면 다시 뜨지 않는다.
+    [TestCase(false, false, true)]
+    [TestCase(true, false, false)]
+    [TestCase(false, true, false)]
+    public void NeedsMap_OnlyFirstTime(bool _hasOpenedMap, bool _hasSeenBefore, bool _expected)
+        => Assert.AreEqual(_expected, QuestGuide.NeedsMap(_hasOpenedMap, _hasSeenBefore));
+
     [Test]
     public void AllDone_ShowsNothing() => Assert.IsNull(QuestGuide.Pick(true, true, STEPS, 3, 0));
 

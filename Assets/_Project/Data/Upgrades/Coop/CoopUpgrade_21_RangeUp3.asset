@@ -18,9 +18,9 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 1feb027c8c769be41ad1c634edda4fdb, type: 3}
   _category: 1
   _currency: 0
-  _maxLevel: 3
-  _baseCost: 3100000
-  _costGrowth: 1.36
+  _maxLevel: 2
+  _baseCost: 12000000
+  _costGrowth: 1.5
   _effects:
   - _stat: 3
     _modifierType: 1

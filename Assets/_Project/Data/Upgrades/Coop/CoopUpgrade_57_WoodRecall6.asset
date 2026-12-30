@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: CoopUpgrade_57_WoodRecall6
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_wood_recall_6
-  _displayName: Quick Roots III
-  _description: Wood recall comes 15% sooner
+  _displayName: Quick Roots II
+  _description: Wood recall comes 25% sooner
   _icon: {fileID: 21300000, guid: 14cb7a5dbc04d274bb88979b39ffc850, type: 3}
   _category: 3
   _currency: 0
-  _maxLevel: 3
-  _baseCost: 13000000
-  _costGrowth: 1.03
+  _maxLevel: 2
+  _baseCost: 14000000
+  _costGrowth: 1.5
   _effects:
   - _stat: 29
     _modifierType: 1
-    _valuePerLevel: -0.15
+    _valuePerLevel: -0.25
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 94fb78c1880b48846862c50db845d508, type: 2}

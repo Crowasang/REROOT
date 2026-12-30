@@ -84,4 +84,22 @@ public class TeamUpgradeLevelsTests
         Assert.AreEqual(-1, TeamUpgradeLevels.IndexOf(_catalog, null));
         Object.DestroyImmediate(_other);
     }
+
+    // 두 사람이 동시에 누르거나 빠르게 두 번 눌러도, 화면에서 본 값의 한 칸만 산다.
+    [Test]
+    public void TryPurchaseSeen_SecondRequestForSameLevel_BuysNothing()
+    {
+        _wallet.AddWood(1000);
+
+        Assert.IsTrue(TeamUpgradeLevels.TryPurchaseSeen(_service, _bag, 0));
+        long _left = _wallet.Wood.CurrentValue;
+
+        Assert.IsFalse(TeamUpgradeLevels.TryPurchaseSeen(_service, _bag, 0));
+        Assert.AreEqual(1, _service.GetLevel(_bag));
+        Assert.AreEqual(_left, _wallet.Wood.CurrentValue);
+        Assert.IsTrue(TeamUpgradeLevels.TryPurchaseSeen(_service, _bag, 1));
+    }
+
+    [Test]
+    public void TryPurchaseSeen_NoUpgrade_False() => Assert.IsFalse(TeamUpgradeLevels.TryPurchaseSeen(_service, null, 0));
 }

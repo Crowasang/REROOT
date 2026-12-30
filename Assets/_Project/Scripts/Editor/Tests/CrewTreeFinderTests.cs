@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 // 일꾼 나무 찾기: 가운데가 많이 비어도 가장 가까운 나무를 고르고, 맡은 나무·유물·너무 먼 나무는 고르지 않는다.
@@ -145,5 +146,16 @@ public class CrewTreeFinderTests
     public void BeyondMaxRadius_ReturnsFalse()
     {
         Assert.IsFalse(_finder.TryAssign(new Vector3(_crew.MaxSearchRadius + 500f, 0f, 0f), out _));
+    }
+
+    // 숲은 정사각형이라 귀퉁이가 가장 멀다. 한 귀퉁이를 다 벤 일꾼이 맞은편 귀퉁이까지 찾을 수 있어야 끝까지 일한다.
+    [Test]
+    public void RealSettings_SearchReachesFromCornerToCorner()
+    {
+        CoopSettings _coop = AssetDatabase.LoadAssetAtPath<CoopSettings>("Assets/_Project/Data/Coop/CoopSettings_01_Default.asset");
+        CrewSettings _real = AssetDatabase.LoadAssetAtPath<CrewSettings>("Assets/_Project/Data/Coop/CrewSettings_01_Default.asset");
+        ForestGrid _grid = new(_coop.ForestTreeCount, _coop.TreeSpacing, _coop.TreeChunkCells, _coop.TreeClearRadius, Vector2.zero);
+
+        Assert.GreaterOrEqual(_real.MaxSearchRadius, _grid.Area.size.magnitude);
     }
 }
