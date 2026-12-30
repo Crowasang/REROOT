@@ -31,6 +31,7 @@ public sealed class SaveData
     public bool HasMoved { get; set; }
     public bool HasSwung { get; set; }
     public bool HasOpenedMap { get; set; }
+    public bool HasSeenMapHint { get; set; }
 
     // 호스트 세이브: 협동 세계 기록(돈·씨앗·강화·환생 횟수·이번 판 나무 수). 옛 세이브에 없으면 빈 세계.
     // 위의 Wood·Seeds·UpgradeLevels는 예전 1인 모드 값이라 협동에서는 쓰지 않는다.

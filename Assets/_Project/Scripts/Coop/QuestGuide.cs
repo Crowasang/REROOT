@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 // 퀘스트 칸에 지금 무엇을 보일지 고른다(순수).
 // 움직이기·베기 키는 각자 화면에서 처음 한 번만 알려 주고(나중에 들어온 사람도 조작키를 본다), 나머지는 팀 튜토리얼 단계를 따른다.
-// 유물 나무를 베어 씨앗을 얻었는데 씨앗 강화를 아직 하나도 안 샀으면 그 안내를 띄우고, 맨 마지막에 숲 지도 키를 한 번 열어 볼 때까지 알려 준다.
+// 유물 나무를 베어 씨앗을 얻었는데 씨앗 강화를 아직 하나도 안 샀으면 그 안내를 띄우고, 맨 마지막에 숲 지도 키를 처음 한 번만(그 판에서 열어 볼 때까지) 알려 준다.
 public static class QuestGuide
 {
     public const string MOVE_TEXT = "Try moving around";
@@ -56,6 +56,9 @@ public static class QuestGuide
 
         return true;
     }
+
+    /// <summary>숲 지도 안내를 띄울지. 이번 판을 시작하기 전에 이미 본 안내면 열어 보지 않았어도 다시 띄우지 않는다.</summary>
+    public static bool NeedsMap(bool _hasOpenedMap, bool _hasSeenBefore) => !_hasOpenedMap && !_hasSeenBefore;
 
     private static QuestKey KeyOf(TutorialGoal _goal)
     {

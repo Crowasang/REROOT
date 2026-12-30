@@ -12,6 +12,8 @@ public sealed class LearnedControls : ILearnedControls, ISaveable, IDisposable
     public ReadOnlyReactiveProperty<bool> HasSwung => _hasSwung;
     public ReadOnlyReactiveProperty<bool> HasOpenedMap => _hasOpenedMap;
 
+    public bool HasSeenMapHint { get; private set; }
+
     public void MarkMoved()
     {
         _hasMoved.Value = true;
@@ -27,11 +29,17 @@ public sealed class LearnedControls : ILearnedControls, ISaveable, IDisposable
         _hasOpenedMap.Value = true;
     }
 
+    public void MarkMapHintSeen()
+    {
+        HasSeenMapHint = true;
+    }
+
     public void Reset()
     {
         _hasMoved.Value = false;
         _hasSwung.Value = false;
         _hasOpenedMap.Value = false;
+        HasSeenMapHint = false;
     }
 
     public void Load(SaveData _data)
@@ -39,6 +47,7 @@ public sealed class LearnedControls : ILearnedControls, ISaveable, IDisposable
         _hasMoved.Value = _data.HasMoved;
         _hasSwung.Value = _data.HasSwung;
         _hasOpenedMap.Value = _data.HasOpenedMap;
+        HasSeenMapHint = _data.HasSeenMapHint;
     }
 
     public void Write(SaveData _data)
@@ -46,6 +55,7 @@ public sealed class LearnedControls : ILearnedControls, ISaveable, IDisposable
         _data.HasMoved = _hasMoved.Value;
         _data.HasSwung = _hasSwung.Value;
         _data.HasOpenedMap = _hasOpenedMap.Value;
+        _data.HasSeenMapHint = HasSeenMapHint;
     }
 
     public void Dispose()
