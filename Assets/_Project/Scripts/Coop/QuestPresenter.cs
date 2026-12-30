@@ -47,9 +47,12 @@ public sealed class QuestPresenter : IStartable, IDisposable
             .CombineLatest(_upgrades.OnLevelChanged.AsUnitObservable().Prepend(Unit.Default), (_seeds, _) => _seeds)
             .Select(_seeds => QuestGuide.NeedsSeedUpgrade(_seeds, _catalog.Upgrades, _upgrades));
 
+        // 이번 판에서 처음 띄우는 동안에는 계속 보여야 하므로, 전에 봤는지는 시작할 때 한 번만 읽는다.
+        bool _hasSeenMapHintBefore = _learned.HasSeenMapHint;
+
         Observable.CombineLatest(_tutorial.StepIndex, _tutorial.Progress, _run.State, _localPlayer.Player, _loadingGate.IsVisible, _learned.HasMoved, _learned.HasSwung, _needsSeedUpgrade, _learned.HasOpenedMap,
                 (_step, _progress, _state, _player, _isLoading, _moved, _swung, _needsSeed, _openedMap) =>
-                    IsVisible(_player != null, _isLoading, _state) ? QuestGuide.Pick(_moved, _swung, _tutorial.Steps, _step, _progress, _needsSeed, !_openedMap) : null)
+                    IsVisible(_player != null, _isLoading, _state) ? QuestGuide.Pick(_moved, _swung, _tutorial.Steps, _step, _progress, _needsSeed, QuestGuide.NeedsMap(_openedMap, _hasSeenMapHintBefore)) : null)
             .Subscribe(Draw)
             .AddTo(_disposables);
 
@@ -72,6 +75,11 @@ public sealed class QuestPresenter : IStartable, IDisposable
     {
         if (_quest.HasValue)
         {
+            if (_quest.Value.Key == QuestKey.Map)
+            {
+                _learned.MarkMapHintSeen();
+            }
+
             _view.Show(_quest.Value);
         }
         else

@@ -151,6 +151,13 @@ public class NetworkForest : NetworkBehaviour, IForestSync
     // 서버 전용. 모인 타격을 덩어리마다 RPC 하나로 보낸다.
     private void FlushHits()
     {
+        // 혼자면 받을 사람이 없다. 나중에 들어온 사람은 스냅샷으로 지금 숲을 받는다.
+        if (NetworkManager.ConnectedClientsIds.Count <= 1)
+        {
+            _hitBatch.Clear();
+            return;
+        }
+
         while (_hitBatch.TryDrainChunk(out int[] _indices, out int[] _packed))
         {
             TreeHitsClientRpc(_indices, _packed);

@@ -97,6 +97,7 @@ public sealed class UpgradeService : IUpgradeService, ISaveable, IDisposable
 
     public void Load(SaveData _data)
     {
+        var _before = new Dictionary<string, int>(_levels);
         _levels.Clear();
         foreach (KeyValuePair<string, int> _pair in _data.UpgradeLevels)
         {
@@ -108,9 +109,13 @@ public sealed class UpgradeService : IUpgradeService, ISaveable, IDisposable
             }
         }
 
+        // 참가자는 누가 하나 살 때마다 여기로 온다. 바뀐 강화만 알려야 스탯·강화창을 강화 수만큼 다시 계산하지 않는다.
         foreach (UpgradeData _upgrade in _catalog.Upgrades)
         {
-            _onLevelChanged.OnNext(_upgrade);
+            if (_upgrade != null && GetLevel(_upgrade) != _before.GetValueOrDefault(_upgrade.Id))
+            {
+                _onLevelChanged.OnNext(_upgrade);
+            }
         }
     }
 

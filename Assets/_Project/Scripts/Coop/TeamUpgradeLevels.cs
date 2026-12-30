@@ -61,4 +61,8 @@ public static class TeamUpgradeLevels
         IReadOnlyList<UpgradeData> _list = _catalog.Upgrades;
         return _index >= 0 && _index < _list.Count ? _list[_index] : null;
     }
+
+    /// <summary>요청한 사람이 본 레벨에서 한 칸 산다(서버). 그사이 레벨이 바뀌었으면 사지 않는다: 본 값보다 비싼 다음 칸을 모르고 사지 않게.</summary>
+    public static bool TryPurchaseSeen(IUpgradeService _upgrades, UpgradeData _upgrade, int _seenLevel)
+        => _upgrade != null && _upgrades.GetLevel(_upgrade) == _seenLevel && _upgrades.TryPurchase(_upgrade);
 }

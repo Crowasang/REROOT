@@ -88,7 +88,7 @@ public class TeamUpgradeSync : NetworkBehaviour, ITeamUpgrades
             return;
         }
 
-        PurchaseServerRpc(_index);
+        PurchaseServerRpc(_index, _upgrades.GetLevel(_upgrade));
     }
 
     private void WriteLevel(UpgradeData _upgrade)
@@ -122,12 +122,12 @@ public class TeamUpgradeSync : NetworkBehaviour, ITeamUpgrades
         _upgrades.Load(TeamUpgradeLevels.ToSaveData(_catalog, _levelBuffer));
     }
 
-    // 서버에서 실행된다. 번호가 틀리면(조작된 요청) 거절로 답한다.
+    // 서버에서 실행된다. 번호가 틀리거나(조작된 요청) 그사이 다른 사람이 같은 칸을 샀으면 거절로 답한다.
     [Rpc(SendTo.Server)]
-    private void PurchaseServerRpc(int _index, RpcParams _rpcParams = default)
+    private void PurchaseServerRpc(int _index, int _seenLevel, RpcParams _rpcParams = default)
     {
         UpgradeData _upgrade = TeamUpgradeLevels.At(_catalog, _index);
-        bool _isSuccess = _upgrade != null && _upgrades.TryPurchase(_upgrade);
+        bool _isSuccess = TeamUpgradeLevels.TryPurchaseSeen(_upgrades, _upgrade, _seenLevel);
         PurchaseResultClientRpc(_index, _isSuccess, RpcTarget.Single(_rpcParams.Receive.SenderClientId, RpcTargetUse.Temp));
     }
 

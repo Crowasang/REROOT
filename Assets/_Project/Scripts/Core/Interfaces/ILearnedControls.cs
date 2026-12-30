@@ -7,11 +7,16 @@ public interface ILearnedControls
     ReadOnlyReactiveProperty<bool> HasSwung { get; }
     ReadOnlyReactiveProperty<bool> HasOpenedMap { get; }
 
+    /// <summary>숲 지도 안내를 한 번이라도 띄웠는지. 띄웠으면 다음에 켤 때는 열어 보지 않았어도 다시 띄우지 않는다.</summary>
+    bool HasSeenMapHint { get; }
+
     void MarkMoved();
 
     void MarkSwung();
 
     void MarkMapOpened();
+
+    void MarkMapHintSeen();
 
     /// <summary>처음부터 다시 알려 준다(타이틀의 New Game).</summary>
     void Reset();

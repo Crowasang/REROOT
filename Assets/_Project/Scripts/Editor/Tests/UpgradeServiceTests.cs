@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using R3;
 using NUnit.Framework;
 
 // UpgradeService의 열림 판정(선행 강화)과 구매 제한
@@ -189,5 +192,34 @@ public class UpgradeServiceTests
         Assert.IsTrue(_service.TryPurchase(_a));
 
         Assert.IsTrue(_service.IsUnlocked(_last));
+    }
+
+    // 참가자 화면은 누가 하나 살 때마다 전체 레벨을 다시 불러온다. 바뀐 것만 알려야 스탯과 강화창을 한 번만 다시 계산한다.
+    [Test]
+    public void Load_NotifiesOnlyChangedUpgrades()
+    {
+        UpgradeData _a = UpgradeTestUtil.CreateUpgrade("a", 5);
+        UpgradeData _b = UpgradeTestUtil.CreateUpgrade("b", 5);
+        UpgradeData _c = UpgradeTestUtil.CreateUpgrade("c", 5);
+        UpgradeService _service = CreateService(_a, _b, _c);
+        _service.Load(Levels(("a", 1), ("c", 2)));
+        List<UpgradeData> _changed = new();
+        using IDisposable _subscription = _service.OnLevelChanged.Subscribe(_changed.Add);
+
+        _service.Load(Levels(("a", 1), ("b", 1)));
+
+        CollectionAssert.AreEqual(new[] { _b, _c }, _changed);
+        Assert.AreEqual(0, _service.GetLevel(_c));
+    }
+
+    private static SaveData Levels(params (string Id, int Level)[] _levels)
+    {
+        SaveData _data = new();
+        foreach ((string _id, int _level) in _levels)
+        {
+            _data.UpgradeLevels[_id] = _level;
+        }
+
+        return _data;
     }
 }
