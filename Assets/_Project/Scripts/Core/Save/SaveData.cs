@@ -8,7 +8,9 @@ public sealed class SaveData
     // 4: 협동 세계 기록(호스트 세이브) 추가
     // 5: 익힌 조작(움직이기·베기 안내를 한 번만) 추가
     // 6: 프레임 제한, 그래픽 품질 추가
-    public const int CURRENT_VERSION = 6;
+    // 7: 전체 음량, 마우스 감도, 상하 반전, 시야각, 화면 흔들림 추가
+    // 8: 베기 방식, 창이 뒤에 있을 때 음소거, 밝기, 바꾼 키 추가
+    public const int CURRENT_VERSION = 8;
 
     public int Version { get; set; } = CURRENT_VERSION;
     public long Wood { get; set; }
@@ -26,6 +28,16 @@ public sealed class SaveData
     // 초당 프레임 제한(0 = 모니터 주사율까지). 직접 고른 그래픽 품질은 GraphicsQuality 숫자, -1이면 안 골라 켤 때마다 그래픽 카드를 보고 정한다.
     public int FrameLimit { get; set; } = FrameRatePolicy.DEFAULT_LIMIT;
     public int PickedQuality { get; set; } = -1;
+    public float MasterVolume { get; set; } = 1f;
+    public float MouseSensitivity { get; set; } = ViewSettingsPolicy.DEFAULT_SENSITIVITY;
+    public bool IsLookInverted { get; set; }
+    public float FieldOfView { get; set; } = ViewSettingsPolicy.DEFAULT_FOV;
+    public bool HasScreenShake { get; set; } = true;
+    public bool IsChopToggle { get; set; }
+    public bool IsMutedInBackground { get; set; }
+    public float Brightness { get; set; } = ViewSettingsPolicy.DEFAULT_BRIGHTNESS;
+    // 바꾼 키만: 조작 이름(KeyAction) → Input System 경로
+    public Dictionary<string, string> KeyBindings { get; set; } = new();
 
     // 이 컴퓨터의 플레이어가 익힌 조작. 익혔으면 퀘스트 칸이 그 키를 다시 알려 주지 않는다.
     public bool HasMoved { get; set; }

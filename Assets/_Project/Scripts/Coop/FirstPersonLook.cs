@@ -13,6 +13,7 @@ public class FirstPersonLook : MonoBehaviour
     [SerializeField] private Transform _eye;
 
     private CoopSettings _settings;
+    private ISettingsService _playerSettings;
     private InputAction _lookAction;
     private readonly LookDeltaFilter _deltaFilter = new();
     private Vector2 _yawPitch;
@@ -24,9 +25,10 @@ public class FirstPersonLook : MonoBehaviour
     public float Yaw => _yawPitch.x;
 
     [Inject]
-    public void Construct(CoopSettings _settings)
+    public void Construct(CoopSettings _settings, ISettingsService _playerSettings)
     {
         this._settings = _settings;
+        this._playerSettings = _playerSettings;
     }
 
     /// <summary>내 플레이어일 때 Look 액션을 받기 시작한다. 시점은 _startYaw 방향, 수평에서 시작한다.</summary>
@@ -47,9 +49,14 @@ public class FirstPersonLook : MonoBehaviour
         ApplyRotation();
     }
 
-    /// <summary>화면을 _degrees(x 위아래, y 기울기)만큼 튕겼다가 _seconds 동안 제자리로 돌린다.</summary>
+    /// <summary>화면을 _degrees(x 위아래, y 기울기)만큼 튕겼다가 _seconds 동안 제자리로 돌린다. 설정에서 화면 흔들림을 껐으면 하지 않는다.</summary>
     public void Kick(Vector2 _degrees, float _seconds)
     {
+        if (!_playerSettings.HasScreenShake.CurrentValue)
+        {
+            return;
+        }
+
         _kickTween?.Kill();
         _kickTween = DOVirtual.Float(1f, 0f, _seconds, _ratio =>
         {
@@ -86,7 +93,8 @@ public class FirstPersonLook : MonoBehaviour
 
         // Pointer.delta는 한 프레임 안에서 누적되어 오므로 새로 늘어난 만큼만 쓴다.
         Vector2 _delta = _deltaFilter.Increment(Time.frameCount, _context.ReadValue<Vector2>());
-        _yawPitch = LookAngles.Apply(_yawPitch, _delta, _settings.LookSensitivity, _settings.MinPitch, _settings.MaxPitch);
+        _yawPitch = LookAngles.Apply(_yawPitch, _delta, _settings.LookSensitivity * _playerSettings.MouseSensitivity.CurrentValue,
+            _settings.MinPitch, _settings.MaxPitch, _playerSettings.IsLookInverted.CurrentValue);
         ApplyRotation();
     }
 

@@ -14,6 +14,9 @@ public class LookAnglesTests
     public void MouseUp_LooksUp() => Assert.Less(LookAngles.Apply(Vector2.zero, new Vector2(0f, 10f), 1f, -85f, 85f).y, 0f);
 
     [Test]
+    public void Inverted_MouseUp_LooksDown() => Assert.Greater(LookAngles.Apply(Vector2.zero, new Vector2(0f, 10f), 1f, -85f, 85f, true).y, 0f);
+
+    [Test]
     public void Yaw_WrapsBelowZero() => Assert.AreEqual(350f, LookAngles.Apply(new Vector2(5f, 0f), new Vector2(-15f, 0f), 1f, -85f, 85f).x, 1e-4f);
 
     [Test]

@@ -2,7 +2,7 @@
 public enum QuestKey
 {
     Move,
-    MouseLeft,
+    Chop,
     Interact,
     Upgrades,
     Map,

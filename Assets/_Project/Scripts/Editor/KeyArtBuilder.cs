@@ -12,7 +12,7 @@ using UnityEngine.UI;
 // 로딩 화면(LoadingScreenBuilder)과 메인 화면(TitleSceneBuilder)도 Create로 같은 그림을 깐다.
 public static class KeyArtBuilder
 {
-    public const float TITLE_DIM = 0.4f;
+    public const float TITLE_DIM = 0.18f;
     public const float LOADING_DIM = 0.55f;
 
     private const string KEY_ART_PATH = "Assets/_Project/Art/Varco/UI/KeyArt_01_Forest.png";

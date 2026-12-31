@@ -1,18 +1,20 @@
 using NUnit.Framework;
 using R3;
 
-// 메인 화면: Play는 접속 창을, Settings는 설정 창을 열고(값 반영은 SettingsPresenterTests), Quit은 게임을 끈다.
+// 메인 화면: Settings는 설정 창을(값 반영은 SettingsPresenterTests), Credits는 만든 사람들 창을 열고, Quit은 게임을 끈다.
+// 이어하기·처음부터·참가하기는 ConnectPresenterTests가 본다.
 public class TitlePresenterTests
 {
-    private sealed class FakeTitleView : ITitleView
+    private sealed class FakeCreditsView : ITitleCreditsView
     {
-        public readonly Subject<Unit> CoopClicks = new();
-        public readonly Subject<Unit> SettingsClicks = new();
-        public readonly Subject<Unit> QuitClicks = new();
+        public readonly Subject<Unit> CloseClicks = new();
+        public bool IsShown = true;
 
-        public Observable<Unit> OnCoopClicked => CoopClicks;
-        public Observable<Unit> OnSettingsClicked => SettingsClicks;
-        public Observable<Unit> OnQuitClicked => QuitClicks;
+        public Observable<Unit> OnCloseClicked => CloseClicks;
+
+        public void Show() => IsShown = true;
+
+        public void Hide() => IsShown = false;
     }
 
     private sealed class FakeQuitter : IApplicationQuitter
@@ -22,34 +24,9 @@ public class TitlePresenterTests
         public void Quit() => QuitCount++;
     }
 
-    private sealed class FakeConnectView : IConnectView
-    {
-        public bool IsShown;
-        public string Message = "old";
-
-        public Observable<Unit> OnHostClicked => Observable.Empty<Unit>();
-        public Observable<string> OnJoinClicked => Observable.Empty<string>();
-        public Observable<Unit> OnBackClicked => Observable.Empty<Unit>();
-        public Observable<Unit> OnNewGameClicked => Observable.Empty<Unit>();
-        public Observable<Unit> OnNewGameConfirmed => Observable.Empty<Unit>();
-        public Observable<Unit> OnNewGameCancelled => Observable.Empty<Unit>();
-
-        public void SetHasSave(bool _hasSave) { }
-
-        public void ShowNewGameConfirm() { }
-
-        public void HideNewGameConfirm() { }
-
-        public void ShowMessage(string _english) => Message = _english;
-
-        public void Show() => IsShown = true;
-
-        public void Hide() => IsShown = false;
-    }
-
     private FakeTitleView _title;
     private FakeSettingsView _settingsView;
-    private FakeConnectView _connectView;
+    private FakeCreditsView _creditsView;
     private FakeQuitter _quitter;
     private TitlePresenter _presenter;
 
@@ -58,9 +35,9 @@ public class TitlePresenterTests
     {
         _title = new FakeTitleView();
         _settingsView = new FakeSettingsView();
-        _connectView = new FakeConnectView();
+        _creditsView = new FakeCreditsView();
         _quitter = new FakeQuitter();
-        _presenter = new TitlePresenter(_title, _settingsView, _connectView, _quitter);
+        _presenter = new TitlePresenter(_title, _settingsView, _creditsView, _quitter);
         _presenter.Start();
     }
 
@@ -71,20 +48,23 @@ public class TitlePresenterTests
     }
 
     [Test]
-    public void Coop_OpensConnectWindowWithEmptyMessage()
-    {
-        _title.CoopClicks.OnNext(Unit.Default);
-
-        Assert.IsTrue(_connectView.IsShown);
-        Assert.AreEqual(string.Empty, _connectView.Message);
-    }
-
-    [Test]
     public void Settings_OpensSettingsWindow()
     {
         _title.SettingsClicks.OnNext(Unit.Default);
 
         Assert.IsTrue(_settingsView.IsShown);
+    }
+
+    [Test]
+    public void Credits_OpensAndCloses()
+    {
+        Assert.IsFalse(_creditsView.IsShown);
+
+        _title.CreditsClicks.OnNext(Unit.Default);
+        Assert.IsTrue(_creditsView.IsShown);
+
+        _creditsView.CloseClicks.OnNext(Unit.Default);
+        Assert.IsFalse(_creditsView.IsShown);
     }
 
     [Test]
