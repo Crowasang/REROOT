@@ -51,7 +51,7 @@ public class CoopHudTests
         _treesIcon.SetParent(_treesText.transform, false);
         _serialized.FindProperty("_treesIcon").objectReferenceValue = _treesIcon;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
-        _hud.Construct(new EnglishLocalization());
+        _hud.Construct(new EnglishLocalization(), new KeyBindings());
     }
 
     [TearDown]
@@ -65,7 +65,7 @@ public class CoopHudTests
     {
         _hud.SetMoney(1500);
 
-        Assert.AreEqual("1,500", _moneyText.text);
+        Assert.AreEqual("1.5K", _moneyText.text);
     }
 
     [Test]
@@ -111,7 +111,7 @@ public class CoopHudTests
         _hud.ShowGateNotice(1234);
 
         Assert.IsTrue(_noticeText.gameObject.activeSelf);
-        Assert.AreEqual(string.Format(CoopHud.GATE_NOTICE_FORMAT, ShortNumber.Format(1234)), _noticeText.text);
+        Assert.AreEqual(string.Format(CoopHud.GATE_NOTICE_FORMAT, "1,234"), _noticeText.text);
     }
 
     [Test]

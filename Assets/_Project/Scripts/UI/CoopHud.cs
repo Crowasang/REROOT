@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
@@ -12,7 +13,7 @@ using VContainer;
 public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
 {
     public const string BAG_FORMAT = "Bag {0}/{1}";
-    public const string GRIND_PROMPT = "Press E to feed";
+    public const string GRIND_PROMPT = "Press {0} to feed";
     public const string BAG_FULL_NOTICE = "Bag full - can't chop trees";
     public const string GATE_NOTICE_FORMAT = "Fell every tree to enter ({0} left)";
     private const string DIGITS = "0123456789,./+-xKMBT ";
@@ -27,6 +28,10 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     [SerializeField] private TMP_Text _bagText;
     [Tooltip("가방이 가득 찼을 때 가방 글자 색(가득 차면 도끼를 휘두를 수 없다)")]
     [SerializeField] private Color _bagFullColor = new(1f, 0.42f, 0.36f, 1f);
+    [Tooltip("가방 글자 밑 목재 회수 막대(회수 강화를 사기 전에는 숨긴다)")]
+    [SerializeField] private GameObject _recallBar;
+    [Tooltip("회수 막대의 차오르는 부분(왼쪽부터, 오른쪽 앵커를 움직인다)")]
+    [SerializeField] private RectTransform _recallFill;
     [SerializeField] private TMP_Text _promptText;
     [Tooltip("화면 가운데 잠깐 뜨는 안내(가방이 가득 차 나무를 벨 수 없을 때)")]
     [SerializeField] private TMP_Text _noticeText;
@@ -44,6 +49,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
 
     private Vector2 _goldenHome;
     private ILocalizationService _localization;
+    private IKeyBindings _keys;
     private IDisposable _languageSubscription;
     private long _money;
     private int _bagCount;
@@ -66,12 +72,13 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     }
 
     [Inject]
-    public void Construct(ILocalizationService _localization)
+    public void Construct(ILocalizationService _localization, IKeyBindings _keys)
     {
+        this._keys = _keys;
         this._localization = _localization;
         PrepareDigits();
-        // 언어가 바뀌면 다시 번역해 그린다.
-        _languageSubscription = _localization.Language.Subscribe(_ => Refresh());
+        // 언어나 키가 바뀌면 다시 그린다.
+        _languageSubscription = _localization.Language.CombineLatest(_keys.Version, (_, _) => Unit.Default).Subscribe(_ => Refresh());
     }
 
     // 게임 중 처음 나오는 숫자를 그때 굽느라 끊기지 않게 미리 굽는다. 에디터에서는 폰트 에셋이 바뀌므로 하지 않는다.
@@ -109,6 +116,23 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         _bagCount = _count;
         _bagCapacity = _capacity;
         RefreshBag();
+    }
+
+    public void SetRecallBar(bool _isVisible, float _progress)
+    {
+        if (_recallBar == null || _recallFill == null)
+        {
+            return;
+        }
+
+        if (_recallBar.activeSelf != _isVisible)
+        {
+            _recallBar.SetActive(_isVisible);
+            FitRecallBar();
+        }
+
+        _recallFill.anchorMin = Vector2.zero;
+        _recallFill.anchorMax = new Vector2(Mathf.Clamp01(_progress), 1f);
     }
 
     public void SetGrindPrompt(bool _isVisible)
@@ -190,7 +214,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     {
         if (_localization != null && _treesText != null)
         {
-            _treesText.text = string.Format(TREES_FORMAT, ShortNumber.Format(_treesFelled), ShortNumber.Format(_treesTotal));
+            _treesText.text = string.Format(TREES_FORMAT, _treesFelled.ToString("N0", CultureInfo.InvariantCulture), ShortNumber.Format(_treesTotal));
             PlaceIcon(_treesText, _treesIcon);
         }
     }
@@ -201,6 +225,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         {
             _bagText.text = _localization.Format(BAG_FORMAT, ShortNumber.Format(_bagCount), ShortNumber.Format(_bagCapacity));
             PaintBag();
+            FitRecallBar();
         }
     }
 
@@ -208,7 +233,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
     {
         if (_localization != null)
         {
-            _promptText.text = _localization.Text(GRIND_PROMPT);
+            _promptText.text = _localization.Format(GRIND_PROMPT, KeyLabel.Of(_keys, KeyAction.Interact));
         }
     }
 
@@ -217,7 +242,7 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
         if (_localization != null && _noticeText != null)
         {
             _noticeText.text = _gateRemaining > 0
-                ? _localization.Format(GATE_NOTICE_FORMAT, ShortNumber.Format(_gateRemaining))
+                ? _localization.Format(GATE_NOTICE_FORMAT, _gateRemaining.ToString("N0", CultureInfo.InvariantCulture))
                 : _localization.Text(BAG_FULL_NOTICE);
         }
     }
@@ -242,6 +267,18 @@ public class CoopHud : MonoBehaviour, ICoopHudView, ITreeCountView
 
         bool _isFull = _bagCapacity > 0 && _bagCount >= _bagCapacity;
         _bagText.color = _isFull ? _bagFullColor : _bagNormalColor;
+    }
+
+    // 회수 막대 길이를 가방 글자 폭에 맞춘다(둘 다 오른쪽 끝에 붙어 있다).
+    private void FitRecallBar()
+    {
+        if (_recallBar == null || !_recallBar.activeSelf)
+        {
+            return;
+        }
+
+        RectTransform _rect = (RectTransform)_recallBar.transform;
+        _rect.sizeDelta = new Vector2(_bagText.preferredWidth, _rect.sizeDelta.y);
     }
 
     // 숫자는 오른쪽 정렬이라 길이에 따라 왼쪽 끝이 움직인다. 아이콘을 숫자 왼쪽 끝 바로 앞에 붙인다(돈과 나무 수가 같이 쓴다).

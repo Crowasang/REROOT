@@ -28,8 +28,6 @@ public class CoopPlayer : NetworkBehaviour
     [SerializeField] private FirstPersonMovement _movement;
     [Tooltip("Attack을 누르는 동안 휘두르고 서버에 타격을 보낸다.")]
     [SerializeField] private FirstPersonAttack _attack;
-    [Tooltip("목재 순간이동(Q). 씨앗 강화로 열린다.")]
-    [SerializeField] private PlayerWarp _warp;
     [Tooltip("정화의 물결(R). 마지막 골드 강화로 열린다.")]
     [SerializeField] private PlayerCleansingWave _cleansingWave;
     [Tooltip("길을 여는 도끼(우클릭). 씨앗 강화로 열린다.")]
@@ -39,8 +37,10 @@ public class CoopPlayer : NetworkBehaviour
 
     private LocalPlayerRegistry _registry;
     private PlayerBackpack _backpack;
+    private PlayerWarp _warp;
     private ICoopSpawnPoint _spawnPoint;
     private PlayerInputAction _input;
+    private IKeyBindings _keys;
     private Rigidbody _rb;
     private IStatService _stats;
     private PlayerStatsData _statsData;
@@ -66,12 +66,12 @@ public class CoopPlayer : NetworkBehaviour
     /// <summary>이 플레이어의 가방(HUD·분쇄기가 읽는다)</summary>
     public PlayerBackpack Backpack => _backpack;
 
+    /// <summary>목재 회수(저절로). HUD의 가방 밑 막대가 읽는다.</summary>
+    public ICooldownSkill Warp => _warp;
+
     public FirstPersonAttack Attack => _attack;
     public FirstPersonMovement Movement => _movement;
     public FirstPersonLook Look => _look;
-
-    /// <summary>이 플레이어의 목재 순간이동(HUD가 남은 초를 읽는다)</summary>
-    public PlayerWarp Warp => _warp;
 
     /// <summary>이 플레이어의 정화의 물결(HUD가 남은 초를 읽는다)</summary>
     public PlayerCleansingWave CleansingWave => _cleansingWave;
@@ -94,12 +94,14 @@ public class CoopPlayer : NetworkBehaviour
     {
         _rb = GetComponent<Rigidbody>();
         _backpack = GetComponent<PlayerBackpack>();
+        _warp = GetComponent<PlayerWarp>();
         _bodyAnimation = GetComponent<CoopPlayerAnimator>();
     }
 
     [Inject]
-    public void Construct(LocalPlayerRegistry _registry, ICoopSpawnPoint _spawnPoint, IStatService _stats, PlayerStatsData _statsData)
+    public void Construct(LocalPlayerRegistry _registry, ICoopSpawnPoint _spawnPoint, IStatService _stats, PlayerStatsData _statsData, IKeyBindings _keys)
     {
+        this._keys = _keys;
         this._stats = _stats;
         this._statsData = _statsData;
         this._registry = _registry;
@@ -135,9 +137,30 @@ public class CoopPlayer : NetworkBehaviour
             return;
         }
 
-        _input ??= new PlayerInputAction();
+        if (_input == null)
+        {
+            _input = new PlayerInputAction();
+            // 설정에서 키를 바꾸면 게임 중에도 바로 바뀐다.
+            _keys.Version.Subscribe(_ => ApplyKeys()).AddTo(this);
+        }
+
         BindInput(0f);
         _registry.Set(this);
+    }
+
+    // Move는 0번이 묶음(2D Vector)이고 1~4번이 위·아래·왼쪽·오른쪽이다.
+    private void ApplyKeys()
+    {
+        PlayerInputAction.PlayerActions _actions = _input.Player;
+        _actions.Move.ApplyBindingOverride(1, _keys.PathOf(KeyAction.Forward));
+        _actions.Move.ApplyBindingOverride(2, _keys.PathOf(KeyAction.Back));
+        _actions.Move.ApplyBindingOverride(3, _keys.PathOf(KeyAction.Left));
+        _actions.Move.ApplyBindingOverride(4, _keys.PathOf(KeyAction.Right));
+        _actions.Jump.ApplyBindingOverride(0, _keys.PathOf(KeyAction.Jump));
+        _actions.Attack.ApplyBindingOverride(0, _keys.PathOf(KeyAction.Chop));
+        _actions.Interact.ApplyBindingOverride(0, _keys.PathOf(KeyAction.Interact));
+        _actions.GiantAxe.ApplyBindingOverride(0, _keys.PathOf(KeyAction.GiantAxe));
+        _actions.CleansingWave.ApplyBindingOverride(0, _keys.PathOf(KeyAction.CleansingWave));
     }
 
     private void BindInput(float _startYaw)
@@ -145,7 +168,6 @@ public class CoopPlayer : NetworkBehaviour
         _look.Bind(_input.Player.Look, _startYaw);
         _movement.Bind(_input.Player.Move, _input.Player.Jump, () => _moveSpeed.Value, _statsData);
         _attack.Bind(_input.Player.Attack);
-        _warp.Bind(_input.Player.Warp);
         _cleansingWave.Bind(_input.Player.CleansingWave);
         _giantAxe.Bind(_input.Player.GiantAxe);
         _input.Player.Interact.performed += HandleInteractPressed;
@@ -163,7 +185,6 @@ public class CoopPlayer : NetworkBehaviour
         _look.Unbind();
         _movement.Unbind();
         _attack.Unbind();
-        _warp.Unbind();
         _cleansingWave.Unbind();
         _giantAxe.Unbind();
     }
@@ -188,7 +209,13 @@ public class CoopPlayer : NetworkBehaviour
         }
     }
 
-    /// <summary>주인만. 엔딩 연출을 시작한다: 조작을 풀고(이동·시점·도끼·순간이동·넣기), 1인칭 카메라·팔을 끄고, 내 몸을 보이며,
+    /// <summary>1인칭 카메라의 위아래 시야각(도). 설정에서 바꾼다.</summary>
+    public void SetFieldOfView(float _degrees)
+    {
+        _camera.fieldOfView = _degrees;
+    }
+
+    /// <summary>주인만. 엔딩 연출을 시작한다: 조작을 풀고(이동·시점·도끼·넣기), 1인칭 카메라·팔을 끄고, 내 몸을 보이며,
     /// 물리를 멈춘다. 화면은 _view(연출 카메라)가 그리고, 숲도 그 카메라 기준으로 그린다.</summary>
     public void EnterCinematic(Camera _view)
     {

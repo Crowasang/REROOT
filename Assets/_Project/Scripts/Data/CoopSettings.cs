@@ -47,13 +47,9 @@ public class CoopSettings : ScriptableObject
     [Tooltip("분쇄기에 넣을 수 있는 거리")]
     [SerializeField, Min(0f)] private float _grindRange = 3f;
 
-    [Header("목재 회수")]
-    [Tooltip("회수 기본 간격(초). 강화(RecallInterval)가 줄인다. 회수는 강화(RecallRatio)로 열린다.")]
-    [SerializeField, Min(1f)] private float _recallIntervalSeconds = 30f;
-
-    [Header("목재 순간이동(Q)")]
-    [Tooltip("기본 대기 시간(초). 강화(WarpCooldown)가 줄인다.")]
-    [SerializeField, Min(0f)] private float _warpCooldownSeconds = 60f;
+    [Header("목재 회수(시간마다 저절로)")]
+    [Tooltip("기본 간격(초). 강화(WarpCooldown)가 줄인다.")]
+    [SerializeField, Min(0f)] private float _warpCooldownSeconds = 10f;
 
     [Header("전투 검사(서버)")]
     [Tooltip("보낸 눈 위치가 서버가 아는 플레이어 위치에서 이만큼 넘게 떨어지면 타격을 무시한다(m)")]
@@ -127,7 +123,6 @@ public class CoopSettings : ScriptableObject
     public int MoneyPerWood => _moneyPerWood;
     public IReadOnlyList<float> GoldByPlayers => _goldByPlayers;
     public float GrindRange => _grindRange;
-    public float RecallIntervalSeconds => _recallIntervalSeconds;
     public float WarpCooldownSeconds => _warpCooldownSeconds;
     public float MaxEyeDistance => _maxEyeDistance;
     public float EyeLagSeconds => _eyeLagSeconds;

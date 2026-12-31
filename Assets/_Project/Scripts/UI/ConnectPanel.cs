@@ -6,23 +6,21 @@ using UnityEngine.Serialization;
 using UnityEngine.UI;
 using VContainer;
 
-// 메인 화면의 협동 접속 창 뷰(메뉴 REROOT/Build Title Scene이 만든다). Host(세이브가 있으면 Continue)·New Game·Join·Back 버튼과 참가 코드 칸,
-// 안내 문구 한 줄, New Game 확인 창. 무엇을 할지는 ConnectPresenter가 정한다.
+// 메인 화면 위에 뜨는 접속 창 뷰(메뉴 REROOT/Build Title Scene이 만든다). 참가 코드 칸과 Join, 안내 문구 한 줄, Back,
+// 그리고 처음부터 확인 창. 어떤 창을 보일지는 ConnectPresenter가 정한다.
 public class ConnectPanel : MonoBehaviour, IConnectView
 {
-    [SerializeField] private Button _hostButton;
+    [Tooltip("안내 문구와 Back이 든 창")]
+    [SerializeField] private GameObject _card;
+    [Tooltip("참가 코드 줄(제목, 코드 칸, Join). 안내만 보일 때는 숨긴다")]
+    [SerializeField] private GameObject _joinGroup;
     [SerializeField] private Button _joinButton;
     [Tooltip("접속을 멈추고 창을 닫는 버튼")]
     [SerializeField] private Button _backButton;
     [FormerlySerializedAs("_addressInput")]
     [SerializeField] private TMP_InputField _codeInput;
     [SerializeField] private TMP_Text _messageText;
-    [Header("처음부터 / 이어하기")]
-    [Tooltip("호스트 버튼 글: 세이브가 없을 때(Host)")]
-    [SerializeField] private GameObject _hostLabel;
-    [Tooltip("호스트 버튼 글: 세이브가 있을 때(Continue)")]
-    [SerializeField] private GameObject _continueLabel;
-    [SerializeField] private Button _newGameButton;
+    [Header("처음부터 확인 창")]
     [SerializeField] private GameObject _confirmWindow;
     [SerializeField] private Button _confirmStartButton;
     [SerializeField] private Button _confirmCancelButton;
@@ -31,10 +29,8 @@ public class ConnectPanel : MonoBehaviour, IConnectView
     private IDisposable _languageSubscription;
     private string _messageEnglish = string.Empty;
 
-    public Observable<Unit> OnHostClicked => _hostButton.OnClickAsObservable();
     public Observable<string> OnJoinClicked => _joinButton.OnClickAsObservable().Select(_ => _codeInput.text);
-    public Observable<Unit> OnBackClicked => _backButton != null ? _backButton.OnClickAsObservable() : Observable.Empty<Unit>();
-    public Observable<Unit> OnNewGameClicked => _newGameButton.OnClickAsObservable();
+    public Observable<Unit> OnBackClicked => _backButton.OnClickAsObservable();
     public Observable<Unit> OnNewGameConfirmed => _confirmStartButton.OnClickAsObservable();
     public Observable<Unit> OnNewGameCancelled => _confirmCancelButton.OnClickAsObservable();
 
@@ -53,31 +49,32 @@ public class ConnectPanel : MonoBehaviour, IConnectView
         RefreshMessage();
     }
 
-    public void SetHasSave(bool _hasSave)
+    public void ShowJoin()
     {
-        _hostLabel.SetActive(!_hasSave);
-        _continueLabel.SetActive(_hasSave);
-        _newGameButton.gameObject.SetActive(_hasSave);
+        Open(_isCard: true, _isJoin: true);
+    }
+
+    public void ShowStatus()
+    {
+        Open(_isCard: true, _isJoin: false);
     }
 
     public void ShowNewGameConfirm()
     {
-        _confirmWindow.SetActive(true);
-    }
-
-    public void HideNewGameConfirm()
-    {
-        _confirmWindow.SetActive(false);
-    }
-
-    public void Show()
-    {
-        gameObject.SetActive(true);
+        Open(_isCard: false, _isJoin: false);
     }
 
     public void Hide()
     {
         gameObject.SetActive(false);
+    }
+
+    private void Open(bool _isCard, bool _isJoin)
+    {
+        _card.SetActive(_isCard);
+        _joinGroup.SetActive(_isJoin);
+        _confirmWindow.SetActive(!_isCard);
+        gameObject.SetActive(true);
     }
 
     private void RefreshMessage()

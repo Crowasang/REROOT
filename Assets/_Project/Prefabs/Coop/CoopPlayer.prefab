@@ -361,7 +361,6 @@ MonoBehaviour:
   _look: {fileID: 1130389755248874771}
   _movement: {fileID: 2343215331599305658}
   _attack: {fileID: 238336940363477526}
-  _warp: {fileID: 1223901012688453591}
   _cleansingWave: {fileID: 5962636896891012180}
   _giantAxe: {fileID: 1357653550949828768}
   _networkTransform: {fileID: 5547132661838185782}

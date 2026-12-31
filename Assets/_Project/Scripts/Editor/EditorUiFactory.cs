@@ -63,6 +63,7 @@ public static class EditorUiFactory
 
         TMP_Text _label = CreateText("Label", _object.transform, _text, _font, _fontSize, _textColor, _localized);
         Stretch(_label.rectTransform);
+        CenterOnCaps(_label);
         return _button;
     }
 
@@ -96,6 +97,12 @@ public static class EditorUiFactory
         _label.alignment = TextAlignmentOptions.Midline;
         _label.textWrappingMode = TextWrappingModes.NoWrap;
         return _label;
+    }
+
+    /// <summary>글자를 줄 높이가 아니라 큰 글자 높이로 가운데 맞춘다. 줄 높이로 맞추면 한글만 있는 줄이 조금 아래로 처진다.</summary>
+    public static void CenterOnCaps(TMP_Text _label)
+    {
+        _label.verticalAlignment = VerticalAlignmentOptions.Capline;
     }
 
     public static void Stretch(RectTransform _rect)

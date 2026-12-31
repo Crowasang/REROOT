@@ -110,6 +110,40 @@ public static class CreditsPanelBuilder
         _content.pivot = new Vector2(0.5f, 1f);
 
         float _y = 0f;
+        AddCredits(_content, _titleFont, _bodyFont, ref _y);
+
+        // 마지막 인사: 둘째 줄이 화면 가운데에 멈추고(크레딧 끝에 잠시 머묾) 저작권 줄이 그 아래에 보인다.
+        _y -= 420f;
+        AddLine(_content, "Thanks", "THANK YOU FOR PLAYING", _titleFont, 72f, GOLD_COLOR, true, 100f, ref _y);
+        _y -= 10f;
+        RectTransform _lastLine = AddLine(_content, "Closing", "The forest remembers you.", _bodyFont, 38f, TEXT_COLOR, true, 60f, ref _y);
+        _y -= 110f;
+        AddLine(_content, "Copyright", "© 2026 Crowasang", _bodyFont, 26f, HEADING_COLOR, false, 40f, ref _y);
+        _content.sizeDelta = new Vector2(CONTENT_WIDTH, -_y);
+
+        TMP_Text _skip = EditorUiFactory.CreateText("SkipText", _window.transform, "ESC to skip 0/1", _bodyFont, 28f, TEXT_COLOR, false);
+        _skip.alignment = TextAlignmentOptions.BottomRight;
+        RectTransform _skipRect = _skip.rectTransform;
+        _skipRect.anchorMin = _skipRect.anchorMax = _skipRect.pivot = new Vector2(1f, 0f);
+        _skipRect.anchoredPosition = new Vector2(-48f, 36f);
+        _skipRect.sizeDelta = new Vector2(600f, 50f);
+
+        _window.SetActive(false);
+
+        SerializedObject _serialized = new(_view);
+        _serialized.FindProperty("_window").objectReferenceValue = _window;
+        _serialized.FindProperty("_canvasGroup").objectReferenceValue = _canvasGroup;
+        _serialized.FindProperty("_screen").objectReferenceValue = _screen;
+        _serialized.FindProperty("_content").objectReferenceValue = _content;
+        _serialized.FindProperty("_lastLine").objectReferenceValue = _lastLine;
+        _serialized.FindProperty("_skipText").objectReferenceValue = _skip;
+        _serialized.ApplyModifiedPropertiesWithoutUndo();
+        return _root;
+    }
+
+    /// <summary>게임 이름과 크레딧 줄을 _y부터 아래로 놓는다. 메인 화면의 만든 사람들 창(TitleSceneBuilder)도 같은 줄을 쓴다.</summary>
+    public static void AddCredits(RectTransform _content, TMP_FontAsset _titleFont, TMP_FontAsset _bodyFont, ref float _y)
+    {
         AddLine(_content, "Title", EditorUiFactory.GAME_NAME, _titleFont, 100f, GOLD_COLOR, false, 150f, ref _y);
         _y -= 120f;
         for (int i = 0; i < CREDITS.Length; i++)
@@ -141,34 +175,6 @@ public static class CreditsPanelBuilder
                     break;
             }
         }
-
-        // 마지막 인사: 둘째 줄이 화면 가운데에 멈추고(크레딧 끝에 잠시 머묾) 저작권 줄이 그 아래에 보인다.
-        _y -= 420f;
-        AddLine(_content, "Thanks", "THANK YOU FOR PLAYING", _titleFont, 72f, GOLD_COLOR, true, 100f, ref _y);
-        _y -= 10f;
-        RectTransform _lastLine = AddLine(_content, "Closing", "The forest remembers you.", _bodyFont, 38f, TEXT_COLOR, true, 60f, ref _y);
-        _y -= 110f;
-        AddLine(_content, "Copyright", "© 2026 Crowasang", _bodyFont, 26f, HEADING_COLOR, false, 40f, ref _y);
-        _content.sizeDelta = new Vector2(CONTENT_WIDTH, -_y);
-
-        TMP_Text _skip = EditorUiFactory.CreateText("SkipText", _window.transform, "ESC to skip 0/1", _bodyFont, 28f, TEXT_COLOR, false);
-        _skip.alignment = TextAlignmentOptions.BottomRight;
-        RectTransform _skipRect = _skip.rectTransform;
-        _skipRect.anchorMin = _skipRect.anchorMax = _skipRect.pivot = new Vector2(1f, 0f);
-        _skipRect.anchoredPosition = new Vector2(-48f, 36f);
-        _skipRect.sizeDelta = new Vector2(600f, 50f);
-
-        _window.SetActive(false);
-
-        SerializedObject _serialized = new(_view);
-        _serialized.FindProperty("_window").objectReferenceValue = _window;
-        _serialized.FindProperty("_canvasGroup").objectReferenceValue = _canvasGroup;
-        _serialized.FindProperty("_screen").objectReferenceValue = _screen;
-        _serialized.FindProperty("_content").objectReferenceValue = _content;
-        _serialized.FindProperty("_lastLine").objectReferenceValue = _lastLine;
-        _serialized.FindProperty("_skipText").objectReferenceValue = _skip;
-        _serialized.ApplyModifiedPropertiesWithoutUndo();
-        return _root;
     }
 
     // 줄 묶음 위쪽에서 _y만큼 내려간 곳에 한 줄을 놓고 _y를 줄 높이만큼 내린다. 줄의 기준점은 가운데.

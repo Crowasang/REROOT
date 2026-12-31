@@ -3,41 +3,43 @@ using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using NUnit.Framework;
 using R3;
+using UnityEngine;
+using Object = UnityEngine.Object;
 
-// 메인 화면의 협동 접속 창: 누르면 접속 시도, 접속되면 협동 씬이 열릴 때까지 그대로, 끊기면 이유를 보여 준다.
+// 메인 화면의 이어하기·처음부터·참가하기: 누르면 접속 시도, 접속되면 협동 씬이 열릴 때까지 그대로, 끊기면 이유를 보여 준다.
 public class ConnectPresenterTests
 {
+    private enum Window
+    {
+        None,
+        Join,
+        Status,
+        Confirm,
+    }
+
     private sealed class FakeConnectView : IConnectView
     {
-        public readonly Subject<Unit> HostClicks = new();
         public readonly Subject<string> JoinClicks = new();
         public readonly Subject<Unit> BackClicks = new();
-        public readonly Subject<Unit> NewGameClicks = new();
         public readonly Subject<Unit> NewGameConfirms = new();
         public readonly Subject<Unit> NewGameCancels = new();
-        public bool IsShown;
+        public Window Shown = Window.Status;
         public string Message;
-        public bool? HasSave;
-        public bool IsConfirmShown;
 
-        public Observable<Unit> OnHostClicked => HostClicks;
         public Observable<string> OnJoinClicked => JoinClicks;
         public Observable<Unit> OnBackClicked => BackClicks;
-        public Observable<Unit> OnNewGameClicked => NewGameClicks;
         public Observable<Unit> OnNewGameConfirmed => NewGameConfirms;
         public Observable<Unit> OnNewGameCancelled => NewGameCancels;
 
-        public void SetHasSave(bool _hasSave) => HasSave = _hasSave;
+        public void ShowJoin() => Shown = Window.Join;
 
-        public void ShowNewGameConfirm() => IsConfirmShown = true;
+        public void ShowStatus() => Shown = Window.Status;
 
-        public void HideNewGameConfirm() => IsConfirmShown = false;
+        public void ShowNewGameConfirm() => Shown = Window.Confirm;
 
         public void ShowMessage(string _english) => Message = _english;
 
-        public void Show() => IsShown = true;
-
-        public void Hide() => IsShown = false;
+        public void Hide() => Shown = Window.None;
     }
 
     // 세이브·접속 호출 순서를 한 줄로 본다.
@@ -47,7 +49,7 @@ public class ConnectPresenterTests
     {
         public bool Progress;
 
-        public CoopWorldData Snapshot => new();
+        public CoopWorldData Snapshot => Progress ? new CoopWorldData { Money = 77 } : new CoopWorldData();
         public bool HasProgress => Progress;
 
         public void SetSource(Func<CoopWorldData> _source) { }
@@ -105,188 +107,209 @@ public class ConnectPresenterTests
         }
     }
 
+    private FakeTitleView _title;
     private FakeSession _session;
     private FakeStore _store;
+    private CoopSettings _settings;
     private ConnectPresenter _presenter;
 
     [SetUp]
     public void SetUp()
     {
-        Log.Clear();
-        _view = new FakeConnectView();
         _connection = new FakeConnectionService();
         _session = new FakeSession();
         _store = new FakeStore();
-        _presenter = new ConnectPresenter(_view, _connection, _session, _store, new FakeSave(), new LearnedControls());
-        _presenter.Start();
-    }
-
-    // 세이브가 있는 채로 다시 시작한다.
-    private void RestartWithSave()
-    {
-        _presenter.Dispose();
-        _view = new FakeConnectView();
-        _store.Progress = true;
-        _presenter = new ConnectPresenter(_view, _connection, _session, _store, new FakeSave(), new LearnedControls());
-        _presenter.Start();
-    }
-
-    // 협동 씬에서 돌아온 상황처럼 맡겨 둔 이유를 넣고 다시 시작한다.
-    private void RestartWithPending(string _pending)
-    {
-        _presenter.Dispose();
-        _view = new FakeConnectView();
-        _session.Pending = _pending;
-        _presenter = new ConnectPresenter(_view, _connection, _session, _store, new FakeSave(), new LearnedControls());
-        _presenter.Start();
+        _settings = ScriptableObject.CreateInstance<CoopSettings>();
+        Begin();
     }
 
     [TearDown]
     public void TearDown()
     {
         _presenter.Dispose();
+        Object.DestroyImmediate(_settings);
+    }
+
+    private void Begin()
+    {
+        _presenter?.Dispose();
+        Log.Clear();
+        _title = new FakeTitleView();
+        _view = new FakeConnectView();
+        _presenter = new ConnectPresenter(_title, _view, _connection, _session, _store, new FakeSave(), new LearnedControls(), _settings);
+        _presenter.Start();
+    }
+
+    private void BeginWithSave()
+    {
+        _store.Progress = true;
+        Begin();
     }
 
     [Test]
-    public void Start_HidesPanel()
+    public void Start_HidesWindow_AndHidesContinueWithoutSave()
     {
-        Assert.IsFalse(_view.IsShown);
+        Assert.AreEqual(Window.None, _view.Shown);
+        Assert.AreEqual(1, _title.SaveCount);
+        Assert.IsNull(_title.Save);
     }
 
     [Test]
-    public void Start_WithPendingReason_ShowsPanelWithReason()
+    public void Start_WithSave_ShowsItsSummary()
     {
-        RestartWithPending(CoopDisconnectReason.HOST_LEFT);
+        BeginWithSave();
 
-        Assert.IsTrue(_view.IsShown);
+        Assert.AreEqual(77, _title.Save.Money);
+        Assert.AreEqual(_settings.TreeGoal, _title.Save.Goal);
+    }
+
+    [Test]
+    public void Start_WithPendingReason_ShowsReason()
+    {
+        _session.Pending = CoopDisconnectReason.HOST_LEFT;
+        Begin();
+
+        Assert.AreEqual(Window.Status, _view.Shown);
         Assert.AreEqual("Host left", _view.Message);
-    }
-
-    [Test]
-    public void Back_StopsConnectingAndHidesPanel()
-    {
-        _view.Show();
-        _view.BackClicks.OnNext(Unit.Default);
-
-        CollectionAssert.AreEqual(new[] { "shutdown" }, _connection.Calls);
-        Assert.IsFalse(_view.IsShown);
-    }
-
-    [Test]
-    public void Host_StartsHostAndShowsConnecting()
-    {
-        _view.HostClicks.OnNext(Unit.Default);
-
-        CollectionAssert.AreEqual(new[] { "host" }, _connection.Calls);
-        Assert.AreEqual("Connecting...", _view.Message);
-    }
-
-    [Test]
-    public void Join_PassesTypedCode()
-    {
-        _view.JoinClicks.OnNext("ab12cd");
-
-        CollectionAssert.AreEqual(new[] { "client:ab12cd" }, _connection.Calls);
-        Assert.AreEqual("Connecting...", _view.Message);
-    }
-
-    [Test]
-    public void Connected_KeepsConnectingUntilCoopSceneOpens()
-    {
-        _view.Show();
-        _view.HostClicks.OnNext(Unit.Default);
-        _connection.Connected.OnNext(Unit.Default);
-
-        Assert.IsTrue(_view.IsShown);
-        Assert.AreEqual("Connecting...", _view.Message);
-    }
-
-    [Test]
-    public void Disconnected_ShowsPanelWithReason()
-    {
-        _connection.Connected.OnNext(Unit.Default);
-        _connection.Disconnected.OnNext("Server is full");
-
-        Assert.IsTrue(_view.IsShown);
-        Assert.AreEqual("Server is full", _view.Message);
-    }
-
-    [Test]
-    public void Host_ThenImmediateFailure_ReplacesConnectingMessage()
-    {
-        _view.HostClicks.OnNext(Unit.Default);
-        _connection.Disconnected.OnNext(CoopDisconnectReason.CONNECT_FAILED);
-
-        Assert.IsTrue(_view.IsShown);
-        Assert.AreEqual("Could not connect", _view.Message);
-    }
-
-    [Test]
-    public void Start_WithSave_ShowsContinueAndNewGame()
-    {
-        RestartWithSave();
-
-        Assert.AreEqual(true, _view.HasSave);
-        Assert.IsFalse(_view.IsConfirmShown);
-    }
-
-    [Test]
-    public void Start_WithoutSave_ShowsHostOnly()
-    {
-        Assert.AreEqual(false, _view.HasSave);
-    }
-
-    [Test]
-    public void NewGame_ShowsConfirm_DoesNotHost()
-    {
-        RestartWithSave();
-        _view.NewGameClicks.OnNext(Unit.Default);
-
-        Assert.IsTrue(_view.IsConfirmShown);
-        CollectionAssert.IsEmpty(Log);
-    }
-
-    [Test]
-    public void NewGameStart_ResetsSavesAndHosts()
-    {
-        RestartWithSave();
-        _view.NewGameClicks.OnNext(Unit.Default);
-        _view.NewGameConfirms.OnNext(Unit.Default);
-
-        CollectionAssert.AreEqual(new[] { "reset", "save", "host" }, Log);
-        Assert.IsFalse(_view.IsConfirmShown);
-        Assert.AreEqual("Connecting...", _view.Message);
-    }
-
-    [Test]
-    public void NewGameCancel_KeepsSave()
-    {
-        RestartWithSave();
-        _view.NewGameClicks.OnNext(Unit.Default);
-        _view.NewGameCancels.OnNext(Unit.Default);
-
-        Assert.IsFalse(_view.IsConfirmShown);
-        Assert.IsTrue(_store.Progress);
-        CollectionAssert.IsEmpty(Log);
-    }
-
-    [Test]
-    public void NewGameStart_Twice_HostsOnce()
-    {
-        RestartWithSave();
-        _view.NewGameConfirms.OnNext(Unit.Default);
-        _view.NewGameConfirms.OnNext(Unit.Default);
-
-        CollectionAssert.AreEqual(new[] { "reset", "save", "host" }, Log);
     }
 
     [Test]
     public void Continue_HostsWithoutReset()
     {
-        RestartWithSave();
-        _view.HostClicks.OnNext(Unit.Default);
+        BeginWithSave();
+        _title.ContinueClicks.OnNext(Unit.Default);
 
         CollectionAssert.AreEqual(new[] { "host" }, Log);
         Assert.IsTrue(_store.Progress);
+        Assert.AreEqual(Window.Status, _view.Shown);
+        Assert.AreEqual("Connecting...", _view.Message);
+    }
+
+    [Test]
+    public void NewGame_WithoutSave_HostsAtOnce()
+    {
+        _title.NewGameClicks.OnNext(Unit.Default);
+
+        CollectionAssert.AreEqual(new[] { "reset", "save", "host" }, Log);
+        Assert.AreEqual(Window.Status, _view.Shown);
+    }
+
+    [Test]
+    public void NewGame_WithSave_AsksFirst()
+    {
+        BeginWithSave();
+        _title.NewGameClicks.OnNext(Unit.Default);
+
+        Assert.AreEqual(Window.Confirm, _view.Shown);
+        CollectionAssert.IsEmpty(Log);
+    }
+
+    [Test]
+    public void NewGameConfirmed_ResetsSavesAndHosts()
+    {
+        BeginWithSave();
+        _title.NewGameClicks.OnNext(Unit.Default);
+        _view.NewGameConfirms.OnNext(Unit.Default);
+
+        CollectionAssert.AreEqual(new[] { "reset", "save", "host" }, Log);
+        Assert.AreEqual(Window.Status, _view.Shown);
+        Assert.AreEqual("Connecting...", _view.Message);
+        Assert.IsNull(_title.Save);
+    }
+
+    [Test]
+    public void NewGameConfirmed_Twice_HostsOnce()
+    {
+        BeginWithSave();
+        _view.NewGameConfirms.OnNext(Unit.Default);
+        _view.NewGameConfirms.OnNext(Unit.Default);
+
+        CollectionAssert.AreEqual(new[] { "reset", "save", "host" }, Log);
+    }
+
+    [Test]
+    public void NewGame_AfterBack_CanStartAgain()
+    {
+        _title.NewGameClicks.OnNext(Unit.Default);
+        _view.BackClicks.OnNext(Unit.Default);
+        _title.NewGameClicks.OnNext(Unit.Default);
+
+        CollectionAssert.AreEqual(new[] { "reset", "save", "host", "shutdown", "reset", "save", "host" }, Log);
+    }
+
+    [Test]
+    public void NewGameCancelled_KeepsSave()
+    {
+        BeginWithSave();
+        _title.NewGameClicks.OnNext(Unit.Default);
+        _view.NewGameCancels.OnNext(Unit.Default);
+
+        Assert.AreEqual(Window.None, _view.Shown);
+        Assert.IsTrue(_store.Progress);
+        CollectionAssert.IsEmpty(Log);
+    }
+
+    [Test]
+    public void Join_OpensCodeWindowWithEmptyMessage()
+    {
+        _view.Message = "old";
+        _title.JoinClicks.OnNext(Unit.Default);
+
+        Assert.AreEqual(Window.Join, _view.Shown);
+        Assert.AreEqual(string.Empty, _view.Message);
+        CollectionAssert.IsEmpty(Log);
+    }
+
+    [Test]
+    public void JoinCode_PassesTypedCode()
+    {
+        _title.JoinClicks.OnNext(Unit.Default);
+        _view.JoinClicks.OnNext("ab12cd");
+
+        CollectionAssert.AreEqual(new[] { "client:ab12cd" }, Log);
+        Assert.AreEqual("Connecting...", _view.Message);
+    }
+
+    [Test]
+    public void JoinFailed_KeepsCodeWindowSoItCanBeRetyped()
+    {
+        _title.JoinClicks.OnNext(Unit.Default);
+        _view.JoinClicks.OnNext("ab12cd");
+        _connection.Disconnected.OnNext(CoopDisconnectReason.CONNECT_FAILED);
+
+        Assert.AreEqual(Window.Join, _view.Shown);
+        Assert.AreEqual("Could not connect", _view.Message);
+    }
+
+    [Test]
+    public void HostFailed_ShowsReason_AndSaveAgain()
+    {
+        BeginWithSave();
+        _title.ContinueClicks.OnNext(Unit.Default);
+        _connection.Disconnected.OnNext(CoopDisconnectReason.CONNECT_FAILED);
+
+        Assert.AreEqual(Window.Status, _view.Shown);
+        Assert.AreEqual("Could not connect", _view.Message);
+        Assert.IsNotNull(_title.Save);
+    }
+
+    [Test]
+    public void Connected_KeepsConnectingUntilCoopSceneOpens()
+    {
+        _title.NewGameClicks.OnNext(Unit.Default);
+        _connection.Connected.OnNext(Unit.Default);
+
+        Assert.AreEqual(Window.Status, _view.Shown);
+        Assert.AreEqual("Connecting...", _view.Message);
+    }
+
+    [Test]
+    public void Back_StopsConnectingAndHidesWindow()
+    {
+        _title.JoinClicks.OnNext(Unit.Default);
+        _view.BackClicks.OnNext(Unit.Default);
+
+        CollectionAssert.AreEqual(new[] { "shutdown" }, Log);
+        Assert.AreEqual(Window.None, _view.Shown);
     }
 }

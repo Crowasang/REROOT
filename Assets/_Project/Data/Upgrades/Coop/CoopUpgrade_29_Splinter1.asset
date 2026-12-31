@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: CoopUpgrade_29_Splinter1
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_splinter_1
-  _displayName: Splinter Burst I
-  _description: Felling splashes nearby trees +10%
+  _displayName: Splinters I
+  _description: +10% chance nearby trees fall too
   _icon: {fileID: 21300000, guid: a227bd482f183af4498e701e7fefe186, type: 3}
   _category: 2
   _currency: 0
-  _maxLevel: 2
-  _baseCost: 13000
-  _costGrowth: 2
+  _maxLevel: 3
+  _baseCost: 3300
+  _costGrowth: 1.8
   _effects:
   - _stat: 15
     _modifierType: 0

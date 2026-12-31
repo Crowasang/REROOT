@@ -1,46 +1,43 @@
 using System.Globalization;
 
-// 좁은 칸(목재 표시, 노드 비용)에 들어가게 큰 수를 줄여 쓴다. 100만 미만은 쉼표, 그 위는 1.25M / 1.5B처럼.
-// 소수 둘째 자리 아래는 버린다(1,999,999 → 1.99M). 정확한 값은 툴팁에 그대로 보인다.
+// 골드·목재·가격처럼 크게 자라는 수를 짧게 쓴다. 1,000부터 1.24K / 18.8K / 188K / 1.25M / 1.5B처럼 숫자 세 자리만 보인다.
+// 한 그루씩 오르는 게 보여야 하는 나무 수에는 쓰지 않는다.
 public static class ShortNumber
 {
-    private const long MILLION = 1_000_000L;
-    private const long BILLION = 1_000_000_000L;
-    private const long TRILLION = 1_000_000_000_000L;
+    private const long THOUSAND = 1_000L;
+    private const int SHOWN_DIGITS = 1_000;
+    private static readonly string[] SUFFIXES = { "", "K", "M", "B", "T" };
 
+    /// <summary>가진 양. 안 보이는 자리는 버린다(1,999,999 → 1.99M).</summary>
     public static string Format(long _value)
     {
-        if (_value < 0)
+        return _value < 0 ? "-" + Shorten(-_value, false) : Shorten(_value, false);
+    }
+
+    /// <summary>가격. 안 보이는 자리는 올린다(1,069,200 → 1.07M). 보이는 골드가 가격 이상이면 꼭 살 수 있다.</summary>
+    public static string FormatCost(long _value)
+    {
+        return Shorten(_value, true);
+    }
+
+    private static string Shorten(long _value, bool _isRoundedUp)
+    {
+        // 정수로만 자른다(실수 오차로 1.15M이 1.14M이 되지 않게). 세 자리만 남기고 나머지는 버리거나 올린다.
+        long _step = 1;
+        while (_value / _step >= SHOWN_DIGITS)
         {
-            return "-" + Format(-_value);
+            _step *= 10;
         }
 
-        if (_value < MILLION)
+        long _shown = _isRoundedUp && _value % _step != 0 ? (_value / _step + 1) * _step : _value / _step * _step;
+        long _unit = 1;
+        int _index = 0;
+        while (_index < SUFFIXES.Length - 1 && _shown / _unit >= THOUSAND)
         {
-            return _value.ToString("N0", CultureInfo.InvariantCulture);
+            _unit *= THOUSAND;
+            _index++;
         }
 
-        long _unit;
-        string _suffix;
-        if (_value >= TRILLION)
-        {
-            _unit = TRILLION;
-            _suffix = "T";
-        }
-        else if (_value >= BILLION)
-        {
-            _unit = BILLION;
-            _suffix = "B";
-        }
-        else
-        {
-            _unit = MILLION;
-            _suffix = "M";
-        }
-
-        // 정수 나눗셈으로 소수 둘째 자리까지 자른다(실수 오차로 1.15M이 1.14M이 되지 않게).
-        long _hundredths = _value / (_unit / 100);
-        decimal _shown = _hundredths / 100m;
-        return _shown.ToString("0.##", CultureInfo.InvariantCulture) + _suffix;
+        return ((decimal)_shown / _unit).ToString("0.##", CultureInfo.InvariantCulture) + SUFFIXES[_index];
     }
 }

@@ -12,6 +12,10 @@ public class GrinderOverdriveStepTests
     private const int MAX_LEVELS = 12;
     private const float MAX_STEP = 2.6f;
     private const float MIN_STEP = 1.3f;
+    // 한 카드를 다 사고 다음 카드의 첫 칸(III·IV)이 두 배 가까이 뛰면 분쇄가 남아돌아 나머지 칸이 쓸모없어 보인다(2026-12-31 1인 플레이)
+    private const int LATE_CARD = 2;
+    private const float MAX_LATE_STEP = 2f;
+    private const float MAX_FIRST_LATE_STEP = 1.8f;
 
     [Test]
     public void TotalLevels_StayFew()
@@ -37,6 +41,16 @@ public class GrinderOverdriveStepTests
     }
 
     [Test]
+    public void LateCards_DoNotLeaveGrinderIdle()
+    {
+        UpgradeData[] _cards = LoadCards();
+        float _speed = 1f + _cards.Take(LATE_CARD).Sum(Total);
+        Assert.LessOrEqual((_speed + PerLevel(_cards[LATE_CARD])) / _speed, MAX_FIRST_LATE_STEP);
+        _speed += Total(_cards[LATE_CARD]);
+        Assert.LessOrEqual((_speed + PerLevel(_cards[LATE_CARD + 1])) / _speed, MAX_LATE_STEP);
+    }
+
+    [Test]
     public void NextCard_IsNotCheaperThanLastLevelOfPreviousCard()
     {
         UpgradeData[] _cards = LoadCards();
@@ -46,6 +60,10 @@ public class GrinderOverdriveStepTests
             Assert.GreaterOrEqual(_cards[i].GetCost(0), _previous.GetCost(_previous.MaxLevel - 1), _cards[i].DisplayName);
         }
     }
+
+    private static float PerLevel(UpgradeData _card) => _card.Effects.Single(_effect => _effect.Stat == StatType.GrindSpeed).ValuePerLevel;
+
+    private static float Total(UpgradeData _card) => PerLevel(_card) * _card.MaxLevel;
 
     private static UpgradeData[] LoadCards()
     {

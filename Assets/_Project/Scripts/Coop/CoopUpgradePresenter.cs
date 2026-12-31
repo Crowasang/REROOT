@@ -110,7 +110,8 @@ public sealed class CoopUpgradePresenter : IStartable, IEffectWarmup, IDisposabl
             return;
         }
 
-        if (_localPlayer.Player.CurrentValue == null || _cursor.AreWindowsBlocked.CurrentValue)
+        // ESC 메뉴가 열려 있으면 무시한다(키 설정에서 새 키로 Tab을 누를 수 있게).
+        if (_localPlayer.Player.CurrentValue == null || _cursor.IsMenuOpen.CurrentValue || _cursor.AreWindowsBlocked.CurrentValue)
         {
             return;
         }

@@ -25,7 +25,7 @@ public enum StatType
     CritMultiplier,
     // 쓰지 않음(나무가 한 방이라 두 번 치기를 없앴다). 값이 번호로 저장되므로 지우지 않는다.
     DoubleStrikeChance,
-    // 휘두르기로 나무를 쓰러뜨리면 그 피해의 이 비율만큼 주변 나무에도 준다(0.25 = 25%). Splinter.
+    // 휘두르기로 나무를 쓰러뜨리면 주변 나무도 이 확률로 같은 피해를 받는다(0.25 = 25%). Splinter.
     SplinterDamage,
     // 목재를 갈 때 골드를 두 배로 받을 확률(0~1). Lucky Lumberjack.
     DoubleGoldChance,
@@ -43,19 +43,19 @@ public enum StatType
     FeedSpeed,
     // 쓰지 않음(분쇄기 투입구 제한을 없앴다). 값이 번호로 저장되므로 지우지 않는다.
     HopperCapacity,
-    // 쓰지 않음(운반 드론을 목재 회수로 바꿨다). 값이 번호로 저장되므로 지우지 않는다.
+    // 쓰지 않음(운반 드론). 값이 번호로 저장되므로 지우지 않는다.
     HaulerCount,
     // 쓰지 않음(운반 드론). 지우지 않는다.
     HaulerSpeed,
     // 쓰지 않음(운반 드론). 지우지 않는다.
     HaulerTakeRatio,
-    // 협동: 목재 순간이동(Q) 해금(1 이상이면 쓸 수 있다). 씨앗 강화 Wood Warp.
+    // 쓰지 않음(목재 회수는 WarpShare가 0보다 크면 열린다). 값이 번호로 저장되므로 지우지 않는다.
     WarpUnlock,
-    // 협동: 목재 순간이동 쿨타임(초). 기본값은 CoopSettings.WarpCooldownSeconds. Warp Charge.
+    // 협동: 목재 회수 간격(초). 기본값은 CoopSettings.WarpCooldownSeconds. Fast Delivery.
     WarpCooldown,
-    // 협동: 목재 회수 간격(초). 기본값은 CoopSettings.RecallIntervalSeconds. Root Recall(뿌리 회수).
+    // 쓰지 않음(뿌리 회수는 순간이동과 겹쳐 뺐다). 값이 번호로 저장되므로 지우지 않는다.
     RecallInterval,
-    // 협동: 목재 회수 때 가방에서 가져가는 비율(0~1, 0 = 회수 없음). Root Recall(뿌리 회수).
+    // 쓰지 않음(뿌리 회수). 지우지 않는다.
     RecallRatio,
     // 협동: 파편 연쇄 파도 수(파편으로 쓰러진 나무가 다시 터지는 횟수). 씨앗 강화 Splinter Chain.
     SplinterChain,
@@ -81,4 +81,10 @@ public enum StatType
     GiantAxeWidth,
     // 협동: 나무를 벤 휘두르기에서 황금 통나무가 나올 확률(0~1). 씨앗 강화 Golden Log.
     GoldenLogChance,
+    // 협동: 나무를 벤 휘두르기에서 큰 통나무가 굴러갈 확률(0~1). 골드 강화 Rolling Log.
+    RollingLogChance,
+    // 협동: 그 통나무가 구르는 거리(m). 기본값은 RollingLogSettings.BaseDistance.
+    RollingLogDistance,
+    // 협동: 목재 회수 한 번에 보내는 양(가방 목재에 대한 비율 0~1, 기본 0 = 잠김). 골드 강화 Direct Delivery.
+    WarpShare,
 }

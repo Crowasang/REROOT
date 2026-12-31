@@ -16,11 +16,12 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
     private readonly IGiantAxeImpacts _giantAxe;
     private readonly ICleansingWaveCasts _cleansingWave;
     private readonly IGoldenLogs _goldenLogs;
+    private readonly IRollingLogs _rollingLogs;
     private readonly CompositeDisposable _disposables = new();
 
     public CoopSoundPresenter(IAudioService _audio, IForest _forest, ITeamUpgrades _teamUpgrades,
         ICoopCursor _cursor, ILocalPlayer _localPlayer, IGrindZone _grinder, ICreditsRoll _credits, IGiantAxeImpacts _giantAxe,
-        ICleansingWaveCasts _cleansingWave, IGoldenLogs _goldenLogs)
+        ICleansingWaveCasts _cleansingWave, IGoldenLogs _goldenLogs, IRollingLogs _rollingLogs)
     {
         this._audio = _audio;
         this._forest = _forest;
@@ -32,6 +33,7 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
         this._giantAxe = _giantAxe;
         this._cleansingWave = _cleansingWave;
         this._goldenLogs = _goldenLogs;
+        this._rollingLogs = _rollingLogs;
     }
 
     public void Start()
@@ -69,7 +71,7 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
         _myMovement.Select(_movement => _movement == null ? Observable.Empty<Unit>() : _movement.OnLanded).Switch()
             .Subscribe(_ => _audio.PlaySfx(SoundId.Land)).AddTo(_disposables);
 
-        // 사람·일꾼이 넣든 회수·순간이동이 넣든 넣은 총량이 늘면 투입구에서 소리가 난다.
+        // 사람·일꾼이 넣든 순간이동이 넣든 넣은 총량이 늘면 투입구에서 소리가 난다.
         // 안에 든 양(StoredView)은 갈기가 빠르면 안 늘어서 쓰지 않는다.
         _grinder.FedTotalView.Pairwise().Where(_pair => _pair.Current > _pair.Previous)
             .Subscribe(_ => _audio.PlaySfxAt(SoundId.Feed, _grinder.DropPoint)).AddTo(_disposables);
@@ -78,6 +80,7 @@ public sealed class CoopSoundPresenter : IStartable, IDisposable
         _giantAxe.OnImpact.Subscribe(_lane => _audio.PlaySfxAt(SoundId.GiantAxe, _lane.Origin)).AddTo(_disposables);
         _cleansingWave.OnCast.Subscribe(_center => _audio.PlaySfxAt(SoundId.CleansingWave, _center)).AddTo(_disposables);
 
+        _rollingLogs.OnRoll.Subscribe(_lane => _audio.PlaySfxAt(SoundId.RollingLog, _lane.Origin)).AddTo(_disposables);
         _goldenLogs.OnGoldenLog.Subscribe(_ => _audio.PlaySfx(SoundId.Reward)).AddTo(_disposables);
 
         _teamUpgrades.OnPurchaseResult.Where(_result => _result.IsSuccess)

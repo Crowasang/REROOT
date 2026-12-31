@@ -33,9 +33,10 @@ public class RootLifetimeScope : LifetimeScope
 
         _builder.RegisterInstance(_localizationTable);
 
-        // 설정(저장 대상): 언어, 볼륨, 프레임 제한, 그래픽 품질
+        // 설정(저장 대상): 언어, 볼륨, 프레임 제한, 그래픽 품질, 마우스 감도·시야각, 바꾼 키 등
         _builder.Register<LocalizationService>(Lifetime.Singleton).AsImplementedInterfaces();
         _builder.Register<SettingsService>(Lifetime.Singleton).AsImplementedInterfaces();
+        _builder.Register<KeyBindings>(Lifetime.Singleton).AsImplementedInterfaces();
 
         // 소리: 씬을 넘어 유지되고, 볼륨은 설정에서 받는다. 무엇을 틀지는 씬의 소리 담당(CoopSoundPresenter)이 정한다.
         _builder.RegisterInstance(_soundLibrary);
@@ -46,6 +47,8 @@ public class RootLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<FrameRateLimiter>();
         // 그래픽 품질(해상도 비율·그림자)
         _builder.RegisterEntryPoint<GraphicsQualityApplier>();
+        // 전체 화면·창 모드
+        _builder.RegisterEntryPoint<DisplayModeApplier>();
         // 작업 스레드가 기다리며 헛도는 CPU 줄이기
         _builder.RegisterEntryPoint<WorkerThreadLimiter>();
         // 처음 휘두를 때 끊기지 않게 게임 코드를 미리 컴파일

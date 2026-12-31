@@ -11,6 +11,7 @@ using VContainer;
 public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
 {
     public const string FOREST_FORMAT = "Felled {0}%  ({1} / {2})";
+    public const string CLOSE_FORMAT = "{0} to close";
     public const string TEAM_SEEDS_FORMAT = "Seeds {0}";
 
     [Header("창")]
@@ -28,6 +29,9 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
     [SerializeField] private UpgradeCardGrid _cards;
     [Tooltip("숲 전체 중 벤 나무 %")]
     [SerializeField] private TMP_Text _forestProgressText;
+
+    [Tooltip("닫는 키 안내")]
+    [SerializeField] private TMP_Text _hintText;
 
     [Header("입력")]
     [SerializeField] private InputAction _toggleAction = new("ToggleUpgrades", InputActionType.Button, "<Keyboard>/tab");
@@ -47,7 +51,7 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
     public Observable<UpgradeData> OnNodeClicked => _cards.OnBuyRequested;
 
     [Inject]
-    public void Construct(ILocalizationService _localization)
+    public void Construct(ILocalizationService _localization, IKeyBindings _keys)
     {
         this._localization = _localization;
         LocalizedText.BindAll(this, _localization);
@@ -57,6 +61,9 @@ public class CoopUpgradePanel : MonoBehaviour, ICoopUpgradeView
             RefreshTeamSeedsText();
             RefreshForestText();
         }).AddTo(this);
+        _keys.Version.Subscribe(_ => _toggleAction.ApplyBindingOverride(0, _keys.PathOf(KeyAction.Upgrades))).AddTo(this);
+        _keys.Version.CombineLatest(_localization.Language, (_, _) => KeyLabel.Of(_keys, KeyAction.Upgrades))
+            .Subscribe(_key => _hintText.text = _localization.Format(CLOSE_FORMAT, _key)).AddTo(this);
     }
 
     private void OnEnable()

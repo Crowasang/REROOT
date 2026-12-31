@@ -4,13 +4,11 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 메뉴 REROOT/Coop/Build Warp Slot · Build Giant Axe Slot · Build Cleansing Wave Slot: 열린 CoopScene의 HUD 왼쪽 아래 줄(SkillSlots)에
-// 스킬 칸(목재 순간이동 Q, 길을 여는 도끼 우클릭, 정화의 물결 R)을 만들고 CoopLifetimeScope에 연결한다. 안 산 스킬 칸은 꺼져 있어 자리를 차지하지 않는다. 옛 "Q Warp" 글자(WarpText)는 지운다. 다시 돌리면 칸을 새로 만든다. 씬 저장은 직접 한다.
+// 메뉴 REROOT/Coop/Build Giant Axe Slot · Build Cleansing Wave Slot: 열린 CoopScene의 HUD 왼쪽 아래 줄(SkillSlots)에
+// 스킬 칸(길을 여는 도끼 우클릭, 정화의 물결 R)을 만들고 CoopLifetimeScope에 연결한다. 안 산 스킬 칸은 꺼져 있어 자리를 차지하지 않는다. 옛 "Q Warp" 글자(WarpText)는 지운다. 다시 돌리면 칸을 새로 만든다. 씬 저장은 직접 한다.
 public static class WarpSlotBuilder
 {
-    private const string SLOT_NAME = "WarpSlot";
     private const string OLD_TEXT_NAME = "WarpText";
-    private const string ICON_PATH = "Assets/_Project/Art/Varco/Icons/Icon_41_WoodWarp.png";
     private const string ROW_NAME = "SkillSlots";
     private const string AXE_SLOT_NAME = "GiantAxeSlot";
     private const string AXE_ICON_PATH = "Assets/_Project/Art/Varco/Icons/Icon_20_TitanEdge.png";
@@ -21,18 +19,12 @@ public static class WarpSlotBuilder
     private const float SLOT_SPACING = 16f;
 
     // 왼쪽부터 놓는 순서
-    private static readonly string[] SLOT_ORDER = { SLOT_NAME, AXE_SLOT_NAME, WAVE_SLOT_NAME };
+    private static readonly string[] SLOT_ORDER = { AXE_SLOT_NAME, WAVE_SLOT_NAME };
     private static readonly Vector2 ROW_POSITION = new(40f, 30f);
     private static readonly Color FRAME_COLOR = new(0f, 0f, 0f, 0.45f);
     private static readonly Color SHADE_COLOR = new(0f, 0f, 0f, 0.65f);
     private static readonly Color TEXT_COLOR = new(0.95f, 0.94f, 0.88f);
     private static readonly Color KEY_COLOR = new(0.95f, 0.78f, 0.4f);
-
-    [MenuItem("REROOT/Coop/Build Warp Slot")]
-    public static void Build()
-    {
-        BuildSlot(SLOT_NAME, "Q", ICON_PATH, "_warpSlotView");
-    }
 
     [MenuItem("REROOT/Coop/Build Cleansing Wave Slot")]
     public static void BuildCleansingWave()
@@ -140,6 +132,7 @@ public static class WarpSlotBuilder
         TMP_Text _key = EditorUiFactory.CreateText("Key", _slot.transform, _keyLabel, _font, 26f, KEY_COLOR, false);
         _key.fontStyle = FontStyles.Bold;
         _key.alignment = TextAlignmentOptions.BottomRight;
+        FitKey(_key);
         RectTransform _keyRect = _key.rectTransform;
         EditorUiFactory.Stretch(_keyRect);
         _keyRect.offsetMax = new Vector2(-6f, 0f);
@@ -150,11 +143,21 @@ public static class WarpSlotBuilder
         _serialized.FindProperty("_slot").objectReferenceValue = _slot;
         _serialized.FindProperty("_shadeImage").objectReferenceValue = _shade;
         _serialized.FindProperty("_secondsText").objectReferenceValue = _seconds;
+        _serialized.FindProperty("_keyText").objectReferenceValue = _key;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
 
         _seconds.gameObject.SetActive(false);
         _slot.SetActive(false);
         return _view;
+    }
+
+    /// <summary>바꾼 키 이름이 길어도(Backspace) 칸 안 한 줄에 들어가게 줄인다.</summary>
+    public static void FitKey(TMP_Text _key)
+    {
+        _key.textWrappingMode = TextWrappingModes.NoWrap;
+        _key.enableAutoSizing = true;
+        _key.fontSizeMin = 12f;
+        _key.fontSizeMax = 26f;
     }
 
     private static Image CreateInsetImage(string _name, Transform _parent, Sprite _sprite, Color _color)
