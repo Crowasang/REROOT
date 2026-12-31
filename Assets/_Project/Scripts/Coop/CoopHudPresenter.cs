@@ -1,5 +1,6 @@
 using System;
 using R3;
+using Unity.Netcode;
 using VContainer.Unity;
 
 // 협동 HUD와 데이터를 잇는다. 팀 돈, 내 가방, 내 플레이어가 분쇄기 범위에 있는지를 뷰에 전한다.
@@ -13,10 +14,11 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
     private readonly IGrindZone _grindZone;
     private readonly ICoopRun _run;
     private readonly IGoldenLogs _goldenLogs;
+    private readonly NetworkManager _networkManager;
     private readonly CompositeDisposable _disposables = new();
 
     public CoopHudPresenter(ICoopHudView _view, ITeamMoney _teamMoney, ILocalPlayer _localPlayer, IGrindZone _grindZone, ICoopRun _run,
-        IGoldenLogs _goldenLogs)
+        IGoldenLogs _goldenLogs, NetworkManager _networkManager)
     {
         this._view = _view;
         this._teamMoney = _teamMoney;
@@ -24,6 +26,7 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
         this._grindZone = _grindZone;
         this._run = _run;
         this._goldenLogs = _goldenLogs;
+        this._networkManager = _networkManager;
     }
 
     /// <summary>HUD를 보일지. 내 플레이어가 있고 씨앗 심기 연출·크레딧(Planting)이 아닐 때만 보인다(엔딩 뒤 계속하기에서는 다시 보인다).</summary>
@@ -52,6 +55,10 @@ public sealed class CoopHudPresenter : IStartable, IDisposable
             .Switch()
             .ThrottleLastFrame(1)
             .Subscribe(_bag => _view.SetBackpack(_bag.Item1, _bag.Item2))
+            .AddTo(_disposables);
+
+        // 가방 밑 목재 회수 막대: 다음에 보낼 때까지 차오른다.
+        CooldownSlotBinding.Bind((_isVisible, _, _left) => _view.SetRecallBar(_isVisible, 1f - _left), _localPlayer, _player => _player.Warp, _networkManager)
             .AddTo(_disposables);
 
         _localPlayer.Player

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: SeedUpgrade_23_ChainReaction2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_chain_reaction_2
-  _displayName: Chain Collapse II
-  _description: Splinter chain +2 bursts, splinter +100%
+  _displayName: Splinter Chain II
+  _description: Splinters +2 rounds, chance +100%
   _icon: {fileID: 21300000, guid: eacd8113c216205469e2fb430241a851, type: 3}
   _category: 0
   _currency: 1

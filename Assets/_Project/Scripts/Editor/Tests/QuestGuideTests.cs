@@ -25,7 +25,7 @@ public class QuestGuideTests
     {
         Quest _quest = QuestGuide.Pick(true, false, STEPS, 0, 2).Value;
 
-        Assert.AreEqual(QuestKey.MouseLeft, _quest.Key);
+        Assert.AreEqual(QuestKey.Chop, _quest.Key);
         Assert.AreEqual("fell", _quest.Text);
         Assert.AreEqual(2, _quest.Progress);
         Assert.AreEqual(3, _quest.Target);
@@ -38,7 +38,7 @@ public class QuestGuideTests
         Quest _before = QuestGuide.Pick(true, false, STEPS, 1, 5).Value;
         Quest _after = QuestGuide.Pick(true, true, STEPS, 1, 5).Value;
 
-        Assert.AreEqual(QuestKey.MouseLeft, _before.Key);
+        Assert.AreEqual(QuestKey.Chop, _before.Key);
         Assert.IsFalse(_before.HasCount);
         Assert.AreEqual(QuestKey.Interact, _after.Key);
         Assert.AreEqual(5, _after.Progress);

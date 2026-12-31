@@ -166,7 +166,7 @@ public class UpgradeCardView : MonoBehaviour
         _costText.gameObject.SetActive(!IsLocked);
 
         bool _isMaxed = State == UpgradeNodeState.Maxed;
-        _costText.text = _isMaxed ? "MAX" : ShortNumber.Format(NextCost);
+        _costText.text = _isMaxed ? "MAX" : ShortNumber.FormatCost(NextCost);
         _costText.color = _isMaxed ? _maxedColor : _canAfford ? _costColor : _notEnoughCostColor;
 
         _border.color = _isSelected ? _selectedColor

@@ -2,41 +2,34 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 
-// 마지막 강화(정화의 물결)와 목재 회수의 실제 값. 나머지 값의 규칙은 UpgradeTierPriceTests가 지킨다.
+// 마지막 강화(정화의 물결)의 실제 값과 목재를 옮기는 강화. 나머지 값의 규칙은 UpgradeTierPriceTests가 지킨다.
 public class LateUpgradePriceTests
 {
     private const string CATALOG_PATH = "Assets/_Project/Data/Upgrades/UpgradeCatalog_02_Coop.asset";
     private const string WAVE_ID = "coop_cleansing_wave";
-    // 물결만 모아서 일찍 끝내는 지름길이 이득이 되지 않는 값(다음으로 비싼 칸의 배수)
-    private const long WAVE_TIMES = 2;
-    // 회수가 이보다 잦으면 가방 크기가 뜻이 없어져 Giant Pack을 사도 빨라지지 않는다
-    private const float MIN_RECALL_SECONDS = 5f;
-    private const string SETTINGS_PATH = "Assets/_Project/Data/Coop/CoopSettings_01_Default.asset";
+    // 마지막 강화라 가장 비싸지만, 앞 칸보다 갑자기 뛰지는 않는다(다음으로 비싼 칸의 배수)
+    private const float MAX_WAVE_TIMES = 1.5f;
 
     [Test]
-    public void CleansingWave_CostsFarMoreThanAnyOtherLevel()
+    public void CleansingWave_IsTheMostExpensive_WithoutASuddenJump()
     {
         UpgradeData[] _gold = LoadGoldUpgrades();
         long _next = _gold.Where(_upgrade => _upgrade.Id != WAVE_ID).Max(LastCost);
-        Assert.GreaterOrEqual(_gold.Single(_upgrade => _upgrade.Id == WAVE_ID).GetCost(0), _next * WAVE_TIMES);
+        long _wave = _gold.Single(_upgrade => _upgrade.Id == WAVE_ID).GetCost(0);
+        Assert.GreaterOrEqual(_wave, _next);
+        Assert.LessOrEqual((float)_wave / _next, MAX_WAVE_TIMES);
     }
 
+    // 목재 회수와 하는 일이 겹쳐 뿌리 회수 카드는 뺐다. 목재 회수는 남는다.
     [Test]
-    public void Recall_AllUpgrades_KeepsBackpackMeaningful()
+    public void Catalog_CarriesWoodByWarpOnly()
     {
         UpgradeCatalog _catalog = AssetDatabase.LoadAssetAtPath<UpgradeCatalog>(CATALOG_PATH);
-        CoopSettings _settings = AssetDatabase.LoadAssetAtPath<CoopSettings>(SETTINGS_PATH);
-        float _flat = 0f;
-        float _percent = 0f;
-        foreach (UpgradeData _upgrade in _catalog.Upgrades)
-        {
-            foreach (UpgradeEffect _effect in _upgrade.Effects.Where(_effect => _effect.Stat == StatType.RecallInterval))
-            {
-                if (_effect.ModifierType == StatModifierType.Flat) _flat += _effect.ValuePerLevel * _upgrade.MaxLevel;
-                else _percent += _effect.ValuePerLevel * _upgrade.MaxLevel;
-            }
-        }
-        Assert.GreaterOrEqual((_settings.RecallIntervalSeconds + _flat) * (1f + _percent), MIN_RECALL_SECONDS);
+        StatType[] _stats = _catalog.Upgrades.SelectMany(_upgrade => _upgrade.Effects).Select(_effect => _effect.Stat).ToArray();
+
+        CollectionAssert.DoesNotContain(_stats, StatType.RecallRatio);
+        CollectionAssert.DoesNotContain(_stats, StatType.RecallInterval);
+        CollectionAssert.Contains(_stats, StatType.WarpShare);
     }
 
     private static long LastCost(UpgradeData _upgrade) => _upgrade.GetCost(_upgrade.MaxLevel - 1);

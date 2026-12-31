@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// 서버 일꾼 명단과 나무 예약. 목재 보상(WoodChunkSpawner)·뿌리 회수(WoodRecaller)·판 초기화(CoopRunSync)가 쓴다.
+// 서버 일꾼 명단과 나무 예약. 목재 보상(WoodChunkSpawner)·판 초기화(CoopRunSync)가 쓴다.
 public interface ICrewRoster
 {
     IReadOnlyList<ICrewMember> Members { get; }

@@ -24,22 +24,21 @@ MonoBehaviour:
   _chunkLaunchUp: 3
   _feedWoodPerSecond: 10
   _feedEmptySeconds: 4
-  _grindWoodPerSecond: 6
+  _grindWoodPerSecond: 7
   _grindSpeedByPlayers:
   - 1
-  - 1.4
-  - 1.85
-  - 2.5
+  - 2.4
+  - 3.7
+  - 5.3
   _feedFlightSeconds: 0.6
   _moneyPerWood: 1
   _goldByPlayers:
-  - 1.1
-  - 1
-  - 0.7
-  - 0.6
+  - 0.36
+  - 0.16
+  - 0.12
+  - 0.095
   _grindRange: 7
-  _recallIntervalSeconds: 30
-  _warpCooldownSeconds: 30
+  _warpCooldownSeconds: 10
   _maxEyeDistance: 3
   _eyeLagSeconds: 0.2
   _hitRateTolerance: 0.8

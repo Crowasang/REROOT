@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: CoopUpgrade_05_RoomyPack2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_roomy_pack_2
-  _displayName: Large Pack II
-  _description: Backpack +100%
+  _displayName: Big Backpack II
+  _description: Backpack +300%
   _icon: {fileID: 21300000, guid: 25dd57b72aaa3e9408620f84c7895f43, type: 3}
   _category: 3
   _currency: 0
   _maxLevel: 3
-  _baseCost: 2000
-  _costGrowth: 2.2
+  _baseCost: 700
+  _costGrowth: 1.8
   _effects:
   - _stat: 19
     _modifierType: 0
-    _valuePerLevel: 100
+    _valuePerLevel: 300
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: 7e2ce28822bd4056abc55d80ac4149a0, type: 2}

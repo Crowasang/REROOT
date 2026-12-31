@@ -45,10 +45,11 @@ public class ForestMapPanel : MonoBehaviour, IForestMapView
     public Observable<int> OnZoomRequested => _onZoomRequested;
 
     [Inject]
-    public void Construct(ILocalizationService _localization)
+    public void Construct(ILocalizationService _localization, IKeyBindings _keys)
     {
         this._localization = _localization;
         LocalizedText.BindAll(this, _localization);
+        _keys.Version.Subscribe(_ => _toggleAction.ApplyBindingOverride(0, _keys.PathOf(KeyAction.Map))).AddTo(this);
     }
 
     private void OnEnable()

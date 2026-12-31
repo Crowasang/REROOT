@@ -6,10 +6,11 @@ using UnityEngine;
 using VContainer;
 
 // 화면 위 가운데 퀘스트 칸(메뉴 REROOT/Coop/Build Quest Bar가 만든다). 칸 너비는 글자 길이를 따라간다.
-// 키는 키보드 키 모양 안 글자로, 마우스 왼쪽은 그림으로 보인다.
+// 키는 키보드 키 모양 안 글자로, 마우스 왼쪽은 그림으로 보인다. 설정에서 바꾼 키(IKeyBindings)를 그대로 적는다.
 public class QuestBarView : MonoBehaviour, IQuestBarView
 {
     public const string COUNT_FORMAT = "{0} ({1}/{2})";
+    private const string LEFT_CLICK = "<Mouse>/leftButton";
     public const string REWARD_FORMAT = "+{0} gold";
 
     [SerializeField] private RectTransform _bar;
@@ -27,16 +28,18 @@ public class QuestBarView : MonoBehaviour, IQuestBarView
     [SerializeField, Min(0.05f)] private float _punchSeconds = 0.3f;
 
     private ILocalizationService _localization;
+    private IKeyBindings _keys;
     private IDisposable _languageSubscription;
     private Quest? _quest;
     private long _earned;
 
     [Inject]
-    public void Construct(ILocalizationService _localization)
+    public void Construct(ILocalizationService _localization, IKeyBindings _keys)
     {
+        this._keys = _keys;
         this._localization = _localization;
-        // 언어가 바뀌면 다시 번역해 그린다.
-        _languageSubscription = _localization.Language.Subscribe(_ => Refresh());
+        // 언어나 키가 바뀌면 다시 그린다.
+        _languageSubscription = _localization.Language.CombineLatest(_keys.Version, (_, _) => Unit.Default).Subscribe(_ => Refresh());
     }
 
     public void Show(Quest _quest)
@@ -85,22 +88,23 @@ public class QuestBarView : MonoBehaviour, IQuestBarView
         }
 
         Quest _current = _quest.Value;
-        bool _isMouse = _current.Key == QuestKey.MouseLeft;
+        bool _isMouse = _current.Key == QuestKey.Chop && _keys.PathOf(KeyAction.Chop) == LEFT_CLICK;
         _mouseIcon.SetActive(_isMouse);
         _keyCap.SetActive(!_isMouse);
-        _keyText.text = KeyLabel(_current.Key);
+        _keyText.text = LabelOf(_current.Key);
         string _task = _localization.Text(_current.Text);
         _taskText.text = _current.HasCount ? string.Format(COUNT_FORMAT, _task, _current.Progress, _current.Target) : _task;
     }
 
-    private static string KeyLabel(QuestKey _key)
+    private string LabelOf(QuestKey _key)
     {
         return _key switch
         {
-            QuestKey.Move => "WASD",
-            QuestKey.Interact => "E",
-            QuestKey.Upgrades => "Tab",
-            QuestKey.Map => "M",
+            QuestKey.Move => KeyLabel.Move(_keys),
+            QuestKey.Chop => KeyLabel.Of(_keys, KeyAction.Chop),
+            QuestKey.Interact => KeyLabel.Of(_keys, KeyAction.Interact),
+            QuestKey.Upgrades => KeyLabel.Of(_keys, KeyAction.Upgrades),
+            QuestKey.Map => KeyLabel.Of(_keys, KeyAction.Map),
             _ => string.Empty,
         };
     }

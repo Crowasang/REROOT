@@ -86,14 +86,16 @@ public class CoopLifetimeScope : LifetimeScope
     [SerializeField] private GiantAxeSettings _giantAxeSettings;
     [Tooltip("길을 여는 도끼 연출(SkillEffects 아래)")]
     [SerializeField] private GiantAxeView _giantAxeView;
+    [Tooltip("굴러가는 통나무 수치(Data/Coop/RollingLogSettings_01_Default)")]
+    [SerializeField] private RollingLogSettings _rollingLogSettings;
+    [Tooltip("굴러가는 통나무 연출(SkillEffects 아래)")]
+    [SerializeField] private RollingLogView _rollingLogView;
     [Tooltip("도끼 단계별 손에 드는 모델")]
     [SerializeField] private AxeSkinSettings _axeSkinSettings;
     [Tooltip("운반 드론 프리팹. _injectedPrefabs와 NetworkManager 프리팹 목록에도 들어 있어야 한다.")]
 
     [Header("UI")]
     [SerializeField] private CoopHud _coopHud;
-    [Tooltip("목재 순간이동(Q) 칸(HUD 왼쪽 아래 모서리)")]
-    [SerializeField] private WarpSlotView _warpSlotView;
     [Tooltip("정화의 물결(R) 칸. REROOT/Coop/Build Cleansing Wave Slot이 만들고 연결한다.")]
     [SerializeField] private WarpSlotView _cleansingWaveSlotView;
     [Tooltip("길을 여는 도끼(우클릭) 칸. REROOT/Coop/Build Giant Axe Slot이 만들고 연결한다.")]
@@ -197,6 +199,13 @@ public class CoopLifetimeScope : LifetimeScope
                 "Data/Coop/CleansingWaveSettings_01_Default와 SkillEffects 아래 고리를 넣고, 메뉴 REROOT/Coop/Build Cleansing Wave Slot을 실행한다.");
         }
 
+        if (_rollingLogSettings == null || _rollingLogView == null)
+        {
+            throw new System.InvalidOperationException(
+                "[CoopLifetimeScope] 굴러가는 통나무 연결이 비어 있다(_rollingLogSettings, _rollingLogView). " +
+                "Data/Coop/RollingLogSettings_01_Default와 SkillEffects 아래 RollingLog를 넣는다.");
+        }
+
         if (_giantAxeSettings == null || _giantAxeView == null || _giantAxeSlotView == null)
         {
             throw new System.InvalidOperationException(
@@ -251,6 +260,10 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.Register<SplinterSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.Register<LightningSkill>(Lifetime.Singleton).As<ISwingSkill>();
         _builder.Register<GoldenLogSkill>(Lifetime.Singleton).As<ISwingSkill>();
+        _builder.RegisterInstance(_rollingLogSettings);
+        _builder.Register<RollingLogSkill>(Lifetime.Singleton).As<ISwingSkill>();
+        _builder.RegisterComponent(_rollingLogView).AsSelf().As<IRollingLogs>();
+        _builder.RegisterBuildCallback(_container => _container.Resolve<RollingLogView>());
         _builder.RegisterComponent(_skillEffects).AsSelf().As<IEffectWarmup>().As<IGoldenLogs>();
         _builder.RegisterComponent(_cleansingWaveRing).AsSelf().As<ICleansingWaveCasts>();
         _builder.RegisterBuildCallback(_container => _container.Resolve<CleansingWaveRingView>());
@@ -264,9 +277,8 @@ public class CoopLifetimeScope : LifetimeScope
         // 목재
         _builder.RegisterEntryPoint<WoodChunkSpawner>().WithParameter(_woodChunkPrefab).As<IWoodChunkSpawner>();
 
-        // 분쇄기·목재 회수(회수는 서버만 한다)
+        // 분쇄기
         _builder.RegisterComponent(_grinderMachine).As<IGrindZone>();
-        _builder.RegisterEntryPoint<WoodRecaller>();
 
         // 플레이어
         _builder.Register<LocalPlayerRegistry>(Lifetime.Singleton).AsSelf().AsImplementedInterfaces();
@@ -306,7 +318,6 @@ public class CoopLifetimeScope : LifetimeScope
 
         // 뷰
         _builder.RegisterComponent(_coopHud).As<ICoopHudView>().As<ITreeCountView>();
-        _builder.RegisterComponent(_warpSlotView).As<IWarpSlotView>();
         _builder.RegisterComponent(_relicHudView).As<IRelicHudView>();
         _builder.RegisterComponent(_questBarView).As<IQuestBarView>();
         _builder.RegisterComponent(_leavePanel).As<ILeaveView>();
@@ -315,11 +326,11 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterComponent(_creditsView).As<ICreditsView>();
         _builder.RegisterComponent(_screenFade).As<IScreenFadeView>();
         _builder.RegisterComponent(_settingsPanel).As<ISettingsView>();
+        _builder.RegisterComponent(_settingsPanel.KeyPanel).As<IKeyBindingView>();
 
         // 흐름
         _builder.RegisterEntryPoint<CoopHudPresenter>();
-        _builder.RegisterEntryPoint<WarpSlotPresenter>();
-        // 스킬 칸 뷰는 순간이동 칸과 같은 형식이라 이 발표자에만 따로 넘긴다.
+        // 스킬 칸 뷰는 형식이 같아서 발표자마다 자기 칸을 따로 넘긴다.
         _builder.RegisterEntryPoint<CleansingWaveSlotPresenter>().WithParameter<IWarpSlotView>(_cleansingWaveSlotView);
         _builder.RegisterEntryPoint<GiantAxeSlotPresenter>().WithParameter<IWarpSlotView>(_giantAxeSlotView);
         _builder.RegisterEntryPoint<QuestPresenter>();
@@ -330,11 +341,14 @@ public class CoopLifetimeScope : LifetimeScope
         _builder.RegisterEntryPoint<LogPullPresenter>();
         _builder.Register<FontWarmup>(Lifetime.Singleton).As<IEffectWarmup>().WithParameter(_uiFont);
         _builder.RegisterEntryPoint<HitFeelPresenter>();
+        _builder.RegisterEntryPoint<FieldOfViewPresenter>();
+        _builder.RegisterEntryPoint<BrightnessPresenter>();
         // 맞은 나무 번쩍임·흔들림(맞은 시각만 적고 셰이더가 그린다)
         _builder.RegisterEntryPoint<TreeHitReactor>();
         _builder.RegisterEntryPoint<CoopCursorLock>().As<ICoopCursor>();
         _builder.RegisterEntryPoint<LeavePresenter>();
         _builder.RegisterEntryPoint<SettingsPresenter>();
+        _builder.RegisterEntryPoint<KeyBindingPresenter>();
         _builder.RegisterEntryPoint<CoopSoundPresenter>();
         _builder.RegisterEntryPoint<CoopUpgradePresenter>().As<IEffectWarmup>();
         _builder.RegisterEntryPoint<RelicHudPresenter>();

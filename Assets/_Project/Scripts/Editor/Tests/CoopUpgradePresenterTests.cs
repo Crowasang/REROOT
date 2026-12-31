@@ -235,6 +235,18 @@ public class CoopUpgradePresenterTests
         }
     }
 
+    // 키 설정에서 새 키로 Tab을 누를 수 있어야 한다.
+    [Test]
+    public void MenuOpen_TabDoesNotOpen()
+    {
+        _cursor.MenuOpen.Value = true;
+
+        Open();
+
+        Assert.IsFalse(_view.IsVisible);
+        Assert.IsTrue(_cursor.Locked.Value);
+    }
+
     [Test]
     public void WindowsBlocked_TabDoesNotOpen()
     {

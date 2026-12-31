@@ -148,6 +148,7 @@ public sealed class SaveService : ISaveService, IInitializable, IDisposable
         // 3 → 4: 협동 세계 기록이 새로 생겼다. 없으면 빈 세계로 시작한다.
         // 4 → 5: 익힌 조작이 새로 생겼다. 없으면 안내를 한 번 더 보여 준다.
         // 5 → 6: 프레임 제한·그래픽 품질이 새로 생겼다. 없으면 기본값(60, 자동)을 쓴다.
+        // 6 → 7: 전체 음량·마우스 감도·시야각 등이 새로 생겼다. 없으면 기본값(지금까지와 같은 화면)을 쓴다.
         _data.CoopWorld ??= new CoopWorldData();
         _data.CoopWorld.UpgradeLevels ??= new Dictionary<string, int>();
         _data.Version = SaveData.CURRENT_VERSION;

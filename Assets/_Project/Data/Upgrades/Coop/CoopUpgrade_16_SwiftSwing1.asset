@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: CoopUpgrade_16_SwiftSwing1
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_swift_swing_1
-  _displayName: Gale Swing I
-  _description: +15% swing speed
+  _displayName: Light Handle I
+  _description: +8% swing speed
   _icon: {fileID: 21300000, guid: 21537fb1f0797c6459e2cde50dd8d515, type: 3}
   _category: 1
   _currency: 0
   _maxLevel: 3
-  _baseCost: 330
-  _costGrowth: 2.2
+  _baseCost: 160
+  _costGrowth: 1.8
   _effects:
   - _stat: 2
     _modifierType: 1
-    _valuePerLevel: 0.15
+    _valuePerLevel: 0.08
     _startLevel: 0
   _prerequisites: []
   _requiredRelics: 0

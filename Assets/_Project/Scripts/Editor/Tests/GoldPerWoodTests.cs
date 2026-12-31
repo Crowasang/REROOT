@@ -34,10 +34,10 @@ public class GoldPerWoodTests
     }
 
     // 강화까지 더한 목재당 골드(기본 1 + 4)에 인원 배율을 곱한다.
-    [TestCase(1, 5.5f)]
-    [TestCase(2, 5f)]
-    [TestCase(3, 3.5f)]
-    [TestCase(4, 3f)]
+    [TestCase(1, 1.8f)]
+    [TestCase(2, 0.8f)]
+    [TestCase(3, 0.6f)]
+    [TestCase(4, 0.475f)]
     public void Evaluate_ScalesByPlayers(int _players, float _expected)
         => Assert.AreEqual(_expected, GoldPerWood.Evaluate(_stats, _settings, _players), 0.001f);
 }

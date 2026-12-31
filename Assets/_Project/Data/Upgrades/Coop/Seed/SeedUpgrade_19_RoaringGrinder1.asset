@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SeedUpgrade_19_RoaringGrinder1
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_roaring_grinder_1
-  _displayName: Roaring Grinder I
+  _displayName: Strong Motor I
   _description: Grinds 50% faster
   _icon: {fileID: 21300000, guid: aa877b9c9e04b2f4e95dfef4c5812d52, type: 3}
   _category: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   _effects:
   - _stat: 20
     _modifierType: 0
-    _valuePerLevel: 3
+    _valuePerLevel: 3.5
     _startLevel: 0
   _prerequisites: []
   _requiredRelics: 0

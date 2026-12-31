@@ -1,21 +1,24 @@
 using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using R3;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using VContainer;
 
-// 목재 순간이동(Q). 씨앗 강화(WarpUnlock)로 열리면, Q를 눌러 가방 목재를 분쇄기가 받을 수 있는 만큼 바로 넣는다.
-// 판정은 서버만 한다. 대기 시간이 끝나는 서버 시각과 열림 여부는 NetworkVariable로 모두에게 보인다(HUD가 남은 초를 그린다).
-// 풀에서 다시 꺼내 쓰므로 입력은 CoopPlayer가 스폰마다 Bind/Unbind 한다.
+// 목재 회수(누르지 않는 스킬). 골드 강화로 비율(WarpShare)이 0보다 커지면 열리고, 서버가 일정 시간(WarpCooldown)마다 가방 최대치의 그 비율만큼을(든 양까지만) 분쇄기로 보낸다.
+// 다음에 보낼 시각만 그 플레이어에게 알려, HUD의 가방 글자 밑 얇은 막대가 차오르게 한다(CoopHudPresenter). 누르는 스킬이 아니라 스킬 칸은 없다.
 [RequireComponent(typeof(PlayerBackpack))]
 public class PlayerWarp : NetworkBehaviour, ICooldownSkill
 {
-    private readonly NetworkVariable<bool> _isUnlocked = new();
-    private readonly NetworkVariable<double> _readyAt = new();
+    // 간격이 0이 되어도 매 프레임 보내지 않는다.
+    private const float MIN_SECONDS = 1f;
+
+    // 막대는 자기 화면에만 있으므로 그 플레이어에게만 보낸다. 열림보다 시각이 먼저 닿게 이 순서로 둔다.
+    private readonly NetworkVariable<double> _nextAt = new(0d, NetworkVariableReadPermission.Owner);
+    private readonly NetworkVariable<bool> _isUnlocked = new(false, NetworkVariableReadPermission.Owner);
+    private readonly ReactiveProperty<double> _nextAtView = new(0d);
     private readonly ReactiveProperty<bool> _isUnlockedView = new(false);
-    private readonly ReactiveProperty<double> _readyAtView = new(0d);
-    private readonly Cooldown _cooldown = new();
 
     private PlayerBackpack _backpack;
     private IStatService _stats;
@@ -23,10 +26,12 @@ public class PlayerWarp : NetworkBehaviour, ICooldownSkill
     private CoopSettings _settings;
     private SkillEffects _effects;
     private IDisposable _statsSubscription;
-    private InputAction _warpAction;
+    private CancellationTokenSource _deliverCts;
 
     public ReadOnlyReactiveProperty<bool> IsUnlockedView => _isUnlockedView;
-    public ReadOnlyReactiveProperty<double> ReadyAtView => _readyAtView;
+
+    /// <summary>다음에 목재를 보낼 서버 시각.</summary>
+    public ReadOnlyReactiveProperty<double> ReadyAtView => _nextAtView;
 
     private void Awake()
     {
@@ -44,107 +49,41 @@ public class PlayerWarp : NetworkBehaviour, ICooldownSkill
 
     public override void OnNetworkSpawn()
     {
+        _nextAt.OnValueChanged += HandleNextAtChanged;
         _isUnlocked.OnValueChanged += HandleUnlockedChanged;
-        _readyAt.OnValueChanged += HandleReadyAtChanged;
 
         if (IsServer)
         {
-            // 풀에서 다시 꺼낸 플레이어도 바로 쓸 수 있게 시작한다.
-            _cooldown.Start(0d, 0f);
-            _readyAt.Value = 0d;
-            WriteUnlocked();
+            StartOrStop();
             _statsSubscription?.Dispose();
-            _statsSubscription = _stats.OnChanged.Subscribe(_ => WriteUnlocked());
+            _statsSubscription = _stats.OnChanged.Subscribe(_ => StartOrStop());
         }
 
+        _nextAtView.Value = _nextAt.Value;
         _isUnlockedView.Value = _isUnlocked.Value;
-        _readyAtView.Value = _readyAt.Value;
     }
 
     public override void OnNetworkDespawn()
     {
+        _nextAt.OnValueChanged -= HandleNextAtChanged;
         _isUnlocked.OnValueChanged -= HandleUnlockedChanged;
-        _readyAt.OnValueChanged -= HandleReadyAtChanged;
         _statsSubscription?.Dispose();
         _statsSubscription = null;
-        Unbind();
+        StopDelivering();
     }
 
     public override void OnDestroy()
     {
-        Unbind();
+        StopDelivering();
         _statsSubscription?.Dispose();
+        _nextAtView.Dispose();
         _isUnlockedView.Dispose();
-        _readyAtView.Dispose();
         base.OnDestroy();
     }
 
-    /// <summary>내 플레이어일 때 Warp 액션을 받기 시작한다.</summary>
-    public void Bind(InputAction _warpAction)
+    private void HandleNextAtChanged(double _previous, double _current)
     {
-        Unbind();
-        this._warpAction = _warpAction;
-        _warpAction.performed += HandleWarp;
-    }
-
-    public void Unbind()
-    {
-        if (_warpAction == null)
-        {
-            return;
-        }
-
-        _warpAction.performed -= HandleWarp;
-        _warpAction = null;
-    }
-
-    // 커서가 잠겨 있을 때(메뉴가 닫혀 있을 때)만 보낸다. 열림·대기 시간 검사는 서버가 다시 한다.
-    private void HandleWarp(InputAction.CallbackContext _context)
-    {
-        if (Cursor.lockState != CursorLockMode.Locked || !_isUnlocked.Value)
-        {
-            return;
-        }
-
-        WarpServerRpc();
-    }
-
-    [Rpc(SendTo.Server)]
-    private void WarpServerRpc(RpcParams _rpcParams = default)
-    {
-        if (_rpcParams.Receive.SenderClientId != OwnerClientId || !_isUnlocked.Value)
-        {
-            return;
-        }
-
-        double _now = NetworkManager.ServerTime.Time;
-        if (!_cooldown.IsReady(_now))
-        {
-            return;
-        }
-
-        // 분쇄기가 받을 수 있는 만큼만 꺼낸다. 넘치는 목재는 가방에 남는다. 하나도 못 넣었으면 대기 시간을 쓰지 않는다.
-        int _amount = Mathf.Min(_backpack.Count.Value, _grindZone.ServerFreeSpace);
-        if (_amount <= 0)
-        {
-            return;
-        }
-
-        int _taken = _backpack.ServerTake(_amount);
-        int _added = _grindZone.ServerAdd(_taken);
-        if (_added <= 0)
-        {
-            return;
-        }
-
-        _cooldown.Start(_now, _stats.Evaluate(StatType.WarpCooldown, _settings.WarpCooldownSeconds));
-        _readyAt.Value = _now + _cooldown.Remaining(_now);
-        _effects.PlayWarp(transform.position, _grindZone.DropPoint);
-    }
-
-    private void WriteUnlocked()
-    {
-        _isUnlocked.Value = _stats.Evaluate(StatType.WarpUnlock, 0f) >= 1f;
+        _nextAtView.Value = _current;
     }
 
     private void HandleUnlockedChanged(bool _previous, bool _current)
@@ -152,8 +91,57 @@ public class PlayerWarp : NetworkBehaviour, ICooldownSkill
         _isUnlockedView.Value = _current;
     }
 
-    private void HandleReadyAtChanged(double _previous, double _current)
+    private void StartOrStop()
     {
-        _readyAtView.Value = _current;
+        bool _isOpen = _stats.Evaluate(StatType.WarpShare, 0f) > 0f;
+        if (!_isOpen)
+        {
+            StopDelivering();
+        }
+        else if (_deliverCts == null)
+        {
+            _deliverCts = new CancellationTokenSource();
+            DeliverAsync(_deliverCts.Token).Forget();
+        }
+
+        _isUnlocked.Value = _isOpen;
+    }
+
+    // 간격은 한 번 보낼 때마다 다시 읽는다(기다리는 동안 산 강화는 다음 차례부터).
+    private async UniTaskVoid DeliverAsync(CancellationToken _token)
+    {
+        while (true)
+        {
+            float _seconds = Mathf.Max(MIN_SECONDS, _stats.Evaluate(StatType.WarpCooldown, _settings.WarpCooldownSeconds));
+            _nextAt.Value = NetworkManager.ServerTime.Time + _seconds;
+            if (await UniTask.Delay(TimeSpan.FromSeconds(_seconds), DelayType.UnscaledDeltaTime, cancellationToken: _token).SuppressCancellationThrow())
+            {
+                return;
+            }
+
+            Deliver();
+        }
+    }
+
+    private void Deliver()
+    {
+        // 분쇄기가 받을 수 있는 만큼만 꺼낸다. 넘치는 목재는 가방에 남는다.
+        int _amount = Mathf.Min(WarpAmount.Of(_backpack.Count.Value, _backpack.Capacity.Value, _stats.Evaluate(StatType.WarpShare, 0f)), _grindZone.ServerFreeSpace);
+        if (_amount <= 0)
+        {
+            return;
+        }
+
+        if (_grindZone.ServerAdd(_backpack.ServerTake(_amount)) > 0)
+        {
+            _effects.PlayWarp(transform.position, _grindZone.DropPoint);
+        }
+    }
+
+    private void StopDelivering()
+    {
+        _deliverCts?.Cancel();
+        _deliverCts?.Dispose();
+        _deliverCts = null;
     }
 }

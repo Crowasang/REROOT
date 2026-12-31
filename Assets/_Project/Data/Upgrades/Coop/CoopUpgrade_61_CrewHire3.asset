@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: CoopUpgrade_61_CrewHire3
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: coop_crew_hire_3
-  _displayName: Crew III
+  _displayName: New Worker III
   _description: Hire 1 crew member
   _icon: {fileID: 21300000, guid: f40da5a0d5d373748a9bca0daf3c6db2, type: 3}
   _category: 5
   _currency: 0
   _maxLevel: 1
-  _baseCost: 460000
+  _baseCost: 82000
   _costGrowth: 1
   _effects:
   - _stat: 36

@@ -34,6 +34,8 @@ public class GrinderPlayerScaleTests
         Assert.AreEqual(2, _effects.Length);
         // 기본값에 더하면(Flat) 골드 강화의 %가 그 위에 곱해진다
         foreach (UpgradeEffect _effect in _effects) Assert.AreEqual(StatModifierType.Flat, _effect.ModifierType);
+        // 설명이 "50% 빠르게"이므로 기본 속도의 절반이어야 한다
+        foreach (UpgradeEffect _effect in _effects) Assert.AreEqual(LoadSettings().GrindWoodPerSecond * 0.5f, _effect.ValuePerLevel, 0.001f);
     }
 
     private static CoopSettings LoadSettings() => AssetDatabase.LoadAssetAtPath<CoopSettings>(SETTINGS_PATH);

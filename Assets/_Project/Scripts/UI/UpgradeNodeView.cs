@@ -212,7 +212,7 @@ public class UpgradeNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExit
             return;
         }
 
-        _infoText.text = ShortNumber.Format(_nextCost);
+        _infoText.text = ShortNumber.FormatCost(_nextCost);
         _infoText.color = _canAfford ? _costColor : _notEnoughCostColor;
         _costIcon.gameObject.SetActive(true);
     }

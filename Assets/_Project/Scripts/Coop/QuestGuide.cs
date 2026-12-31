@@ -22,7 +22,7 @@ public static class QuestGuide
         // 팀이 베기 단계면 그 단계가 이미 베기 키를 알려 준다.
         if (!_hasSwung && (_step == null || _step.Goal != TutorialGoal.FellTrees))
         {
-            return new Quest(QuestKey.MouseLeft, CHOP_TEXT);
+            return new Quest(QuestKey.Chop, CHOP_TEXT);
         }
 
         if (_step != null)
@@ -66,7 +66,7 @@ public static class QuestGuide
         {
             TutorialGoal.FeedWood => QuestKey.Interact,
             TutorialGoal.BuyUpgrade => QuestKey.Upgrades,
-            _ => QuestKey.MouseLeft,
+            _ => QuestKey.Chop,
         };
     }
 }
