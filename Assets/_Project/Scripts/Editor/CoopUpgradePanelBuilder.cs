@@ -44,16 +44,10 @@ public static class CoopUpgradePanelBuilder
             return;
         }
 
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(PANEL_PREFAB_PATH) != null
-            && !EditorUtility.DisplayDialog("협동 강화창", "CoopUpgradePanel 프리팹을 새로 만듭니다. 손으로 고친 배치는 사라집니다.", "만들기", "취소"))
-        {
-            return;
-        }
-
         Rebuild(_catalog, _nodePrefab, _linePrefab);
     }
 
-    /// <summary>묻지 않고 프리팹을 새로 만든다(메뉴와 에디터 스크립트가 쓴다).</summary>
+    /// <summary>프리팹을 새로 만든다(에디터 스크립트가 쓴다).</summary>
     public static void Rebuild()
     {
         Rebuild(AssetDatabase.LoadAssetAtPath<UpgradeCatalog>(CATALOG_PATH),
@@ -139,7 +133,7 @@ public static class CoopUpgradePanelBuilder
         TMP_Text _teamSeeds = EditorUiFactory.CreateIconText("TeamSeedsText", _moneyBox.transform, AssetDatabase.LoadAssetAtPath<Sprite>(EditorUiFactory.SEED_ICON_PATH), 30f,
             "Seeds 0", _bodyFont, 24f, BADGE_COLOR, new Vector2(0f, 0f), new Vector2(0.5f, 0.5f), new Vector2(200f, 26f), 38f);
 
-        TMP_Text _hint = EditorUiFactory.CreateText("Hint", _window.transform, "Tab to close", _bodyFont, 22f, DIM_TEXT_COLOR, true);
+        TMP_Text _hint = EditorUiFactory.CreateText("Hint", _window.transform, "Tab to close", _bodyFont, 22f, DIM_TEXT_COLOR, false);
         EditorUiFactory.Place(_hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(600f, 34f));
 
         Button _closeButton = EditorUiFactory.CreateButton("CloseButton", _window.transform, "Close", _bodyFont, 26f, CARD_COLOR, TEXT_COLOR, true);
@@ -224,6 +218,7 @@ public static class CoopUpgradePanelBuilder
         _serialized.FindProperty("_teamSeedsText").objectReferenceValue = _teamSeeds;
         _serialized.FindProperty("_closeButton").objectReferenceValue = _closeButton;
         _serialized.FindProperty("_cards").objectReferenceValue = _grid;
+        _serialized.FindProperty("_hintText").objectReferenceValue = _hint;
         _serialized.FindProperty("_forestProgressText").objectReferenceValue = _forest;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
 

@@ -137,6 +137,13 @@ MonoBehaviour:
     _pitchVariation: 0
     _minInterval: 0.5
     _holdsVoice: 1
+  - _id: 16
+    _clips:
+    - {fileID: 8300000, guid: 33a1910aebc926f4faf8fb443615e366, type: 3}
+    _volume: 0.16
+    _pitchVariation: 0.1
+    _minInterval: 0.4
+    _holdsVoice: 0
   _music:
   - _id: 0
     _clip: {fileID: 8300000, guid: 0d922befb70810b4bb3da8855ff8c86e, type: 3}

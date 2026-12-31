@@ -20,11 +20,12 @@ public sealed class WorldTreeFallScene
     private Vector3? _side;
     private bool _isMusicStopped;
     private bool _isFovChanged;
+    private readonly ISettingsService _playerSettings;
     private bool _hasToppled;
     private bool _hasLanded;
 
     public WorldTreeFallScene(WorldTreeView _tree, WorldTreeSettings _settings, EndingSettings _ending, EndingCinematicView _view,
-        IWorldTreeEffects _effects, IAudioService _audio)
+        IWorldTreeEffects _effects, IAudioService _audio, ISettingsService _playerSettings)
     {
         this._tree = _tree;
         this._settings = _settings;
@@ -32,6 +33,7 @@ public sealed class WorldTreeFallScene
         this._view = _view;
         this._effects = _effects;
         this._audio = _audio;
+        this._playerSettings = _playerSettings;
     }
 
     public void Begin()
@@ -118,7 +120,7 @@ public sealed class WorldTreeFallScene
         Vector3 _position = WorldTreeFallStage.CameraPosition(_tree.Position, _side.Value, _pull, _settings);
         Vector3 _look = WorldTreeFallStage.CameraLook(_tree.Position, _side.Value, _fall, _settings);
         float _shake = EndingCinematicMath.ImpactShake(_phase, _progress) * _settings.ImpactShakeDegrees;
-        if (_shake > 0f)
+        if (_shake > 0f && _playerSettings.HasScreenShake.CurrentValue)
         {
             float _angle = Mathf.Sin(_progress * _ending.ImpactSeconds * SHAKE_SPEED) * _shake * Mathf.Deg2Rad;
             _look += Vector3.up * (Mathf.Tan(_angle) * Vector3.Distance(_position, _look));

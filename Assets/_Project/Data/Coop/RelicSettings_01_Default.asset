@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RelicSettings
   _relics:
   - _distance: 45
-    _seeds: 2
+    _seeds: 1
     _hpMultiplier: 2
   - _distance: 58
-    _seeds: 2
+    _seeds: 1
     _hpMultiplier: 4
   - _distance: 72
     _seeds: 3

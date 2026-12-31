@@ -5,7 +5,10 @@ public interface ICoopHudView
 
     void SetBackpack(int _count, int _capacity);
 
-    /// <summary>분쇄기 범위 안내(Press E to feed).</summary>
+    /// <summary>가방 글자 밑의 얇은 목재 회수 막대. 회수 강화를 샀을 때만 보이고, _progress(0~1)만큼 차오르다 다 차면 목재가 나간다.</summary>
+    void SetRecallBar(bool _isVisible, float _progress);
+
+    /// <summary>분쇄기 범위 안내(Press {키} to feed).</summary>
     void SetGrindPrompt(bool _isVisible);
 
     /// <summary>가방이 가득 찬 채 휘둘렀을 때 화면 가운데에 잠깐 "나무를 벨 수 없다" 안내를 띄운다.</summary>

@@ -104,6 +104,12 @@ public class CoopSoundPresenterTests
         public Observable<GoldenLogHit> OnGoldenLog => Hits;
     }
 
+    private sealed class FakeRollingLogs : IRollingLogs
+    {
+        public readonly Subject<GiantAxeLane> Rolls = new();
+        public Observable<GiantAxeLane> OnRoll => Rolls;
+    }
+
     private FakeAudio _audio;
     private readonly List<Object> _created = new();
     private Forest _forest;
@@ -114,6 +120,7 @@ public class CoopSoundPresenterTests
     private FakeGiantAxe _giantAxe;
     private FakeCleansingWave _cleansingWave;
     private FakeGoldenLogs _goldenLogs;
+    private FakeRollingLogs _rollingLogs;
     private CoopSoundPresenter _presenter;
     private FakeLocalPlayer _localPlayer;
     private GameObject _playerObject;
@@ -130,8 +137,9 @@ public class CoopSoundPresenterTests
         _giantAxe = new FakeGiantAxe();
         _cleansingWave = new FakeCleansingWave();
         _goldenLogs = new FakeGoldenLogs();
+        _rollingLogs = new FakeRollingLogs();
         _localPlayer = new FakeLocalPlayer();
-        _presenter = new CoopSoundPresenter(_audio, _forest, _upgrades, _cursor, _localPlayer, _grinder, _credits, _giantAxe, _cleansingWave, _goldenLogs);
+        _presenter = new CoopSoundPresenter(_audio, _forest, _upgrades, _cursor, _localPlayer, _grinder, _credits, _giantAxe, _cleansingWave, _goldenLogs, _rollingLogs);
         _presenter.Start();
     }
 
@@ -205,6 +213,18 @@ public class CoopSoundPresenterTests
 
         _cursor.MenuOpen.Value = false;
         Assert.IsFalse(_audio.IsDucked);
+    }
+
+    [Test]
+    public void RollingLog_PlaysWhereItStarts()
+    {
+        GiantAxeLane.TryCreate(new Vector3(5f, 0f, 0f), Vector3.forward, 20f, 4f, out GiantAxeLane _lane);
+
+        _rollingLogs.Rolls.OnNext(_lane);
+
+        Assert.AreEqual(1, _audio.PlayedAt.Count);
+        Assert.AreEqual(SoundId.RollingLog, _audio.PlayedAt[0].Id);
+        Assert.AreEqual(_lane.Origin, _audio.PlayedAt[0].Position);
     }
 
     [Test]

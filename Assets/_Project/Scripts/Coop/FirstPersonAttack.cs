@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer;
 
-// 1인칭 베기. 내 플레이어는 Attack을 누르고 있는 동안 공격 속도에 맞춰 휘두르고, 맞는 순간 눈 위치와 바라보는 방향을 서버에 보낸다.
+// 1인칭 베기. 내 플레이어는 Attack을 누르고 있는 동안(설정에 따라 한 번 눌러 켜 둔 동안) 공격 속도에 맞춰 휘두르고, 맞는 순간 눈 위치와 바라보는 방향을 서버에 보낸다.
 // 판정과 피해는 서버만 한다: 눈 앞 범위의 대상을 모아 ServerHitDealer로 때리고(크게 베기가 뜨면 더 넓게), 이어서 스킬(ISwingSkill)들을 부른다.
 // 휘두르는 모습(1인칭 팔, 다른 사람에게 보이는 몸)은 OnSwing을 받는 CoopPlayerAnimator가 그린다.
 // 풀에서 다시 꺼내 쓰므로 입력은 CoopPlayer가 스폰마다 Bind/Unbind 한다.
@@ -29,6 +29,7 @@ public class FirstPersonAttack : NetworkBehaviour
     private readonly Subject<Unit> _onStrike = new();
     private readonly Subject<Unit> _onBagFull = new();
     private readonly List<int> _reachBuffer = new();
+    private readonly ChopInput _chopInput = new();
 
     /// <summary>내 플레이어가 한 번 휘두르기 시작할 때(맞는 순간은 그 뒤 _hitTiming 지점).</summary>
     public Observable<Unit> OnSwing => _onSwing;
@@ -50,6 +51,7 @@ public class FirstPersonAttack : NetworkBehaviour
     private IStatService _stats;
     private PlayerStatsData _data;
     private CoopSettings _settings;
+    private ISettingsService _playerSettings;
 
     private InputAction _attackAction;
     private CancellationTokenSource _cts;
@@ -68,7 +70,7 @@ public class FirstPersonAttack : NetworkBehaviour
     }
 
     [Inject]
-    public void Construct(ServerHitDealer _hitDealer, IForest _forest, IReadOnlyList<ISwingSkill> _skills, IStatService _stats, PlayerStatsData _data, CoopSettings _settings, WorldTreeSync _worldTree)
+    public void Construct(ServerHitDealer _hitDealer, IForest _forest, IReadOnlyList<ISwingSkill> _skills, IStatService _stats, PlayerStatsData _data, CoopSettings _settings, WorldTreeSync _worldTree, ISettingsService _playerSettings)
     {
         this._hitDealer = _hitDealer;
         this._worldTree = _worldTree;
@@ -77,6 +79,7 @@ public class FirstPersonAttack : NetworkBehaviour
         this._stats = _stats;
         this._data = _data;
         this._settings = _settings;
+        this._playerSettings = _playerSettings;
     }
 
     /// <summary>내 플레이어일 때 Attack 액션을 받기 시작한다. 디스폰되면 Unbind로 진행 중인 휘두르기까지 멈춘다.</summary>
@@ -113,21 +116,25 @@ public class FirstPersonAttack : NetworkBehaviour
     // 커서가 잠겨 있을 때 누른 것만 휘두른다. 커서를 다시 잠그는 클릭(CoopCursorLock, 버튼을 뗄 때 잠근다)은 여기서 걸러진다.
     private void HandleAttack(InputAction.CallbackContext _context)
     {
-        if (_isHolding || _cts == null || Cursor.lockState != CursorLockMode.Locked)
+        if (_cts == null || Cursor.lockState != CursorLockMode.Locked)
         {
             return;
         }
 
-        HoldAttackAsync(_cts.Token).Forget();
+        _chopInput.Press(_playerSettings.IsChopToggle.CurrentValue);
+        if (!_isHolding)
+        {
+            HoldAttackAsync(_cts.Token).Forget();
+        }
     }
 
-    // 누르고 있는 동안 계속 휘두른다. ESC로 커서가 풀리면 지금 휘두르기까지만 하고 멈춘다.
+    // 누르고 있는 동안(또는 켜 둔 동안) 계속 휘두른다. ESC로 커서가 풀리면 지금 휘두르기까지만 하고 멈춘다.
     private async UniTaskVoid HoldAttackAsync(CancellationToken _token)
     {
         _isHolding = true;
         try
         {
-            while (_attackAction != null && _attackAction.IsPressed() && Cursor.lockState == CursorLockMode.Locked)
+            while (_attackAction != null && _chopInput.IsSwinging(_playerSettings.IsChopToggle.CurrentValue, _attackAction.IsPressed()) && Cursor.lockState == CursorLockMode.Locked)
             {
                 await SwingAsync(_token);
             }
@@ -135,6 +142,7 @@ public class FirstPersonAttack : NetworkBehaviour
         finally
         {
             _isHolding = false;
+            _chopInput.Stop();
         }
     }
 

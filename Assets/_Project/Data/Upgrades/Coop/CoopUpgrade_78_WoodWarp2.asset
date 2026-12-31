@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63a4b2097de83544e8a70ff61da2c24c, type: 3}
+  m_Name: CoopUpgrade_78_WoodWarp2
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  _id: coop_wood_warp_2
+  _displayName: Direct Delivery II
+  _description: Auto delivery +10%
+  _icon: {fileID: 21300000, guid: 33571dc55e11d964dadf59ee1dcdd556, type: 3}
+  _category: 3
+  _currency: 0
+  _maxLevel: 2
+  _baseCost: 3600
+  _costGrowth: 1.8
+  _effects:
+  - _stat: 45
+    _modifierType: 0
+    _valuePerLevel: 0.1
+    _startLevel: 0
+  _prerequisites:
+  - {fileID: 11400000, guid: 3f9a6d2be1c84750a7d4c08e5b16f932, type: 2}
+  _requiredRelics: 0

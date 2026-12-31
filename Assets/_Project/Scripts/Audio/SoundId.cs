@@ -21,4 +21,6 @@ public enum SoundId
     WorldTreeCreak,
     WorldTreeFall,
     WorldTreeImpact,
+    // 큰 통나무가 구르기 시작하는 소리(그 자리에서)
+    RollingLog,
 }

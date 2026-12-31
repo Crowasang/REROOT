@@ -3,7 +3,7 @@ using Unity.Netcode;
 using UnityEngine;
 using VContainer;
 
-// 스킬 연출을 모든 화면에 그리는 씬 NetworkObject. 서버의 스킬이 부르면 RPC로 모두에게 보내고, 각 화면은 뷰(번개, 길을 여는 도끼, 정화의 물결 고리)로 그린다.
+// 스킬 연출을 모든 화면에 그리는 씬 NetworkObject. 서버의 스킬이 부르면 RPC로 모두에게 보내고, 각 화면은 뷰(번개, 길을 여는 도끼, 굴러가는 통나무, 정화의 물결 고리)로 그린다.
 public class SkillEffects : NetworkBehaviour, IEffectWarmup, IGoldenLogs
 {
     private const float WARM_LANE = 4f;
@@ -11,6 +11,7 @@ public class SkillEffects : NetworkBehaviour, IEffectWarmup, IGoldenLogs
     [SerializeField] private LightningBoltView _lightning;
     [SerializeField] private GiantAxeView _giantAxe;
     [SerializeField] private CleansingWaveRingView _cleansingWaveRing;
+    [SerializeField] private RollingLogView _rollingLog;
     [Tooltip("목재 순간이동 연출. 월드 공간 파티클이며 플레이어 자리와 분쇄기에서 한 번씩 터뜨린다.")]
     [SerializeField] private ParticleSystem _warpBurst;
     [Tooltip("한 자리에서 터뜨리는 파티클 수")]
@@ -42,6 +43,11 @@ public class SkillEffects : NetworkBehaviour, IEffectWarmup, IGoldenLogs
             _giantAxe.Warm(_lane);
         }
 
+        if (_rollingLog != null && GiantAxeLane.TryCreate(_point, _forward, WARM_LANE, WARM_LANE, out GiantAxeLane _rollLane))
+        {
+            _rollingLog.Warm(_rollLane);
+        }
+
         if (_cleansingWaveRing != null)
         {
             _cleansingWaveRing.Warm(_point);
@@ -68,6 +74,15 @@ public class SkillEffects : NetworkBehaviour, IEffectWarmup, IGoldenLogs
         if (IsSpawned && IsServer)
         {
             PlayGiantAxeRpc(_lane.Origin, _lane.Forward, _lane.Length, _lane.Width);
+        }
+    }
+
+    /// <summary>서버에서만 부른다. 큰 통나무가 길을 따라 굴러간다(속도는 RollingLogSettings).</summary>
+    public void PlayRollingLog(GiantAxeLane _lane)
+    {
+        if (IsSpawned && IsServer)
+        {
+            PlayRollingLogRpc(_lane.Origin, _lane.Forward, _lane.Length, _lane.Width);
         }
     }
 
@@ -157,6 +172,15 @@ public class SkillEffects : NetworkBehaviour, IEffectWarmup, IGoldenLogs
         if (_giantAxe != null && GiantAxeLane.TryCreate(_origin, _forward, _length, _width, out GiantAxeLane _lane))
         {
             _giantAxe.Play(_lane);
+        }
+    }
+
+    [Rpc(SendTo.Everyone)]
+    private void PlayRollingLogRpc(Vector3 _origin, Vector3 _forward, float _length, float _width)
+    {
+        if (_rollingLog != null && GiantAxeLane.TryCreate(_origin, _forward, _length, _width, out GiantAxeLane _lane))
+        {
+            _rollingLog.Play(_lane);
         }
     }
 }

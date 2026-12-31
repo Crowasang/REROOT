@@ -38,7 +38,7 @@ public class WorldTreeFallSceneTests
         SerializedObject _serialized = new(_cinematic);
         _serialized.FindProperty("_camera").objectReferenceValue = _camera;
         _serialized.ApplyModifiedPropertiesWithoutUndo();
-        _scene = new WorldTreeFallScene(_view, _settings, _ending, _cinematic, _effects, _audio);
+        _scene = new WorldTreeFallScene(_view, _settings, _ending, _cinematic, _effects, _audio, new SettingsService());
         _scene.Begin();
     }
 

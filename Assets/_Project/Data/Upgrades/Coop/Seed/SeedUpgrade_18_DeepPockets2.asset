@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   _id: seed_deep_pockets_2
   _displayName: Deep Pockets II
-  _description: Backpack +150%
+  _description: Total backpack +50%
   _icon: {fileID: 21300000, guid: b0a0e765ed0b1c14eb7a3ba4e609c266, type: 3}
   _category: 0
   _currency: 1
@@ -23,8 +23,8 @@ MonoBehaviour:
   _costGrowth: 1
   _effects:
   - _stat: 19
-    _modifierType: 0
-    _valuePerLevel: 150
+    _modifierType: 1
+    _valuePerLevel: 0.5
     _startLevel: 0
   _prerequisites:
   - {fileID: 11400000, guid: b1901527709a19143b7dbb980af8abc1, type: 2}
